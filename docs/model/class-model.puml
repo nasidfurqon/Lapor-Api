@@ -1,8 +1,10 @@
 @startuml class-model
 ' Model kelas bersama Lapor Api Mobile — gabungan class-UC-xx.puml
 ' STATUS: DRAF (diisi bertahap mulai UC-01)
+' ISI: UC-01 (FIX, CDR-UC-01, 2026-11-30; termasuk revisi P-1)
 !include gaya.puml
 title Lapor Api Mobile — Class Model Bersama
+
 enum IncidentStatus {
   received
   verified
@@ -12,4 +14,110 @@ enum IncidentStatus {
   closed
   rejected
 }
+
+' ===== UC-01 Mendaftar akun warga =====
+
+' ---------- Boundary ----------
+class LoginPage <<boundary>> {
+  + openAfterRegistration(): void
+  + showRegistrationSuccess(): void
+}
+
+class RegisterPage <<boundary>> {
+  + open(): void
+  + showFieldErrors(fieldErrors: FieldError[]): void
+  + showNetworkError(): void
+  + showPhoneRegistered(): void
+  + clearPassword(): void
+  + showApiValidationError(fieldErrors: FieldError[], message: string): void
+  + showRegistrationFailed(): void
+}
+
+class ApiClient <<boundary>> {
+  + postRegistration(citizen: CitizenRegistrationData): Promise<void>
+}
+
+' ---------- Control ----------
+class RegistrationService <<control>> {
+  + register(citizen: Citizen): Promise<RegistrationOutcome>
+}
+
+' ---------- Entity ----------
+abstract class User <<entity>>
+
+class Citizen <<entity>> {
+  + {readOnly} name: string
+  + {readOnly} phoneNumber: string
+  + {readOnly} address: string
+  + {readOnly} password: string
+  + Citizen(name: string, phoneNumber: string, address: string, password: string)
+  + validate(): FieldError[]
+}
+
+' ---------- Utility ----------
+interface CitizenRegistrationData <<utility>> {
+  + {readOnly} name: string
+  + {readOnly} phoneNumber: string
+  + {readOnly} address: string
+  + {readOnly} password: string
+}
+
+class NetworkStatus <<utility>> {
+  + isOnline(): Promise<boolean>
+}
+
+class FieldError <<utility>> {
+  + {readOnly} field: RegistrationField
+  + {readOnly} message: string
+}
+
+enum RegistrationField {
+  name
+  phoneNumber
+  address
+  password
+}
+
+class RegistrationOutcome <<utility>> {
+  + {readOnly} kind: RegistrationOutcomeKind
+  + {readOnly} fieldErrors: FieldError[]
+  + {readOnly} message: string
+}
+
+enum RegistrationOutcomeKind {
+  success
+  invalid
+  offline
+  phoneTaken
+  apiInvalid
+  failed
+}
+
+class ApiError <<utility>> {
+  + {readOnly} status: number
+  + {readOnly} fieldErrors: FieldError[]
+  + {readOnly} message: string
+}
+
+class NetworkError <<utility>>
+
+' ---------- Hubungan ----------
+Citizen --|> User
+Citizen ..|> CitizenRegistrationData
+LoginPage ..> RegisterPage : membuka >
+RegisterPage ..> LoginPage : membuka >
+RegisterPage ..> Citizen : membuat >
+RegisterPage ..> RegistrationService : memakai >
+RegistrationService ..> Citizen : memeriksa >
+RegistrationService ..> NetworkStatus : memakai >
+RegistrationService ..> ApiClient : memakai >
+RegistrationService ..> RegistrationOutcome : menghasilkan >
+ApiClient ..> CitizenRegistrationData : mengirim >
+ApiClient ..> ApiError : melempar >
+ApiClient ..> NetworkError : melempar >
+Citizen ..> FieldError : menghasilkan >
+RegistrationOutcome "1" o-- "0..*" FieldError
+ApiError "1" o-- "0..*" FieldError
+FieldError --> RegistrationField
+RegistrationOutcome --> RegistrationOutcomeKind
 @enduml

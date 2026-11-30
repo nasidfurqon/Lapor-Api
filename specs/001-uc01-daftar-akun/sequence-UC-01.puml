@@ -1,0 +1,118 @@
+@startuml sequence-UC-01
+' UC-01 · Mendaftar akun warga
+' STATUS: FIX
+' SUMBER: specs/001-uc01-daftar-akun/spec.md, robustness.puml (FIX, PDR-UC-01)
+!include ../../docs/model/gaya.puml
+title UC-01 · Mendaftar akun warga — Sequence Diagram
+
+actor "Warga" as A
+boundary "LoginPage" as LP
+' Layar Masuk (S2)
+boundary "RegisterPage" as RP
+' Layar Daftar Akun (S1, S1b)
+control "RegistrationService" as S
+entity "Citizen" as C
+participant "NetworkStatus" as N <<utility>>
+boundary "ApiClient" as API
+' API Lapor Api
+
+note left of A
+  <b>UC-01 Mendaftar akun warga</b>
+  <b>Alur utama</b>
+  1. Warga membuka layar Daftar Akun dari layar Masuk.
+  2. Warga mengisi nama, nomor HP, alamat, dan kata sandi.
+  3. Warga menekan Daftar.
+  4. Aplikasi memeriksa semua isian wajib terisi
+     dan kata sandi minimal 8 karakter.
+     (spasi saja = kosong untuk nama, HP, alamat;
+     spasi kata sandi dihitung, tidak dipangkas)
+  5. Aplikasi mengirim data pendaftaran ke API.
+  6. API menyimpan akun warga.
+  7. Aplikasi menampilkan pesan bahwa akun berhasil
+     dibuat dan membuka layar Masuk.
+     (layar Masuk menampilkan
+     "Akun berhasil dibuat. Silakan masuk.")
+  <b>Alur alternatif</b>
+  4a. Ada isian kosong atau kata sandi kurang dari
+      8 karakter: aplikasi menandai isian yang salah
+      beserta pesannya, data tidak dikirim.
+      ("Isian ini wajib diisi" /
+      "Kata sandi minimal 8 karakter")
+  5a. Jaringan tidak tersedia: aplikasi menampilkan
+      pesan dan isian tetap tersimpan di layar.
+      (sebelum mengirim, atau gagal terhubung /
+      batas waktu habis; "Tidak ada koneksi internet.
+      Periksa jaringan lalu coba lagi.")
+  6a. Nomor HP sudah terdaftar (409): pesan
+      "Nomor HP sudah terdaftar" pada isian nomor HP.
+      (nama, HP, alamat tetap; kata sandi dikosongkan)
+  6b. Validasi API (422): pesan API pada isian yang
+      disebut, atau pesan umum. Isian tetap.
+  6c. Galat server/respons tak terduga:
+      "Pendaftaran gagal, coba lagi". Isian tetap.
+  <b>Pascakondisi:</b> akun warga tersimpan di API;
+  tidak ada OTP.
+end note
+
+== 1. Warga membuka layar Daftar Akun dari layar Masuk ==
+A -> LP : tekan "Daftar Akun"
+LP -> RP : open()
+
+== 2. Warga mengisi nama, nomor HP, alamat, dan kata sandi ==
+A -> RP : isi nama, nomor HP, alamat, kata sandi
+
+== 3. Warga menekan Daftar ==
+A -> RP : tekan "Daftar"
+RP -> C : new Citizen(name, phoneNumber, address, password)
+RP -> S : register(citizen)
+
+== 4. Aplikasi memeriksa isian wajib dan kata sandi minimal 8 karakter ==
+S -> C : validate()
+C --> S : FieldError[]
+
+alt 4a isian kosong / kata sandi < 8 karakter
+  S --> RP : RegistrationOutcome(invalid, fieldErrors)
+  RP -> RP : showFieldErrors(fieldErrors)
+  note right of RP : data tidak dikirim
+else isian valid
+  == 5. Aplikasi mengirim data pendaftaran ke API ==
+  S -> N : isOnline()
+  N --> S : boolean
+  alt 5a perangkat tidak terhubung (sebelum mengirim)
+    S --> RP : RegistrationOutcome(offline)
+    RP -> RP : showNetworkError()
+    note right of RP : isian tetap di layar
+  else terhubung
+    S -> API : postRegistration(citizen)
+    note right of API : POST /auth/register
+    == 6. API menyimpan akun warga ==
+    alt 5a gagal terhubung / batas waktu habis
+      API --> S : NetworkError
+      S --> RP : RegistrationOutcome(offline)
+      RP -> RP : showNetworkError()
+      note right of RP : isian tetap di layar
+    else 6a nomor HP sudah terdaftar (409)
+      API --> S : ApiError(409)
+      S --> RP : RegistrationOutcome(phoneTaken)
+      RP -> RP : showPhoneRegistered()
+      RP -> RP : clearPassword()
+    else 6b validasi API (422)
+      API --> S : ApiError(422, fieldErrors, message)
+      S --> RP : RegistrationOutcome(apiInvalid, fieldErrors, message)
+      RP -> RP : showApiValidationError(fieldErrors, message)
+      note right of RP : isian tetap di layar
+    else 6c galat server / respons tak terduga
+      API --> S : ApiError(status)
+      S --> RP : RegistrationOutcome(failed)
+      RP -> RP : showRegistrationFailed()
+      note right of RP : isian tetap di layar
+    else berhasil (201)
+      API --> S : sukses
+      S --> RP : RegistrationOutcome(success)
+      == 7. Aplikasi menampilkan pesan berhasil dan membuka layar Masuk ==
+      RP -> LP : openAfterRegistration()
+      LP -> LP : showRegistrationSuccess()
+    end
+  end
+end
+@enduml

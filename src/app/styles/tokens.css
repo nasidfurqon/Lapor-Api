@@ -1,0 +1,97 @@
+/*
+ * Token desain Lapor Api — diturunkan dari docs/design.md (§2.2, §2.3, §3, §4, §5, §7.3, §11).
+ * SATU-SATUNYA berkas yang boleh berisi nilai warna atau ukuran mentah.
+ * Komponen hanya memakai var(--...).
+ */
+:root {
+	/* warna semantik (§2.2) */
+	--latar-kanvas: #fbf8f6;
+	--latar-permukaan: #ffffff;
+	--latar-lembut: #fff6f1;
+	--latar-gelap: #22140f;
+	--teks-utama: #22140f;
+	--teks-sekunder: #5a4a41;
+	--teks-redup: #a8978c;
+	--teks-on-brand: #ffffff;
+	--brand-primer: #e5341a;
+	--brand-primer-tekan: #c2240f;
+	--brand-aksen: #ff7a45;
+	--brand-lembut: #ffe8dc;
+	--brand-teks: #c2240f;
+	--garis-default: #e9e0da;
+	--garis-kuat: #d4c7bf;
+
+	/* galat kolom isian (§7.3: bara/700) */
+	--galat: #c2240f;
+
+	/* status (latar / teks) (§2.3, §11) */
+	--st-received-bg: #ffe8dc;
+	--st-received-fg: #c2240f;
+	--st-verified-bg: #fff1cc;
+	--st-verified-fg: #925c00;
+	--st-assigned-bg: #ddf3f1;
+	--st-assigned-fg: #0b6b66;
+	--st-in_progress-bg: #22140f;
+	--st-in_progress-fg: #ffffff;
+	--st-resolved-bg: #e3f3e8;
+	--st-resolved-fg: #1b6b3f;
+	--st-closed-bg: #ffffff;
+	--st-closed-fg: #1b6b3f;
+	--st-rejected-bg: #f4eeea;
+	--st-rejected-fg: #5a4a41;
+
+	/* ruang & sudut (§4) */
+	--ruang-1: 4px;
+	--ruang-2: 8px;
+	--ruang-3: 12px;
+	--ruang-4: 16px;
+	--ruang-6: 24px;
+	--ruang-8: 32px;
+	--ruang-12: 48px;
+	--sudut-s: 8px;
+	--sudut-m: 12px;
+	--sudut-l: 16px;
+	--sudut-xl: 24px;
+	--sudut-penuh: 999px;
+	--layar-padding: 20px;
+
+	/* garis & area sentuh (§4, §7.3) */
+	--tebal-garis: 1px;
+	--tebal-garis-fokus: 2px;
+	--tinggi-sentuh: 44px;
+
+	/* keluarga huruf (§3, §11) */
+	--huruf-judul: 'Bricolage Grotesque', system-ui, sans-serif;
+	--huruf-isi: 'Hanken Grotesk', system-ui, sans-serif;
+	--huruf-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+	/* tipografi (§3) */
+	--h1-ukuran: 28px;
+	--h1-tinggi: 1.2;
+	--h1-tebal: 700;
+	--h1-jarak: -0.01em;
+	--h2-ukuran: 20px;
+	--h2-tinggi: 1.25;
+	--h2-tebal: 700;
+	--h2-jarak: -0.005em;
+	--h3-ukuran: 16px;
+	--h3-tinggi: 1.3;
+	--h3-tebal: 700;
+	--isi-m-ukuran: 14px;
+	--isi-m-tinggi: 1.5;
+	--isi-m-tebal: 400;
+	--isi-m-tebal-kuat: 600;
+	--isi-m-tinggi-kuat: 1.45;
+	--label-s-ukuran: 12px;
+	--label-s-tinggi: 1.35;
+	--label-s-tebal: 600;
+	--tombol-ukuran: 14px;
+	--tombol-tinggi: 1;
+	--tombol-tebal: 600;
+
+	/* efek (§5, §11) */
+	--bayangan-primer: 0 6px 16px rgba(229, 52, 26, 0.28);
+	--cahaya-lapor: 0 12px 32px rgba(232, 51, 26, 0.35);
+	--cincin-fokus: 0 0 0 3px #ffd0b8;
+	--opasitas-nonaktif: 0.4;
+}
