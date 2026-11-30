@@ -2,12 +2,18 @@
 
 Folder ini berisi teks perintah siap tempel untuk Claude Code, mulai dari *constitution* sampai pengujian, untuk setiap *use case*. Ganti bagian `<...>` sebelum menjalankan.
 
+## Cara memanggil perintah di Claude Code
+Dokumentasi Spec Kit menulis perintah dalam notasi titik (`/speckit.specify`). Pada integrasi Claude Code, perintah dipasang sebagai skill di `.claude/skills/speckit-<perintah>/SKILL.md` dan **dipanggil dengan tanda hubung**: `/speckit-constitution`, `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-implement`, `/speckit-converge`. Perintah dari preset proyek: `/speckit-design`. Blok perintah di folder ini sudah memakai bentuk tanda hubung.
+
 ## Sekali di awal (setelah `specify init`)
-1. **Constitution** — jalankan `/speckit.constitution` dengan teks dari `speckit/01-constitution-input.md`.
-2. **Modifikasi perintah** — tempel `speckit/02-tambahan-specify.md` dan `speckit/03-tambahan-clarify.md` ke berkas perintahnya; komit terpisah.
-3. **Skill design** — pindahkan `_untuk-folder-claude/skills/speckit.design/` ke `.claude/skills/speckit.design/`.
+1. **Constitution** — jalankan `/speckit-constitution` dengan teks dari `speckit/01-constitution-input.md`.
+2. **Preset ICONIX** — pasang `specify preset add --dev ./presets/iconix-lapor --priority 5`. Preset ini menambahkan langkah robustness ke specify dan clarify serta perintah baru `/speckit-design`. **Jangan mengedit berkas skill bawaan di `.claude/skills/`**; dokumentasi Spec Kit melarangnya dan perubahan akan hilang saat upgrade.
+3. Periksa: `specify preset list` dan `specify artifact info command:speckit.specify --json` (lapisan preset `iconix-lapor` harus aktif), lalu pastikan `/speckit-design` muncul di Claude Code.
 4. **Token UI** — sebelum UC-01, minta agen membuat `src/lib/styles/tokens.css` persis dari `docs/design.md` §11 (bukan bagian spec mana pun; komit `chore: token desain`).
 5. Tag `setup-sdd`.
+
+## Gerbang mutu opsional bawaan Spec Kit
+Dokumentasi menyediakan `/speckit-checklist` (cek mutu spec) dan `/speckit-analyze` (cek konsistensi spec–plan–tasks, hanya membaca, dijalankan setelah tasks dan sebelum implement). Keduanya tidak termasuk alur metodologi skripsi, tetapi `/speckit-analyze` boleh dipakai sebagai alat bantu tambahan sebelum implement; catat hasilnya bila dipakai.
 
 ## Urutan per use case
 | UC | Nama | Prasyarat | Instruksi |
@@ -26,4 +32,4 @@ Folder ini berisi teks perintah siap tempel untuk Claude Code, mulai dari *const
 ## Pola setiap berkas UC
 specify (+robustness) → cek → *object discovery* → clarify (bila perlu) → **PDR** → design → cek diagram → plan → **CDR** → tasks → implement → converge → **BBT** → tag.
 
-Catatan: nama perintah mengikuti Spec Kit yang dipasang (`/speckit.specify` atau `/speckit-specify`). Sesuaikan jika berbeda.
+

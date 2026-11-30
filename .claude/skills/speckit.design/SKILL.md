@@ -1,9 +1,27 @@
 ---
 name: speckit.design
-description: ICONIX Detailed Design untuk satu use case. Membuat sequence diagram dan class diagram rinci dari spec.md dan robustness diagram yang sudah lolos PDR. Gunakan setelah PDR dinyatakan FIX, sebelum /speckit.plan.
+description: ICONIX Detailed Design untuk satu use case. Membuat sequence diagram
+  dan class diagram rinci dari spec.md dan robustness diagram yang sudah lolos PDR.
+  Jalankan setelah PDR, sebelum plan.
+compatibility: Requires spec-kit project structure with .specify/ directory
+metadata:
+  author: github-spec-kit
+  source: preset:iconix-lapor
+user-invocable: true
+disable-model-invocation: false
 ---
 
-# /speckit.design — Detailed Design (ICONIX) untuk satu use case
+# Speckit Design Skill
+
+## User Input
+
+```text
+$ARGUMENTS
+```
+
+Gunakan masukan pengguna di atas (kode UC atau folder fitur) untuk menentukan folder fitur yang aktif.
+
+# speckit.design — Detailed Design (ICONIX) untuk satu use case
 
 ## Masukan wajib
 Jika salah satu masukan tidak ada, hentikan dan laporkan.
@@ -29,10 +47,10 @@ Jika salah satu masukan tidak ada, hentikan dan laporkan.
 4. **Larangan.**
    - Jangan menambah perilaku yang tidak ada di spec.md.
    - Jangan mengubah `robustness.puml` yang FIX.
-   - Langkah yang tidak bisa digambarkan dicatat di `design-notes.md` sebagai **temuan untuk /speckit.clarify**.
+   - Langkah yang tidak bisa digambarkan dicatat di `design-notes.md` sebagai **temuan untuk /speckit-clarify**.
 5. **Ringkasan.** Tulis ringkasan di `design-notes.md`: daftar kelas, operasi baru, dan temuan. Ringkasan ini juga memuat tabel cek berikut:
 
 | Langkah spec.md | Pesan di sequence | Objek di robustness | Metode di class |
 |---|---|---|---|
 
-Tabel ini menjadi bahan **pengecekan diagram** oleh peneliti sebelum `/speckit.plan`.
+Tabel ini menjadi bahan **pengecekan diagram** oleh peneliti sebelum `/speckit-plan`.

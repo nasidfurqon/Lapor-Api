@@ -1,6 +1,7 @@
 # Tambahan untuk berkas perintah `/speckit.clarify`
 
-Tempel di akhir berkas instruksi `/speckit.clarify`, lalu komit dengan pesan `feat(speckit): sinkronkan robustness pada clarify`.
+
+> **Cara pakai (sesuai dokumentasi Spec Kit):** teks ini sudah dimasukkan ke preset `presets/iconix-lapor/commands/speckit.clarify.md` dengan strategi `append`. **Jangan menempelkannya ke berkas skill di `.claude/`**, karena Spec Kit melarang mengedit command/skill hasil generate. Pasang preset dengan `specify preset add --dev ./presets/iconix-lapor --priority 5`. Berkas ini disimpan sebagai salinan baca.
 
 ---
 ## Langkah tambahan (penyesuaian penelitian ICONIX)

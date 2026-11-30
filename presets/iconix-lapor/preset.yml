@@ -1,0 +1,30 @@
+schema_version: "1.0"
+preset:
+  id: "iconix-lapor"
+  name: "ICONIX untuk Lapor Api"
+  version: "1.0.0"
+  description: "Menambahkan robustness analysis ICONIX pada specify dan clarify, serta perintah baru speckit.design untuk detailed design (sequence dan class diagram)."
+  author: "Peneliti Lapor Api"
+  license: "MIT"
+requires:
+  speckit_version: ">=0.12.0"   # sesuaikan dengan hasil `specify version`
+provides:
+  templates:
+    - type: "command"
+      name: "speckit.specify"
+      file: "commands/speckit.specify.md"
+      description: "Langkah tambahan ICONIX: robustness diagram setelah spec.md"
+      strategy: "append"
+    - type: "command"
+      name: "speckit.clarify"
+      file: "commands/speckit.clarify.md"
+      description: "Langkah tambahan ICONIX: sinkronkan robustness setelah clarify"
+      strategy: "append"
+    - type: "command"
+      name: "speckit.design"
+      file: "commands/speckit.design.md"
+      description: "ICONIX Detailed Design: sequence dan class diagram dari spec dan robustness yang lolos PDR"
+      strategy: "replace"
+tags:
+  - "iconix"
+  - "uml"

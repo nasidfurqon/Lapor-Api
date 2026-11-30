@@ -1,6 +1,7 @@
 # Tambahan untuk berkas perintah `/speckit.specify`
 
-Tempel bagian di bawah **di akhir** berkas instruksi `/speckit.specify` (lokasinya di `.claude/`, periksa setelah `specify init`). Setelah itu komit dengan pesan `feat(speckit): tambah langkah robustness pada specify`.
+
+> **Cara pakai (sesuai dokumentasi Spec Kit):** teks ini sudah dimasukkan ke preset `presets/iconix-lapor/commands/speckit.specify.md` dengan strategi `append`. **Jangan menempelkannya ke berkas skill di `.claude/`**, karena Spec Kit melarang mengedit command/skill hasil generate. Pasang preset dengan `specify preset add --dev ./presets/iconix-lapor --priority 5`. Berkas ini disimpan sebagai salinan baca.
 
 ---
 ## Langkah tambahan (penyesuaian penelitian ICONIX)

@@ -13,6 +13,6 @@
 
 **Jenis kegagalan (jika ada):**
 - [ ] Diagram belum sesuai → perbaiki robustness langsung, PDR diulang
-- [ ] spec.md belum jelas → /speckit.clarify
+- [ ] spec.md belum jelas → /speckit-clarify
 
 **Keputusan:** Lolos (robustness dan domain model FIX) / Ulang

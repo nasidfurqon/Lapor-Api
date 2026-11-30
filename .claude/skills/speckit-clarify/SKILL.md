@@ -1,15 +1,18 @@
 ---
-name: "speckit-clarify"
-description: "Identify underspecified areas in the current feature spec by asking up to 5 highly targeted clarification questions and encoding answers back into the spec."
+name: speckit-clarify
+description: Identify underspecified areas in the current feature spec by asking up
+  to 5 highly targeted clarification questions and encoding answers back into the
+  spec.
 argument-hint: "Optional areas to clarify in the spec"
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
-  author: "github-spec-kit"
-  source: "templates/commands/clarify.md"
+  author: github-spec-kit
+  source: preset:iconix-lapor
 user-invocable: true
 disable-model-invocation: false
 ---
 
+# Speckit Clarify Skill
 
 ## User Input
 
@@ -292,3 +295,14 @@ Report completion (after questioning loop ends or early termination):
 - [ ] Spec quality checklist re-validated against updated spec (if `FEATURE_DIR/checklists/requirements.md` exists)
 - [ ] Extension hooks dispatched or skipped according to the rules in Mandatory Post-Execution Hooks above
 - [ ] Completion reported to user with questions answered, sections touched, checklist status, and coverage summary
+
+
+
+## Langkah tambahan (penyesuaian penelitian ICONIX)
+
+Setelah jawaban peneliti dituliskan ke spec.md:
+
+1. Perbarui `robustness.puml` agar sesuai dengan spec.md terbaru, tetap mengikuti `docs/aturan-diagram.md` §2.
+2. Perbarui `robustness-notes.md`: hapus temuan yang sudah terjawab, tambahkan usulan objek baru bila ada.
+3. Jika `robustness.puml` sudah berstatus FIX (lolos PDR), jangan langsung menimpanya. Tulis perubahan yang diusulkan dengan penanda **PERLU TINJAU ULANG** di `robustness-notes.md` untuk diputuskan peneliti.
+4. Jika use case sudah melewati CDR, sebutkan artefak hilir yang ikut terdampak (sequence, class, plan, tasks, kode) agar diulang sesuai spec-anchored loop.
