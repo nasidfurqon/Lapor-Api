@@ -1,5 +1,6 @@
 <!--
 	TextField — design.md §7.3 (Default, Fokus, Galat). Komponen bersama, pertama dibuat di UC-01.
+	UC-03: `multiline` (textarea tanpa batas panjang, ketikan tidak dipotong) dan `oninput` (T019).
 -->
 <script lang="ts">
 	import type { FullAutoFill } from 'svelte/elements';
@@ -11,6 +12,8 @@
 		name?: string;
 		error?: string;
 		autocomplete?: FullAutoFill;
+		multiline?: boolean;
+		oninput?: (value: string) => void;
 	}
 
 	let {
@@ -19,7 +22,9 @@
 		type = 'text',
 		name,
 		error = '',
-		autocomplete
+		autocomplete,
+		multiline = false,
+		oninput
 	}: Props = $props();
 
 	const id = $props.id();
@@ -29,17 +34,30 @@
 
 <div class="kolom">
 	<label class="label" for={inputId}>{label}</label>
-	<input
-		id={inputId}
-		class="kotak"
-		class:galat={error}
-		{type}
-		{name}
-		{autocomplete}
-		bind:value
-		aria-invalid={error ? 'true' : undefined}
-		aria-describedby={error ? errorId : undefined}
-	/>
+	{#if multiline}
+		<textarea
+			id={inputId}
+			class="kotak multibaris"
+			class:galat={error}
+			{name}
+			bind:value
+			oninput={() => oninput?.(value)}
+			aria-invalid={error ? 'true' : undefined}
+			aria-describedby={error ? errorId : undefined}></textarea>
+	{:else}
+		<input
+			id={inputId}
+			class="kotak"
+			class:galat={error}
+			{type}
+			{name}
+			{autocomplete}
+			bind:value
+			oninput={() => oninput?.(value)}
+			aria-invalid={error ? 'true' : undefined}
+			aria-describedby={error ? errorId : undefined}
+		/>
+	{/if}
 	{#if error}
 		<p id={errorId} class="pesan-galat">{error}</p>
 	{/if}
@@ -73,6 +91,11 @@
 		font-size: var(--isi-m-ukuran);
 		line-height: var(--isi-m-tinggi);
 		font-weight: var(--isi-m-tebal);
+	}
+
+	.kotak.multibaris {
+		min-height: calc(var(--tinggi-sentuh) * 2);
+		resize: vertical;
 	}
 
 	.kotak:focus {

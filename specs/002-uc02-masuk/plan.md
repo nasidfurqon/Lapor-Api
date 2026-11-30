@@ -277,3 +277,5 @@ Tidak ada impor dalam rencana ini yang melanggar aturan lapisan.
 ## Complexity Tracking
 
 Tidak ada pelanggaran constitution yang perlu dibenarkan.
+
+> **Catatan lokasi (CDR-UC-03, 2026-11-30, plan UC-03 P-2):** slice `pages/beranda` dipindah menjadi `pages/beranda-warga`, dan rute `src/app/routes/beranda/+page.svelte` menjadi `src/app/routes/(warga)/beranda/+page.svelte`. URL `/beranda`, nama kelas `CitizenHomePage`, dan metode `open()` tidak berubah. Diagram UC-02 tidak diubah.

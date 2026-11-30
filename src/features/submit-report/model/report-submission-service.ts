@@ -1,0 +1,50 @@
+/**
+ * ReportSubmissionService «control» — class-UC-03 (robustness C6, C6a, C7, C7k, 7a, *a).
+ * Mengirim satu Report dan memetakan balikan ke SubmitOutcome, tanpa menyentuh layar,
+ * sehingga dapat dipakai ulang UC-04. Urutan = sequence-UC-03 langkah 6–8.
+ */
+import { Incident, type Report } from '#entities/report';
+import { ApiError, NetworkError, OutOfAreaError, type ApiClient } from '#shared/api';
+import type { NetworkStatus, PhotoCompressor } from '#shared/lib';
+import { SubmitOutcome, SubmitOutcomeKind } from './submit-outcome';
+
+export class ReportSubmissionService {
+	constructor(
+		private readonly api: ApiClient,
+		private readonly network: NetworkStatus,
+		private readonly compressor: PhotoCompressor
+	) {}
+
+	async submit(report: Report): Promise<SubmitOutcome> {
+		// 6 / 6a: diperiksa sebelum apa pun dikirim
+		const fieldErrors = report.validate();
+		if (fieldErrors.length > 0) return new SubmitOutcome(SubmitOutcomeKind.invalid, fieldErrors);
+
+		// 7a sebelum mengirim
+		if (!(await this.network.isOnline())) return new SubmitOutcome(SubmitOutcomeKind.offline);
+
+		try {
+			// 7
+			const compressedPhoto = await this.compressor.compress(report.photo);
+			const data = report.toSubmissionData(compressedPhoto);
+			const result = await this.api.postReport(data);
+
+			// 8 / 8b
+			const incident = new Incident(result.status, result.mainReportNumber);
+			report.markSent(result.reportNumber, incident);
+			const kind = result.isDuplicate ? SubmitOutcomeKind.duplicate : SubmitOutcomeKind.sent;
+			return new SubmitOutcome(kind, [], report);
+		} catch (error) {
+			// 7a saat mengirim: gagal terhubung / batas waktu habis
+			if (error instanceof NetworkError) return new SubmitOutcome(SubmitOutcomeKind.offline);
+			// 8a
+			if (error instanceof OutOfAreaError) return new SubmitOutcome(SubmitOutcomeKind.outOfArea);
+			// *a: handler UC-02 sudah dipanggil ApiClient
+			if (error instanceof ApiError && error.status === 401) {
+				return new SubmitOutcome(SubmitOutcomeKind.sessionExpired);
+			}
+			// 8c: validasi API, galat server (termasuk 403, analyze K1), respons tak terduga
+			return new SubmitOutcome(SubmitOutcomeKind.failed);
+		}
+	}
+}

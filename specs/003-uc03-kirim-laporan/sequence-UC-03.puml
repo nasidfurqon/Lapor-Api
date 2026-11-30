@@ -1,0 +1,342 @@
+@startuml sequence-UC-03
+' UC-03 · Mengirim laporan karhutla
+' STATUS: FIX (CDR-UC-03, 2026-11-30) — penyelarasan P-1 diterima peneliti (design-notes.md §7)
+' SUMBER: specs/003-uc03-kirim-laporan/spec.md, robustness.puml (FIX, PDR-UC-03)
+!include ../../docs/model/gaya.puml
+title UC-03 · Mengirim laporan karhutla — Sequence Diagram
+
+actor "Warga" as A
+boundary "CitizenHomePage" as CH
+' Layar Beranda Warga (S3)
+boundary "PermissionPage" as PP
+' Layar Izin Kamera dan Lokasi (S3a)
+boundary "DeviceSettings" as DS
+' Pengaturan Perangkat
+boundary "DeviceCamera" as CAM
+' Kamera Perangkat
+boundary "PhotoPreviewPage" as PV
+' Layar Pratinjau Foto (usulan S3b)
+boundary "ReportFormPage" as RF
+' Layar Isi Laporan (S4, S4b)
+boundary "CancelReportDialog" as CD
+' Dialog Batalkan Laporan (usulan S4c)
+boundary "ReportSentPage" as SP
+' Layar Laporan Terkirim (S5)
+boundary "OutOfAreaPage" as OA
+' Layar Di Luar Wilayah (S5b)
+boundary "DuplicateReportPage" as DP
+' Layar Laporan Ganda (S5c)
+control "ReportService" as RS
+control "ReportSubmissionService" as SS
+control "AuthService" as AS
+participant "DevicePermissions" as PM <<utility>>
+participant "LocationProvider" as LOC <<utility>>
+participant "PhotoCompressor" as PC <<utility>>
+participant "NetworkStatus" as N <<utility>>
+entity "Photo" as P
+entity "Report" as R
+entity "GeoLocation" as G
+entity "Incident" as I
+boundary "ApiClient" as API
+' API Lapor Api
+
+note left of A
+  <b>UC-03 Mengirim laporan karhutla</b>
+  <b>Alur utama</b>
+  1. Warga menekan tombol LAPOR di beranda.
+  2. Aplikasi membuka kamera; warga memotret
+     titik api. (pratinjau: Ulangi / Lanjutkan;
+     satu laporan satu foto)
+  3. Aplikasi mengambil koordinat GPS beserta
+     akurasinya dan waktu secara otomatis.
+     (saat layar Isi Laporan terbuka; waktu lapor
+     = waktu foto; akurasi tanpa ambang)
+  4. Warga dapat menulis keterangan paling banyak
+     300 karakter, tanpa memilih kategori. ("n/300")
+  5. Warga menekan Kirim Laporan.
+  6. Aplikasi memeriksa foto sudah ada dan
+     keterangan tidak melebihi 300 karakter.
+     (juga lokasi sudah didapat)
+  7. Aplikasi memperkecil foto tanpa menghapus
+     EXIF lokasi, lalu mengirim laporan beserta
+     nomor unik perangkat ke API.
+  8. API menyimpan laporan sebagai kejadian baru
+     berstatus Diterima (received) dan
+     mengembalikan nomor laporan.
+  9. Aplikasi menampilkan layar Laporan Terkirim
+     dengan nomor laporan dan status Diterima.
+     (+ Kembali ke Beranda)
+  <b>Alur alternatif</b>
+  2a. Izin kamera/lokasi belum ada: penjelasan,
+      Lanjutkan, minta izin; ditolak (atau permanen):
+      "Izin kamera dan lokasi diperlukan …" +
+      Buka Pengaturan / Kembali.
+  2b. Kamera dibatalkan: kembali ke Beranda Warga.
+  3a. GPS gagal (30 detik / layanan mati):
+      "Lokasi tidak ditemukan. Aktifkan GPS lalu
+      tekan Coba Lagi." + Coba Lagi.
+  4a. Keluar sebelum Kirim: "Batalkan laporan?";
+      ya = isian dibuang, ke Beranda.
+  6a. Foto belum ada / keterangan > 300: pesan pada
+      bagian yang salah, tidak dikirim. ("Keterangan
+      paling banyak 300 karakter."; lokasi belum
+      ada = pesan 3a)
+  7a. Jaringan tidak tersedia (termasuk gagal
+      terhubung / batas waktu habis): lanjut ke UC-04.
+  8a. Di luar Kabupaten Sekadau: tidak disimpan;
+      pesan + Telepon 110 + Kembali ke Beranda;
+      isian dibuang.
+  8b. <= 50 m dari kejadian terbuka: laporan ganda;
+      pesan + nomor laporan Warga + nomor laporan
+      utama + status yang diikuti + Kembali ke Beranda.
+  8c. Galat validasi API / server / respons tak
+      terduga: "Gagal mengirim laporan, coba lagi";
+      isian tetap.
+  ~*a. 401 saat mengirim: alur ~*a UC-02.
+  <b>Pascakondisi:</b> laporan tersimpan di API dan
+  dikirim ke Admin Polres serta Admin Polsek
+  wilayah, atau dikaitkan sebagai laporan ganda.
+end note
+
+note over RS, SS
+  instans dibuat sekali di lapisan app:
+  new ReportSubmissionService(apiClient, networkStatus, photoCompressor)
+  new ReportService(pages, submissionService, devicePermissions,
+    deviceCamera, locationProvider) — pages = navigasi
+  CitizenHomePage, PermissionPage, PhotoPreviewPage, ReportFormPage,
+  ReportSentPage, OutOfAreaPage, DuplicateReportPage (pola P-1 UC-02)
+end note
+
+== 1. Warga menekan tombol LAPOR di beranda ==
+A -> CH : tekan "LAPOR"
+CH -> RS : startReport()
+RS -> PM : checkCameraAndLocation()
+PM --> RS : PermissionState
+
+alt izin kamera dan lokasi sudah diberikan
+  RS -> RS : openCamera()
+  note right of RS : lihat langkah 2
+else 2a izin belum diberikan (prompt)
+  == 2a. Penjelasan singkat lalu meminta izin ==
+  RS -> PP : showExplanation()
+  A -> PP : tekan "Lanjutkan"
+  PP -> RS : requestPermissions()
+  RS -> PM : requestCameraAndLocation()
+  note right of PM : kamera lalu lokasi, berurutan
+  PM --> RS : PermissionState
+  alt 2a diizinkan keduanya
+    RS -> RS : openCamera()
+  else 2a salah satu ditolak
+    RS -> PP : showDenied()
+  end
+else 2a ditolak permanen
+  RS -> PP : showDenied()
+  note right of PP : permintaan sistem tidak muncul
+end
+
+opt 2a pesan penolakan tampil
+  alt Warga menekan Buka Pengaturan
+    A -> PP : tekan "Buka Pengaturan"
+    PP -> DS : openAppPermissionSettings()
+  else Warga menekan Kembali
+    A -> PP : tekan "Kembali"
+    PP -> CH : open()
+    note right of CH : laporan tidak dibuat
+  end
+end
+
+== 2. Aplikasi membuka kamera; Warga memotret titik api ==
+RS -> CAM : takePhoto()
+note right of CAM : hanya kamera, bukan galeri (FR-05)
+A -> CAM : memotret / membatalkan
+CAM --> RS : CapturedImage | null
+alt 2b kamera dibatalkan (null)
+  RS -> CH : open()
+  note right of CH : laporan tidak dibuat
+else foto diambil
+  RS -> P : new Photo(blob, takenAt)
+  RS -> PV : show(photo)
+  alt Warga menekan Ulangi
+    A -> PV : tekan "Ulangi"
+    PV -> RS : retakePhoto()
+    RS -> RS : openCamera()
+    note right of RS : kembali ke awal langkah 2; foto lama diganti
+  else Warga menekan Lanjutkan
+    A -> PV : tekan "Lanjutkan"
+    PV -> RS : acceptPhoto()
+    RS -> R : new Report(photo)
+    note right of R
+      deviceReportId dibuat sekali di sini (T-08);
+      reportedAt = photo.takenAt (waktu lapor)
+    end note
+    RS -> RF : open(report)
+
+    == 3. Aplikasi mengambil koordinat GPS, akurasi, dan waktu ==
+    RS -> RS : locate()
+    RS -> RF : showLocating()
+    note right of RF : "Mencari lokasi…"
+    RS -> LOC : getCurrentLocation(30000)
+    alt 3a lokasi tidak didapat dalam 30 detik / layanan lokasi mati
+      LOC --> RS : LocationUnavailableError
+      RS -> RF : showLocationError()
+      note right of RF
+        "Lokasi tidak ditemukan. Aktifkan GPS
+        lalu tekan Coba Lagi." + tombol Coba Lagi
+      end note
+      opt Warga menekan Coba Lagi
+        A -> RF : tekan "Coba Lagi"
+        RF -> RS : locate()
+        note right of RS : ulangi langkah 3
+      end
+    else lokasi didapat
+      LOC --> RS : LocationReading
+      RS -> G : new GeoLocation(latitude, longitude, accuracyM)
+      note right of RS : P-1a: entity dibuat di control, bukan di shared
+      RS -> R : setLocation(location)
+      RS -> RF : showLocation(location)
+      note right of RF : akurasi ditampilkan apa adanya, tanpa ambang
+    end
+  end
+end
+
+== 4. Warga menulis keterangan (paling banyak 300 karakter, tanpa kategori) ==
+A -> RF : ketik keterangan
+RF -> RS : updateDescription(text)
+RS -> R : setDescription(text)
+RS -> R : descriptionLength()
+R --> RS : number
+RS --> RF : number
+RF -> RF : showCharCount(length)
+note right of RF : "n/300"; ketikan > 300 tidak dipotong
+
+== 4a. Warga keluar dari layar Isi Laporan sebelum Kirim Laporan ==
+opt Warga menekan kembali
+  A -> RF : tekan kembali
+  RF -> CD : open()
+  note right of CD : "Batalkan laporan?"
+  alt 4a ya
+    A -> CD : tekan "Ya"
+    CD -> RS : discardReport()
+    note right of RS : currentReport = null (isian dibuang)
+    CD -> CH : open()
+    note right of CD : P-1d: discardReport() tidak membuka Beranda (dipakai juga di 8a)
+  else 4a tidak
+    A -> CD : tekan "Tidak"
+    CD -> RF : resumeEditing()
+    note right of RF : isian tetap
+  end
+end
+
+== 5. Warga menekan Kirim Laporan ==
+A -> RF : tekan "Kirim Laporan"
+RF -> RS : submit()
+RS -> SS : submit(report)
+
+== 6. Aplikasi memeriksa foto, lokasi, dan keterangan ==
+SS -> R : validate()
+R --> SS : ReportFieldError[]
+
+alt 6a ada isian yang salah
+  SS --> RS : SubmitOutcome(invalid, fieldErrors)
+  RS -> RF : showFieldErrors(fieldErrors)
+  note right of RF
+    keterangan > 300: "Keterangan paling banyak
+    300 karakter."; foto belum ada (pengaman).
+    Laporan tidak dikirim.
+  end note
+  opt 6a lokasi belum didapat
+    RS -> RF : showLocationError()
+    note right of RF : pesan 3a
+  end
+else isian benar
+  == 7. Aplikasi memperkecil foto lalu mengirim laporan beserta nomor unik perangkat ==
+  SS -> N : isOnline()
+  N --> SS : boolean
+  alt 7a perangkat tidak terhubung (sebelum mengirim)
+    SS --> RS : SubmitOutcome(offline)
+    ref over RS : UC-04 Menyimpan dan mengirim ulang draf laporan
+    note right of RS : P-1c: offlineHandler?.(report); kosong sampai UC-04
+  else terhubung
+    SS -> PC : compress(photo)
+    note right of PC
+      parameter bertipe CapturedImage (P-1b);
+      EXIF asli disalin ulang (NFR-05); sisi terpanjang
+      <= 1600 px, JPEG 0,8 (T-10, usulan P-3)
+    end note
+    PC --> SS : Blob
+    SS -> R : toSubmissionData(compressedPhoto)
+    R --> SS : ReportSubmissionData
+    SS -> API : postReport(data)
+    note right of API
+      POST /reports (multipart):
+      foto, lat, lng, akurasi, waktu,
+      keterangan, device_report_id
+    end note
+
+    == 8. API menyimpan laporan dan mengembalikan nomor laporan ==
+    alt 7a gagal terhubung / batas waktu habis
+      API --> SS : NetworkError
+      SS --> RS : SubmitOutcome(offline)
+      ref over RS : UC-04 Menyimpan dan mengirim ulang draf laporan
+      note right of RS : nomor unik sama, aman dari laporan ganda (FR-13)
+    else 8a di luar Kabupaten Sekadau (422 out_of_area)
+      API --> SS : OutOfAreaError
+      SS --> RS : SubmitOutcome(outOfArea)
+      RS -> RS : discardReport()
+      RS -> OA : open()
+      note right of OA
+        "Lokasi Anda di luar Kabupaten Sekadau.
+        Laporan tidak dapat diproses. Hubungi
+        Call Center 110." + Telepon 110 (UC-06)
+        + Kembali ke Beranda
+      end note
+    else ~*a sesi kedaluwarsa (401)
+      API -> AS : handleSessionExpired()
+      note right of AS : alur ~*a UC-02 (sequence-UC-02)
+      API --> SS : ApiError(401)
+      SS --> RS : SubmitOutcome(sessionExpired)
+      note right of RS : tidak ada tindakan lain; layar Masuk sudah dibuka
+    else 8c galat validasi API / galat server / respons tak terduga
+      API --> SS : ApiError(status)
+      SS --> RS : SubmitOutcome(failed)
+      RS -> RF : showSendFailed()
+      note right of RF : "Gagal mengirim laporan, coba lagi"; isian tetap
+    else berhasil (201)
+      API --> SS : ReportResult(reportNumber, status, isDuplicate, mainReportNumber)
+      SS -> I : new Incident(status, mainReportNumber)
+      note right of I : laporan baru: mainReportNumber = reportNumber
+      SS -> R : markSent(reportNumber, incident)
+      alt 8b laporan ganda (isDuplicate)
+        SS --> RS : SubmitOutcome(duplicate, report)
+        RS -> DP : open(report)
+        note right of DP
+          "Kejadian ini sudah dilaporkan. Laporan Anda
+          digabungkan dengan laporan utama." + nomor
+          laporan Warga + nomor laporan utama + status
+          yang diikuti + Kembali ke Beranda
+        end note
+      else kejadian baru
+        == 9. Aplikasi menampilkan layar Laporan Terkirim ==
+        SS --> RS : SubmitOutcome(sent, report)
+        RS -> SP : open(report)
+        note right of SP
+          "Laporan terkirim", nomor laporan,
+          status Diterima + Kembali ke Beranda
+        end note
+      end
+    end
+  end
+end
+
+== Kembali ke Beranda dari layar hasil (9, 8a, 8b) ==
+alt dari Laporan Terkirim (9)
+  A -> SP : tekan "Kembali ke Beranda"
+  SP -> CH : open()
+else dari Di Luar Wilayah (8a)
+  A -> OA : tekan "Kembali ke Beranda"
+  OA -> CH : open()
+else dari Laporan Ganda (8b)
+  A -> DP : tekan "Kembali ke Beranda"
+  DP -> CH : open()
+end
+@enduml

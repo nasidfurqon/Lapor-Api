@@ -94,4 +94,20 @@
 	--cahaya-lapor: 0 12px 32px rgba(232, 51, 26, 0.35);
 	--cincin-fokus: 0 0 0 3px #ffd0b8;
 	--opasitas-nonaktif: 0.4;
+	/* UC-03: komponen laporan (§3 Display/L, Mono/S; §7.4, §7.5, §7.9, §7.10, §7.12) */
+	--display-l-ukuran: 40px;
+	--display-l-tinggi: 1.08;
+	--display-l-tebal: 800;
+	--display-l-jarak: -0.02em;
+	--mono-s-ukuran: 12px;
+	--mono-s-tinggi: 1.4;
+	--mono-s-tebal: 500;
+	--lencana-tinggi: 24px;
+	--lencana-jarak: 6px;
+	--lencana-titik: 6px;
+	--foto-pratinjau-tinggi: 180px;
+	--tombol-lapor-diameter: 170px;
+	--tombol-lapor-gradasi: linear-gradient(160deg, #f2522a, #e5341a);
+	--hasil-ikon-ukuran: 56px;
+	--latar-redup: rgba(34, 20, 15, 0.5);
 }

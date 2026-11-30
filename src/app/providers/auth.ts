@@ -3,7 +3,7 @@
  * Lapisan app merangkai navigasi halaman ke AuthService agar features tidak mengimpor pages.
  */
 import { AuthService } from '#features/login';
-import { open as openCitizenHome } from '#pages/beranda';
+import { open as openCitizenHome } from '#pages/beranda-warga';
 import { open, openAfterSessionExpired } from '#pages/masuk';
 import { open as openTaskList } from '#pages/tugas';
 

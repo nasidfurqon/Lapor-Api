@@ -62,3 +62,49 @@ export const LOGIN_ROLE_VALUES: Readonly<Record<string, UserRole>> = {
 	admin_polres: UserRole.admin,
 	admin_polsek: UserRole.admin
 };
+
+/** Status penanganan kejadian — class-UC-03 `IncidentStatus` (aturan-diagram §0.4). */
+export enum IncidentStatus {
+	received = 'received',
+	verified = 'verified',
+	assigned = 'assigned',
+	in_progress = 'in_progress',
+	resolved = 'resolved',
+	closed = 'closed',
+	rejected = 'rejected'
+}
+
+/** Nilai `status` mentah di API → IncidentStatus (contracts/post-reports.md). Nilai lain tidak dikenal. */
+export const INCIDENT_STATUS_VALUES: Readonly<Record<string, IncidentStatus>> = {
+	received: IncidentStatus.received,
+	verified: IncidentStatus.verified,
+	assigned: IncidentStatus.assigned,
+	in_progress: IncidentStatus.in_progress,
+	resolved: IncidentStatus.resolved,
+	closed: IncidentStatus.closed,
+	rejected: IncidentStatus.rejected
+};
+
+/**
+ * ReportSubmissionData «utility» — class-UC-03.
+ * Bentuk data yang dikirim ApiClient.postReport; dihasilkan Report.toSubmissionData (entities/report).
+ */
+export interface ReportSubmissionData {
+	readonly deviceReportId: string;
+	readonly photo: Blob;
+	readonly latitude: number;
+	readonly longitude: number;
+	readonly accuracyM: number;
+	readonly reportedAt: Date;
+	readonly description: string;
+}
+
+/** ReportResult «utility» — class-UC-03. Balikan POST /reports yang berhasil (langkah 8, 8b). */
+export class ReportResult {
+	constructor(
+		readonly reportNumber: string,
+		readonly status: IncidentStatus,
+		readonly isDuplicate: boolean,
+		readonly mainReportNumber: string
+	) {}
+}
