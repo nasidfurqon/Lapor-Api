@@ -9,7 +9,7 @@ Dokumentasi Spec Kit menulis perintah dalam notasi titik (`/speckit.specify`). P
 1. **Constitution** — jalankan `/speckit-constitution` dengan teks dari `speckit/01-constitution-input.md`.
 2. **Preset ICONIX** — pasang `specify preset add --dev ./presets/iconix-lapor --priority 5`. Preset ini menambahkan langkah robustness ke specify dan clarify serta perintah baru `/speckit-design`. **Jangan mengedit berkas skill bawaan di `.claude/skills/`**; dokumentasi Spec Kit melarangnya dan perubahan akan hilang saat upgrade.
 3. Periksa: `specify preset list` dan `specify artifact info command:speckit.specify --json` (lapisan preset `iconix-lapor` harus aktif), lalu pastikan `/speckit-design` muncul di Claude Code.
-4. **Token UI** — sebelum UC-01, minta agen membuat `src/lib/styles/tokens.css` persis dari `docs/design.md` §11 (bukan bagian spec mana pun; komit `chore: token desain`).
+4. **Token UI** — sebelum UC-01, minta agen membuat `src/app/styles/tokens.css` persis dari `docs/design.md` §11 (bukan bagian spec mana pun; komit `chore: token desain`).
 5. Tag `setup-sdd`.
 
 ## Gerbang mutu opsional bawaan Spec Kit

@@ -198,7 +198,7 @@ Setelah PDR, tambahkan baris `STATUS: FIX (PDR-UC-xx, tanggal)`.
 |---|---|---|
 | Actor | `actor "Warga" as A` | aktor dari robustness |
 | Boundary | `boundary "ReportFormPage" as P` | halaman atau komponen Svelte (nama kelas Inggris + komentar nama layar) |
-| Boundary sistem luar | `boundary "ApiClient" as API` | modul `src/lib/api/client.ts`; layanan tim web tidak digambar lebih dalam |
+| Boundary sistem luar | `boundary "ApiClient" as API` | modul klien API; layanan tim web tidak digambar lebih dalam |
 | Control | `control "ReportService" as S` | **hanya jika** control robustness diwujudkan sebagai kelas nyata; alasannya ditulis di design-notes.md |
 | Entity | `entity "Report" as R` | model data atau *store* |
 
@@ -295,12 +295,14 @@ class ReportFormPage <<boundary>> {
    - ketergantungan `..>` untuk pemakaian sementara (Page ..> Service).
 5. Nama dan hubungan entity harus konsisten dengan *domain model* (lewat tabel §0.4).
 6. Jangan memasukkan detail framework (lifecycle Svelte, props internal) kecuali dipanggil di sequence.
+7. **[Proyek]** Nama kelas, atribut, dan metode di class diagram **sama persis** dengan nama di kode. **Lokasi folder atau berkas tidak ditulis di diagram**; pemetaan kelas → berkas dicatat di tabel plan.md.
 
 ### 4.4 Daftar cek class
 - [ ] Setiap metode punya pesan asal di sequence.
 - [ ] Atribut bertipe; enum status sesuai §0.4.
 - [ ] Stereotip lengkap; tidak ada kelas ganda di model bersama.
 - [ ] Hubungan entity sesuai *domain model*.
+- [ ] Nama kelas dan metode dapat ditemukan dengan nama yang sama di kode (dicek saat CDR dan converge).
 
 ---
 

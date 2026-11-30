@@ -25,7 +25,13 @@ Label di layar dan warnanya diatur di `docs/design.md` §2.3. Nilai status di ko
 - SvelteKit + TypeScript dengan `@sveltejs/adapter-static` (SPA, `fallback: 'index.html'`, `ssr = false`).
 - Capacitor untuk Android. Plugin dipasang hanya saat dibutuhkan oleh `plan.md` sebuah *use case*.
 - REST API tim web melalui HTTPS dan JSON, dengan kode HTTP 200/201, 401, 403, 409, dan 422.
-- Gaya visual: token CSS di `src/lib/styles/tokens.css`, diturunkan dari `docs/design.md`. **Jangan menulis warna atau ukuran langsung.**
+- Arsitektur: **Feature-Sliced Design** (`app` → `pages` → `widgets` → `features` → `entities` → `shared`):
+  - impor hanya ke lapisan di bawah;
+  - antar-slice lewat public API `index.ts`;
+  - rute di `src/app/routes` hanya merangkai halaman;
+  - API lewat `shared/api`.
+- Diagram ICONIX tidak memuat lokasi folder. Nama kelas/metode di kode harus sama dengan class diagram, dan lokasi berkasnya dicatat di tabel pemetaan plan.md.
+- Gaya visual: token CSS di `src/app/styles/tokens.css`, diturunkan dari `docs/design.md`. **Jangan menulis warna atau ukuran langsung.**
 
 ## 5. Sumber kebenaran (baca sebelum bekerja)
 | Berkas | Isi |
