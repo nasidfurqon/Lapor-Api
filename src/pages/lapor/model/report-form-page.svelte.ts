@@ -1,0 +1,75 @@
+import { resolve } from '$app/paths';
+import type { GeoLocation, Report, ReportFieldError } from '#entities/report';
+import { goto } from '$app/navigation';
+import { inReportFlow } from './flow-navigation';
+
+export type LocationStatus = 'searching' | 'found' | 'error';
+
+interface ReportFormView {
+	report: Report | null;
+	photoUrl: string | null;
+	locationStatus: LocationStatus;
+	location: GeoLocation | null;
+	charCount: number;
+	fieldErrors: ReportFieldError[];
+	sendFailed: boolean;
+	dialogOpen: boolean;
+}
+
+/** Keadaan tampilan ReportFormPage (S4, S4b, S4c); data-model.md "Keadaan tampilan" (R-09). */
+export const reportFormView = $state<ReportFormView>({
+	report: null,
+	photoUrl: null,
+	locationStatus: 'searching',
+	location: null,
+	charCount: 0,
+	fieldErrors: [],
+	sendFailed: false,
+	dialogOpen: false
+});
+
+/** ReportFormPage «boundary» — class-UC-03; metode dipanggil ReportService / komponen. */
+export const reportFormPage = {
+	/** RS -> RF : open(report) */
+	open(report: Report): void {
+		if (reportFormView.photoUrl) URL.revokeObjectURL(reportFormView.photoUrl);
+		reportFormView.report = report;
+		reportFormView.photoUrl = URL.createObjectURL(report.photo.blob);
+		reportFormView.locationStatus = 'searching';
+		reportFormView.location = null;
+		reportFormView.charCount = report.descriptionLength();
+		reportFormView.fieldErrors = [];
+		reportFormView.sendFailed = false;
+		reportFormView.dialogOpen = false;
+		void goto(resolve('/(warga)/lapor'), { replaceState: inReportFlow() });
+	},
+	/** RS -> RF : showLocating() — "Mencari lokasi…" */
+	showLocating(): void {
+		reportFormView.locationStatus = 'searching';
+	},
+	/** RS -> RF : showLocation(location) — akurasi apa adanya */
+	showLocation(location: GeoLocation): void {
+		reportFormView.location = location;
+		reportFormView.locationStatus = 'found';
+	},
+	/** RS -> RF : showLocationError() — pesan 3a + Coba Lagi */
+	showLocationError(): void {
+		if (reportFormView.location === null) reportFormView.locationStatus = 'error';
+	},
+	/** RF -> RF : showCharCount(length) — "n/300" */
+	showCharCount(length: number): void {
+		reportFormView.charCount = length;
+	},
+	/** RS -> RF : showFieldErrors(fieldErrors) — 6a */
+	showFieldErrors(fieldErrors: ReportFieldError[]): void {
+		reportFormView.fieldErrors = fieldErrors;
+	},
+	/** RS -> RF : showSendFailed() — 8c */
+	showSendFailed(): void {
+		reportFormView.sendFailed = true;
+	},
+	/** CD -> RF : resumeEditing() — 4a Tidak; isian tetap */
+	resumeEditing(): void {
+		reportFormView.dialogOpen = false;
+	}
+};

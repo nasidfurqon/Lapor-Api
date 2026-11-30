@@ -8,3 +8,6 @@ export const API_MODE: ApiMode = import.meta.env.VITE_API_MODE === 'live' ? 'liv
 
 /** Batas waktu setiap permintaan API dalam milidetik (research R-07). */
 export const REQUEST_TIMEOUT_MS = 15000;
+
+/** Batas waktu unggah POST /reports dalam milidetik (UC-03 research R-13). Lewat batas → 7a. */
+export const REPORT_UPLOAD_TIMEOUT_MS = 60000;

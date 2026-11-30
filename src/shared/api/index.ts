@@ -1,4 +1,4 @@
 export { ApiClient, apiClient } from './client';
-export { ApiError, FieldError, NetworkError } from './errors';
-export { LoginResult, RegistrationField, UserRole } from './types';
-export type { CitizenRegistrationData, LoginRequestData } from './types';
+export { ApiError, FieldError, NetworkError, OutOfAreaError } from './errors';
+export { IncidentStatus, LoginResult, RegistrationField, ReportResult, UserRole } from './types';
+export type { CitizenRegistrationData, LoginRequestData, ReportSubmissionData } from './types';

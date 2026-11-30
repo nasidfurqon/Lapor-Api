@@ -1,11 +1,13 @@
 <!--
 Sync Impact Report
-- Version change: (template, belum diratifikasi) → 1.0.0
-- Prinsip yang diubah: semua placeholder diganti (ratifikasi awal)
-  - [PRINCIPLE_1..5] → I–VII (tujuh prinsip; template menyediakan lima, ditambah dua sesuai masukan)
-- Bagian yang ditambah: Prinsip Inti (I–VII), Batasan Teknologi dan Arsitektur,
-  Alur Kerja dan Pengujian, Tata Kelola
-- Bagian yang dihapus: tidak ada
+- Version change: 1.0.0 → 1.1.0 (MINOR: daftar plugin yang boleh dipasang diperluas)
+- Prinsip yang diubah: tidak ada (Prinsip I–VII tetap)
+- Bagian yang diubah: Batasan Teknologi dan Arsitektur → Plugin Capacitor
+  + "pengaturan aplikasi" (membuka halaman izin aplikasi; boleh plugin native lokal
+  tanpa dependensi pihak ketiga)
+- Bagian yang ditambah / dihapus: tidak ada
+- Alasan: UC-03 alur 2a (tombol Buka Pengaturan, plan P-8) dan temuan /speckit-analyze C1;
+  keputusan peneliti 2026-11-30
 - Template yang bergantung: tidak diubah oleh perintah ini (dibaca saat runtime)
 - TODO tertunda: tidak ada
 - Catatan: laporan ini bahan tinjauan sementara; hapus sebelum komit.
@@ -119,7 +121,10 @@ Alasan: konsistensi visual dan aksesibilitas bagi pengguna lapangan.
 **Plugin Capacitor**
 
 - Plugin HANYA dipasang jika dibutuhkan `plan.md` sebuah use case: kamera, geolokasi, jaringan,
-  filesystem atau preferences, push notifications, dan penyimpanan aman.
+  filesystem atau preferences, push notifications, penyimpanan aman, dan pengaturan aplikasi
+  (membuka halaman izin aplikasi di pengaturan perangkat).
+- Plugin pengaturan aplikasi BOLEH berupa plugin native lokal di proyek Android, asalkan tanpa
+  dependensi pihak ketiga dan hanya berisi metode yang dibutuhkan `plan.md`.
 
 **Arsitektur: Feature-Sliced Design (FSD)**
 
@@ -189,4 +194,4 @@ converge → Black Box Testing.
   - PATCH: klarifikasi, perbaikan kata, atau salah ketik.
 - Panduan kerja harian agen ada di `CLAUDE.md`, yang wajib selaras dengan constitution ini.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-11-30
+**Version**: 1.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-11-30

@@ -27,3 +27,11 @@ export class NetworkError extends Error {
 		this.name = 'NetworkError';
 	}
 }
+
+/** OutOfAreaError «utility» — class-UC-03. Respons 422 dengan code out_of_area (spec 8a). */
+export class OutOfAreaError extends Error {
+	constructor() {
+		super('');
+		this.name = 'OutOfAreaError';
+	}
+}

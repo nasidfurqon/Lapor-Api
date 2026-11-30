@@ -1,0 +1,339 @@
+# Feature Specification: UC-03 · Mengirim laporan karhutla
+
+**Feature Branch**: `nasidfurqon/send-report` (folder fitur: `specs/003-uc03-kirim-laporan`)
+
+**Created**: 2026-11-30
+
+**Status**: Draft
+
+**Input**: User description: "UC-03 Mengirim laporan karhutla. Sumber perilaku satu-satunya: docs/01-requirements/draf-use-case/UC-03.md (sudah disetujui di M1). Jangan menambah atau mengubah perilaku di luar teks tersebut. Gunakan FR-05 – FR-11, BR-01 – BR-04, NFR-04, NFR-05, NFR-07 dan istilah domain model. Fokus: foto dari kamera, GPS+akurasi+waktu otomatis, keterangan ≤ 300 tanpa kategori, validasi sebelum kirim, nomor unik perangkat, hasil: tersimpan / di luar Sekadau / laporan ganda. Kriteria penerimaan dapat diuji dengan Black Box Testing (kondisi batas). Layar storyboard S3, S3a, S4, S4b, S5, S5b, S5c hanya untuk nama layar."
+
+## Use Case UC-03 *(ICONIX)*
+
+| Butir | Isi |
+|---|---|
+| **Kode** | UC-03 |
+| **Nama** | Mengirim laporan karhutla |
+| **Tujuan** | Warga melaporkan titik api dengan foto, lokasi GPS beserta akurasinya, waktu, dan keterangan opsional, lalu mendapat nomor laporan berstatus Diterima (FR-05 – FR-09). |
+| **Aktor** | Warga |
+| **Pemicu** | Warga menekan tombol LAPOR di beranda. |
+| **Prasyarat** | Warga sudah masuk (UC-02). |
+| **Layar storyboard** | S3 Beranda Warga, S3a Izin Kamera dan Lokasi, S4 Isi Laporan, S4b Isian Belum Lengkap (keadaan galat S4), S5 Laporan Terkirim, S5b Di Luar Wilayah, S5c Laporan Ganda |
+| **Rujukan** | FR-05 – FR-11 · BR-01 – BR-04 · NFR-04, NFR-05, NFR-07 |
+| **Use case terkait** | UC-04 (`<<extend>>`, saat jaringan tidak tersedia, langkah 7a) · UC-06 (tombol Telepon 110, langkah 8a) |
+
+### Alur utama (*sunny day*)
+
+1. Warga menekan tombol LAPOR di beranda.
+2. Aplikasi membuka kamera; warga memotret titik api.
+3. Aplikasi mengambil koordinat GPS beserta akurasinya dan waktu secara otomatis.
+4. Warga dapat menulis keterangan paling banyak 300 karakter, tanpa memilih kategori.
+5. Warga menekan Kirim Laporan.
+6. Aplikasi memeriksa foto sudah ada dan keterangan tidak melebihi 300 karakter.
+7. Aplikasi memperkecil foto tanpa menghapus EXIF lokasi, lalu mengirim laporan beserta nomor unik perangkat ke API.
+8. API menyimpan laporan sebagai kejadian baru berstatus Diterima (received) dan mengembalikan nomor laporan.
+9. Aplikasi menampilkan layar Laporan Terkirim dengan nomor laporan dan status Diterima.
+
+**Rincian alur utama** *(clarify 2026-11-30)*:
+
+- *Langkah 2 (clarify 2026-11-30):* setelah memotret, aplikasi menampilkan pratinjau foto dengan pilihan **Ulangi** (kembali ke kamera, foto lama diganti) dan **Lanjutkan**. Layar Isi Laporan baru terbuka setelah Warga menekan Lanjutkan. Satu laporan berisi satu foto.
+- *Langkah 4 (clarify 2026-11-30):* isian keterangan menampilkan penghitung "n/300". Ketikan lebih dari 300 karakter tetap dapat masuk (ditolak di 6a). Karakter dihitung apa adanya: spasi ikut dihitung dan tidak dipangkas.
+- *Langkah 9 (clarify 2026-11-30):* layar Laporan Terkirim menampilkan "Laporan terkirim", nomor laporan, status Diterima, dan tombol **Kembali ke Beranda**.
+
+### Alur alternatif (*rainy day*)
+
+- **2a.** Izin kamera atau lokasi belum diberikan: aplikasi menampilkan penjelasan singkat lalu meminta izin; jika ditolak, laporan tidak dapat dibuat dan aplikasi menjelaskan cara mengaktifkannya.
+  *Rincian (clarify 2026-11-30):* diperiksa saat LAPOR ditekan. Bila izin kamera atau lokasi belum ada, layar Izin Kamera dan Lokasi menampilkan "Lapor Api memerlukan kamera untuk memotret titik api dan lokasi untuk menandai tempat kejadian." dengan tombol Lanjutkan; lalu izin kamera dan lokasi diminta berurutan. Bila salah satu ditolak, layar yang sama menampilkan "Izin kamera dan lokasi diperlukan untuk membuat laporan. Aktifkan lewat Pengaturan > Aplikasi > Lapor Api > Izin." dengan tombol **Buka Pengaturan** dan **Kembali** (ke Beranda Warga). Jika izin sudah ditolak permanen, permintaan sistem tidak muncul lagi dan pesan penolakan langsung tampil.
+- **2b.** Warga membatalkan kamera sebelum ada foto: aplikasi kembali ke Beranda Warga; laporan tidak dibuat. *(clarify 2026-11-30)*
+- **3a.** GPS gagal didapat: aplikasi menampilkan pesan untuk mengaktifkan GPS dan mencoba lagi (aturan pemakaian koordinat EXIF menunggu P-13).
+  *Rincian (clarify 2026-11-30):* lokasi mulai diambil saat layar Isi Laporan terbuka (setelah Lanjutkan); selama mencari tampil "Mencari lokasi…". Jika lokasi tidak didapat dalam 30 detik, atau layanan lokasi perangkat mati, aplikasi menampilkan "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan Coba Lagi." dengan tombol **Coba Lagi** yang mengulang pencarian. Tanpa lokasi, laporan tidak dapat dikirim (lihat rincian 6a). Akurasi dicatat dan dikirim apa adanya, tanpa ambang. Waktu lapor = waktu foto diambil.
+- **4a.** Warga keluar dari layar Isi Laporan sebelum menekan Kirim Laporan: aplikasi menampilkan konfirmasi "Batalkan laporan?"; bila disetujui, isian dibuang dan Warga kembali ke Beranda Warga; bila tidak, Warga tetap di layar Isi Laporan dengan isian utuh. *(clarify 2026-11-30)*
+- **6a.** Foto belum ada atau keterangan lebih dari 300 karakter: aplikasi menampilkan pesan pada bagian yang salah, laporan tidak dikirim.
+  *Rincian (clarify 2026-11-30):* karena layar Isi Laporan hanya terbuka setelah foto dilanjutkan, "foto belum ada" tetap diperiksa sebagai pengaman tetapi tidak dapat dicapai dari antarmuka biasa; kasus uji 6a yang dapat dicapai adalah keterangan > 300 karakter, dengan pesan "Keterangan paling banyak 300 karakter." pada isian keterangan. Langkah 6 juga memeriksa lokasi sudah didapat; jika belum, pesan 3a tampil dan laporan tidak dikirim. *(clarify 2026-11-30)*
+- **7a.** Jaringan tidak tersedia: lanjut ke UC-04.
+  *Rincian (clarify 2026-11-30):* dikenali jika perangkat tidak terhubung sebelum mengirim, jika aplikasi gagal terhubung ke API, atau jika batas waktu habis tanpa respons. Ketiganya lanjut ke UC-04; nomor unik perangkat yang sama mencegah laporan tersimpan dua kali (FR-13).
+- **8a.** Lokasi di luar Kabupaten Sekadau: API tidak menyimpan laporan; aplikasi menampilkan pesan dan tombol Telepon 110.
+  *Rincian (clarify 2026-11-30):* layar Di Luar Wilayah menampilkan "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110." dengan tombol **Telepon 110** dan **Kembali ke Beranda**; isian laporan dibuang.
+- **8b.** Lokasi ≤ 50 m dari kejadian yang masih terbuka: API mengaitkannya sebagai laporan ganda; aplikasi menampilkan nomor laporan utama dan status yang diikuti.
+  *Rincian (clarify 2026-11-30):* layar Laporan Ganda menampilkan "Kejadian ini sudah dilaporkan. Laporan Anda digabungkan dengan laporan utama.", nomor laporan Warga, nomor laporan utama, status yang diikuti, dan tombol **Kembali ke Beranda**.
+- **8c.** API menolak isi kiriman (validasi, misalnya berkas bukan gambar), galat server, atau respons tak terduga: aplikasi menampilkan pesan umum "Gagal mengirim laporan, coba lagi"; Warga tetap di layar Isi Laporan dan isian (foto, lokasi, keterangan) tetap ada. *(clarify 2026-11-30)*
+- **\*a.** API menjawab 401 karena sesi kedaluwarsa saat mengirim: berlaku alur \*a UC-02 (token dihapus, kembali ke layar Masuk dengan pesan "Sesi Anda telah berakhir. Silakan masuk kembali."). *(clarify 2026-11-30)*
+
+> Kalimat alur utama dan alternatif 2a–8b sama persis dengan UC-03.md v0.7. Alternatif 2b, 4a, 8c, \*a, rincian alur utama, dan semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-11-30 (lihat Clarifications).
+
+### Pascakondisi
+
+Laporan tersimpan di API dan dikirim bersamaan ke Admin Polres serta Admin Polsek wilayah, atau dikaitkan sebagai laporan ganda.
+
+> Pengiriman ke Admin Polres dan Admin Polsek wilayah dikerjakan API (BR-03, NFR-02); aplikasi *mobile* tidak menjalankannya dan tidak dapat mengamatinya.
+
+### Aturan bisnis
+
+- **BR-01**: Laporan berisi foto, koordinat GPS perangkat beserta akurasinya, waktu lapor, dan keterangan opsional paling banyak 300 karakter. Warga tidak memilih kategori kejadian.
+- **BR-02**: Laporan hanya diterima jika lokasinya berada di Kabupaten Sekadau. Laporan di luar wilayah ditolak dengan arahan untuk menghubungi 110. *(diperiksa API)*
+- **BR-03**: Polsek wilayah ditentukan otomatis oleh API dari kecamatan lokasi laporan. Laporan baru dikirim bersamaan kepada Admin Polres dan Admin Polsek wilayah tersebut. *(dikerjakan API)*
+- **BR-04**: Laporan yang berjarak paling jauh 50 meter dari laporan utama suatu kejadian yang tiketnya masih terbuka dikaitkan sebagai laporan ganda, berapa pun umur tiket. Laporan ganda tidak membuat kejadian baru, tidak memicu notifikasi baru kepada petugas, dan statusnya mengikuti laporan utama. *(diperiksa API)*
+
+## Clarifications
+
+### Session 2026-11-30
+
+- Q: Bagaimana aplikasi menanggapi kiriman yang gagal karena batas waktu habis, 401, 422 validasi, atau galat server? (T-07, T-09) → A: Batas waktu habis atau gagal terhubung = 7a (lanjut ke UC-04). 401 = \*a UC-02. 422 validasi, galat server, atau respons tak terduga = 8c: pesan umum "Gagal mengirim laporan, coba lagi", Warga tetap di layar Isi Laporan, isian tetap.
+- Q: Apa yang terjadi bila Warga membatalkan kamera, ingin mengganti foto, atau keluar dari layar Isi Laporan sebelum Kirim? (T-06, T-13) → A: LAPOR → kamera → pratinjau foto (Ulangi / Lanjutkan) → layar Isi Laporan. Satu laporan satu foto; Ulangi mengganti foto. Kamera dibatalkan → Beranda Warga. Keluar dari Isi Laporan → konfirmasi "Batalkan laporan?"; disetujui = isian dibuang, kembali ke Beranda Warga. Pemeriksaan foto di 6a tetap sebagai pengaman.
+- Q: Kapan lokasi GPS diambil, apa yang terjadi bila gagal, dan bolehkah laporan dikirim tanpa lokasi? (T-03, T-04, T-05) → A: Lokasi diambil saat layar Isi Laporan terbuka; "Mencari lokasi…" selama mencari; gagal 30 detik atau layanan lokasi mati → "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan Coba Lagi." + tombol Coba Lagi. Langkah 6 memeriksa lokasi; tanpa lokasi tidak dikirim. Waktu lapor = waktu foto diambil. Akurasi dikirim apa adanya tanpa ambang.
+- Q: Kapan izin kamera dan lokasi diminta, dan ke mana Warga diarahkan bila ditolak? (T-02) → A: Saat LAPOR ditekan; layar Izin Kamera dan Lokasi dengan penjelasan + Lanjutkan, lalu izin kamera dan lokasi diminta berurutan. Salah satu ditolak (atau ditolak permanen) → pesan "Izin kamera dan lokasi diperlukan untuk membuat laporan. Aktifkan lewat Pengaturan > Aplikasi > Lapor Api > Izin." + tombol Buka Pengaturan dan Kembali (ke Beranda Warga).
+- Q: Apa isi dan tombol layar hasil, serta bagaimana keterangan dihitung dan pesan 6a ditulis? (T-01, T-11, T-12) → A: Penghitung "n/300"; ketikan > 300 tetap masuk lalu 6a "Keterangan paling banyak 300 karakter."; spasi dihitung, tidak dipangkas. S5: "Laporan terkirim", nomor laporan, status Diterima, Kembali ke Beranda. S5b: "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110." + Telepon 110 + Kembali ke Beranda; isian dibuang. S5c: "Kejadian ini sudah dilaporkan. Laporan Anda digabungkan dengan laporan utama." + nomor laporan Warga + nomor laporan utama + status yang diikuti + Kembali ke Beranda.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Warga mengirim laporan lengkap dan mendapat nomor laporan (Priority: P1)
+
+Warga yang sudah masuk menekan LAPOR, memotret titik api, aplikasi mengisi lokasi GPS, akurasi, dan waktu secara otomatis, warga boleh menulis keterangan, lalu menekan Kirim Laporan. Laporan tersimpan dan aplikasi menampilkan layar Laporan Terkirim dengan nomor laporan dan status Diterima.
+
+**Why this priority**: Ini inti aplikasi dan dasar hampir semua UC lain (katalog §4). Tanpa jalur ini tidak ada kejadian yang ditangani.
+
+**Independent Test**: Masuk sebagai Warga di perangkat dengan kamera, GPS aktif, dan jaringan, berada (atau memakai API tiruan yang menganggap lokasi) di Kabupaten Sekadau dan > 50 m dari kejadian terbuka; kirim laporan dengan foto dan keterangan pendek.
+
+**Acceptance Scenarios**:
+
+1. **Given** Warga sudah masuk dan berada di Beranda Warga, **When** Warga menekan tombol LAPOR, **Then** kamera perangkat terbuka. *(langkah 1–2; FR-05)*
+2. **Given** kamera terbuka, **When** Warga memotret titik api, **Then** pratinjau foto tampil dengan pilihan Ulangi dan Lanjutkan. *(langkah 2; FR-05; clarify 2026-11-30)*
+3. **Given** pratinjau foto tampil, **When** Warga menekan Ulangi lalu memotret lagi, **Then** pratinjau menampilkan foto baru, bukan foto lama. *(langkah 2; clarify 2026-11-30)*
+4. **Given** pratinjau foto tampil, **When** Warga menekan Lanjutkan, **Then** layar Isi Laporan terbuka dengan foto tersebut sebagai satu-satunya foto laporan. *(langkah 2; clarify 2026-11-30)*
+5. **Given** GPS perangkat aktif, **When** laporan dibuat, **Then** koordinat, akurasi, dan waktu terisi otomatis dan Warga tidak diminta mengisi lokasi secara manual. *(langkah 3; FR-06, BR-01)*
+6. **Given** layar Isi Laporan terbuka, **When** Warga memeriksa isian, **Then** tidak ada pilihan kategori kejadian. *(langkah 4; FR-07, BR-01)*
+7. **Given** foto ada, lokasi terisi, dan keterangan kosong, **When** Warga menekan Kirim Laporan, **Then** laporan terkirim (keterangan bersifat opsional). *(langkah 4–7; FR-07)*
+8. **Given** laporan lengkap di dalam Kabupaten Sekadau dan bukan laporan ganda, **When** Warga menekan Kirim Laporan, **Then** layar Laporan Terkirim tampil dengan nomor laporan dan status Diterima. *(langkah 5–9; FR-09; kriteria penerimaan UC-03)*
+9. **Given** laporan tersimpan, **When** data yang diterima API diperiksa (log API tiruan), **Then** kiriman memuat foto, koordinat, akurasi, waktu, keterangan, dan nomor unik perangkat. *(langkah 7; FR-09, BR-01)*
+10. **Given** foto asli memuat EXIF lokasi, **When** foto yang diterima API diperiksa, **Then** ukuran berkasnya lebih kecil dari foto asli dan EXIF lokasinya masih ada. *(langkah 7; NFR-05)*
+
+---
+
+### User Story 2 - Isian diperiksa sebelum dikirim (Priority: P1)
+
+Saat Warga menekan Kirim Laporan, aplikasi memeriksa bahwa foto ada dan keterangan tidak melebihi 300 karakter. Jika ada yang salah, pesan tampil pada bagian yang salah dan laporan tidak dikirim.
+
+**Why this priority**: FR-08 dan kondisi batas 300/301 karakter adalah kriteria penerimaan UC-03 yang eksplisit.
+
+**Independent Test**: Isi keterangan 299, 300, lalu 301 karakter (termasuk variasi spasi). Amati pesan dan apakah ada kiriman ke API (log API tiruan).
+
+**Acceptance Scenarios**:
+
+1. **Given** foto ada dan keterangan **tepat 300 karakter**, **When** Warga menekan Kirim Laporan, **Then** laporan dikirim ke API. *(langkah 6; kondisi batas, diterima)*
+2. **Given** foto ada dan keterangan **301 karakter**, **When** Warga menekan Kirim Laporan, **Then** isian keterangan ditandai "Keterangan paling banyak 300 karakter." dan laporan tidak dikirim. *(6a; kondisi batas, ditolak)*
+3. **Given** foto ada dan keterangan 299 karakter, **When** Warga menekan Kirim Laporan, **Then** laporan dikirim. *(langkah 6; di bawah batas)*
+4. **Given** layar Isi Laporan dibuka melalui alur apa pun (termasuk setelah Ulangi), **When** Warga memeriksa layar, **Then** foto selalu ada, sehingga pesan "foto belum ada" tidak dapat dipicu dari antarmuka. *(6a pengaman; clarify 2026-11-30)*
+5. **Given** keterangan 301 karakter, **When** pesan 6a tampil, **Then** foto, lokasi, dan keterangan yang sudah diketik tetap ada. *(6a)*
+6. **Given** kondisi 6a terjadi, **When** log API tiruan diperiksa, **Then** tidak ada kiriman laporan. *(6a)*
+7. **Given** keterangan berisi 300 karakter, **When** Warga mengetik satu karakter lagi, **Then** karakter ke-301 tetap masuk dan penghitung menampilkan "301/300". *(langkah 4; clarify 2026-11-30)*
+8. **Given** keterangan terdiri atas 298 huruf diapit satu spasi di awal dan satu di akhir (total 300), **When** Warga menekan Kirim Laporan, **Then** laporan dikirim; dengan dua spasi di akhir (total 301), 6a tampil. *(langkah 4; spasi dihitung, kondisi batas)*
+
+---
+
+### User Story 2b - Membatalkan kamera atau keluar dari layar Isi Laporan (Priority: P2)
+
+Warga yang membatalkan kamera kembali ke Beranda Warga. Warga yang keluar dari layar Isi Laporan sebelum mengirim diminta konfirmasi, lalu isian dibuang.
+
+**Why this priority**: Mencegah laporan hilang tanpa sengaja; hasil clarify 2026-11-30.
+
+**Independent Test**: Tekan LAPOR lalu batalkan kamera; ulangi sampai layar Isi Laporan lalu tekan tombol kembali, pilih batal dan lanjut.
+
+**Acceptance Scenarios**:
+
+1. **Given** kamera terbuka dan belum ada foto, **When** Warga membatalkan kamera, **Then** Beranda Warga tampil dan tidak ada laporan yang dibuat. *(2b)*
+2. **Given** layar Isi Laporan terbuka, **When** Warga menekan kembali, **Then** konfirmasi "Batalkan laporan?" tampil. *(4a)*
+3. **Given** konfirmasi tampil, **When** Warga menyetujui pembatalan, **Then** Beranda Warga tampil, isian dibuang, dan tidak ada kiriman ke API maupun draf. *(4a)*
+4. **Given** konfirmasi tampil, **When** Warga menolak pembatalan, **Then** Warga tetap di layar Isi Laporan dan foto, lokasi, serta keterangan tetap ada. *(4a)*
+
+---
+
+### User Story 3 - Laporan di luar Kabupaten Sekadau (Priority: P1)
+
+Jika lokasi laporan berada di luar Kabupaten Sekadau, API tidak menyimpan laporan; aplikasi menampilkan pesan dan tombol Telepon 110.
+
+**Why this priority**: BR-02 dan FR-10; kriteria penerimaan UC-03 yang eksplisit. Warga di luar wilayah tetap harus diarahkan ke saluran darurat.
+
+**Independent Test**: Kirim laporan dari lokasi di luar Kabupaten Sekadau (atau API tiruan diatur menolak dengan alasan di luar wilayah).
+
+**Acceptance Scenarios**:
+
+1. **Given** lokasi laporan di luar Kabupaten Sekadau, **When** Warga menekan Kirim Laporan, **Then** layar Di Luar Wilayah tampil dengan "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110.", tombol Telepon 110, dan tombol Kembali ke Beranda. *(8a; FR-10)*
+2. **Given** layar Di Luar Wilayah tampil, **When** daftar laporan Warga di API diperiksa, **Then** laporan tersebut tidak ada (tidak tersimpan). *(8a; BR-02)*
+3. **Given** layar Di Luar Wilayah tampil, **When** Warga menekan tombol Telepon 110, **Then** aplikasi panggilan perangkat terbuka dengan nomor 110. *(8a; UC-06, FR-16)*
+4. **Given** layar Di Luar Wilayah tampil, **When** Warga memeriksa layar, **Then** tidak ada nomor laporan yang ditampilkan. *(8a)*
+5. **Given** layar Di Luar Wilayah tampil, **When** Warga menekan Kembali ke Beranda lalu LAPOR lagi, **Then** foto dan keterangan sebelumnya tidak muncul (isian sudah dibuang) dan tidak ada draf. *(8a; clarify 2026-11-30)*
+
+---
+
+### User Story 4 - Laporan ganda (Priority: P2)
+
+Jika lokasi laporan paling jauh 50 m dari kejadian yang masih terbuka, API mengaitkannya sebagai laporan ganda; aplikasi menampilkan nomor laporan utama dan status yang diikuti.
+
+**Why this priority**: BR-04 dan FR-11; kriteria penerimaan UC-03. Bergantung pada adanya kejadian terbuka hasil US1.
+
+**Independent Test**: Buat kejadian terbuka (laporan pertama), lalu kirim laporan kedua dari titik berjarak ≤ 50 m; ulangi dari titik > 50 m. Atau API tiruan diatur mengembalikan hasil laporan ganda.
+
+**Acceptance Scenarios**:
+
+1. **Given** ada kejadian terbuka dan lokasi laporan baru berjarak ≤ 50 m dari laporan utamanya, **When** Warga menekan Kirim Laporan, **Then** layar Laporan Ganda tampil dengan "Kejadian ini sudah dilaporkan. Laporan Anda digabungkan dengan laporan utama.", nomor laporan Warga, nomor laporan utama, status kejadian yang diikuti, dan tombol Kembali ke Beranda. *(8b; FR-11; kriteria penerimaan UC-03)*
+2. **Given** jarak tepat 50 m dari laporan utama kejadian terbuka (kondisi batas, ditentukan API), **When** laporan dikirim, **Then** hasilnya laporan ganda seperti skenario 1. *(8b; BR-04 "paling jauh 50 meter")*
+3. **Given** jarak lebih dari 50 m (misalnya 51 m) dari laporan utama, **When** laporan dikirim, **Then** layar Laporan Terkirim tampil seperti US1 skenario 8, bukan Laporan Ganda. *(langkah 8–9; BR-04)*
+4. **Given** kejadian terbuka berstatus selain Diterima (misalnya Verified), **When** laporan ganda dikirim, **Then** status yang ditampilkan adalah status kejadian tersebut, bukan Diterima. *(8b; BR-04 "statusnya mengikuti laporan utama")*
+5. **Given** layar Laporan Ganda tampil, **When** Warga memeriksa layar, **Then** nomor laporan Warga berbeda dari nomor laporan utama. *(8b; clarify 2026-11-30)*
+
+---
+
+### User Story 5 - Izin kamera dan lokasi (Priority: P2)
+
+Jika izin kamera atau lokasi belum diberikan, aplikasi menampilkan penjelasan singkat lalu meminta izin. Jika ditolak, laporan tidak dapat dibuat dan aplikasi menjelaskan cara mengaktifkannya.
+
+**Why this priority**: NFR-07; tanpa izin, US1 tidak dapat berjalan. Biasanya hanya terjadi pada pemakaian pertama.
+
+**Independent Test**: Pasang ulang aplikasi (atau cabut izin kamera/lokasi di pengaturan), masuk sebagai Warga, lalu tekan LAPOR; uji dengan memberi izin, menolak salah satu, dan menolak permanen.
+
+**Acceptance Scenarios**:
+
+1. **Given** izin kamera dan lokasi belum pernah diberikan, **When** Warga menekan LAPOR, **Then** layar Izin Kamera dan Lokasi menampilkan "Lapor Api memerlukan kamera untuk memotret titik api dan lokasi untuk menandai tempat kejadian." dan tombol Lanjutkan, sebelum permintaan izin sistem muncul. *(2a; NFR-07)*
+2. **Given** penjelasan tampil, **When** Warga menekan Lanjutkan lalu memberi izin kamera dan lokasi, **Then** kamera terbuka seperti alur utama langkah 2. *(2a lalu langkah 2)*
+3. **Given** permintaan izin muncul, **When** Warga menolak izin kamera (izin lokasi diberikan), **Then** layar Izin Kamera dan Lokasi menampilkan "Izin kamera dan lokasi diperlukan untuk membuat laporan. Aktifkan lewat Pengaturan > Aplikasi > Lapor Api > Izin." dengan tombol Buka Pengaturan dan Kembali, dan kamera tidak terbuka. *(2a)*
+4. **Given** permintaan izin muncul, **When** Warga memberi izin kamera tetapi menolak izin lokasi, **Then** hasilnya sama dengan skenario 3. *(2a)*
+5. **Given** pesan penolakan tampil, **When** Warga menekan Kembali, **Then** Beranda Warga tampil dan tidak ada laporan yang dibuat. *(2a)*
+6. **Given** pesan penolakan tampil, **When** Warga menekan Buka Pengaturan, **Then** halaman pengaturan izin aplikasi Lapor Api di perangkat terbuka. *(2a)*
+7. **Given** izin sudah ditolak permanen ("jangan tanya lagi"), **When** Warga menekan LAPOR, **Then** permintaan izin sistem tidak muncul dan pesan penolakan langsung tampil. *(2a)*
+8. **Given** izin kamera dan lokasi sudah diberikan sebelumnya, **When** Warga menekan LAPOR, **Then** layar Izin Kamera dan Lokasi tidak tampil dan kamera langsung terbuka. *(NFR-07 "saat pertama kali dibutuhkan")*
+
+---
+
+### User Story 6 - GPS gagal didapat (Priority: P3)
+
+Jika koordinat GPS tidak berhasil didapat, aplikasi menampilkan pesan untuk mengaktifkan GPS dan mencoba lagi.
+
+**Why this priority**: Wilayah Sekadau dapat bersinyal GPS lemah; namun aturan lanjutannya (pemakaian EXIF) masih menunggu P-13.
+
+**Independent Test**: Matikan layanan lokasi perangkat (izin tetap diberikan), lalu buat laporan.
+
+**Acceptance Scenarios**:
+
+1. **Given** layanan lokasi perangkat mati, **When** layar Isi Laporan terbuka, **Then** aplikasi menampilkan "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan Coba Lagi." dengan tombol Coba Lagi. *(3a)*
+2. **Given** pesan 3a tampil, **When** Warga mengaktifkan GPS lalu menekan Coba Lagi, **Then** "Mencari lokasi…" tampil, lalu koordinat dan akurasi terisi seperti langkah 3. *(3a lalu langkah 3)*
+3. **Given** layanan lokasi aktif tetapi lokasi tidak didapat, **When** 30 detik berlalu sejak pencarian dimulai, **Then** pesan 3a tampil; sebelum 30 detik pesan 3a belum tampil dan "Mencari lokasi…" masih tampil. *(3a; kondisi batas waktu)*
+4. **Given** lokasi belum didapat (sedang mencari atau 3a), **When** Warga menekan Kirim Laporan, **Then** laporan tidak dikirim dan pesan 3a tampil. *(rincian 6a; tidak ada kiriman di log API tiruan)*
+5. **Given** foto diambil pada pukul T dan lokasi baru didapat beberapa detik kemudian, **When** kiriman di API tiruan diperiksa, **Then** waktu lapor sama dengan T. *(langkah 3; waktu lapor = waktu foto)*
+6. **Given** akurasi lokasi rendah (misalnya ±200 m), **When** Warga menekan Kirim Laporan, **Then** laporan tetap dikirim dengan nilai akurasi tersebut, tanpa pesan peringatan. *(langkah 3; tanpa ambang akurasi)*
+
+---
+
+### User Story 7 - Jaringan tidak tersedia (Priority: P3)
+
+Jika jaringan tidak tersedia saat laporan dikirim, alur berlanjut ke UC-04 (menyimpan draf laporan).
+
+**Why this priority**: Perilaku rincinya milik UC-04; UC-03 hanya menyerahkan alurnya.
+
+**Independent Test**: Aktifkan mode pesawat setelah memotret, lalu tekan Kirim Laporan.
+
+**Acceptance Scenarios**:
+
+1. **Given** foto dan keterangan valid dan perangkat tanpa jaringan, **When** Warga menekan Kirim Laporan, **Then** alur UC-04 dimulai dan layar Laporan Terkirim, Di Luar Wilayah, maupun Laporan Ganda tidak tampil. *(7a)*
+2. **Given** perangkat terhubung ke jaringan tetapi API tidak dapat dijangkau atau tidak menjawab sampai batas waktu habis, **When** Warga menekan Kirim Laporan, **Then** alur UC-04 dimulai seperti skenario 1. *(7a; clarify 2026-11-30)*
+3. **Given** API tiruan diatur menyimpan laporan tetapi jawabannya tidak sampai sebelum batas waktu habis, **When** draf yang terbentuk dikirim ulang lewat UC-04, **Then** di API hanya ada satu laporan dengan nomor unik perangkat tersebut. *(7a; FR-13)*
+
+---
+
+### User Story 8 - Kiriman ditolak API atau sesi berakhir (Priority: P3)
+
+Jika API menolak isi kiriman, mengalami galat server, atau menjawab dengan respons tak terduga, aplikasi menampilkan pesan umum dan Warga tetap di layar Isi Laporan dengan isian utuh. Jika sesi sudah kedaluwarsa (401), berlaku alur \*a UC-02.
+
+**Why this priority**: Melengkapi jalur galat agar laporan tidak hilang; hasil clarify 2026-11-30.
+
+**Independent Test**: API tiruan diatur menjawab 422 validasi, lalu galat 5xx, lalu 401.
+
+**Acceptance Scenarios**:
+
+1. **Given** API tiruan diatur menolak kiriman dengan galat validasi (misalnya berkas bukan gambar), **When** Warga menekan Kirim Laporan, **Then** aplikasi menampilkan "Gagal mengirim laporan, coba lagi", Warga tetap di layar Isi Laporan, dan foto, lokasi, serta keterangan tetap ada. *(8c)*
+2. **Given** API tiruan diatur menjawab galat server, **When** Warga menekan Kirim Laporan, **Then** hasilnya sama dengan skenario 1 dan tidak ada draf yang dibuat. *(8c)*
+3. **Given** pesan 8c tampil, **When** Warga menekan Kirim Laporan lagi dan API kini menyimpan laporan, **Then** layar Laporan Terkirim tampil seperti US1 skenario 8. *(8c lalu langkah 5–9)*
+4. **Given** sesi Warga kedaluwarsa, **When** Warga menekan Kirim Laporan dan API menjawab 401, **Then** layar Masuk terbuka dengan pesan "Sesi Anda telah berakhir. Silakan masuk kembali." *(\*a; UC-02)*
+
+---
+
+### Edge Cases
+
+- **Batas keterangan:** 300 karakter diterima, 301 ditolak (US2-1, US2-2). Keterangan kosong diterima (opsional, BR-01). Ketikan ke-301 tidak dipotong; penolakan terjadi di 6a (US2-7). Spasi ikut dihitung (US2-8).
+- **Foto selalu ada di layar Isi Laporan:** layar itu hanya terbuka setelah Lanjutkan pada pratinjau; pemeriksaan "foto belum ada" (6a) tetap ada sebagai pengaman (US2-4).
+- **Satu foto per laporan:** Ulangi mengganti foto lama, tidak menambah foto (P-06 tetap terbuka untuk revisi jumlah foto).
+- **Batas waktu GPS:** pesan 3a tampil tepat setelah 30 detik tanpa lokasi (US6-3); laporan tanpa lokasi tidak pernah dikirim sampai P-13 diputuskan.
+- **Waktu lapor:** waktu foto diambil, bukan waktu lokasi didapat atau waktu mengirim (US6-5).
+- **Pembatalan tidak membuat draf:** 2b dan 4a membuang laporan; draf hanya lewat 7a.
+- **Pemeriksaan sebelum kirim:** 6a diperiksa sebelum pengiriman (langkah 7), sehingga isian yang salah tidak pernah sampai ke API.
+- **Batas 50 m:** tepat 50 m = laporan ganda; lebih dari 50 m = kejadian baru. Jaraknya dihitung API, bukan aplikasi (NFR-02).
+- **Status laporan ganda:** mengikuti kejadian, jadi bisa selain Diterima (US4-4).
+- **Di luar wilayah:** tidak ada nomor laporan karena laporan tidak tersimpan (US3-4); isian dibuang, bukan disimpan sebagai draf (US3-5).
+- **Laporan ganda:** menampilkan dua nomor, nomor laporan Warga dan nomor laporan utama (US4-5).
+- **Izin sudah ada:** penjelasan 2a tidak diulang (US5-8).
+- **Satu izin ditolak:** kamera atau lokasi saja yang ditolak sudah cukup untuk menghentikan laporan (US5-3, US5-4).
+- **Izin ditolak permanen:** pesan penolakan langsung tampil tanpa permintaan sistem (US5-7).
+- **Lokasi tidak dilacak di latar belakang:** lokasi hanya diambil saat laporan dibuat (NFR-04); setelah layar hasil tampil, aplikasi tidak lagi mengambil lokasi.
+- **Batas waktu habis:** diperlakukan sebagai jaringan tidak tersedia (7a, ke UC-04), bukan galat 8c; aman karena nomor unik perangkat sama (US7-3).
+- **Galat 8c tidak membuat draf:** draf hanya dibuat lewat 7a.
+- **Hal yang masih terbuka:** saat nomor unik perangkat dibuat (T-08) dan ukuran target foto (T-10) dicatat di `robustness-notes.md` untuk *detailed design*/plan; temuan lain sudah dijawab lewat clarify 2026-11-30.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: Beranda Warga MUST menyediakan tombol LAPOR untuk memulai laporan. *(langkah 1)*
+- **FR-002**: Setelah LAPOR ditekan dan izin tersedia, aplikasi MUST membuka kamera perangkat agar Warga memotret titik api. *(langkah 2; FR-05)*
+- **FR-002a**: Setelah memotret, aplikasi MUST menampilkan pratinjau foto dengan pilihan Ulangi dan Lanjutkan. Ulangi MUST membuka kamera lagi dan mengganti foto lama; Lanjutkan MUST membuka layar Isi Laporan. Satu laporan MUST berisi tepat satu foto. *(langkah 2; clarify 2026-11-30)*
+- **FR-002b**: Jika Warga membatalkan kamera sebelum ada foto, aplikasi MUST kembali ke Beranda Warga tanpa membuat laporan. *(2b; clarify 2026-11-30)*
+- **FR-002c**: Jika Warga keluar dari layar Isi Laporan sebelum Kirim Laporan, aplikasi MUST menampilkan konfirmasi "Batalkan laporan?". Bila disetujui, isian MUST dibuang dan Beranda Warga dibuka; bila ditolak, isian MUST tetap. *(4a; clarify 2026-11-30)*
+- **FR-003**: Aplikasi MUST mengambil koordinat GPS perangkat beserta akurasinya dan waktu secara otomatis saat laporan dibuat, tanpa pengisian lokasi manual. Pengambilan lokasi MUST dimulai saat layar Isi Laporan terbuka; waktu lapor MUST sama dengan waktu foto diambil; akurasi MUST dikirim apa adanya tanpa ambang. *(langkah 3; FR-06, BR-01; clarify 2026-11-30)*
+- **FR-004**: Aplikasi MUST NOT mengambil lokasi di latar belakang; lokasi hanya diambil saat laporan dibuat. *(NFR-04; batasan, bukan perilaku baru)*
+- **FR-005**: Layar Isi Laporan MUST menyediakan isian keterangan opsional dengan penghitung "n/300" dan MUST NOT menyediakan pilihan kategori kejadian. Isian MUST NOT memotong ketikan di atas 300 karakter; karakter dihitung apa adanya (spasi dihitung, tidak dipangkas). *(langkah 4; FR-07, BR-01; clarify 2026-11-30)*
+- **FR-006**: Saat Kirim Laporan ditekan, aplikasi MUST memeriksa bahwa foto sudah ada, lokasi sudah didapat, dan keterangan tidak melebihi 300 karakter. *(langkah 5–6; FR-08; pemeriksaan lokasi: clarify 2026-11-30)*
+- **FR-007**: Jika foto belum ada atau keterangan lebih dari 300 karakter, aplikasi MUST menampilkan pesan pada bagian yang salah (foto, keterangan, atau keduanya) dan MUST NOT mengirim laporan. Pesan keterangan: "Keterangan paling banyak 300 karakter." *(6a; FR-08; teks: clarify 2026-11-30)*
+- **FR-008**: Jika pemeriksaan FR-006 lolos, aplikasi MUST memperkecil ukuran foto tanpa menghapus metadata EXIF lokasi. *(langkah 7; NFR-05)*
+- **FR-009**: Aplikasi MUST mengirim laporan (foto, koordinat, akurasi, waktu, keterangan) beserta nomor unik perangkat ke API. *(langkah 7; FR-09)*
+- **FR-010**: Jika API menyimpan laporan sebagai kejadian baru, aplikasi MUST menampilkan layar Laporan Terkirim berisi "Laporan terkirim", nomor laporan, status Diterima, dan tombol Kembali ke Beranda. *(langkah 8–9; FR-09; clarify 2026-11-30)*
+- **FR-011**: Saat LAPOR ditekan dan izin kamera atau lokasi belum ada, aplikasi MUST menampilkan layar Izin Kamera dan Lokasi dengan penjelasan "Lapor Api memerlukan kamera untuk memotret titik api dan lokasi untuk menandai tempat kejadian." dan tombol Lanjutkan, lalu meminta izin kamera dan lokasi berurutan. *(2a; NFR-07; clarify 2026-11-30)*
+- **FR-011a**: Jika salah satu izin ditolak (termasuk ditolak permanen, tanpa permintaan sistem), laporan MUST NOT dapat dibuat dan aplikasi MUST menampilkan "Izin kamera dan lokasi diperlukan untuk membuat laporan. Aktifkan lewat Pengaturan > Aplikasi > Lapor Api > Izin." dengan tombol Buka Pengaturan (membuka pengaturan izin aplikasi) dan Kembali (ke Beranda Warga). *(2a; clarify 2026-11-30)*
+- **FR-012**: Selama lokasi dicari, aplikasi MUST menampilkan "Mencari lokasi…". Jika lokasi tidak didapat dalam 30 detik atau layanan lokasi mati, aplikasi MUST menampilkan "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan Coba Lagi." dengan tombol Coba Lagi yang mengulang pencarian. Jika Kirim Laporan ditekan sebelum lokasi didapat, laporan MUST NOT dikirim dan pesan yang sama MUST tampil. *(3a; clarify 2026-11-30)*
+- **FR-013**: Jika perangkat tidak terhubung sebelum mengirim, aplikasi gagal terhubung ke API, atau batas waktu habis tanpa respons, aplikasi MUST melanjutkan ke UC-04. *(7a; rincian di UC-04; clarify 2026-11-30)*
+- **FR-013a**: Jika API menolak isi kiriman (validasi), mengalami galat server, atau memberi respons tak terduga, aplikasi MUST menampilkan pesan umum "Gagal mengirim laporan, coba lagi", MUST tetap di layar Isi Laporan, dan MUST mempertahankan foto, lokasi, dan keterangan. *(8c; clarify 2026-11-30)*
+- **FR-013b**: Jika API menjawab 401 saat mengirim, aplikasi MUST menjalankan alur \*a UC-02 (FR-009 UC-02). *(\*a; clarify 2026-11-30)*
+- **FR-014**: Jika API menolak laporan karena lokasi di luar Kabupaten Sekadau, aplikasi MUST menampilkan layar Di Luar Wilayah berisi "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110.", tombol Telepon 110, dan tombol Kembali ke Beranda, serta MUST membuang isian laporan. *(8a; FR-10, BR-02; clarify 2026-11-30)*
+- **FR-015**: Jika API mengaitkan laporan sebagai laporan ganda, aplikasi MUST menampilkan layar Laporan Ganda berisi "Kejadian ini sudah dilaporkan. Laporan Anda digabungkan dengan laporan utama.", nomor laporan Warga, nomor laporan utama, status yang diikuti, dan tombol Kembali ke Beranda. *(8b; FR-11, BR-04; clarify 2026-11-30)*
+- **FR-016**: Aplikasi MUST NOT menentukan sendiri wilayah Sekadau maupun jarak 50 m; keduanya MUST diambil dari hasil API. *(NFR-02; CLAUDE.md §1)*
+- **FR-017**: Nomor HP dan token MUST NOT ditulis ke log. *(constitution VI; batasan, bukan perilaku baru)*
+- **FR-018**: Teks antarmuka MUST berbahasa Indonesia; label status mengikuti `docs/design.md` §2.3 (`received` → "Diterima"). *(NFR-08)*
+
+### Key Entities *(include if feature involves data)*
+
+- **Warga** (*domain model*): pengguna yang sudah masuk dan membuat Laporan.
+- **Laporan** (*domain model*): kiriman Warga berisi Foto, Lokasi, waktu lapor, keterangan opsional (≤ 300 karakter), dan nomor unik perangkat; setelah tersimpan memiliki nomor laporan (format `LA-xxxx`, NFR-10).
+- **Foto** (*domain model*): bukti visual dari kamera, tepat satu per laporan pada UC-03 (clarify 2026-11-30); diperkecil sebelum dikirim tanpa menghapus EXIF lokasi.
+- **Lokasi** (*domain model*): koordinat GPS perangkat beserta akurasinya, diambil otomatis saat layar Isi Laporan terbuka; wajib ada sebelum laporan dikirim (clarify 2026-11-30).
+- **Kejadian** (*domain model*): tiket yang dibuat API untuk laporan baru (status Diterima), atau kejadian terbuka yang menjadi tempat laporan ganda dikaitkan; status melekat di sini (BR-09).
+- **Status Penanganan** (*domain model*): status yang ditampilkan pada hasil (Diterima, atau status kejadian yang diikuti laporan ganda).
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: 100% kasus uji *Black Box Testing* yang diturunkan dari skenario penerimaan US1–US8 (termasuk US2b) lulus di perangkat Android fisik.
+- **SC-002**: Pada uji batas keterangan, 300 karakter diterima dan 301 karakter ditolak pada 100% percobaan.
+- **SC-003**: 0 laporan dengan lokasi di luar Kabupaten Sekadau tersimpan; 100% di antaranya menampilkan tombol Telepon 110.
+- **SC-004**: 100% laporan berjarak ≤ 50 m dari laporan utama kejadian terbuka menampilkan nomor laporan utama, bukan nomor kejadian baru.
+- **SC-005**: Warga dapat menyelesaikan pengiriman laporan dari menekan LAPOR sampai layar Laporan Terkirim tanpa mengetik lokasi atau memilih kategori.
+- **SC-006**: Pada 100% foto yang diuji, berkas yang diterima API lebih kecil dari foto asli dan masih memuat EXIF lokasi.
+
+## Assumptions
+
+- Sumber perilaku adalah teks UC-03.md v0.7 ditambah jawaban clarify sesi 2026-11-30 (bagian Clarifications). Hal yang tidak diatur dicatat sebagai temuan di `robustness-notes.md`, bukan diasumsikan di sini (CLAUDE.md §6.2).
+- S4b "Isian Belum Lengkap" adalah keadaan galat dari layar Isi Laporan (S4), bukan layar terpisah.
+- Pratinjau foto (rincian langkah 2) dan konfirmasi "Batalkan laporan?" (4a) belum punya layar di storyboard; perlu ditambahkan ke storyboard (dicatat di `robustness-notes.md`).
+- Pemeriksaan wilayah Sekadau, jarak ≤ 50 m, pembuatan kejadian, penentuan Polsek, dan pengiriman ke Admin Polres serta Admin Polsek dikerjakan API tim web (NFR-02, BR-02 – BR-04). Aplikasi hanya menampilkan hasilnya.
+- Bentuk balikan API (nomor `LA-xxxx`, status, penanda laporan ganda, nomor laporan utama, penolakan di luar wilayah) mengikuti `docs/03-api/kebutuhan-api-mobile.md` butir 3, yang belum final. Sampai kontrak final, dipakai API tiruan.
+- Kriteria penerimaan yang bergantung pada data API (jarak 50 m, wilayah, isi kiriman) diuji dengan API tiruan atau data uji di server tim web.
+- Label status "Diterima" diambil dari teks UC-03 dan `docs/design.md` §2.3; P-16 (bahasa label status) tetap terbuka di katalog.
+- Perilaku penyimpanan draf saat jaringan tidak tersedia milik UC-04; tombol Telepon 110 milik UC-06.
+- Jumlah dan ukuran maksimum foto (P-06) dan pemakaian koordinat EXIF saat GPS gagal (P-13) masih terbuka dan tidak diputuskan di UC-03.
