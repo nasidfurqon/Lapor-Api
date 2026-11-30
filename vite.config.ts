@@ -19,7 +19,13 @@ export default defineConfig({
 				assets: 'dist',
 				fallback: 'index.html',
 				precompress: false
-			})
+			}),
+
+			// FSD: rute SvelteKit hanya di lapisan app (CLAUDE.md §4, research R-01).
+			// Impor antar-lapisan memakai subpath imports di package.json (#pages/*, #shared/*, ...).
+			files: {
+				routes: 'src/app/routes'
+			}
 		})
 	]
 });

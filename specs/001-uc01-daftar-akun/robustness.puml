@@ -1,0 +1,102 @@
+@startuml robustness-UC-01
+' UC-01 · Mendaftar akun warga
+' STATUS: FIX (PDR-UC-01, <tanggal>)
+' SUMBER: specs/001-uc01-daftar-akun/spec.md
+!include ../../docs/model/gaya.puml
+left to right direction
+title UC-01 · Mendaftar akun warga — Robustness Diagram
+
+note as UCT
+  <b>UC-01 Mendaftar akun warga</b>
+  <b>Alur utama</b>
+  1. Warga membuka layar Daftar Akun dari layar Masuk.
+  2. Warga mengisi nama, nomor HP, alamat, dan kata sandi.
+  3. Warga menekan Daftar.
+  4. Aplikasi memeriksa semua isian wajib terisi
+     dan kata sandi minimal 8 karakter.
+     (isian berisi spasi saja = kosong; spasi kata sandi dihitung)
+  5. Aplikasi mengirim data pendaftaran ke API.
+  6. API menyimpan akun warga.
+  7. Aplikasi menampilkan pesan bahwa akun berhasil dibuat
+     dan membuka layar Masuk.
+     (layar Masuk menampilkan "Akun berhasil dibuat. Silakan masuk.")
+  <b>Alur alternatif</b>
+  4a. Ada isian kosong atau kata sandi kurang dari 8 karakter:
+      aplikasi menandai isian yang salah beserta pesannya,
+      data tidak dikirim.
+      ("Isian ini wajib diisi" / "Kata sandi minimal 8 karakter")
+  5a. Jaringan tidak tersedia: aplikasi menampilkan pesan
+      dan isian tetap tersimpan di layar.
+      (dikenali sebelum mengirim, atau dari gagal terhubung /
+      batas waktu habis saat mengirim; pesan "Tidak ada koneksi
+      internet. Periksa jaringan lalu coba lagi.")
+  6a. Nomor HP sudah terdaftar (API menolak, 409): aplikasi
+      menampilkan pesan "Nomor HP sudah terdaftar" pada isian nomor HP.
+      (nama, nomor HP, alamat tetap; kata sandi dikosongkan)
+  6b. API menolak karena validasi (422): pesan dari API pada isian
+      yang disebut API, atau pesan umum di layar. Isian tetap.
+  6c. Galat server atau respons tak terduga: pesan umum
+      "Pendaftaran gagal, coba lagi". Isian tetap.
+  <b>Pascakondisi:</b> akun warga tersimpan di API; tidak ada OTP.
+end note
+
+actor "Warga" as A
+
+boundary "Layar Masuk" as BM
+boundary "Layar Daftar Akun" as BD
+boundary "API Lapor Api" as API
+
+control "Buka layar daftar akun" as C1
+control "Periksa isian pendaftaran" as C2
+control "Periksa koneksi jaringan" as CN
+control "Kirim data pendaftaran" as C3
+control "Buka layar masuk" as C5
+control "Tampilkan akun berhasil dibuat" as C4
+control "4a Tandai isian yang salah" as C4a
+control "5a Tampilkan jaringan tidak tersedia" as C5a
+control "6a Tampilkan nomor HP sudah terdaftar" as C6a
+control "6a Kosongkan isian kata sandi" as C6a2
+control "6b Tampilkan galat validasi API" as C6b
+control "6c Tampilkan pendaftaran gagal" as C6c
+
+entity "Warga" as E1
+
+' 1. Membuka layar Daftar Akun dari layar Masuk
+A --> BM : "1"
+BM --> C1 : "1"
+C1 --> BD : "1"
+
+' 2–3. Mengisi isian dan menekan Daftar
+A --> BD : "2, 3"
+BD --> C2 : "3"
+
+' 4. Memeriksa isian wajib dan panjang kata sandi
+C2 --> E1 : "4"
+C2 --> C4a : "4a"
+C4a --> BD : "4a"
+
+' 5. Memeriksa jaringan lalu mengirim data
+C2 --> CN : "5"
+CN --> C5a : "5a"
+CN --> C3 : "5"
+C3 --> E1 : "5"
+C3 --> API : "5, 6"
+C3 --> C5a : "5a"
+C5a --> BD : "5a"
+
+' 6a–6c. Penolakan dan galat dari API
+C3 --> C6a : "6a"
+C6a --> BD : "6a"
+C6a --> C6a2 : "6a"
+C6a2 --> BD : "6a"
+C3 --> C6b : "6b"
+C6b --> BD : "6b"
+C3 --> C6c : "6c"
+C6c --> BD : "6c"
+
+' 7. Membuka layar Masuk dan menampilkan pesan berhasil
+C3 --> C5 : "7"
+C5 --> BM : "7"
+C5 --> C4 : "7"
+C4 --> BM : "7"
+@enduml

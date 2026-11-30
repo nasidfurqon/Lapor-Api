@@ -5,7 +5,10 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** UC-01 langkah 7: layar Masuk dibuka setelah pendaftaran berhasil (research R-05). */
+			registered?: boolean;
+		}
 		// interface Platform {}
 	}
 }
