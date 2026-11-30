@@ -1,0 +1,139 @@
+@startuml robustness-UC-02
+' UC-02 · Masuk ke aplikasi
+' STATUS: FIX (PDR-UC-02, 2026-11-30)
+' SUMBER: specs/002-uc02-masuk/spec.md
+!include ../../docs/model/gaya.puml
+left to right direction
+title UC-02 · Masuk ke aplikasi — Robustness Diagram
+
+note as UCT
+  <b>UC-02 Masuk ke aplikasi</b>
+  <b>Alur utama</b>
+  1. Pengguna membuka layar Masuk.
+  2. Pengguna mengisi nomor HP dan kata sandi,
+     lalu menekan Masuk.
+  3. Aplikasi mengirim data ke API.
+  4. API memeriksa akun dan mengembalikan token sesi
+     serta peran pengguna.
+  5. Aplikasi menyimpan token secara aman.
+  6. Aplikasi membuka beranda sesuai peran:
+     Warga ke Beranda Warga, Petugas ke Daftar Tugas.
+  <b>Alur alternatif</b>
+  2a. Isian nomor HP atau kata sandi kosong: tandai isian
+      "Isian ini wajib diisi", data tidak dikirim.
+      (nomor HP spasi saja = kosong; kata sandi dihitung apa adanya)
+  3a. Jaringan tidak tersedia (sebelum mengirim, atau gagal
+      terhubung / batas waktu habis): "Tidak ada koneksi internet.
+      Periksa jaringan lalu coba lagi." Kedua isian tetap.
+  4a. Nomor HP atau kata sandi salah: aplikasi menampilkan
+      pesan tanpa menyebut bagian mana yang salah.
+      ("Nomor HP atau kata sandi salah.")
+  4b. Akun dinonaktifkan: aplikasi menampilkan pesan
+      untuk menghubungi Admin Polres.
+      ("Akun Anda dinonaktifkan. Hubungi Admin Polres.")
+  4c. Akun berperan admin: aplikasi menampilkan pesan
+      bahwa admin masuk melalui aplikasi web.
+      ("Akun admin masuk melalui aplikasi web."; juga bila
+      balikan API berperan admin; token tidak disimpan)
+  4d. Galat server / respons tak terduga, termasuk peran kosong
+      atau tidak dikenal: "Gagal masuk, coba lagi". Kedua isian tetap.
+      (setelah 4a, 4b, 4c: nomor HP tetap, kata sandi dikosongkan)
+  *a. Token kedaluwarsa saat aplikasi dipakai (401):
+      aplikasi kembali ke layar Masuk dengan pesan sesi berakhir.
+      (token dihapus; "Sesi Anda telah berakhir. Silakan masuk kembali.")
+  <b>Pemicu lanjutan:</b> aplikasi dibuka dan token masih tersimpan:
+      langsung ke beranda sesuai peran tanpa layar Masuk.
+  <b>Pascakondisi:</b> pengguna masuk dan melihat menu sesuai perannya.
+end note
+
+actor "Warga" as AW
+actor "Petugas" as AP
+
+boundary "Layar Masuk" as BM
+boundary "Layar Beranda Warga" as BW
+boundary "Layar Daftar Tugas" as BT
+boundary "API Lapor Api" as API
+
+control "Periksa sesi tersimpan" as CS
+control "Periksa isian masuk" as C2
+control "Periksa koneksi jaringan" as CN
+control "Kirim data masuk" as C3
+control "Periksa peran pengguna" as CP
+control "Simpan token sesi" as C5
+control "Buka beranda sesuai peran" as C6
+control "2a Tandai isian kosong" as C2a
+control "3a Tampilkan jaringan tidak tersedia" as C3a
+control "4a Tampilkan nomor HP atau kata sandi salah" as C4a
+control "4b Tampilkan akun dinonaktifkan" as C4b
+control "4c Tampilkan admin masuk lewat web" as C4c
+control "4d Tampilkan gagal masuk" as C4d
+control "4a-4c Kosongkan isian kata sandi" as CK
+control "*a Hapus token sesi" as CXa
+control "*a Kembali ke layar masuk" as CXa2
+control "*a Tampilkan sesi berakhir" as CXa3
+
+entity "Pengguna" as EP
+entity "Sesi" as ES
+
+' Pemicu lanjutan. Aplikasi dibuka: ada token -> beranda; tidak ada -> layar Masuk
+CS --> ES : "PL"
+CS --> C6 : "PL ada token"
+CS --> BM : "PL tanpa token"
+
+' 1–2. Membuka layar Masuk, mengisi nomor HP dan kata sandi, menekan Masuk
+AW --> BM : "1, 2"
+AP --> BM : "1, 2"
+BM --> C2 : "2"
+
+' 2a. Isian kosong
+C2 --> C2a : "2a"
+C2a --> BM : "2a"
+
+' 3. Memeriksa jaringan lalu mengirim data ke API
+C2 --> CN : "3"
+CN --> C3a : "3a"
+CN --> C3 : "3"
+C3 --> API : "3, 4"
+C3 --> C3a : "3a"
+C3a --> BM : "3a"
+
+' 4. API mengembalikan token dan peran; aplikasi memeriksa peran
+C3 --> CP : "4"
+CP --> EP : "4"
+
+' 5. Menyimpan token dan peran secara aman
+CP --> C5 : "5"
+C5 --> ES : "5"
+
+' 6. Membuka beranda sesuai peran
+C5 --> C6 : "6"
+C6 --> EP : "6"
+C6 --> BW : "6 Warga"
+C6 --> BT : "6 Petugas"
+BW --> AW
+BT --> AP
+
+' 4a–4d. Penolakan dan galat
+C3 --> C4a : "4a"
+C4a --> BM : "4a"
+C3 --> C4b : "4b"
+C4b --> BM : "4b"
+C3 --> C4c : "4c"
+CP --> C4c : "4c peran admin"
+C4c --> BM : "4c"
+C3 --> C4d : "4d"
+CP --> C4d : "4d peran tidak dikenal"
+C4d --> BM : "4d"
+C4a --> CK : "4a"
+C4b --> CK : "4b"
+C4c --> CK : "4c"
+CK --> BM : "4a-4c"
+
+' *a. Token kedaluwarsa (401) saat aplikasi dipakai
+API --> CXa : "*a"
+CXa --> ES : "*a"
+CXa --> CXa2 : "*a"
+CXa2 --> BM : "*a"
+CXa2 --> CXa3 : "*a"
+CXa3 --> BM : "*a"
+@enduml

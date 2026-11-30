@@ -3,17 +3,36 @@
  * - base URL dari VITE_API_BASE_URL, atau API tiruan bila VITE_API_MODE=mock (research R-08)
  * - batas waktu REQUEST_TIMEOUT_MS (research R-07)
  * - non-2xx → ApiError(status, fieldErrors, message); gagal terhubung / batas waktu → NetworkError
- * - 401 dan 403 hanya dipetakan ke ApiError; tindakannya ditambahkan UC yang memakai sesi (UC-02+)
+ * - UC-02: token sesi dipasang lewat setTokenProvider(); respons 401 pada path selain
+ *   /auth/login memanggil handler dari setUnauthorizedHandler() (spec *a, research R-09)
  * Tidak ada log isi permintaan/respons (FR-010, constitution VI).
  */
 import { API_BASE_URL, API_MODE, REQUEST_TIMEOUT_MS } from '../config';
 import { ApiError, FieldError, NetworkError } from './errors';
 import { handleMockRequest } from './mock';
-import { REGISTRATION_API_FIELDS, type CitizenRegistrationData } from './types';
+import {
+	LOGIN_ROLE_VALUES,
+	LoginResult,
+	REGISTRATION_API_FIELDS,
+	type CitizenRegistrationData,
+	type LoginRequestData
+} from './types';
+
+/** Path masuk: 401 di sini berarti kredensial salah (4a), bukan sesi berakhir (*a). */
+const LOGIN_PATH = '/auth/login';
+const REGISTER_PATH = '/auth/register';
+
+/** Permintaan tanpa header Authorization (contracts/post-auth-login.md, T039). */
+const UNAUTHENTICATED_PATHS: readonly string[] = [LOGIN_PATH, REGISTER_PATH];
 
 interface RawResponse {
 	status: number;
 	body: unknown;
+}
+
+interface LoginBody {
+	token?: unknown;
+	peran?: unknown;
 }
 
 interface ErrorBody {
@@ -22,11 +41,39 @@ interface ErrorBody {
 }
 
 export class ApiClient {
-	/** Titik sambung token sesi; belum dipakai di UC-01 (diisi mulai UC-02). */
 	private tokenProvider?: () => string | null;
+	private unauthorizedHandler?: () => void;
+
+	/** UC-02 (PL): penyedia token sesi untuk header Authorization. */
+	setTokenProvider(provider: () => string | null): void {
+		this.tokenProvider = provider;
+	}
+
+	/** UC-02 (PL): dipanggil saat respons 401 pada permintaan selain POST /auth/login (*a). */
+	setUnauthorizedHandler(handler: () => void): void {
+		this.unauthorizedHandler = handler;
+	}
+
+	/** UC-02 langkah 3–4: POST /auth/login (contracts/post-auth-login.md). */
+	async postLogin(credentials: LoginRequestData): Promise<LoginResult> {
+		const { body } = await this.request('POST', LOGIN_PATH, {
+			no_hp: credentials.phoneNumber,
+			kata_sandi: credentials.password
+		});
+		const loginBody = (body ?? {}) as LoginBody;
+		const token = typeof loginBody.token === 'string' ? loginBody.token : '';
+		const peran = loginBody.peran;
+		const role =
+			typeof peran === 'string' && Object.hasOwn(LOGIN_ROLE_VALUES, peran)
+				? LOGIN_ROLE_VALUES[peran]
+				: null;
+
+		// Token tidak sah atau peran tidak dikenal → role null → 4d (data-model.md LoginResult)
+		return new LoginResult(token, token === '' ? null : role);
+	}
 
 	postRegistration(citizen: CitizenRegistrationData): Promise<void> {
-		return this.request('POST', '/auth/register', {
+		return this.request('POST', REGISTER_PATH, {
 			nama: citizen.name,
 			no_hp: citizen.phoneNumber,
 			alamat: citizen.address,
@@ -50,6 +97,9 @@ export class ApiClient {
 			clearTimeout(timer);
 		}
 
+		if (response.status === 401 && path !== LOGIN_PATH) {
+			this.unauthorizedHandler?.();
+		}
 		if (response.status < 200 || response.status >= 300) {
 			throw this.toApiError(response);
 		}
@@ -66,7 +116,7 @@ export class ApiClient {
 			Accept: 'application/json',
 			'Content-Type': 'application/json'
 		};
-		const token = this.tokenProvider?.();
+		const token = UNAUTHENTICATED_PATHS.includes(path) ? null : this.tokenProvider?.();
 		if (token) headers.Authorization = `Bearer ${token}`;
 
 		const res = await fetch(API_BASE_URL + path, {

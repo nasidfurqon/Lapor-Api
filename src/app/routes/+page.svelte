@@ -1,6 +1,4 @@
-<script lang="ts">
-	import { open } from '#pages/daftar';
-	import { LoginPage } from '#pages/masuk';
-</script>
-
-<LoginPage onOpenRegister={open} />
+<!--
+	Rute "/" sengaja kosong (UC-02 research R-06): authService.restoreSession() di +layout.svelte
+	membuka layar Masuk (tanpa token) atau beranda sesuai peran (token tersimpan).
+-->

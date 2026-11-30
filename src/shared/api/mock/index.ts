@@ -1,3 +1,4 @@
+import { mockLogin } from './login';
 import { mockRegister } from './register';
 import type { MockResponse } from './types';
 
@@ -11,5 +12,6 @@ export function handleMockRequest(
 	signal: AbortSignal
 ): Promise<MockResponse> {
 	if (method === 'POST' && path === '/auth/register') return mockRegister(body, signal);
+	if (method === 'POST' && path === '/auth/login') return mockLogin(body, signal);
 	return Promise.resolve({ status: 404, body: { message: 'Tidak ditemukan' } });
 }

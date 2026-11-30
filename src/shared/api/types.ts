@@ -24,3 +24,41 @@ export const REGISTRATION_API_FIELDS: Readonly<Record<string, RegistrationField>
 	alamat: RegistrationField.address,
 	kata_sandi: RegistrationField.password
 };
+
+/** Peran pengguna — class-UC-02 `UserRole` (data-model.md). Personel Polsek = agencyOfficer. */
+export enum UserRole {
+	citizen = 'citizen',
+	policeOfficer = 'policeOfficer',
+	agencyOfficer = 'agencyOfficer',
+	admin = 'admin'
+}
+
+/**
+ * LoginRequestData «utility» — class-UC-02.
+ * Bentuk data yang dikirim ApiClient.postLogin; dipenuhi oleh LoginCredentials (features/login).
+ */
+export interface LoginRequestData {
+	readonly phoneNumber: string;
+	readonly password: string;
+}
+
+/** LoginResult «utility» — class-UC-02. role = null bila peran kosong/tidak dikenal atau token tidak sah (4d). */
+export class LoginResult {
+	constructor(
+		readonly token: string,
+		readonly role: UserRole | null
+	) {}
+}
+
+/**
+ * Nilai `peran` di API tim web → UserRole (research R-08; contracts/post-auth-login.md).
+ * Nilai admin belum ada di kontrak; ketiga ejaan dipetakan ke admin agar 4c berlaku.
+ */
+export const LOGIN_ROLE_VALUES: Readonly<Record<string, UserRole>> = {
+	warga: UserRole.citizen,
+	petugas_polres: UserRole.policeOfficer,
+	petugas_instansi: UserRole.agencyOfficer,
+	admin: UserRole.admin,
+	admin_polres: UserRole.admin,
+	admin_polsek: UserRole.admin
+};
