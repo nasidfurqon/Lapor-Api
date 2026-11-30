@@ -15,7 +15,7 @@
 	let { onHome }: Props = $props();
 </script>
 
-<ResultLayout icon="!">
+<ResultLayout icon="lokasi">
 	<p class="isi" role="alert">{OUT_OF_AREA_MESSAGE}</p>
 	{#snippet actions()}
 		<a class="telepon" href="tel:110">{CALL_110_LABEL}</a>

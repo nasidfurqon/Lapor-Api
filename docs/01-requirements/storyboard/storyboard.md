@@ -2,6 +2,8 @@
 
 - **Prototipe (bisa diklik):** Figma "Duplikat Siaga Api (Copy)", page *Storyboard Mobile · v0.7 (Wireframe)*
   https://www.figma.com/design/upNfPLZgL1OAbbSPxAOz1W/Duplikat-Siaga-Api--Copy-?node-id=4221-347
+- **Gaya visual (acuan tampilan):** page *Design System 2.0 · Lapor Api*, diturunkan ke `docs/design.md`
+  https://www.figma.com/design/upNfPLZgL1OAbbSPxAOz1W/Duplikat-Siaga-Api--Copy-?node-id=4121-347
 - **Acuan gaya visual:** page *GUI Storyboard · ICONIX* (layar A1–A8), dirangkum di `docs/design.md`.
 
 | UC | Layar |

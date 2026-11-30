@@ -4,9 +4,10 @@
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { Icon, type IconName } from '#shared/ui';
 
 	interface Props {
-		icon: string;
+		icon: IconName;
 		title?: string;
 		children: Snippet;
 		actions: Snippet;
@@ -17,7 +18,7 @@
 
 <main class="layar">
 	<div class="isi">
-		<span class="ikon" aria-hidden="true">{icon}</span>
+		<span class="ikon" aria-hidden="true"><Icon name={icon} /></span>
 		{#if title}
 			<h2 class="judul">{title}</h2>
 		{/if}
@@ -56,7 +57,6 @@
 		border-radius: var(--sudut-penuh);
 		background: var(--brand-lembut);
 		color: var(--brand-teks);
-		font-size: var(--h2-ukuran);
 	}
 
 	.judul {

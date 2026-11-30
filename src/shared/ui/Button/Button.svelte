@@ -1,5 +1,5 @@
 <!--
-	Button — design.md §7.2 (5 gaya). Komponen bersama, pertama dibuat di UC-01.
+	Button — design.md §7.2 (5 gaya, Design System 2.0). Komponen bersama, pertama dibuat di UC-01.
 	Keadaan: ditekan (:active) dan nonaktif (disabled). Keadaan memuat belum dibuat (plan P-2).
 -->
 <script lang="ts">
@@ -83,8 +83,9 @@
 		color: var(--brand-teks);
 	}
 
+	/* DS 2.0: Bahaya memakai arang gelap agar tidak tertukar dengan aksi utama oranye */
 	.bahaya {
-		background: var(--galat);
+		background: var(--latar-gelap);
 		color: var(--teks-on-brand);
 	}
 </style>

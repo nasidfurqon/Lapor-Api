@@ -15,7 +15,7 @@
 	let { onHome }: Props = $props();
 </script>
 
-<ResultLayout icon="✓" title={SENT_TITLE}>
+<ResultLayout icon="cek" title={SENT_TITLE}>
 	{#if reportSentView.report?.reportNumber && reportSentView.report.incident}
 		<p class="label">{REPORT_NUMBER_LABEL}</p>
 		<p class="nomor">{reportSentView.report.reportNumber}</p>
