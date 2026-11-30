@@ -6,10 +6,17 @@
 	import '@fontsource/hanken-grotesk/400.css';
 	import '@fontsource/hanken-grotesk/600.css';
 	import '@fontsource/hanken-grotesk/700.css';
+	import { onMount } from 'svelte';
 	import favicon from '#lib/assets/favicon.svg';
+	import { authService } from '../providers/auth';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	// UC-02 pemicu lanjutan: dipanggil sekali saat aplikasi dibuka (research R-06, keputusan P-3)
+	onMount(() => {
+		void authService.restoreSession();
+	});
 </script>
 
 <svelte:head>

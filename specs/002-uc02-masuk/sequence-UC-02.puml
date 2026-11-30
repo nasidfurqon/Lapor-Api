@@ -1,0 +1,186 @@
+@startuml sequence-UC-02
+' UC-02 · Masuk ke aplikasi
+' STATUS: FIX (CDR-UC-02, 2026-11-30)
+' SUMBER: specs/002-uc02-masuk/spec.md, robustness.puml (FIX, PDR-UC-02)
+!include ../../docs/model/gaya.puml
+title UC-02 · Masuk ke aplikasi — Sequence Diagram
+
+actor "Warga / Petugas" as A
+boundary "LoginPage" as LP
+' Layar Masuk (S2, S2b)
+boundary "CitizenHomePage" as CH
+' Layar Beranda Warga (S3)
+boundary "TaskListPage" as TL
+' Layar Daftar Tugas (P1)
+control "AuthService" as S
+participant "LoginCredentials" as LC <<utility>>
+entity "Session" as SS
+participant "SecureStorage" as ST <<utility>>
+participant "NetworkStatus" as N <<utility>>
+boundary "ApiClient" as API
+' API Lapor Api
+
+note left of A
+  <b>UC-02 Masuk ke aplikasi</b>
+  <b>Alur utama</b>
+  1. Pengguna membuka layar Masuk.
+  2. Pengguna mengisi nomor HP dan kata sandi,
+     lalu menekan Masuk.
+  3. Aplikasi mengirim data ke API.
+  4. API memeriksa akun dan mengembalikan
+     token sesi serta peran pengguna.
+  5. Aplikasi menyimpan token secara aman.
+  6. Aplikasi membuka beranda sesuai peran:
+     Warga ke Beranda Warga, Petugas ke Daftar Tugas.
+  <b>Alur alternatif</b>
+  2a. Isian kosong: "Isian ini wajib diisi",
+      data tidak dikirim. (nomor HP spasi saja =
+      kosong; kata sandi dihitung apa adanya)
+  3a. Jaringan tidak tersedia (sebelum mengirim,
+      atau gagal terhubung / batas waktu habis):
+      "Tidak ada koneksi internet. Periksa jaringan
+      lalu coba lagi." Kedua isian tetap.
+  4a. Nomor HP atau kata sandi salah:
+      "Nomor HP atau kata sandi salah."
+  4b. Akun dinonaktifkan:
+      "Akun Anda dinonaktifkan. Hubungi Admin Polres."
+  4c. Akun berperan admin (ditolak API atau peran
+      admin pada balikan): "Akun admin masuk melalui
+      aplikasi web." Token tidak disimpan.
+  4d. Galat server / respons tak terduga / peran
+      kosong atau tidak dikenal: "Gagal masuk,
+      coba lagi". Kedua isian tetap.
+      (setelah 4a–4c: nomor HP tetap,
+      kata sandi dikosongkan)
+  ~*a. Token kedaluwarsa saat aplikasi dipakai (401):
+      token dihapus, kembali ke layar Masuk,
+      "Sesi Anda telah berakhir. Silakan masuk kembali."
+  <b>Pemicu lanjutan:</b> aplikasi dibuka dan token
+  masih tersimpan: langsung ke beranda sesuai peran.
+  <b>Pascakondisi:</b> pengguna masuk dan melihat
+  menu sesuai perannya.
+end note
+
+== Pemicu lanjutan. Aplikasi dibuka ==
+note over S
+  instans AuthService dibuat sekali di lapisan app:
+  new AuthService(pages) — pages = navigasi LoginPage,
+  CitizenHomePage, TaskListPage (revisi P-1)
+end note
+[-> S : restoreSession()
+S -> API : setTokenProvider(tokenProvider)
+note right of API
+  token dari currentSession dipasang
+  ke setiap permintaan
+end note
+S -> API : setUnauthorizedHandler(handleSessionExpired)
+S -> ST : loadSession()
+ST --> S : SessionData | null
+alt PL tanpa token
+  S -> LP : open()
+else PL token tersimpan
+  S -> SS : new Session(token, role)
+  note right of S : currentSession = session
+  S -> S : openHome(session)
+  note right of S : lihat langkah 6
+end
+
+== 1. Pengguna membuka layar Masuk ==
+A -> LP : buka layar Masuk
+
+== 2. Pengguna mengisi nomor HP dan kata sandi, lalu menekan Masuk ==
+A -> LP : isi nomor HP, kata sandi
+A -> LP : tekan "Masuk"
+LP -> LC : new LoginCredentials(phoneNumber, password)
+LP -> S : login(credentials)
+S -> LC : validate()
+LC --> S : FieldError[]
+
+alt 2a isian kosong
+  S --> LP : LoginOutcome(invalid, fieldErrors)
+  LP -> LP : showFieldErrors(fieldErrors)
+  note right of LP : data tidak dikirim
+else isian terisi
+  == 3. Aplikasi mengirim data ke API ==
+  S -> N : isOnline()
+  N --> S : boolean
+  alt 3a perangkat tidak terhubung (sebelum mengirim)
+    S --> LP : LoginOutcome(offline)
+    LP -> LP : showNetworkError()
+    note right of LP : kedua isian tetap
+  else terhubung
+    S -> API : postLogin(credentials)
+    note right of API
+      POST /auth/login
+      kode 401/423/403 = usulan,
+      sepakati dengan tim web
+    end note
+    == 4. API memeriksa akun, mengembalikan token sesi dan peran ==
+    alt 3a gagal terhubung / batas waktu habis
+      API --> S : NetworkError
+      S --> LP : LoginOutcome(offline)
+      LP -> LP : showNetworkError()
+      note right of LP : kedua isian tetap
+    else 4a nomor HP atau kata sandi salah (401)
+      API --> S : ApiError(401)
+      S --> LP : LoginOutcome(invalidCredentials)
+      LP -> LP : showInvalidCredentials()
+      LP -> LP : clearPassword()
+    else 4b akun dinonaktifkan (423)
+      API --> S : ApiError(423)
+      S --> LP : LoginOutcome(accountDisabled)
+      LP -> LP : showAccountDisabled()
+      LP -> LP : clearPassword()
+    else 4c akun admin ditolak API (403)
+      API --> S : ApiError(403)
+      S --> LP : LoginOutcome(adminRejected)
+      LP -> LP : showAdminRejected()
+      LP -> LP : clearPassword()
+    else 4d galat server / respons tak terduga (status lain)
+      API --> S : ApiError(status)
+      S --> LP : LoginOutcome(failed)
+      LP -> LP : showLoginFailed()
+      note right of LP : kedua isian tetap
+    else berhasil (200)
+      API --> S : LoginResult(token, role)
+      S -> S : checkRole(role)
+      alt 4c peran admin pada balikan
+        S --> LP : LoginOutcome(adminRejected)
+        LP -> LP : showAdminRejected()
+        LP -> LP : clearPassword()
+        note right of LP : token tidak disimpan
+      else 4d peran kosong / tidak dikenal
+        S --> LP : LoginOutcome(failed)
+        LP -> LP : showLoginFailed()
+        note right of LP : token tidak disimpan; kedua isian tetap
+      else peran Warga / Petugas Polres / Petugas Instansi
+        == 5. Aplikasi menyimpan token secara aman ==
+        S -> SS : new Session(token, role)
+        S -> ST : saveSession(session)
+        note right of S : currentSession = session
+        == 6. Aplikasi membuka beranda sesuai peran ==
+        S -> S : openHome(session)
+        alt role = citizen
+          S -> CH : open()
+        else role = policeOfficer / agencyOfficer
+          S -> TL : open()
+        end
+        S --> LP : LoginOutcome(success)
+      end
+    end
+  end
+end
+
+== ~*a. Token kedaluwarsa saat aplikasi dipakai (401) ==
+[-> API : permintaan apa pun dengan token
+API -> S : handleSessionExpired()
+note right of API
+  respons 401 (selain POST /auth/login),
+  lewat handler yang didaftarkan
+  saat aplikasi dibuka
+end note
+S -> ST : clearSession()
+note right of S : currentSession = null
+S -> LP : openAfterSessionExpired()
+LP -> LP : showSessionExpired()
+@enduml

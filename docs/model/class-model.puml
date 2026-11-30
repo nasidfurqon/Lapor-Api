@@ -1,7 +1,7 @@
 @startuml class-model
 ' Model kelas bersama Lapor Api Mobile — gabungan class-UC-xx.puml
 ' STATUS: DRAF (diisi bertahap mulai UC-01)
-' ISI: UC-01 (FIX, CDR-UC-01, 2026-11-30; termasuk revisi P-1)
+' ISI: UC-01 (FIX, CDR-UC-01, 2026-11-30; termasuk revisi P-1); UC-02 (FIX, CDR-UC-02, 2026-11-30; termasuk revisi P-1)
 !include gaya.puml
 title Lapor Api Mobile — Class Model Bersama
 
@@ -21,6 +21,17 @@ enum IncidentStatus {
 class LoginPage <<boundary>> {
   + openAfterRegistration(): void
   + showRegistrationSuccess(): void
+  ' --- UC-02 ---
+  + open(): void
+  + showFieldErrors(fieldErrors: FieldError[]): void
+  + showNetworkError(): void
+  + showInvalidCredentials(): void
+  + showAccountDisabled(): void
+  + showAdminRejected(): void
+  + showLoginFailed(): void
+  + clearPassword(): void
+  + openAfterSessionExpired(): void
+  + showSessionExpired(): void
 }
 
 class RegisterPage <<boundary>> {
@@ -35,6 +46,10 @@ class RegisterPage <<boundary>> {
 
 class ApiClient <<boundary>> {
   + postRegistration(citizen: CitizenRegistrationData): Promise<void>
+  ' --- UC-02 ---
+  + postLogin(credentials: LoginRequestData): Promise<LoginResult>
+  + setTokenProvider(provider: () => string | null): void
+  + setUnauthorizedHandler(handler: () => void): void
 }
 
 ' ---------- Control ----------
@@ -120,4 +135,129 @@ RegistrationOutcome "1" o-- "0..*" FieldError
 ApiError "1" o-- "0..*" FieldError
 FieldError --> RegistrationField
 RegistrationOutcome --> RegistrationOutcomeKind
+
+' ===== UC-02 Masuk ke aplikasi =====
+' (LoginPage dan ApiClient diperluas di atas; User, NetworkStatus, FieldError,
+'  RegistrationField, ApiError, NetworkError dipakai ulang tanpa perubahan)
+
+' ---------- Boundary ----------
+class CitizenHomePage <<boundary>> {
+  + open(): void
+}
+
+class TaskListPage <<boundary>> {
+  + open(): void
+}
+
+' ---------- Control ----------
+class AuthService <<control>> {
+  - currentSession: Session | null
+  + AuthService(pages: AuthPages)
+  + restoreSession(): Promise<void>
+  + login(credentials: LoginCredentials): Promise<LoginOutcome>
+  + checkRole(role: UserRole | null): LoginOutcomeKind
+  + openHome(session: Session): void
+  + handleSessionExpired(): Promise<void>
+}
+
+' ---------- Entity ----------
+class Session <<entity>> {
+  + {readOnly} token: string
+  + {readOnly} role: UserRole
+  + Session(token: string, role: UserRole)
+}
+
+enum UserRole {
+  citizen
+  policeOfficer
+  agencyOfficer
+  admin
+}
+
+' ---------- Utility ----------
+class LoginCredentials <<utility>> {
+  + {readOnly} phoneNumber: string
+  + {readOnly} password: string
+  + LoginCredentials(phoneNumber: string, password: string)
+  + validate(): FieldError[]
+}
+
+interface AuthPages <<utility>> {
+  + {readOnly} loginPage: LoginPageNavigation
+  + {readOnly} citizenHomePage: PageNavigation
+  + {readOnly} taskListPage: PageNavigation
+}
+
+interface PageNavigation <<utility>> {
+  + open(): void
+}
+
+interface LoginPageNavigation <<utility>> {
+  + openAfterSessionExpired(): void
+}
+
+interface LoginRequestData <<utility>> {
+  + {readOnly} phoneNumber: string
+  + {readOnly} password: string
+}
+
+interface SessionData <<utility>> {
+  + {readOnly} token: string
+  + {readOnly} role: UserRole
+}
+
+class SecureStorage <<utility>> {
+  + loadSession(): Promise<SessionData | null>
+  + saveSession(session: SessionData): Promise<void>
+  + clearSession(): Promise<void>
+}
+
+class LoginResult <<utility>> {
+  + {readOnly} token: string
+  + {readOnly} role: UserRole | null
+}
+
+class LoginOutcome <<utility>> {
+  + {readOnly} kind: LoginOutcomeKind
+  + {readOnly} fieldErrors: FieldError[]
+}
+
+enum LoginOutcomeKind {
+  success
+  invalid
+  offline
+  invalidCredentials
+  accountDisabled
+  adminRejected
+  failed
+}
+
+' ---------- Hubungan UC-02 ----------
+User "1" -- "0..1" Session : memiliki >
+Session ..|> SessionData
+Session --> UserRole
+SessionData --> UserRole
+LoginCredentials ..|> LoginRequestData
+LoginPage ..> LoginCredentials : membuat >
+LoginPage ..> AuthService : memakai >
+AuthService ..> LoginCredentials : memeriksa >
+AuthService ..> NetworkStatus : memakai >
+AuthService ..> ApiClient : memakai >
+AuthService ..> Session : membuat >
+AuthService ..> SecureStorage : memakai >
+AuthService ..> LoginOutcome : menghasilkan >
+AuthService ..> AuthPages : memakai >
+AuthPages --> LoginPageNavigation
+AuthPages --> PageNavigation
+LoginPageNavigation --|> PageNavigation
+LoginPage ..|> LoginPageNavigation
+CitizenHomePage ..|> PageNavigation
+TaskListPage ..|> PageNavigation
+ApiClient ..> LoginRequestData : mengirim >
+ApiClient ..> LoginResult : menghasilkan >
+SecureStorage ..> SessionData : menyimpan >
+LoginCredentials ..> FieldError : menghasilkan >
+LoginResult --> UserRole
+LoginOutcome "1" o-- "0..*" FieldError
+LoginOutcome --> LoginOutcomeKind
 @enduml
