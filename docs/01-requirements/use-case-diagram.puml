@@ -1,0 +1,43 @@
+@startuml use-case-diagram
+' Use case diagram makro Aplikasi Mobile Lapor Api (draf v0.7, sebelum M1)
+' Aktor mobile: Warga, Petugas Polres, Petugas Instansi (termasuk personel Polsek)
+' Admin Polres dan Admin Polsek memakai aplikasi web
+left to right direction
+skinparam actorStyle awesome
+
+actor "Warga" as Warga
+actor "Petugas" as Petugas
+actor "Petugas Instansi\n(Damkar, BPBD, Manggala Agni,\nDLH, TNI, personel Polsek)" as Instansi
+actor "Petugas Polres" as PetugasPolres
+Instansi --|> Petugas
+PetugasPolres --|> Petugas
+
+rectangle "Aplikasi Mobile Lapor Api" {
+  usecase "UC-01 Mendaftar akun warga" as UC01
+  usecase "UC-02 Masuk ke aplikasi" as UC02
+  usecase "UC-03 Mengirim laporan karhutla" as UC03
+  usecase "UC-04 Menyimpan dan mengirim\nulang draf laporan" as UC04
+  usecase "UC-05 Memantau status dan\nriwayat laporan" as UC05
+  usecase "UC-06 Menghubungi Call Center 110" as UC06
+  usecase "UC-07 Menerima notifikasi" as UC07
+  usecase "UC-08 Melihat kejadian yang\nditugaskan" as UC08
+  usecase "UC-09 Memperbarui status\npenanganan" as UC09
+  usecase "UC-10 Menyatakan pemadaman\nselesai" as UC10
+}
+
+Warga --> UC01
+Warga --> UC02
+Warga --> UC03
+Warga --> UC05
+Warga --> UC06
+Warga --> UC07
+Warga --> UC10
+UC04 .> UC03 : <<extend>>\n(jaringan tidak tersedia)
+
+UC02 <-- Petugas
+UC07 <-- Petugas
+UC08 <-- Petugas
+UC09 <-- PetugasPolres
+
+note bottom of UC07 : Admin Polres dan Admin Polsek memakai aplikasi web,\nbukan aktor aplikasi mobile
+@enduml

@@ -1,0 +1,15 @@
+@startuml class-model
+' Model kelas bersama Lapor Api Mobile — gabungan class-UC-xx.puml
+' STATUS: DRAF (diisi bertahap mulai UC-01)
+!include gaya.puml
+title Lapor Api Mobile — Class Model Bersama
+enum IncidentStatus {
+  received
+  verified
+  assigned
+  in_progress
+  resolved
+  closed
+  rejected
+}
+@enduml

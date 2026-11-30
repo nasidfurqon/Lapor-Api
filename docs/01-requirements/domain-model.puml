@@ -1,0 +1,69 @@
+@startuml domain-model
+' Domain model awal Lapor Api (draf v0.7, sebelum M1)
+' Sesuai ICONIX: hanya nama kelas dan hubungan; atribut ditambahkan bertahap.
+hide empty members
+
+abstract class Pengguna
+class Warga
+class Petugas
+class "Petugas Polres" as PetugasPolres
+class "Petugas Instansi" as PetugasInstansi
+class Admin
+class "Admin Polres" as AdminPolres
+class "Admin Polsek" as AdminPolsek
+class Instansi
+class Polres
+class Polsek
+class Wilayah
+class Laporan
+class "Draf Laporan" as Draf
+class Foto
+class Lokasi
+class Kejadian
+class Prioritas
+class Disposisi
+class Penugasan
+class "Status Penanganan" as Status
+class "Riwayat Status" as Riwayat
+class "Konfirmasi Selesai" as Konfirmasi
+class Notifikasi
+
+Warga --|> Pengguna
+Petugas --|> Pengguna
+Admin --|> Pengguna
+PetugasPolres --|> Petugas
+PetugasInstansi --|> Petugas
+AdminPolres --|> Admin
+AdminPolsek --|> Admin
+Polres --|> Instansi
+Polsek --|> Instansi
+
+Polres "1" -- "1..*" Polsek : membawahi >
+Polsek "1" -- "1" Wilayah : membawahi >
+Petugas "0..*" -- "1" Instansi : bertugas di >
+Warga "1" -- "0..*" Laporan : membuat >
+Warga "1" -- "0..*" Draf : menyimpan >
+Draf ..> Laporan : dikirim menjadi
+Laporan "1" *-- "1..*" Foto
+Laporan "1" *-- "1" Lokasi
+Kejadian "1" o-- "1..*" Laporan : mengelompokkan\n(1 utama + 0..* laporan ganda) >
+Kejadian "0..*" -- "1" Wilayah : berada di >
+AdminPolsek "1" -- "0..*" Prioritas : menetapkan >
+Kejadian "0..*" -- "0..1" Prioritas : memiliki >
+AdminPolres "1" -- "0..*" Disposisi : membuat >
+Kejadian "1" -- "0..1" Disposisi : didisposisikan melalui >
+Disposisi "0..*" -- "1..*" PetugasInstansi : diberitahukan ke seluruh >
+Admin "1" -- "0..*" Penugasan : membuat >
+Kejadian "1" -- "0..*" Penugasan : memiliki >
+Penugasan "0..*" -- "1" Petugas : menunjuk >
+Kejadian "1" *-- "1..*" Riwayat
+Riwayat "0..*" -- "1" Status : menunjuk >
+Warga "1" -- "0..*" Konfirmasi : menyatakan >
+Konfirmasi "0..1" -- "1" Kejadian : menutup >
+Notifikasi "0..*" -- "1" Pengguna : diterima oleh >
+Notifikasi "0..*" -- "1" Kejadian : tentang >
+
+note right of Kejadian : Status dan prioritas melekat pada Kejadian (tiket)
+note right of PetugasPolres : Satu-satunya pengguna mobile\nyang mengubah status penanganan
+note right of PetugasInstansi : Termasuk personel Polsek;\ntidak mengubah status
+@enduml
