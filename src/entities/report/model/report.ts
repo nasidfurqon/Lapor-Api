@@ -26,8 +26,11 @@ export class Report {
 	#reportNumber: string | null = null;
 	#incident: Incident | null = null;
 
+	/** Nomor unik yang dipulihkan oleh restore(); null di luar restore() (UC-04 T013, analyze A1). */
+	static #restoreId: string | null = null;
+
 	constructor(photo: Photo) {
-		this.deviceReportId = crypto.randomUUID();
+		this.deviceReportId = Report.#restoreId ?? crypto.randomUUID();
 		this.photo = photo;
 		this.reportedAt = photo.takenAt;
 	}
@@ -89,6 +92,28 @@ export class Report {
 			reportedAt: this.reportedAt,
 			description: this.#description
 		};
+	}
+
+	/**
+	 * UC-04 D-2: D -> R : Report.restore(…); nomor unik perangkat tidak dibuat ulang (FR-13).
+	 * Dipakai ReportDraft.toReport() saat kirim ulang draf.
+	 */
+	static restore(
+		deviceReportId: string,
+		photo: Photo,
+		location: GeoLocation,
+		description: string
+	): Report {
+		Report.#restoreId = deviceReportId;
+		let report: Report;
+		try {
+			report = new Report(photo);
+		} finally {
+			Report.#restoreId = null;
+		}
+		report.setLocation(location);
+		report.setDescription(description);
+		return report;
 	}
 
 	markSent(reportNumber: string, incident: Incident): void {

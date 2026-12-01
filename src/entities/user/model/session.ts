@@ -9,6 +9,8 @@ import type { SessionData } from '#shared/lib';
 export class Session implements SessionData {
 	constructor(
 		readonly token: string,
-		readonly role: UserRole
+		readonly role: UserRole,
+		/** Identitas akun (class-UC-02 revisi CDR-UC-04); pemilik draf UC-04. */
+		readonly userId: string
 	) {}
 }

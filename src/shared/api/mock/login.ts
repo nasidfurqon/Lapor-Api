@@ -10,6 +10,8 @@ const CORRECT_PASSWORD = 'sandi1234';
 /** Nomor HP → respons bila kata sandi benar. */
 const ACCOUNTS: Readonly<Record<string, MockResponse>> = {
 	'081200000101': ok('081200000101', 'warga'),
+	// Akun Warga kedua untuk uji draf per akun (UC-04 US2-6, US2-7)
+	'081200000105': ok('081200000105', 'warga'),
 	'081200000102': ok('081200000102', 'petugas_polres'),
 	'081200000103': ok('081200000103', 'petugas_instansi'),
 	'081200000104': ok('081200000104', 'petugas_instansi'),
@@ -22,7 +24,10 @@ const ACCOUNTS: Readonly<Record<string, MockResponse>> = {
 };
 
 function ok(phone: string, role: string): MockResponse {
-	return { status: 200, body: { token: `mock-token-${phone}`, peran: role } };
+	return {
+		status: 200,
+		body: { token: `mock-token-${phone}`, peran: role, user_id: `mock-user-${phone}` }
+	};
 }
 
 function delay(ms: number, signal: AbortSignal): Promise<void> {

@@ -13,6 +13,8 @@ import { UserRole } from '../api';
 export interface SessionData {
 	readonly token: string;
 	readonly role: UserRole;
+	/** Identitas akun dari server (UC-04 D-1); pemilik draf. */
+	readonly userId: string;
 }
 
 const SESSION_KEY = 'session';
@@ -29,10 +31,12 @@ let memorySession: SessionData | null = null;
 /** Data tidak sah (token bukan string tak kosong, peran bukan peran sesi) dianggap tidak ada token. */
 function toSessionData(value: unknown): SessionData | null {
 	if (typeof value !== 'object' || value === null) return null;
-	const { token, role } = value as Record<string, unknown>;
+	const { token, role, userId } = value as Record<string, unknown>;
 	if (typeof token !== 'string' || token === '') return null;
 	if (typeof role !== 'string' || !SESSION_ROLES.includes(role)) return null;
-	return { token, role: role as UserRole };
+	// Sesi lama tanpa userId → tidak ada sesi; masuk ulang sekali (UC-02 FR-009b)
+	if (typeof userId !== 'string' || userId === '') return null;
+	return { token, role: role as UserRole, userId };
 }
 
 export class SecureStorage {
@@ -47,13 +51,17 @@ export class SecureStorage {
 	}
 
 	async saveSession(session: SessionData): Promise<void> {
-		const data: SessionData = { token: session.token, role: session.role };
+		const data: SessionData = { token: session.token, role: session.role, userId: session.userId };
 		if (!Capacitor.isNativePlatform()) {
 			memorySession = data;
 			return;
 		}
 		// Galat plugin dibiarkan dilempar ke AuthService (keputusan P-5 → 4d)
-		await SecureStoragePlugin.set(SESSION_KEY, { token: data.token, role: data.role });
+		await SecureStoragePlugin.set(SESSION_KEY, {
+			token: data.token,
+			role: data.role,
+			userId: data.userId
+		});
 	}
 
 	async clearSession(): Promise<void> {

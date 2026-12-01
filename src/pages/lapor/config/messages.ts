@@ -20,6 +20,9 @@ export const RETRY_LABEL = 'Coba Lagi';
 export const DESCRIPTION_LABEL = 'Keterangan (opsional)';
 export const SUBMIT_LABEL = 'Kirim Laporan';
 export const SEND_FAILED_MESSAGE = 'Gagal mengirim laporan, coba lagi';
+/** UC-04 2a (FR-002a). */
+export const DRAFT_SAVE_FAILED_MESSAGE =
+	'Draf tidak dapat disimpan. Kosongkan ruang penyimpanan perangkat lalu coba lagi.';
 
 export const CANCEL_TITLE = 'Batalkan laporan?';
 export const YES_LABEL = 'Ya';

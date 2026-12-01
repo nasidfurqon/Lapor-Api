@@ -42,6 +42,7 @@ interface RawResponse {
 interface LoginBody {
 	token?: unknown;
 	peran?: unknown;
+	user_id?: unknown;
 }
 
 interface ReportBody {
@@ -85,8 +86,17 @@ export class ApiClient {
 				? LOGIN_ROLE_VALUES[peran]
 				: null;
 
-		// Token tidak sah atau peran tidak dikenal → role null → 4d (data-model.md LoginResult)
-		return new LoginResult(token, token === '' ? null : role);
+		// user_id: string tak kosong, atau angka hingga → string (UC-04 R-06; contracts/post-auth-login-user-id.md)
+		const rawUserId = loginBody.user_id;
+		const userId =
+			typeof rawUserId === 'string'
+				? rawUserId
+				: typeof rawUserId === 'number' && Number.isFinite(rawUserId)
+					? String(rawUserId)
+					: '';
+
+		// Token tidak sah, peran tidak dikenal, atau user_id kosong → role null → 4d (UC-02 FR-003b)
+		return new LoginResult(token, token === '' || userId === '' ? null : role, userId);
 	}
 
 	/**

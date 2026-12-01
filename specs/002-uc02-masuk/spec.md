@@ -42,10 +42,11 @@
   *Rincian (clarify 2026-11-30):* "Akun Anda dinonaktifkan. Hubungi Admin Polres."
 - **4c.** Akun berperan admin: aplikasi menampilkan pesan bahwa admin masuk melalui aplikasi web.
   *Rincian (clarify 2026-11-30):* "Akun admin masuk melalui aplikasi web." Pesan ini tampil baik bila API menolak akun admin maupun bila balikan API berisi peran admin; token tidak disimpan.
-- **4d.** Galat server atau respons tak terduga lainnya, termasuk balikan berhasil yang perannya kosong atau tidak dikenal (bukan Warga, Petugas Polres, Petugas Instansi, atau admin): aplikasi menampilkan "Gagal masuk, coba lagi" dan pengguna tetap di layar Masuk; kedua isian tetap. *(clarify 2026-11-30)*
+- **4d.** Galat server atau respons tak terduga lainnya, termasuk balikan berhasil yang perannya kosong atau tidak dikenal (bukan Warga, Petugas Polres, Petugas Instansi, atau admin), atau tanpa identitas akun `user_id` (clarify 2026-12-01): aplikasi menampilkan "Gagal masuk, coba lagi" dan pengguna tetap di layar Masuk; kedua isian tetap. *(clarify 2026-11-30)*
 - **\*a.** Token kedaluwarsa saat aplikasi dipakai (401): aplikasi kembali ke layar Masuk dengan pesan sesi berakhir.
   *Rincian (clarify 2026-11-30):* pesan "Sesi Anda telah berakhir. Silakan masuk kembali."; token tersimpan dihapus. Setelah pengguna masuk ulang, aplikasi membuka beranda sesuai peran (langkah 6).
 - **Pemicu lanjutan (clarify 2026-11-30).** Saat aplikasi dibuka dan token sesi masih tersimpan, aplikasi langsung membuka beranda sesuai peran tanpa layar Masuk. Jika token itu ternyata kedaluwarsa, \*a berlaku pada panggilan API pertama.
+  *Rincian (clarify 2026-12-01):* sesi tersimpan wajib memuat identitas akun (`userId`, dipakai draf per akun UC-04). Sesi lama tanpa identitas akun dianggap tidak ada sesi: layar Masuk terbuka **tanpa pesan**, dan Warga masuk ulang sekali.
 - **Isian setelah 4a, 4b, 4c (clarify 2026-11-30):** nomor HP tetap di isiannya, kata sandi dikosongkan.
 - **Letak pesan (clarify 2026-11-30):** pesan 3a, 4a–4d, dan \*a tampil sebagai pesan umum di layar Masuk; hanya 2a yang ditandai pada isian.
 
@@ -69,6 +70,11 @@ Pengguna masuk dan melihat menu sesuai perannya.
 - Q: Apakah aplikasi memeriksa isian kosong sebelum mengirim, dan apa isi isian setelah masuk ditolak atau gagal? (T-03, T-05) → A: Isian nomor HP atau kata sandi yang kosong (nomor HP berisi spasi saja = kosong) ditandai "Isian ini wajib diisi" dan data tidak dikirim. Setelah 4a/4b/4c nomor HP tetap dan kata sandi dikosongkan; setelah 3a/4d kedua isian tetap.
 - Q: Apa teks persis pesan 4a, 4b, 4c, dan \*a? (T-01) → A: 4a "Nomor HP atau kata sandi salah." · 4b "Akun Anda dinonaktifkan. Hubungi Admin Polres." · 4c "Akun admin masuk melalui aplikasi web." · \*a "Sesi Anda telah berakhir. Silakan masuk kembali." Semua tampil sebagai pesan umum di layar Masuk.
 - Q: Bila balikan masuk berisi peran selain Warga, Petugas Polres, atau Petugas Instansi, apa yang dilakukan aplikasi? (T-04, T-07) → A: Aplikasi ikut memeriksa peran. Peran admin → pesan 4c; peran kosong/tidak dikenal → pesan 4d "Gagal masuk, coba lagi". Pada keduanya token tidak disimpan. Perbedaan menu Petugas Polres/Instansi diatur di UC-08/UC-09; UC-02 hanya menyimpan peran.
+
+### Session 2026-12-01
+
+- Q: Apa yang terjadi saat aplikasi dibuka dan sesi lama yang tersimpan belum memuat identitas akun (`userId`, untuk draf per akun UC-04)? (C1, /speckit-analyze UC-04) → A: Sesi lama tanpa identitas akun dianggap tidak ada sesi; layar Masuk terbuka tanpa pesan dan Warga masuk ulang sekali.
+- Q: Bila server menjawab masuk berhasil (200) tetapi tanpa identitas akun (`user_id`), apakah aplikasi memperlakukannya sebagai respons tak terduga (4d)? (C1) → A: Ya, 4d: "Gagal masuk, coba lagi", token tidak disimpan, pengguna tetap di layar Masuk, kedua isian tetap.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -124,6 +130,7 @@ Jika nomor HP atau kata sandi salah, akun dinonaktifkan, atau akun berperan admi
 7. **Given** salah satu penolakan 4a, 4b, atau 4c terjadi, **When** pesan tampil, **Then** Beranda Warga maupun Daftar Tugas tidak terbuka. *(pascakondisi hanya berlaku pada alur utama)*
 8. **Given** API tiruan diatur menjawab berhasil dengan token dan peran admin, **When** pengguna menekan Masuk, **Then** aplikasi menampilkan "Akun admin masuk melalui aplikasi web.", token tidak tersimpan, dan saat aplikasi dibuka ulang layar Masuk yang terbuka. *(4c, penolakan oleh aplikasi)*
 9. **Given** API tiruan diatur menjawab berhasil dengan token dan peran kosong atau tidak dikenal, **When** pengguna menekan Masuk, **Then** aplikasi menampilkan "Gagal masuk, coba lagi", token tidak tersimpan, dan kedua isian tetap. *(4d, peran tidak dikenal)*
+10. **Given** API tiruan diatur menjawab berhasil dengan token dan peran sah tetapi tanpa `user_id`, **When** pengguna menekan Masuk, **Then** aplikasi menampilkan "Gagal masuk, coba lagi", tidak ada token yang tersimpan, dan kedua isian tetap. *(4d; clarify 2026-12-01)*
 
 ---
 
@@ -144,6 +151,7 @@ Jika token sesi sudah kedaluwarsa dan API menolak dengan 401 saat aplikasi dipak
 5. **Given** Warga sudah masuk dan tokennya masih berlaku, **When** aplikasi ditutup lalu dibuka lagi, **Then** Beranda Warga langsung terbuka tanpa layar Masuk. *(pemicu lanjutan)*
 6. **Given** petugas sudah masuk dan tokennya masih berlaku, **When** aplikasi ditutup lalu dibuka lagi, **Then** Daftar Tugas langsung terbuka tanpa layar Masuk. *(pemicu lanjutan)*
 7. **Given** pengguna sudah masuk dan tokennya kedaluwarsa selagi aplikasi tertutup, **When** aplikasi dibuka lagi, **Then** beranda sesuai peran terbuka, lalu pada panggilan API pertama yang dijawab 401 layar Masuk terbuka dengan pesan sesi berakhir. *(pemicu lanjutan lalu \*a)*
+8. **Given** sesi tersimpan dari versi aplikasi sebelumnya (tanpa identitas akun), **When** aplikasi dibuka, **Then** layar Masuk terbuka tanpa pesan apa pun; setelah masuk dengan nomor HP dan kata sandi benar, beranda sesuai peran terbuka. *(FR-009b; clarify 2026-12-01)*
 
 ---
 
@@ -190,8 +198,10 @@ Jika nomor HP atau kata sandi kosong saat Masuk ditekan, aplikasi menandai isian
 - **Dua jenis admin:** Admin Polres dan Admin Polsek sama-sama ditolak (4c).
 - **Admin lolos dari API:** jika API keliru mengembalikan token dengan peran admin, aplikasi tetap menolak dengan pesan 4c dan tidak menyimpan token (US3-8).
 - **Peran kosong atau tidak dikenal:** diperlakukan sebagai respons tak terduga (4d); token tidak disimpan (US3-9).
+- **Balikan tanpa identitas akun (`user_id`):** diperlakukan sebagai 4d; token tidak disimpan (US3-10; clarify 2026-12-01).
 - **Personel Polsek:** memakai peran Petugas Instansi, jadi tiba di Daftar Tugas, bukan ditolak sebagai admin.
 - **401 hanya setelah masuk:** \*a berlaku saat aplikasi dipakai dengan token; penolakan saat menekan Masuk ditangani 4a–4c.
+- **Sesi lama tanpa identitas akun** (setelah pembaruan aplikasi): dianggap tidak ada token; layar Masuk tanpa pesan, masuk ulang sekali (FR-009b; clarify 2026-12-01).
 - **Token kedaluwarsa saat aplikasi tertutup:** aplikasi tetap membuka beranda dari token tersimpan; \*a baru terjadi pada panggilan API pertama yang dijawab 401 (US4-7).
 - **Isian berisi spasi:** nomor HP berisi spasi saja dianggap kosong (2a); kata sandi tidak dipangkas, jadi satu spasi tidak dianggap kosong.
 - **Urutan pemeriksaan:** isian kosong (2a) diperiksa sebelum jaringan (3a).
@@ -208,6 +218,7 @@ Jika nomor HP atau kata sandi kosong saat Masuk ditekan, aplikasi menandai isian
 - **FR-002**: Jika pemeriksaan FR-001a dan FR-007a lolos, aplikasi MUST mengirim nomor HP dan kata sandi ke API. *(langkah 3)*
 - **FR-003**: Jika API menerima akun dan mengembalikan token sesi serta peran Warga, Petugas Polres, atau Petugas Instansi, aplikasi MUST menyimpan token sesi beserta perannya secara aman di perangkat. *(langkah 4–5; NFR-06)*
 - **FR-003a**: Aplikasi MUST memeriksa peran pada balikan API sebelum menyimpan token. Peran admin (Admin Polres, Admin Polsek) MUST ditangani sebagai 4c; peran kosong atau tidak dikenal MUST ditangani sebagai 4d. Pada keduanya token MUST NOT disimpan. *(4c, 4d; constitution IV; clarify 2026-11-30)*
+- **FR-003b**: Balikan masuk berhasil tanpa identitas akun (`user_id`) MUST ditangani sebagai 4d ("Gagal masuk, coba lagi"); token MUST NOT disimpan. *(4d; clarify 2026-12-01; dibutuhkan UC-04 FR-004a)*
 - **FR-004**: Setelah token tersimpan, aplikasi MUST membuka Beranda Warga untuk peran Warga, dan Daftar Tugas untuk peran Petugas Polres maupun Petugas Instansi. *(langkah 6; FR-04)*
 - **FR-005**: Jika API menyatakan nomor HP atau kata sandi salah, aplikasi MUST menampilkan pesan umum "Nomor HP atau kata sandi salah." yang sama untuk nomor HP salah dan kata sandi salah, tanpa menyebut bagian mana yang salah. *(4a; FR-03; clarify 2026-11-30)*
 - **FR-006**: Jika API menyatakan akun dinonaktifkan, aplikasi MUST menampilkan pesan umum "Akun Anda dinonaktifkan. Hubungi Admin Polres." *(4b; FR-03; clarify 2026-11-30)*
@@ -218,6 +229,7 @@ Jika nomor HP atau kata sandi kosong saat Masuk ditekan, aplikasi menandai isian
 - **FR-008a**: Setelah 4a, 4b, atau 4c, aplikasi MUST mempertahankan nomor HP di isiannya dan MUST mengosongkan isian kata sandi. Setelah 3a atau 4d, aplikasi MUST mempertahankan kedua isian. *(clarify 2026-11-30)*
 - **FR-009**: Jika API menjawab 401 karena token kedaluwarsa saat aplikasi dipakai, aplikasi MUST menghapus token tersimpan, kembali ke layar Masuk, dan menampilkan pesan umum "Sesi Anda telah berakhir. Silakan masuk kembali." Setelah masuk ulang, aplikasi MUST membuka beranda sesuai peran seperti FR-004. *(\*a; FR-03; clarify 2026-11-30)*
 - **FR-009a**: Saat aplikasi dibuka dan token sesi masih tersimpan, aplikasi MUST langsung membuka beranda sesuai peran (FR-004) tanpa menampilkan layar Masuk; jika tidak ada token tersimpan, aplikasi MUST membuka layar Masuk. *(pemicu lanjutan; clarify 2026-11-30)*
+- **FR-009b**: Sesi tersimpan MUST memuat identitas akun (`userId`). Saat aplikasi dibuka, sesi tersimpan tanpa identitas akun MUST diperlakukan seperti tidak ada token: layar Masuk terbuka tanpa pesan. *(pemicu lanjutan; clarify 2026-12-01; dibutuhkan UC-04 FR-004a)*
 - **FR-010**: Kata sandi MUST NOT disimpan di perangkat; nomor HP dan token MUST NOT ditulis ke log. *(NFR-06; constitution VI. Batasan, bukan perilaku baru.)*
 - **FR-011**: Teks antarmuka MUST berbahasa Indonesia. *(NFR-08)*
 

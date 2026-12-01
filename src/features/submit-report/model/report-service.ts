@@ -3,7 +3,7 @@
  * 4a, C9, 8a, 8b, 8c, 7a). Memegang laporan yang sedang dibuat dan memanggil halaman lewat
  * ReportPages yang disuntikkan dari lapisan app. Urutan = sequence-UC-03.
  */
-import { GeoLocation, Photo, Report, ReportField } from '#entities/report';
+import { GeoLocation, Photo, Report, ReportField, SubmitOutcomeKind } from '#entities/report';
 import {
 	LocationUnavailableError,
 	PermissionState,
@@ -13,7 +13,6 @@ import {
 } from '#shared/lib';
 import type { ReportPages } from './report-pages';
 import type { ReportSubmissionService } from './report-submission-service';
-import { SubmitOutcomeKind } from './submit-outcome';
 
 /** Batas pencarian lokasi (clarify Q3, 3a). */
 const LOCATION_TIMEOUT_MS = 30000;
@@ -104,6 +103,11 @@ export class ReportService {
 		if (this.currentReport === null) return 0;
 		this.currentReport.setDescription(text);
 		return this.currentReport.descriptionLength();
+	}
+
+	/** UC-04: titik sambung 7a diisi lapisan app (note over RS, DRS); cabang offline di submit() tetap. */
+	setOfflineHandler(handler: (report: Report) => void): void {
+		this.offlineHandler = handler;
 	}
 
 	/** 4a dan 8a: isian dibuang; tanpa navigasi (P-1d). */

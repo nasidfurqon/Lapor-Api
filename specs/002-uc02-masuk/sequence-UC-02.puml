@@ -1,6 +1,6 @@
 @startuml sequence-UC-02
 ' UC-02 · Masuk ke aplikasi
-' STATUS: FIX (CDR-UC-02, 2026-11-30)
+' STATUS: FIX (CDR-UC-02, 2026-11-30) — revisi userId dari CDR-UC-04 (design-notes.md §8)
 ' SUMBER: specs/002-uc02-masuk/spec.md, robustness.puml (FIX, PDR-UC-02)
 !include ../../docs/model/gaya.puml
 title UC-02 · Masuk ke aplikasi — Sequence Diagram
@@ -76,10 +76,10 @@ end note
 S -> API : setUnauthorizedHandler(handleSessionExpired)
 S -> ST : loadSession()
 ST --> S : SessionData | null
-alt PL tanpa token
+alt PL tanpa token (termasuk sesi tanpa userId, CDR-UC-04)
   S -> LP : open()
 else PL token tersimpan
-  S -> SS : new Session(token, role)
+  S -> SS : new Session(token, role, userId)
   note right of S : currentSession = session
   S -> S : openHome(session)
   note right of S : lihat langkah 6
@@ -142,20 +142,20 @@ else isian terisi
       LP -> LP : showLoginFailed()
       note right of LP : kedua isian tetap
     else berhasil (200)
-      API --> S : LoginResult(token, role)
+      API --> S : LoginResult(token, role, userId)
       S -> S : checkRole(role)
       alt 4c peran admin pada balikan
         S --> LP : LoginOutcome(adminRejected)
         LP -> LP : showAdminRejected()
         LP -> LP : clearPassword()
         note right of LP : token tidak disimpan
-      else 4d peran kosong / tidak dikenal
+      else 4d peran kosong / tidak dikenal / tanpa user_id (role = null, clarify 2026-12-01)
         S --> LP : LoginOutcome(failed)
         LP -> LP : showLoginFailed()
         note right of LP : token tidak disimpan; kedua isian tetap
       else peran Warga / Petugas Polres / Petugas Instansi
         == 5. Aplikasi menyimpan token secara aman ==
-        S -> SS : new Session(token, role)
+        S -> SS : new Session(token, role, userId)
         S -> ST : saveSession(session)
         note right of S : currentSession = session
         == 6. Aplikasi membuka beranda sesuai peran ==

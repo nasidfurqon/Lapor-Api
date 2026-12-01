@@ -1,20 +1,32 @@
 <!--
 	CitizenHomePage «boundary» — class-UC-02/UC-03; layar storyboard S3 Beranda Warga.
 	UC-03 langkah 1: tombol LAPOR (design.md §7.9) → CH -> RS : startReport() lewat prop onReport.
+	UC-04 langkah 4: tombol Draf → CH -> DRS : openDraftList() lewat prop onDrafts (CDR P-9).
+	UC-04 FR-004b: tombol Keluar → CH -> LD : open(); Ya → onLogout (LD -> AS : logout()).
 	Tampilan mengikuti Design System 2.0 "Pelapor · Beranda": judul ajakan, kalimat penjelas,
 	tombol LAPOR bergradasi api dengan dua lingkaran halo dan simbol logo putih.
 	Elemen lain di Figma (sapaan nama, lonceng, pil GPS, laporan terakhir, nomor darurat,
 	tab bawah) belum ada di spec → dicatat sebagai temuan di design.md §12, tidak dibuat.
 -->
 <script lang="ts">
-	import { LogoSymbol } from '#shared/ui';
-	import { HOME_HEADLINE, HOME_HINT, REPORT_BUTTON_LABEL } from '../config/messages';
+	import { Button, LogoSymbol } from '#shared/ui';
+	import {
+		DRAFTS_LABEL,
+		HOME_HEADLINE,
+		HOME_HINT,
+		LOGOUT_LABEL,
+		REPORT_BUTTON_LABEL
+	} from '../config/messages';
+	import { logoutDialog } from '../model/logout-dialog.svelte';
+	import LogoutDialog from './LogoutDialog.svelte';
 
 	interface Props {
 		onReport: () => void;
+		onDrafts: () => void;
+		onLogout: () => void;
 	}
 
-	let { onReport }: Props = $props();
+	let { onReport, onDrafts, onLogout }: Props = $props();
 </script>
 
 <main class="layar">
@@ -30,9 +42,22 @@
 			</div>
 		</div>
 	</section>
+
+	<section class="aksi-lain">
+		<Button variant="garis" onclick={onDrafts}>{DRAFTS_LABEL}</Button>
+		<Button variant="garis" onclick={() => logoutDialog.open()}>{LOGOUT_LABEL}</Button>
+	</section>
 </main>
 
+<LogoutDialog onConfirm={onLogout} />
+
 <style>
+	.aksi-lain {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ruang-3);
+	}
+
 	.layar {
 		display: flex;
 		flex-direction: column;

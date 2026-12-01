@@ -4,3 +4,11 @@ export const HOME_HEADLINE = 'Ada kebakaran?';
 export const HOME_HINT =
 	'Tekan tombol di bawah. Foto, lokasi, dan waktu akan dikirim ke Polres Sekadau.';
 export const REPORT_BUTTON_LABEL = 'LAPOR';
+/** UC-04: kartu Draf (CDR P-9, tanpa angka jumlah draf). */
+export const DRAFTS_LABEL = 'Draf';
+
+/** UC-04 FR-004b: tombol Keluar dan dialog S3c Keluar dari Akun. */
+export const LOGOUT_LABEL = 'Keluar';
+export const LOGOUT_TITLE = 'Keluar dari akun?';
+export const YES_LABEL = 'Ya';
+export const NO_LABEL = 'Tidak';

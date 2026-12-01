@@ -3,10 +3,9 @@
  * Mengirim satu Report dan memetakan balikan ke SubmitOutcome, tanpa menyentuh layar,
  * sehingga dapat dipakai ulang UC-04. Urutan = sequence-UC-03 langkah 6–8.
  */
-import { Incident, type Report } from '#entities/report';
+import { Incident, SubmitOutcome, SubmitOutcomeKind, type Report } from '#entities/report';
 import { ApiError, NetworkError, OutOfAreaError, type ApiClient } from '#shared/api';
 import type { NetworkStatus, PhotoCompressor } from '#shared/lib';
-import { SubmitOutcome, SubmitOutcomeKind } from './submit-outcome';
 
 export class ReportSubmissionService {
 	constructor(
