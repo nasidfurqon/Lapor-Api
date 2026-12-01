@@ -101,7 +101,7 @@ Anggota UC-03 (`deviceReportId`, `photo`, `reportedAt`, getter `location`, `desc
 | `status` | 0 laporan berstatus S | `showFilterEmpty(S)` |
 | `status` | lainnya | `showHistory(sortNewestFirst(laporan berstatus S))`, tanpa draf |
 
-Bila `loadHistory()` gagal (bukan 401): `showLoadFailed()` + `showDraftCards(drafts)`. Daftar laporan lama tidak dipertahankan (T-05); `reports` dikosongkan.
+Bila `loadHistory()` gagal (bukan 401): `reports` dikosongkan dan penanda privat `loadFailed = true`; daftar laporan lama tidak dipertahankan (T-05). Selama `loadFailed`, **setiap** `render()` didahului cabang 2b: `showLoadFailed()` lalu, untuk chip Semua/Draf, `showDraftCards(drafts)`. Chip status tanpa kartu (clarify sesi 5, U2; design-notes §8). `ReportHistoryPage.showDraftCards()` tidak mengganti mode `failed` (analyze U1).
 
 ## Keadaan tampilan (`$state` di model halaman)
 

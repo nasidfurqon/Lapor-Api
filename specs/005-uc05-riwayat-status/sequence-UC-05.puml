@@ -1,6 +1,6 @@
 @startuml sequence-UC-05
 ' UC-05 · Memantau status dan riwayat laporan
-' STATUS: FIX (CDR-UC-05, 2026-12-01)
+' STATUS: FIX (CDR-UC-05, 2026-12-01) — revisi cabang render() saat 2b (clarify sesi 5, U2) diterima CDR revisi 2026-12-01 (design-notes.md §8)
 ' SUMBER: specs/005-uc05-riwayat-status/spec.md, robustness.puml (FIX, PDR-UC-05)
 !include ../../docs/model/gaya.puml
 title UC-05 · Memantau status dan riwayat laporan — Sequence Diagram
@@ -106,7 +106,13 @@ end
 A -> RH : pilih chip (Semua / Draf / salah satu dari 7 status)
 RH -> RHS : applyFilter(filter)
 RHS -> RHS : render()
-alt chip Semua
+alt 2b daftar terakhir gagal dimuat (clarify sesi 5, U2)
+  RHS -> RH : showLoadFailed()
+  opt chip Semua / Draf
+    RHS -> RH : showDraftCards(drafts)
+  end
+  note right of RH : pesan 2b tetap; chip status tanpa kartu
+else chip Semua
   alt 2a tidak ada laporan terkirim dan tidak ada draf
     RHS -> RH : showEmpty()
     note right of RH : "Belum ada riwayat laporan." + Buat Laporan

@@ -57,5 +57,10 @@ Skenario dipilih lewat `localStorage["mock-riwayat"]` (R-07). Bila kosong atau t
 | `lambat` | tidak menjawab sampai batas waktu (2b; juga untuk melihat kerangka kartu) |
 | `401` | `401` (\*a) |
 | `detail-gagal` | sama dengan `normal` (detail diatur di `get-report-detail.md`) |
+| `tujuh-status` | `200`: tepat 7 laporan, satu per status, tanpa laporan ganda dan tanpa laporan sesi (US3-1) |
+| `dua-tolak` | `200`: 2 `rejected` + 1 `received`, tanpa `closed` (US3-2, US3-3) |
+| `tiga` | `200`: tepat 3 laporan (US1-1, US8-2) |
+| `empat` | `200`: 4 laporan dengan waktu berbeda (US8-1) |
+| `satu` | `200`: tepat 1 laporan (US1-6, US8-3) |
 
 Data mock hanya di memori dan tanpa log.

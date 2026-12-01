@@ -55,7 +55,7 @@
 
 - **2a.** Belum ada laporan: aplikasi menampilkan keadaan kosong dengan ajakan melapor.
   *Rincian (clarify 2026-12-01):* "belum ada laporan" berarti tidak ada laporan terkirim **dan** tidak ada draf milik Warga yang sedang masuk. Keadaan kosong (pada chip Semua) berisi "Belum ada riwayat laporan." dan tombol **Buat Laporan** yang membuka alur UC-03, sama seperti tombol LAPOR di Beranda Warga. Bila ada draf saja, daftar menampilkan kartu draf tanpa keadaan kosong.
-- **2b.** Daftar laporan gagal dimuat karena jaringan tidak tersedia (tidak terhubung, gagal terhubung ke API, atau batas waktu habis) atau galat server/respons tak terduga: Riwayat Laporan menampilkan "Riwayat laporan tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol **Coba Lagi** yang meminta ulang daftar (langkah 2). Kartu draf tetap tampil; tidak ada salinan daftar lama yang ditampilkan. *(clarify 2026-12-01)*
+- **2b.** Daftar laporan gagal dimuat karena jaringan tidak tersedia (tidak terhubung, gagal terhubung ke API, atau batas waktu habis) atau galat server/respons tak terduga: Riwayat Laporan menampilkan "Riwayat laporan tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol **Coba Lagi** yang meminta ulang daftar (langkah 2). Kartu draf tetap tampil; tidak ada salinan daftar lama yang ditampilkan. Selama 2b, memilih chip apa pun tetap menampilkan pesan 2b: chip Semua/Draf beserta kartu draf, chip status tanpa kartu (clarify sesi 5, U2). *(clarify 2026-12-01)*
 - **4a.** Detail laporan gagal dimuat karena sebab yang sama dengan 2b: layar detail menampilkan "Detail laporan tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol **Coba Lagi** yang meminta ulang detail (langkah 4–5). *(clarify 2026-12-01)*
 - **5a.** Laporan ditolak: detail menampilkan alasan penolakan dan catatan admin.
   *Rincian (clarify 2026-12-01):* alasan dan catatan admin tampil dalam Kotak Info di layar Detail Laporan (keadaan S9b); bagian lain (Data Laporan, Riwayat Status) tetap tampil. Bila catatan admin kosong, Kotak Info menampilkan "Tidak ada catatan dari admin." di tempat catatan, untuk alasan apa pun termasuk "Lainnya" (clarify sesi 3, T-08).
@@ -118,6 +118,10 @@ Warga mengetahui perkembangan laporannya tanpa melihat posisi petugas.
 ### Session 2026-12-01 (sesi 4, dari temuan design DT-1 / plan P-5)
 
 - Q: Warga membuka Detail Laporan dari kartu Laporan Terakhir di Beranda, lalu menekan Kembali. Apakah Laporan Terakhir dimuat ulang dari API? (DT-1) → A: Ya, dimuat ulang (berlaku "saat Beranda Warga dibuka"); gagal → bagian disembunyikan tanpa pesan.
+
+### Session 2026-12-01 (sesi 5, dari /speckit-analyze U2)
+
+- Q: Saat daftar Riwayat Laporan gagal dimuat (pesan 2b tampil), apa yang terjadi bila Warga memilih chip saringan? (U2) → A: Pesan 2b tetap tampil. Chip status menampilkan pesan 2b + Coba Lagi, bukan "Tidak ada laporan berstatus …". Chip Semua dan Draf menampilkan pesan 2b + kartu draf.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -279,6 +283,7 @@ Bila daftar atau detail gagal dimuat (jaringan tidak tersedia, batas waktu habis
 6. **Given** pesan 4a tampil, **When** jaringan kembali tersedia dan Warga menekan Coba Lagi, **Then** detail laporan tampil seperti US2-1. *(4a lalu langkah 5; clarify 2026-12-01)*
 7. **Given** sesi Warga kedaluwarsa, **When** Warga membuka tab Laporan dan API menjawab 401, **Then** layar Masuk terbuka dengan "Sesi Anda telah berakhir. Silakan masuk kembali.", bukan pesan 2b. *(\*a; UC-02)*
 8. **Given** sesi Warga kedaluwarsa, **When** Warga memilih laporan dan API menjawab 401, **Then** hasilnya sama dengan skenario 7, bukan pesan 4a. *(\*a; UC-02)*
+9. **Given** pesan 2b tampil dan Warga memiliki 1 draf, **When** Warga memilih chip Ditolak, **Then** pesan 2b dan tombol Coba Lagi tetap tampil, tanpa kartu dan tanpa "Tidak ada laporan berstatus Ditolak."; **When** Warga memilih chip Draf atau Semua, **Then** pesan 2b tampil beserta kartu draf. *(2b; clarify sesi 5, U2)*
 
 ---
 
@@ -342,7 +347,7 @@ Beranda Warga menampilkan paling banyak tiga laporan terkirim terbaru, sehingga 
 - **FR-010**: Jika laporan berstatus Ditolak, layar Detail Laporan MUST menampilkan Kotak Info berisi alasan penolakan dari daftar baku BR-13 dan catatan admin, sebagaimana dikirim API (keadaan S9b); bila catatan admin kosong, Kotak Info MUST menampilkan "Tidak ada catatan dari admin." untuk alasan apa pun, termasuk "Lainnya" (clarify sesi 3, T-08); bagian lain FR-007 tetap tampil. *(5a; FR-15, BR-13; clarify 2026-12-01)*
 - **FR-011**: Jika laporan adalah laporan ganda, layar Detail Laporan MUST menampilkan Kotak Info berisi "Kejadian ini sudah dilaporkan. Laporan Anda digabungkan dengan laporan utama." dan nomor laporan utama (keadaan S9c), dengan status yang mengikuti laporan utama. Nomor laporan utama MUST berupa teks yang tidak dapat diketuk; aplikasi MUST NOT membuka detail laporan utama (milik pelapor lain) (clarify sesi 3, T-11). Kotak Info ini MUST tetap tampil bila FR-010 atau FR-012 juga berlaku. *(5b; FR-11, FR-15, BR-04; clarify 2026-12-01)*
 - **FR-012**: Jika laporan yang dipilih berstatus Pemadaman Selesai, aplikasi MUST membuka layar Detail Laporan yang sama (FR-007) dan alur UC-10 berlaku di layar itu; bagian konfirmasi diatur UC-10. *(5c; UC-10 langkah 1; clarify 2026-12-01)*
-- **FR-012a**: Jika daftar gagal dimuat karena jaringan tidak tersedia (tidak terhubung, gagal terhubung ke API, atau batas waktu habis), galat server, atau respons tak terduga, Riwayat Laporan MUST menampilkan "Riwayat laporan tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dan tombol Coba Lagi yang meminta ulang daftar; kartu draf MUST tetap tampil; aplikasi MUST NOT menampilkan salinan daftar laporan dari muatan sebelumnya. *(2b; clarify 2026-12-01, T-05)*
+- **FR-012a**: Jika daftar gagal dimuat karena jaringan tidak tersedia (tidak terhubung, gagal terhubung ke API, atau batas waktu habis), galat server, atau respons tak terduga, Riwayat Laporan MUST menampilkan "Riwayat laporan tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dan tombol Coba Lagi yang meminta ulang daftar; kartu draf MUST tetap tampil; aplikasi MUST NOT menampilkan salinan daftar laporan dari muatan sebelumnya. Selama keadaan 2b, memilih chip MUST tetap menampilkan pesan 2b (chip Semua/Draf beserta kartu draf; chip status tanpa kartu) dan MUST NOT menampilkan "Tidak ada laporan berstatus …". *(2b; clarify 2026-12-01, T-05; sesi 5, U2)*
 - **FR-012b**: Jika detail gagal dimuat karena sebab yang sama, aplikasi MUST menampilkan "Detail laporan tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dan tombol Coba Lagi yang meminta ulang detail. *(4a; clarify 2026-12-01, T-05)*
 - **FR-012c**: Saat Beranda Warga dibuka, aplikasi MUST meminta daftar laporan milik Warga dari API dan menampilkan bagian Laporan Terakhir berisi paling banyak 3 kartu laporan terkirim dengan waktu lapor terbaru (terbaru di atas), memakai kartu yang sama dengan FR-002; draf MUST NOT ditampilkan di bagian ini. Mengetuk kartu MUST membuka Detail Laporan (FR-007). Kembali dari Detail Laporan ke Beranda MUST memuat ulang bagian ini (clarify sesi 4, DT-1). Bagian ini MUST disembunyikan, tanpa pesan galat, bila Warga belum punya laporan terkirim atau daftar gagal dimuat. *(clarify 2026-12-01 sesi 2, T-15)*
 - **FR-013**: Jika API menjawab 401 saat meminta daftar atau detail, termasuk untuk Laporan Terakhir, aplikasi MUST menjalankan alur \*a UC-02. *(\*a; rujukan UC-02)*
@@ -359,7 +364,7 @@ Beranda Warga menampilkan paling banyak tiga laporan terkirim terbaru, sehingga 
 - **Status Penanganan** (*domain model*): salah satu dari tujuh status; dasar saringan.
 - **Riwayat Status** (*domain model*): entri perubahan status kejadian beserta waktunya.
 - **Penugasan**, **Petugas Polres** (*domain model*): sumber nama Petugas Polres yang menangani. Hanya nama yang ditampilkan (BR-14).
-- **Alasan Penolakan** (*domain model*, ditambah lewat *object discovery* UC-05, 2026-12-01): salah satu alasan baku BR-13 yang dipakai saat kejadian ditolak ("Kejadian 0..* — 0..1 Alasan Penolakan : ditolak dengan"). **Catatan admin** adalah teks bebas yang menyertai penolakan; masih usulan atribut Kejadian (`robustness-notes.md` §2).
+- **Alasan Penolakan** (*domain model*, ditambah lewat *object discovery* UC-05, 2026-12-01): salah satu alasan baku BR-13 yang dipakai saat kejadian ditolak ("Kejadian 0..* — 0..1 Alasan Penolakan : ditolak dengan"). **Catatan admin** adalah teks bebas yang menyertai penolakan, yaitu atribut Kejadian di *domain model* (disetujui 2026-12-01).
 
 ## Success Criteria *(mandatory)*
 

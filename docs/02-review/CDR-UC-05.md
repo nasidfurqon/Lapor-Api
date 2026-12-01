@@ -64,4 +64,5 @@
 
 | Tanggal | Butir | Perubahan | Keputusan |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-01 | `/speckit-analyze` U2 → clarify sesi 5 | Selama 2b, memilih chip tetap menampilkan pesan 2b. `sequence-UC-05.puml` langkah 3 diberi cabang `alt 2b` (pesan yang sudah ada; tanpa metode baru); `ReportHistoryService` memakai penanda privat `loadFailed`. Ditandai PERLU TINJAU ULANG (design-notes §8). | **Diterima CDR revisi 2026-12-01** |
+| 2026-12-01 | `/speckit-analyze` U1, C1, I1, A1, A2, C2, U3 | Suntingan tasks.md, spec.md (Key Entities), kontrak mock (skenario `tujuh-status`, `dua-tolak`, `tiga`, `empat`, `satu`), quickstart. Tanpa perubahan diagram | Diterapkan |

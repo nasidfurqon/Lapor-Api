@@ -181,3 +181,14 @@ Temuan ini kecil dan tidak menghalangi CDR. Sequence saat ini menggambar pemuata
 | Konstruktor `Report(photo)`, `restore()`, `markSent()` | — | tetap | tidak ada |
 
 Perilaku UC-03/UC-04 tidak berubah. Keputusan akhir di CDR-UC-05; bila diterima, `class-UC-03.puml` diperbarui dengan catatan revisi.
+
+## 8. PERLU TINJAU ULANG · `render()` saat 2b (clarify sesi 5, U2, 2026-12-01) · DITERIMA CDR REVISI 2026-12-01
+
+Hasil `/speckit-analyze` U2 dijawab peneliti: selama 2b, memilih chip tetap menampilkan pesan 2b.
+
+- **Perubahan sequence:** langkah 3 diberi cabang pertama `alt 2b daftar terakhir gagal dimuat`, yaitu `RHS -> RH : showLoadFailed()` lalu `opt chip Semua / Draf` → `showDraftCards(drafts)`. Perubahan ini sudah diterapkan di `sequence-UC-05.puml` dengan penanda di kepala berkas.
+- **Metode:** tidak ada metode baru; pesan yang dipakai sudah ada di class diagram.
+- **Implementasi:** `ReportHistoryService` memegang penanda privat `loadFailed: boolean` (detail implementasi, bukan atribut class; pola UC-04 analyze I3 `lastDrafts`). Penanda bernilai `true` saat `loadHistory()` gagal dan `false` saat berhasil.
+- **Kontrak tampilan (`ReportHistoryPage`, dari analyze U1):** `showLoadFailed()` memasang mode `failed` dan mengosongkan daftar draf tampilan. `showDraftCards(drafts)` dalam mode `failed` hanya mengisi kartu draf **tanpa** mengganti mode; di luar `failed`, ia memasang mode `drafts`.
+
+**Status:** diterima peneliti sebagai CDR revisi 2026-12-01 (`docs/02-review/CDR-UC-05.md` "Catatan revisi setelah CDR"). Matriks robustness tidak berubah, karena panah `C3 → BR` dan `C2b → BR` sudah ada.
