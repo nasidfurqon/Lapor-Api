@@ -7,13 +7,16 @@
 	kalimat penjelas, dan tombol LAPOR bulat 184 berwarna brand/primer dengan ikon api.
 	UC-05: navigasi bawah [Beranda, Laporan] (FR-001, T-01) → onTabReports (CH -> RHS : openHistory());
 	bagian Laporan Terakhir maks. 3 kartu (FR-012c, T-15) → onOpenReport (CH -> RHS : openDetail(no)).
-	Elemen v0.7 milik UC lain (lonceng notifikasi UC-07, tombol 110 UC-06) belum dibuat.
+	UC-06: tombol Hubungi Call Center 110 → Call110Button (CH -> CB : Call110Button(label); P-2 gaya garis).
+	Elemen v0.7 milik UC lain (lonceng notifikasi UC-07) belum dibuat.
 -->
 <script lang="ts">
 	import { ReportCard } from '#entities/report';
+	import { Call110Button } from '#features/call-110';
 	import { AppBar, BottomNav, Button, Icon } from '#shared/ui';
 	import {
 		APP_TITLE,
+		CALL_110_LABEL,
 		DRAFTS_LABEL,
 		HOME_HEADLINE,
 		HOME_HINT,
@@ -55,6 +58,7 @@
 	<section class="aksi-lain">
 		<Button variant="garis" onclick={onDrafts}>{DRAFTS_LABEL}</Button>
 		<Button variant="garis" onclick={() => logoutDialog.open()}>{LOGOUT_LABEL}</Button>
+		<Call110Button label={CALL_110_LABEL} variant="garis" />
 	</section>
 	{#if recentReportsView.visible}
 		<section class="terakhir">

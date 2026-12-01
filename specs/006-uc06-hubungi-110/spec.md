@@ -36,7 +36,7 @@
 ### Alur alternatif (*rainy day*)
 
 - **2a.** Perangkat tidak dapat menelepon: aplikasi menampilkan nomor 110 untuk dihubungi manual.
-  *Rincian (clarify 2026-12-01, T-03, diperbarui atas arahan peneliti):* "tidak dapat menelepon" berarti **aplikasi telepon tidak dapat dibuka**, misalnya tablet Wi-Fi tanpa fungsi telepon. Aplikasi tidak memeriksa SIM atau sinyal seluler; HP tanpa SIM atau dalam mode pesawat tetap mengikuti alur utama (aplikasi telepon terbuka berisi 110). Tombol 110 tetap tampil di semua perangkat; 2a baru berlaku setelah tombol ditekan.
+  *Rincian (clarify 2026-12-01, T-03, diperbarui atas arahan peneliti):* "tidak dapat menelepon" berarti **aplikasi telepon tidak dapat dibuka** (perangkat tanpa aplikasi telepon). Aplikasi tidak memeriksa SIM atau sinyal seluler; HP tanpa SIM atau dalam mode pesawat tetap mengikuti alur utama (aplikasi telepon terbuka berisi 110). Tombol 110 tetap tampil di semua perangkat; 2a baru berlaku setelah tombol ditekan.
   *Rincian (clarify 2026-12-01, T-02):* nomor ditampilkan sebagai **teks di layar asal** (Beranda Warga atau Di Luar Wilayah), tepat di bawah tombol 110: "Perangkat ini tidak dapat menelepon. Hubungi Call Center 110 dari telepon lain." dengan nomor **110** ditulis besar. Tidak ada dialog dan tidak ada tombol tutup; teks tetap tampil sampai Warga meninggalkan layar itu. Menekan tombol lagi tidak menggandakan teks.
 
 > Kalimat alur utama, alternatif 2a, prasyarat, dan pascakondisi sama persis dengan `UC-06.md` v0.7. Hal yang tidak dijelaskan teks **tidak ditebak**, tetapi dicatat sebagai *temuan* di `robustness-notes.md` §3. Keempat temuan (T-01 label tombol, T-02 tampilan 2a, T-03 arti "tidak dapat menelepon", T-04 arti S10) sudah dijawab lewat clarify 2026-12-01; semua *Rincian* bertanda clarify berasal dari jawaban itu.
@@ -49,6 +49,7 @@
 - Q: Apa yang digambarkan layar storyboard S10 "Panggilan 110": aplikasi telepon bawaan, tampilan 2a, atau layar perantara Lapor Api? (T-04) → A: Aplikasi telepon bawaan dengan 110 terisi (ilustrasi pascakondisi). Lapor Api tidak punya layar S10 sendiri dan tidak ada layar perantara.
 - Q: Kondisi apa yang dianggap "perangkat tidak dapat menelepon" (2a), dan apakah tombol 110 tetap tampil di perangkat seperti itu? (T-03) → A: Hanya bila aplikasi telepon tidak dapat dibuka (mis. tablet Wi-Fi). Tombol tetap tampil di semua perangkat. *(Diperbarui atas arahan peneliti 2026-12-01: cakupan UC-06 hanya membuka aplikasi telepon dengan nomor 110 terisi, jadi jawaban awal yang juga memeriksa SIM dan sinyal seluler dibatalkan; HP tanpa SIM/mode pesawat mengikuti alur utama.)*
 - Q: Bagaimana nomor 110 ditampilkan saat perangkat tidak dapat menelepon: dialog, teks di layar asal, atau pesan singkat? (T-02) → A: Teks di layar asal, tepat di bawah tombol: "Perangkat ini tidak dapat menelepon. Hubungi Call Center 110 dari telepon lain." dengan nomor 110 ditulis besar. Tetap tampil sampai layar ditinggalkan; tanpa tombol tutup.
+- Q: Perangkat apa yang dipakai untuk pengujian UC-06? (arahan peneliti, setelah implement) → A: Hanya HP Android (aplikasi ini aplikasi mobile), dengan mode pesawat mati dan menyala. Tablet Wi-Fi dan HP tanpa SIM tidak dipakai. Karena HP selalu punya aplikasi telepon bawaan, kondisi 2a tidak terjadi saat BBT; perilaku 2a tetap ada di spec dan kode, dan diperiksa lewat `/speckit-converge`, bukan BBT.
 
 ### Pascakondisi
 
@@ -79,7 +80,7 @@ Warga yang berada di Beranda Warga menekan tombol "Hubungi Call Center 110". Apl
 3. **Given** aplikasi telepon terbuka dari tombol "Hubungi Call Center 110", **When** isian nomor diperiksa, **Then** isinya tepat tiga digit `110`, tanpa awalan (mis. `+62`, `0`) dan tanpa tambahan karakter. *(langkah 2; kondisi batas isi nomor)*
 4. **Given** Warga baru pertama kali menekan tombol "Hubungi Call Center 110" sejak aplikasi dipasang, **When** tombol ditekan, **Then** aplikasi telepon langsung terbuka tanpa permintaan izin telepon dan tanpa dialog konfirmasi dari Lapor Api. *(langkah 1 → 2 berurutan langsung; NFR-07; kondisi batas penekanan pertama)*
 5. **Given** Warga sudah membuka aplikasi telepon dari tombol "Hubungi Call Center 110" lalu kembali ke Lapor Api tanpa menelepon, **When** Warga menekan tombol "Hubungi Call Center 110" sekali lagi, **Then** aplikasi telepon terbuka lagi dengan isian tepat `110` (bukan `110110`). *(langkah 1–2; kondisi batas penekanan berulang)*
-6. **Given** HP dalam mode pesawat, atau HP tanpa SIM, atau HP tanpa internet (diuji ketiganya), **When** Warga menekan tombol "Hubungi Call Center 110" di Beranda Warga, **Then** aplikasi telepon tetap terbuka dengan nomor `110` terisi; Lapor Api tidak menampilkan pesan galat. *(langkah 2 tidak memakai API dan tidak memeriksa SIM/sinyal; kondisi batas; clarify T-03)*
+6. **Given** HP ber-SIM dalam mode pesawat (diuji juga dengan mode pesawat mati sebagai pembanding), **When** Warga menekan tombol "Hubungi Call Center 110" di Beranda Warga, **Then** pada kedua kondisi aplikasi telepon terbuka dengan nomor `110` terisi; Lapor Api tidak menampilkan pesan galat. *(langkah 2 tidak memakai API dan tidak memeriksa SIM/sinyal; kondisi batas; clarify T-03; arahan pengujian 2026-12-01)*
 
 ---
 
@@ -102,11 +103,11 @@ Laporan Warga ditolak karena lokasinya di luar Kabupaten Sekadau, sehingga layar
 
 ### User Story 3 - Perangkat tidak dapat menelepon (Priority: P2)
 
-Warga memakai perangkat yang aplikasi teleponnya tidak dapat dibuka, misalnya tablet Wi-Fi tanpa fungsi telepon. Saat Warga menekan tombol 110, Lapor Api menampilkan nomor 110 agar Warga dapat menghubunginya secara manual.
+Warga memakai perangkat yang aplikasi teleponnya tidak dapat dibuka (perangkat tanpa aplikasi telepon). Saat Warga menekan tombol 110, Lapor Api menampilkan nomor 110 agar Warga dapat menghubunginya secara manual.
 
 **Why this priority**: alternatif 2a. Hampir semua Warga memakai HP yang punya aplikasi telepon, jadi P2.
 
-**Independent Test**: Pakai tablet Android Wi-Fi tanpa fungsi telepon (atau perangkat Android tanpa aplikasi telepon), lalu tekan tombol 110 di Beranda Warga dan di layar Di Luar Wilayah.
+**Independent Test**: tidak diuji dalam BBT (arahan peneliti 2026-12-01): pengujian hanya di HP, dan HP selalu punya aplikasi telepon bawaan sehingga 2a tidak terjadi. Skenario di bawah tetap menjadi acuan perilaku dan diperiksa lewat `/speckit-converge` (kode `Call110Button` dan `PhoneDialer`).
 
 **Acceptance Scenarios**:
 
@@ -124,7 +125,7 @@ Warga memakai perangkat yang aplikasi teleponnya tidak dapat dibuka, misalnya ta
 - **Tanpa panggilan otomatis:** pada semua jalur (Beranda Warga, Di Luar Wilayah dari UC-03 8a, Di Luar Wilayah dari UC-04 6a), panggilan hanya dimulai oleh Warga di aplikasi telepon (US1-2, US2-3).
 - **Isi nomor:** tepat `110`, pada penekanan pertama maupun berulang (US1-3, US1-5, US3-3).
 - **Penekanan pertama:** tidak ada izin telepon yang diminta dan tidak ada dialog konfirmasi (US1-4).
-- **Jaringan, SIM, mode pesawat:** UC-06 tidak memanggil API dan tidak memeriksa SIM atau sinyal, sehingga aplikasi telepon tetap terbuka berisi 110 tanpa internet, tanpa SIM, maupun dalam mode pesawat (US1-6). Karena tidak ada panggilan API, alur \*a UC-02 (sesi berakhir) tidak berlaku di UC-06.
+- **Jaringan dan mode pesawat:** UC-06 tidak memanggil API dan tidak memeriksa SIM atau sinyal, sehingga aplikasi telepon tetap terbuka berisi 110 baik mode pesawat menyala maupun mati (US1-6). Karena tidak ada panggilan API, alur \*a UC-02 (sesi berakhir) tidak berlaku di UC-06.
 - **Kembali dari aplikasi telepon:** layar asal Lapor Api tetap tampil dan tombol dapat ditekan lagi (US1-5, US2-4).
 - **Perangkat tidak dapat menelepon (2a):** hanya bila aplikasi telepon tidak dapat dibuka; teks berisi nomor 110 tampil di bawah tombol pada layar asal, Lapor Api tidak tertutup, dan tombol tetap tampil (US3; clarify T-02, T-03). Teks tidak berganda saat tombol ditekan lagi dan hilang setelah layar ditinggalkan (US3-5, US3-6).
 - **Di luar cakupan UC-06:** tombol 110 di layar selain Beranda Warga dan Di Luar Wilayah (mis. layar Masuk atau Riwayat Laporan) tidak dibuat, karena prasyarat hanya menyebut dua layar itu.
@@ -152,7 +153,7 @@ UC-06 tidak membaca maupun mengubah data domain. Tidak ada konsep `domain-model.
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% kasus uji *Black Box Testing* yang diturunkan dari skenario penerimaan US1–US3 lulus di perangkat Android fisik. US3 diuji pada tablet Wi-Fi tanpa fungsi telepon.
+- **SC-001**: 100% kasus uji *Black Box Testing* yang diturunkan dari skenario penerimaan US1 dan US2 lulus di HP Android fisik ber-SIM, dengan mode pesawat mati dan menyala. US3 (2a) tidak diuji di BBT karena tidak dapat terjadi di HP yang punya aplikasi telepon; kesesuaiannya diperiksa di `/speckit-converge`.
 - **SC-002**: 0 panggilan keluar yang dimulai tanpa Warga menekan tombol panggil, pada semua percobaan dari kedua layar.
 - **SC-003**: Pada 100% percobaan, aplikasi telepon terbuka berisi tepat `110`.
 - **SC-004**: Warga dapat sampai ke aplikasi telepon berisi 110 dengan tepat **1 ketukan** dari Beranda Warga atau layar Di Luar Wilayah.
@@ -164,4 +165,4 @@ UC-06 tidak membaca maupun mengubah data domain. Tidak ada konsep `domain-model.
 - "Tidak melakukan panggilan otomatis" diartikan: aplikasi telepon terbuka dengan nomor terisi dan Warga sendiri yang menekan tombol panggil. Ini dari teks alur utama dan kriteria penerimaan UC-06, bukan perilaku baru.
 - Karena tidak ada panggilan otomatis, langkah 1–2 tidak memerlukan izin telepon (NFR-07 tidak memicu permintaan izin).
 - Letak tombol di Beranda Warga mengikuti Figma page **Design System Mobile · v0.7** (tombol "Hubungi Call Center 110", `docs/design.md` §8 baris Beranda dan §12 butir 3). Letak visual bukan perilaku; label sudah diputuskan (clarify T-01).
-- Pengujian memakai HP Android fisik ber-SIM (`README-MULAI-DEV.md`: siapkan HP Android fisik untuk menguji panggilan 110). Uji US1-6 memakai HP yang sama dalam mode pesawat, tanpa SIM, dan tanpa internet. Uji 2a membutuhkan tablet Wi-Fi tanpa fungsi telepon atau perangkat Android tanpa aplikasi telepon (clarify T-03).
+- Pengujian memakai HP Android fisik ber-SIM (`README-MULAI-DEV.md`: siapkan HP Android fisik untuk menguji panggilan 110), dengan mode pesawat mati dan menyala. Aplikasi ini aplikasi mobile, jadi tablet tidak dipakai (arahan peneliti 2026-12-01).

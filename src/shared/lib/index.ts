@@ -5,6 +5,7 @@ export { DeviceCamera, deviceCamera } from './device-camera';
 export type { CapturedImage } from './device-camera';
 export { DevicePermissions, devicePermissions, PermissionState } from './device-permissions';
 export { DeviceSettings, deviceSettings } from './device-settings';
+export { PhoneDialer, phoneDialer } from './phone-dialer';
 export { LocationProvider, locationProvider, LocationUnavailableError } from './location-provider';
 export type { LocationReading } from './location-provider';
 export { PhotoCompressor, photoCompressor } from './photo-compressor';
