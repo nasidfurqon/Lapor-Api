@@ -1,0 +1,60 @@
+@startuml robustness-UC-06
+' UC-06 · Menghubungi Call Center 110
+' STATUS: FIX (PDR-UC-06, 2026-12-01)
+' SUMBER: specs/006-uc06-hubungi-110/spec.md
+!include ../../docs/model/gaya.puml
+left to right direction
+title UC-06 · Menghubungi Call Center 110 — Robustness Diagram
+
+note as UCT
+  <b>UC-06 Menghubungi Call Center 110</b>
+  Prasyarat: Aplikasi terbuka di beranda atau di layar lokasi
+  di luar wilayah. (S3 Beranda Warga; S5b Di Luar Wilayah,
+  dari UC-03 8a / UC-04 6a)
+  <b>Alur utama</b>
+  1. Warga menekan tombol Hubungi 110.
+     (label: Beranda "Hubungi Call Center 110";
+     Di Luar Wilayah tetap "Telepon 110"; tombol tampil
+     di semua perangkat)
+  2. Aplikasi membuka aplikasi telepon bawaan dengan nomor 110
+     terisi (tautan tel:110).
+     (tepat "110"; tanpa izin, tanpa dialog konfirmasi;
+     tanpa API; panggilan hanya dimulai oleh Warga;
+     S10 = gambar aplikasi telepon ini)
+  <b>Alur alternatif</b>
+  2a. Perangkat tidak dapat menelepon: aplikasi menampilkan
+      nomor 110 untuk dihubungi manual.
+      (hanya bila aplikasi telepon tidak dapat dibuka,
+      mis. tablet Wi-Fi; SIM/sinyal tidak diperiksa;
+      teks di bawah tombol pada layar asal: "Perangkat ini tidak dapat menelepon. Hubungi
+      Call Center 110 dari telepon lain." + 110 besar;
+      tanpa dialog, tanpa tombol tutup, hilang saat layar
+      ditinggalkan, tidak berganda)
+  <b>Pascakondisi:</b> Aplikasi telepon terbuka dengan nomor 110.
+end note
+
+actor "Warga" as A
+
+boundary "Layar Beranda Warga" as BB
+boundary "Layar Di Luar Wilayah" as BW
+boundary "Aplikasi Telepon" as BT
+
+control "Buka aplikasi telepon 110" as C2
+control "2a Tampilkan nomor 110" as C2a
+
+' Langkah 1: Warga menekan tombol di salah satu layar prasyarat
+A --> BB : "1"
+A --> BW : "1"
+BB --> C2 : "1"
+BW --> C2 : "1"
+
+' Langkah 2: aplikasi telepon terbuka dengan 110 terisi
+C2 --> BT : "2"
+BT --> A : "2"
+
+' Alternatif 2a: aplikasi telepon tidak dapat dibuka
+' (teks nomor 110 di bawah tombol pada layar asal; clarify T-02)
+C2 --> C2a : "2a"
+C2a --> BB : "2a"
+C2a --> BW : "2a"
+@enduml

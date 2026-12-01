@@ -18,3 +18,6 @@ export const NO_LABEL = 'Tidak';
 
 /** UC-05 (clarify T-15): bagian Laporan Terakhir (label Overline sesuai Figma Beranda Warga). */
 export const RECENT_REPORTS_LABEL = 'Laporan Terakhir';
+
+/** UC-06 FR-001 (clarify T-01): label tombol 110 di Beranda. */
+export const CALL_110_LABEL = 'Hubungi Call Center 110';

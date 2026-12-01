@@ -1,18 +1,3 @@
-<!--
-Sync Impact Report
-- Version change: 1.0.0 → 1.1.0 (MINOR: daftar plugin yang boleh dipasang diperluas)
-- Prinsip yang diubah: tidak ada (Prinsip I–VII tetap)
-- Bagian yang diubah: Batasan Teknologi dan Arsitektur → Plugin Capacitor
-  + "pengaturan aplikasi" (membuka halaman izin aplikasi; boleh plugin native lokal
-  tanpa dependensi pihak ketiga)
-- Bagian yang ditambah / dihapus: tidak ada
-- Alasan: UC-03 alur 2a (tombol Buka Pengaturan, plan P-8) dan temuan /speckit-analyze C1;
-  keputusan peneliti 2026-11-30
-- Template yang bergantung: tidak diubah oleh perintah ini (dibaca saat runtime)
-- TODO tertunda: tidak ada
-- Catatan: laporan ini bahan tinjauan sementara; hapus sebelum komit.
--->
-
 # Constitution Lapor Api Mobile
 
 Aplikasi Android untuk pelaporan kebakaran hutan dan lahan (karhutla) di wilayah hukum Polres
@@ -121,8 +106,12 @@ Alasan: konsistensi visual dan aksesibilitas bagi pengguna lapangan.
 **Plugin Capacitor**
 
 - Plugin HANYA dipasang jika dibutuhkan `plan.md` sebuah use case: kamera, geolokasi, jaringan,
-  filesystem atau preferences, push notifications, penyimpanan aman, dan pengaturan aplikasi
-  (membuka halaman izin aplikasi di pengaturan perangkat).
+  filesystem atau preferences, push notifications, penyimpanan aman, pengaturan aplikasi
+  (membuka halaman izin aplikasi di pengaturan perangkat), dan peluncur aplikasi.
+- Plugin peluncur aplikasi WAJIB berupa plugin resmi `@capacitor/app-launcher` dan HANYA dipakai
+  untuk membuka aplikasi telepon bawaan lewat tautan `tel:` serta mengetahui apakah aplikasi itu
+  berhasil dibuka (UC-06). Plugin ini DILARANG dipakai untuk memanggil otomatis, dan aplikasi
+  DILARANG meminta izin `CALL_PHONE`.
 - Plugin pengaturan aplikasi BOLEH berupa plugin native lokal di proyek Android, asalkan tanpa
   dependensi pihak ketiga dan hanya berisi metode yang dibutuhkan `plan.md`.
 
@@ -194,4 +183,4 @@ converge → Black Box Testing.
   - PATCH: klarifikasi, perbaikan kata, atau salah ketik.
 - Panduan kerja harian agen ada di `CLAUDE.md`, yang wajib selaras dengan constitution ini.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-11-30
+**Version**: 1.2.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-01
