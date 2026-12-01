@@ -1,6 +1,6 @@
 @startuml class-UC-03
 ' UC-03 · Mengirim laporan karhutla
-' STATUS: FIX (CDR-UC-03, 2026-11-30) — penyelarasan P-1 diterima peneliti (design-notes.md §7)
+' STATUS: FIX (CDR-UC-03, 2026-11-30) — penyelarasan P-1 diterima peneliti (design-notes.md §7); revisi CDR-UC-05 2026-12-01: perluasan Report dan Incident oleh UC-05 (design-notes.md "PERLU TINJAU ULANG · perluasan Report oleh UC-05")
 ' SUMBER: specs/003-uc03-kirim-laporan/sequence-UC-03.puml, robustness.puml (FIX, PDR-UC-03)
 !include ../../docs/model/gaya.puml
 title UC-03 · Mengirim laporan karhutla — Class Diagram
@@ -101,7 +101,7 @@ note right of AuthService : dari UC-02 (anggota lain tidak ditampilkan)
 ' ---------- Entity ----------
 class Report <<entity>> {
   + {readOnly} deviceReportId: string
-  + {readOnly} photo: Photo
+  + {readOnly} photo: Photo | null
   + {readOnly} reportedAt: Date
   - location: GeoLocation | null
   - description: string
@@ -114,6 +114,13 @@ class Report <<entity>> {
   + validate(): ReportFieldError[]
   + toSubmissionData(compressedPhoto: Blob): ReportSubmissionData
   + markSent(reportNumber: string, incident: Incident): void
+  ' --- revisi CDR-UC-05 (UC-05 D-1): laporan yang dibaca dari API; photo = null, deviceReportId = '' ---
+  + {readOnly} photoUrls: string[]
+  + {static} fromSummary(data: ReportSummaryData): Report
+  + {static} fromDetail(data: ReportDetailData): Report
+  + status(): IncidentStatus
+  + isRejected(): boolean
+  + isDuplicate(): boolean
 }
 
 class Photo <<entity>> {
@@ -133,6 +140,8 @@ class Incident <<entity>> {
   + {readOnly} status: IncidentStatus
   + {readOnly} mainReportNumber: string
   + Incident(status: IncidentStatus, mainReportNumber: string)
+  ' revisi CDR-UC-05 (UC-05 D-5, P-1): kelas pindah ke entities/incident; konstruktor diberi 4 parameter
+  ' opsional dan metode timeline() — lihat class-UC-05.puml. Pemanggilan UC-03 di atas tetap sah.
 }
 
 enum IncidentStatus {
@@ -265,7 +274,7 @@ note on link
   konseptual (domain model: Warga membuat Laporan);
   di kode pelapor dikenali API dari token sesi
 end note
-Report "1" *-- "1" Photo
+Report "1" *-- "0..1" Photo
 note on link
   domain model: Laporan *-- 1..* Foto;
   UC-03 (clarify): tepat satu foto
