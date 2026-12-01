@@ -2,9 +2,15 @@
 ' Domain model awal Lapor Api (draf v0.7, sebelum M1)
 ' Sesuai ICONIX: hanya nama kelas dan hubungan; atribut ditambahkan bertahap.
 ' Pembaruan object discovery: + Sesi (UC-02, PDR-UC-02 2026-11-30)
+' Pembaruan object discovery: + Alasan Penolakan (UC-05, disetujui peneliti 2026-12-01, sebelum PDR-UC-05)
+' Updated domain model: + atribut dari UC-05 (disetujui peneliti 2026-12-01): Pengguna.nama,
+'   Laporan.{nomor laporan, waktu lapor, keterangan}, Lokasi.{lintang, bujur, akurasi},
+'   Kejadian.{nomor laporan utama, catatan admin}, Riwayat Status.waktu perubahan
 hide empty members
 
-abstract class Pengguna
+abstract class Pengguna {
+  nama
+}
 class Warga
 class Petugas
 class "Petugas Polres" as PetugasPolres
@@ -16,19 +22,33 @@ class Instansi
 class Polres
 class Polsek
 class Wilayah
-class Laporan
+class Laporan {
+  nomor laporan
+  waktu lapor
+  keterangan
+}
 class "Draf Laporan" as Draf
 class Foto
-class Lokasi
-class Kejadian
+class Lokasi {
+  lintang
+  bujur
+  akurasi
+}
+class Kejadian {
+  nomor laporan utama
+  catatan admin
+}
 class Prioritas
 class Disposisi
 class Penugasan
 class "Status Penanganan" as Status
-class "Riwayat Status" as Riwayat
+class "Riwayat Status" as Riwayat {
+  waktu perubahan
+}
 class "Konfirmasi Selesai" as Konfirmasi
 class Notifikasi
 class Sesi
+class "Alasan Penolakan" as AlasanTolak
 
 Warga --|> Pengguna
 Petugas --|> Pengguna
@@ -52,6 +72,7 @@ Kejadian "1" o-- "1..*" Laporan : mengelompokkan\n(1 utama + 0..* laporan ganda)
 Kejadian "0..*" -- "1" Wilayah : berada di >
 AdminPolsek "1" -- "0..*" Prioritas : menetapkan >
 Kejadian "0..*" -- "0..1" Prioritas : memiliki >
+Kejadian "0..*" -- "0..1" AlasanTolak : ditolak dengan >
 AdminPolres "1" -- "0..*" Disposisi : membuat >
 Kejadian "1" -- "0..1" Disposisi : didisposisikan melalui >
 Disposisi "0..*" -- "1..*" PetugasInstansi : diberitahukan ke seluruh >
@@ -67,6 +88,7 @@ Notifikasi "0..*" -- "1" Kejadian : tentang >
 Pengguna "1" -- "0..1" Sesi : memiliki >
 
 note right of Kejadian : Status dan prioritas melekat pada Kejadian (tiket)
+note bottom of AlasanTolak : Daftar baku BR-13: pembakaran sampah atau terkendali,\nlokasi tidak sesuai, foto tidak jelas atau bukan kebakaran,\nlaporan iseng, lainnya
 note right of PetugasPolres : Satu-satunya pengguna mobile\nyang mengubah status penanganan
 note right of PetugasInstansi : Termasuk personel Polsek;\ntidak mengubah status
 @enduml
