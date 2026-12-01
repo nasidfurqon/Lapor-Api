@@ -11,6 +11,8 @@
 	import { authService } from '../providers/auth';
 	// UC-04: memasang titik sambung 7a (setOfflineHandler) sejak aplikasi dibuka
 	import '../providers/draft';
+	// UC-07 (research R-06): handler sesi dan ketukan notifikasi terpasang sebelum restoreSession()
+	import '../providers/notification';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();

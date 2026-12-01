@@ -1,42 +1,71 @@
 <!--
-	BottomNav — design.md §7.8 ("DS Mobile/Navigasi Bawah", peran Warga; UC-05 tasks T015).
-	UC-05 FR-001 (clarify T-01): tepat dua tab, Beranda dan Laporan; Notifikasi (UC-07) dan Akun
-	ditambah saat UC-nya dikerjakan. Tinggi 64, Shadow/Navbar; tab aktif: ikon dalam pil brand/lembut,
-	ikon dan label brand/teks. Area sentuh tiap tab ≥ 44 dp.
+	BottomNav — design.md §7.8 ("DS Mobile/Navigasi Bawah"; UC-05 tasks T015, UC-07 tasks T016).
+	UC-07 FR-003 (clarify T-12; UC-05 FR-001 menunda tab Notifikasi ke UC-07):
+	- Warga (role="citizen"): tepat tiga tab Beranda, Laporan, Notifikasi;
+	- Petugas (role="officer"): tepat dua tab Tugas, Notifikasi.
+	Tab Akun menunggu UC yang mengaturnya. Tinggi 64, Shadow/Navbar; tab aktif: ikon dalam pil
+	brand/lembut, ikon dan label brand/teks. Area sentuh tiap tab ≥ 44 dp.
 -->
 <script lang="ts">
-	import Icon from '../Icon/Icon.svelte';
+	import Icon, { type IconName } from '../Icon/Icon.svelte';
+
+	type Tab = 'home' | 'reports' | 'notifications' | 'tasks';
 
 	interface Props {
-		active: 'home' | 'reports';
-		onHome: () => void;
-		onReports: () => void;
+		role?: 'citizen' | 'officer';
+		active: Tab;
+		onHome?: () => void;
+		onReports?: () => void;
+		onNotifications?: () => void;
+		onTasks?: () => void;
 	}
 
-	let { active, onHome, onReports }: Props = $props();
+	let { role = 'citizen', active, onHome, onReports, onNotifications, onTasks }: Props = $props();
+
+	interface TabItem {
+		readonly id: Tab;
+		readonly label: string;
+		readonly icon: IconName;
+		readonly onSelect: (() => void) | undefined;
+	}
+
+	const tabs: TabItem[] = $derived(
+		role === 'officer'
+			? [
+					{ id: 'tasks', label: 'Tugas', icon: 'laporan', onSelect: onTasks },
+					{
+						id: 'notifications',
+						label: 'Notifikasi',
+						icon: 'notifikasi',
+						onSelect: onNotifications
+					}
+				]
+			: [
+					{ id: 'home', label: 'Beranda', icon: 'beranda', onSelect: onHome },
+					{ id: 'reports', label: 'Laporan', icon: 'laporan', onSelect: onReports },
+					{
+						id: 'notifications',
+						label: 'Notifikasi',
+						icon: 'notifikasi',
+						onSelect: onNotifications
+					}
+				]
+	);
 </script>
 
 <nav class="navigasi" aria-label="Navigasi utama">
-	<button
-		class="tab"
-		class:aktif={active === 'home'}
-		type="button"
-		aria-current={active === 'home' ? 'page' : undefined}
-		onclick={onHome}
-	>
-		<span class="pil"><Icon name="beranda" /></span>
-		<span class="label">Beranda</span>
-	</button>
-	<button
-		class="tab"
-		class:aktif={active === 'reports'}
-		type="button"
-		aria-current={active === 'reports' ? 'page' : undefined}
-		onclick={onReports}
-	>
-		<span class="pil"><Icon name="laporan" /></span>
-		<span class="label">Laporan</span>
-	</button>
+	{#each tabs as tab (tab.id)}
+		<button
+			class="tab"
+			class:aktif={active === tab.id}
+			type="button"
+			aria-current={active === tab.id ? 'page' : undefined}
+			onclick={() => tab.onSelect?.()}
+		>
+			<span class="pil"><Icon name={tab.icon} /></span>
+			<span class="label">{tab.label}</span>
+		</button>
+	{/each}
 </nav>
 
 <style>

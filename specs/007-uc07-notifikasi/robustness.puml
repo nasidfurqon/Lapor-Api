@@ -1,0 +1,233 @@
+@startuml robustness-UC-07
+' UC-07 · Menerima notifikasi
+' STATUS: FIX (PDR-UC-07, 2026-12-01)
+' Disinkronkan dengan clarify 2026-12-01 sesi 1: T-01, T-02, T-05, T-08, T-12;
+'               sesi 2: T-03, T-06, T-07, T-10, T-11; sesi 3: T-04, T-09)
+' SUMBER: specs/007-uc07-notifikasi/spec.md
+!include ../../docs/model/gaya.puml
+left to right direction
+title UC-07 · Menerima notifikasi — Robustness Diagram
+
+note as UCT
+  <b>UC-07 Menerima notifikasi</b>
+  Aktor: Warga, Petugas (Petugas Polres; Petugas Instansi
+  termasuk personel Polsek)
+  Prasyarat: Pengguna sudah masuk dan mengizinkan notifikasi.
+  (izin diminta sekali per perangkat saat pertama tiba di
+  beranda sesuai peran: penjelasan + Lanjutkan, lalu dialog
+  izin sistem [NFR-07; T-05])
+  <b>Alur utama</b>
+  1. API mengirim notifikasi push saat terjadi peristiwa
+     yang relevan bagi pengguna.
+     (peristiwa dan penerima ditentukan API [NFR-02];
+     notifikasi tentang satu Kejadian, untuk satu Pengguna;
+     perangkat didaftarkan ke API setiap masuk dan setiap
+     aplikasi dibuka, apa pun izinnya; perangkat milik akun
+     yang masuk terakhir; gagal tanpa pesan [T-06])
+  2. Aplikasi menampilkan notifikasi di perangkat dan
+     menyimpannya di daftar Notifikasi.
+     (tersimpan di API; daftar diminta dari API saat layar
+     Notifikasi dibuka + tarik-untuk-segarkan, terbaru di atas,
+     tanpa salinan di perangkat [T-02]; juga tampil saat aplikasi
+     di layar depan, daftar terbuka tidak dimuat ulang otomatis
+     [T-07]; entri = judul + isi dari
+     API + waktu "17 Nov 2026 · 10.02 WIB" [T-01];
+     tanpa tanda dibaca, tab tanpa lencana [T-04];
+     S11 dari tab Notifikasi Warga [Beranda, Laporan, Notifikasi];
+     P0 dari tab Notifikasi Petugas [Tugas, Notifikasi] [T-12])
+  3. Pengguna mengetuk notifikasi.
+     (di perangkat atau entri di daftar Notifikasi)
+  4. Aplikasi membuka detail laporan atau kejadian terkait.
+     (Warga: Detail Laporan UC-05; Petugas Polres: Detail
+     Kejadian P2; Petugas Instansi: P2i; penarikan: P2t
+     Penugasan Ditarik; layar P2/P2i/P2t milik UC-08 [T-08])
+  <b>Alur alternatif</b>
+  1a. Warga: notifikasi setiap status kejadiannya berubah,
+      termasuk permintaan konfirmasi saat Pemadaman Selesai.
+      (setelah Diterima: Terverifikasi .. Ditutup manual/otomatis,
+      Ditolak; semua pelapor termasuk laporan ganda; 1 notifikasi
+      per Warga per perubahan, membuka laporan terbaru Warga
+      pada kejadian itu [T-10]; konfirmasi diatur UC-10)
+  1b. Petugas Polres: notifikasi saat ditugaskan Admin Polres.
+  1c. Petugas Instansi: notifikasi saat disposisi, saat
+      personel Polsek ditugaskan pada kejadian darurat, dan
+      saat penugasan ditarik karena laporan ditolak.
+      (penugasan/penarikan: hanya personel Polsek yang
+      ditugaskan; disposisi: seluruh Petugas Instansi [T-09];
+      tanpa tombol aksi pada notifikasi maupun detail
+      [BR-18, FR-24])
+  1d. Izin notifikasi ditolak: daftar notifikasi tetap dapat
+      dilihat di dalam aplikasi.
+      (layar Notifikasi: Kotak Info Peringatan "Notifikasi
+      dimatikan. Aktifkan di pengaturan agar Anda tidak
+      ketinggalan kabar." + Buka Pengaturan; daftar tetap
+      tampil [T-05])
+  2a. Belum ada notifikasi: "Belum ada notifikasi." [T-03]
+  2b. Daftar gagal dimuat (jaringan, batas waktu, galat server):
+      "Notifikasi tidak dapat dimuat. Periksa jaringan lalu tekan
+      Coba Lagi." + Coba Lagi; tanpa entri lama [T-03]
+  3a. Notifikasi diketuk tanpa sesi / saat akun lain masuk:
+      aplikasi dibuka tanpa detail (Masuk / beranda akun itu);
+      setelah masuk ke beranda [T-11]
+  ~*a. (rujukan UC-02) API menjawab 401: sesi berakhir.
+  <b>Pascakondisi:</b> Pengguna mengetahui peristiwa baru dan
+  dapat membuka detailnya.
+  <i>Tidak ada temuan terbuka (robustness-notes.md §3)</i>
+end note
+
+actor "Warga" as AW
+actor "Petugas Polres" as APP
+actor "Petugas Instansi" as AI
+
+boundary "API Lapor Api" as BAPI
+boundary "Layar Masuk" as BM
+boundary "Layar Beranda Warga" as BBW
+boundary "Layar Daftar Tugas" as BDT
+boundary "Dialog Izin Notifikasi" as BIZ
+boundary "Pengaturan Perangkat" as BS
+boundary "Notifikasi Perangkat" as BN
+boundary "Layar Notifikasi Warga" as BNW
+boundary "Layar Notifikasi Petugas" as BNP
+boundary "Layar Detail Laporan" as BDL
+boundary "Layar Detail Kejadian Petugas Polres" as BDKP
+boundary "Layar Detail Kejadian Petugas Instansi" as BDKI
+boundary "Layar Penugasan Ditarik" as BPT
+
+control "Periksa izin pernah diminta" as CQ
+control "Tampilkan penjelasan izin" as CPJ
+control "Minta izin notifikasi" as CMI
+control "Daftarkan perangkat" as CD
+control "Terima notifikasi" as C1
+control "Periksa izin notifikasi" as CI
+control "Tampilkan notifikasi di perangkat" as C2
+control "Ambil daftar notifikasi" as C2l
+control "Tampilkan daftar notifikasi" as C2t
+control "Buka daftar tugas" as CT
+control "Buka tujuan notifikasi" as C3
+control "Buka detail laporan UC-05" as C4w
+control "Buka detail kejadian UC-08" as C4p
+control "2a Tampilkan belum ada notifikasi" as C2a
+control "2b Tampilkan gagal memuat notifikasi" as C2b
+control "3a Buka aplikasi tanpa detail" as C3a
+control "1d Tampilkan notifikasi dimatikan" as C1dk
+control "1d Buka pengaturan aplikasi" as C1do
+control "~*a Lanjut ke sesi berakhir UC-02" as CXa
+
+entity "Sesi" as ESe
+entity "Pengguna" as EP
+entity "Notifikasi" as EN
+entity "Kejadian" as EK
+entity "Status Penanganan" as ES
+entity "Penugasan" as EPn
+entity "Disposisi" as EDs
+entity "Laporan" as EL
+
+' Prasyarat: izin diminta sekali per perangkat saat pertama
+' tiba di beranda sesuai peran (T-05)
+AW --> BBW : "prasyarat"
+APP --> BDT : "prasyarat"
+AI --> BDT : "prasyarat"
+BBW --> CQ : "prasyarat"
+BDT --> CQ : "prasyarat"
+CQ --> CPJ : "belum pernah"
+CPJ --> BIZ : "prasyarat"
+BIZ --> AW : "prasyarat"
+BIZ --> APP : "prasyarat"
+BIZ --> AI : "prasyarat"
+AW --> BIZ : "Lanjutkan"
+APP --> BIZ : "Lanjutkan"
+AI --> BIZ : "Lanjutkan"
+BIZ --> CMI : "Lanjutkan"
+
+' Prasyarat + langkah 1: perangkat didaftarkan untuk akun yang masuk
+' setiap masuk dan setiap aplikasi dibuka, apa pun izinnya (T-06)
+ESe --> CD : "1 masuk / aplikasi dibuka"
+CD --> BAPI : "1"
+CD --> CXa : "*a"
+
+' Langkah 1: API mengirim push; jenis peristiwa per peran (1a-1c)
+BAPI --> C1 : "1"
+C1 --> EK : "1"
+C1 --> ES : "1a"
+C1 --> EPn : "1b, 1c"
+C1 --> EDs : "1c"
+
+' Langkah 2: tampil di perangkat bila izin ada; notifikasi
+' tersimpan di API (T-02), jadi tidak ada penyimpanan di perangkat
+C1 --> EN : "2"
+C1 --> CI : "2"
+CI --> C2 : "2 izin ada"
+C2 --> BN : "2"
+BN --> AW : "1a"
+BN --> APP : "1b"
+BN --> AI : "1c"
+
+' Langkah 2 + 1d: daftar Notifikasi dibuka dari tab Notifikasi
+' (Warga: Beranda/Laporan/Notifikasi; Petugas: Tugas/Notifikasi),
+' juga saat izin ditolak (T-02, T-12)
+AW --> BNW : "2, 1d tab Notifikasi"
+APP --> BNP : "2, 1d tab Notifikasi"
+AI --> BNP : "2, 1d tab Notifikasi"
+BNW --> C2l : "2, 1d, 2b Coba Lagi"
+BNP --> C2l : "2, 1d, 2b Coba Lagi"
+C2l --> BAPI : "2, 1d"
+C2l --> ESe : "2"
+C2l --> EN : "2, 1d"
+C2l --> C2t : "2, 1d"
+C2l --> CXa : "*a"
+C2t --> BNW : "2, 1d"
+C2t --> BNP : "2, 1d"
+BNP --> CT : "tab Tugas"
+CT --> BDT : "tab Tugas"
+
+' 2a/2b: daftar kosong atau gagal dimuat (T-03)
+C2l --> C2a : "2a"
+C2a --> BNW : "2a"
+C2a --> BNP : "2a"
+C2l --> C2b : "2b"
+C2b --> BNW : "2b"
+C2b --> BNP : "2b"
+
+' 1d: Kotak Info izin dimatikan + Buka Pengaturan (T-05)
+C2t --> CI : "1d"
+CI --> C1dk : "1d izin tidak ada"
+C1dk --> BNW : "1d"
+C1dk --> BNP : "1d"
+BNW --> C1do : "1d Buka Pengaturan"
+BNP --> C1do : "1d Buka Pengaturan"
+C1do --> BS : "1d"
+
+' Langkah 3: pengguna mengetuk notifikasi (perangkat atau entri daftar)
+AW --> BN : "3"
+APP --> BN : "3"
+AI --> BN : "3"
+BN --> C3 : "3"
+BNW --> C3 : "3"
+BNP --> C3 : "3"
+C3 --> EN : "3"
+
+' 3a: ketukan tanpa sesi atau saat akun lain masuk (T-11)
+C3 --> ESe : "3, 3a"
+C3 --> C3a : "3a"
+C3a --> BM : "3a tanpa sesi"
+C3a --> BBW : "3a akun lain (Warga)"
+C3a --> BDT : "3a akun lain (Petugas)"
+BM --> AW : "3a"
+BM --> APP : "3a"
+BM --> AI : "3a"
+
+' Langkah 4: tujuan sesuai peran dan jenis peristiwa (T-08)
+C3 --> EP : "4"
+C3 --> C4w : "4 Warga"
+C3 --> C4p : "4 Petugas"
+C4w --> EL : "4 nomor laporan dari notifikasi"
+C4w --> BDL : "4"
+BDL --> AW : "4"
+C4p --> EK : "4"
+C4p --> BDKP : "4 Petugas Polres"
+C4p --> BDKI : "4 Petugas Instansi"
+C4p --> BPT : "4 penarikan (1c)"
+BDKP --> APP : "4"
+BDKI --> AI : "4"
+BPT --> AI : "4"
+@enduml

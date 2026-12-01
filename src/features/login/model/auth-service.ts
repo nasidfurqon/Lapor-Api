@@ -29,6 +29,13 @@ export interface AuthPages {
 
 export class AuthService {
 	private currentSession: Session | null = null;
+	/** UC-07 (D-5): dipanggil setelah sesi aktif (sesi tersimpan atau masuk berhasil) — registerDevice() */
+	private sessionStartedHandler: (() => void) | null = null;
+	/** UC-07 (P-3): selesai di akhir restoreSession(), pada cabang mana pun */
+	private markRestored: () => void = () => {};
+	private readonly restored: Promise<void> = new Promise<void>((resolve) => {
+		this.markRestored = resolve;
+	});
 
 	constructor(private readonly pages: AuthPages) {}
 
@@ -39,16 +46,23 @@ export class AuthService {
 			void this.handleSessionExpired();
 		});
 
-		const data = await secureStorage.loadSession();
-		if (data === null) {
-			// PL tanpa token
-			this.pages.loginPage.open();
-			return;
+		try {
+			const data = await secureStorage.loadSession();
+			if (data === null) {
+				// PL tanpa token
+				this.pages.loginPage.open();
+				return;
+			}
+			// PL token tersimpan
+			const session = new Session(data.token, data.role, data.userId);
+			this.currentSession = session;
+			this.openHome(session);
+			// UC-07: AS -> PNS : registerDevice() (FR-001a, aplikasi dibuka dengan sesi tersimpan)
+			this.sessionStartedHandler?.();
+		} finally {
+			// UC-07 (P-3): ketukan notifikasi yang menunggu sessionRestored() boleh diproses
+			this.markRestored();
 		}
-		// PL token tersimpan
-		const session = new Session(data.token, data.role, data.userId);
-		this.currentSession = session;
-		this.openHome(session);
 	}
 
 	/** Langkah 2–6 dan alur alternatif 2a, 3a, 4a–4d. */
@@ -101,6 +115,8 @@ export class AuthService {
 
 		// 6. Buka beranda sesuai peran
 		this.openHome(session);
+		// UC-07: AS -> PNS : registerDevice() (FR-001a, masuk berhasil)
+		this.sessionStartedHandler?.();
 		return new LoginOutcome(LoginOutcomeKind.success);
 	}
 
@@ -118,6 +134,26 @@ export class AuthService {
 		} else {
 			this.pages.taskListPage.open();
 		}
+	}
+
+	/** UC-07: PNS -> AS : setSessionStartedHandler(() => registerDevice()) (D-5) */
+	setSessionStartedHandler(handler: () => void): void {
+		this.sessionStartedHandler = handler;
+	}
+
+	/** UC-07: PNS -> AS : sessionRestored() — menunggu restoreSession() selesai (P-3) */
+	sessionRestored(): Promise<void> {
+		return this.restored;
+	}
+
+	/** UC-07: PNS -> AS : currentRole() — tujuan ketukan sesuai peran (langkah 4) */
+	currentRole(): UserRole | null {
+		return this.currentSession?.role ?? null;
+	}
+
+	/** UC-07: PNS -> AS : openCurrentHome() — 3a notifikasi milik akun lain (FR-004a) */
+	openCurrentHome(): void {
+		if (this.currentSession !== null) this.openHome(this.currentSession);
 	}
 
 	/** UC-04 D-1: pemilik draf (DSS/DRS -> AS : currentUserId()). */

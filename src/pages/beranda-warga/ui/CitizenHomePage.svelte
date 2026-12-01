@@ -8,12 +8,15 @@
 	UC-05: navigasi bawah [Beranda, Laporan] (FR-001, T-01) → onTabReports (CH -> RHS : openHistory());
 	bagian Laporan Terakhir maks. 3 kartu (FR-012c, T-15) → onOpenReport (CH -> RHS : openDetail(no)).
 	UC-06: tombol Hubungi Call Center 110 → Call110Button (CH -> CB : Call110Button(label); P-2 gaya garis).
-	Elemen v0.7 milik UC lain (lonceng notifikasi UC-07) belum dibuat.
+	UC-07: navigasi bawah [Beranda, Laporan, Notifikasi] (FR-003, T-12) → onTabNotifications
+	(NL -> NLS : openList()); dialog izin notifikasi (FR-009a, T-05) → onContinuePermission
+	(PD -> NPS : continueRequest()). Lonceng di bilah atas tidak dibuat (bukan perilaku spec).
 -->
 <script lang="ts">
 	import { ReportCard } from '#entities/report';
 	import { Call110Button } from '#features/call-110';
 	import { AppBar, BottomNav, Button, Icon } from '#shared/ui';
+	import { NotificationPermissionDialog } from '#widgets/notification-permission';
 	import {
 		APP_TITLE,
 		CALL_110_LABEL,
@@ -35,9 +38,19 @@
 		onLogout: () => void;
 		onTabReports: () => void;
 		onOpenReport: (reportNumber: string) => void;
+		onTabNotifications: () => void;
+		onContinuePermission: () => void;
 	}
 
-	let { onReport, onDrafts, onLogout, onTabReports, onOpenReport }: Props = $props();
+	let {
+		onReport,
+		onDrafts,
+		onLogout,
+		onTabReports,
+		onOpenReport,
+		onTabNotifications,
+		onContinuePermission
+	}: Props = $props();
 </script>
 
 <main class="layar">
@@ -72,9 +85,16 @@
 	{/if}
 </main>
 
-<BottomNav active="home" onHome={() => {}} onReports={onTabReports} />
+<BottomNav
+	active="home"
+	onHome={() => {}}
+	onReports={onTabReports}
+	onNotifications={onTabNotifications}
+/>
 
 <LogoutDialog onConfirm={onLogout} />
+
+<NotificationPermissionDialog onContinue={onContinuePermission} />
 
 <style>
 	.layar {

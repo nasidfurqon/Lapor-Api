@@ -6,6 +6,8 @@
 ' Updated domain model: + atribut dari UC-05 (disetujui peneliti 2026-12-01): Pengguna.nama,
 '   Laporan.{nomor laporan, waktu lapor, keterangan}, Lokasi.{lintang, bujur, akurasi},
 '   Kejadian.{nomor laporan utama, catatan admin}, Riwayat Status.waktu perubahan
+' Updated domain model: + atribut Notifikasi.{judul, isi, waktu, jenis peristiwa} dan hubungan
+'   Notifikasi 0..* -- 0..1 Laporan : membuka (UC-07, disetujui peneliti 2026-12-01, sebelum PDR-UC-07)
 hide empty members
 
 abstract class Pengguna {
@@ -46,7 +48,12 @@ class "Riwayat Status" as Riwayat {
   waktu perubahan
 }
 class "Konfirmasi Selesai" as Konfirmasi
-class Notifikasi
+class Notifikasi {
+  judul
+  isi
+  waktu
+  jenis peristiwa
+}
 class Sesi
 class "Alasan Penolakan" as AlasanTolak
 
@@ -85,10 +92,16 @@ Warga "1" -- "0..*" Konfirmasi : menyatakan >
 Konfirmasi "0..1" -- "1" Kejadian : menutup >
 Notifikasi "0..*" -- "1" Pengguna : diterima oleh >
 Notifikasi "0..*" -- "1" Kejadian : tentang >
+Notifikasi "0..*" -- "0..1" Laporan : membuka >
 Pengguna "1" -- "0..1" Sesi : memiliki >
 
 note right of Kejadian : Status dan prioritas melekat pada Kejadian (tiket)
 note bottom of AlasanTolak : Daftar baku BR-13: pembakaran sampah atau terkendali,\nlokasi tidak sesuai, foto tidak jelas atau bukan kebakaran,\nlaporan iseng, lainnya
 note right of PetugasPolres : Satu-satunya pengguna mobile\nyang mengubah status penanganan
+note bottom of Notifikasi
+  Jenis peristiwa (UC-07): perubahan status (termasuk
+  permintaan konfirmasi), penugasan Petugas Polres, disposisi,
+  penugasan personel Polsek, penarikan penugasan
+end note
 note right of PetugasInstansi : Termasuk personel Polsek;\ntidak mengubah status
 @enduml

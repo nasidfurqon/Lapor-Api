@@ -167,3 +167,48 @@ export interface ReportDetailData {
 	readonly policeOfficerName: string | null;
 	readonly statusHistory: StatusHistoryData[];
 }
+
+/**
+ * NotificationEventType (enum) — class-UC-07; atribut domain Notifikasi.jenis peristiwa (D-9).
+ * Nilai Inggris di kode, kode API Indonesia lewat NOTIFICATION_EVENT_VALUES (NFR-08, research R-07).
+ */
+export enum NotificationEventType {
+	/** 1a, termasuk permintaan konfirmasi Pemadaman Selesai (T-10) */
+	statusChanged = 'statusChanged',
+	/** 1b */
+	policeOfficerAssigned = 'policeOfficerAssigned',
+	/** 1c */
+	disposition = 'disposition',
+	/** 1c */
+	polsekPersonnelAssigned = 'polsekPersonnelAssigned',
+	/** 1c — tujuan P2t (T-08) */
+	assignmentWithdrawn = 'assignmentWithdrawn'
+}
+
+/** Kode `jenis` API → NotificationEventType (contracts/get-notifications.md, push-payload.md). */
+export const NOTIFICATION_EVENT_VALUES: Readonly<Record<string, NotificationEventType>> = {
+	status_berubah: NotificationEventType.statusChanged,
+	penugasan_polres: NotificationEventType.policeOfficerAssigned,
+	disposisi: NotificationEventType.disposition,
+	penugasan_polsek: NotificationEventType.polsekPersonnelAssigned,
+	penarikan: NotificationEventType.assignmentWithdrawn
+};
+
+/**
+ * NotificationData «utility» — class-UC-07. Bentuk bersama item GET /notifications dan data muatan push
+ * (contracts/get-notifications.md, push-payload.md; data-model.md).
+ */
+export interface NotificationData {
+	readonly id: string;
+	/** judul apa adanya dari API (T-01) */
+	readonly title: string;
+	/** isi apa adanya dari API (T-01) */
+	readonly body: string;
+	readonly sentAt: Date;
+	readonly eventType: NotificationEventType;
+	readonly incidentId: string;
+	/** nomor laporan terbaru milik Warga (T-10); null untuk Petugas */
+	readonly reportNumber: string | null;
+	/** user_id penerima, untuk 3a (T-11) */
+	readonly recipientId: string;
+}
