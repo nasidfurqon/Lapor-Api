@@ -29,9 +29,19 @@
 		onOpenDrafts: () => void;
 		onCreateReport: () => void;
 		onHome: () => void;
+		/** UC-07: tab Notifikasi (T-12) */
+		onNotifications: () => void;
 	}
 
-	let { onFilter, onRefresh, onOpenReport, onOpenDrafts, onCreateReport, onHome }: Props = $props();
+	let {
+		onFilter,
+		onRefresh,
+		onOpenReport,
+		onOpenDrafts,
+		onCreateReport,
+		onHome,
+		onNotifications
+	}: Props = $props();
 
 	/** tiga kerangka kartu selama memuat (design D-4) */
 	const SKELETONS = [1, 2, 3];
@@ -133,7 +143,7 @@
 	{/if}
 </main>
 
-<BottomNav active="reports" {onHome} onReports={() => {}} />
+<BottomNav active="reports" {onHome} onReports={() => {}} {onNotifications} />
 
 <style>
 	.layar {

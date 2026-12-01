@@ -2,16 +2,21 @@ import { mockLogin } from './login';
 import { mockRegister } from './register';
 import { mockReport } from './report';
 import { mockMyReports, mockReportDetail } from './report-history';
+import { mockNotifications, mockRegisterDevice } from './notifications';
 import type { MockResponse } from './types';
 
 export type { MockResponse } from './types';
 
-/** Pemilih handler API tiruan (VITE_API_MODE=mock, research R-08). */
+/**
+ * Pemilih handler API tiruan (VITE_API_MODE=mock, research R-08).
+ * UC-07 (T007): `token` = token sesi (null untuk masuk/daftar), agar mock tahu peran akun.
+ */
 export function handleMockRequest(
 	method: string,
 	path: string,
 	body: unknown,
-	signal: AbortSignal
+	signal: AbortSignal,
+	token: string | null = null
 ): Promise<MockResponse> {
 	if (method === 'POST' && path === '/auth/register') return mockRegister(body, signal);
 	if (method === 'POST' && path === '/auth/login') return mockLogin(body, signal);
@@ -21,5 +26,8 @@ export function handleMockRequest(
 	if (method === 'GET' && path.startsWith('/reports/')) {
 		return mockReportDetail(decodeURIComponent(path.slice('/reports/'.length)), signal);
 	}
+	// UC-07 (contracts/post-devices.md, get-notifications.md)
+	if (method === 'POST' && path === '/devices') return mockRegisterDevice(signal);
+	if (method === 'GET' && path === '/notifications') return mockNotifications(token, signal);
 	return Promise.resolve({ status: 404, body: { message: 'Tidak ditemukan' } });
 }

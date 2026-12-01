@@ -12,3 +12,5 @@ export { PhotoCompressor, photoCompressor } from './photo-compressor';
 export { DraftStore, draftStore, DraftStorageError } from './draft-store';
 export type { ReportDraftData } from './draft-store';
 export { formatReportDateTime } from './format-date-time';
+export { DeviceNotifications, deviceNotifications } from './device-notifications';
+export { PermissionPromptStore, permissionPromptStore } from './permission-prompt-store';

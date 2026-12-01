@@ -3,6 +3,8 @@ export { ApiError, FieldError, NetworkError, OutOfAreaError } from './errors';
 export {
 	IncidentStatus,
 	LoginResult,
+	NOTIFICATION_EVENT_VALUES,
+	NotificationEventType,
 	RegistrationField,
 	RejectionReason,
 	ReportResult,
@@ -11,6 +13,7 @@ export {
 export type {
 	CitizenRegistrationData,
 	LoginRequestData,
+	NotificationData,
 	ReportDetailData,
 	ReportSubmissionData,
 	ReportSummaryData,

@@ -1,7 +1,7 @@
 @startuml class-model
 ' Model kelas bersama Lapor Api Mobile — gabungan class-UC-xx.puml
 ' STATUS: DRAF (diisi bertahap mulai UC-01)
-' ISI: UC-01 (FIX, CDR-UC-01, 2026-11-30; termasuk revisi P-1); UC-02 (FIX, CDR-UC-02, 2026-11-30; termasuk revisi P-1); UC-03 (FIX, CDR-UC-03, 2026-11-30; termasuk penyelarasan P-1); UC-04 (FIX, CDR-UC-04, 2026-11-30; termasuk penyelarasan P-1 dan revisi userId UC-02; revisi tombol Keluar FIX, CDR revisi 2026-12-01); UC-05 (FIX, CDR-UC-05, 2026-12-01; termasuk revisi Report/Incident UC-03); UC-06 (FIX, CDR-UC-06, 2026-12-01)
+' ISI: UC-01 (FIX, CDR-UC-01, 2026-11-30; termasuk revisi P-1); UC-02 (FIX, CDR-UC-02, 2026-11-30; termasuk revisi P-1); UC-03 (FIX, CDR-UC-03, 2026-11-30; termasuk penyelarasan P-1); UC-04 (FIX, CDR-UC-04, 2026-11-30; termasuk penyelarasan P-1 dan revisi userId UC-02; revisi tombol Keluar FIX, CDR revisi 2026-12-01); UC-05 (FIX, CDR-UC-05, 2026-12-01; termasuk revisi Report/Incident UC-03); UC-06 (FIX, CDR-UC-06, 2026-12-01); UC-07 (FIX (CDR-UC-07, 2026-12-01); termasuk revisi plan P-2/P-3/P-4)
 !include gaya.puml
 title Lapor Api Mobile — Class Model Bersama
 
@@ -55,6 +55,9 @@ class ApiClient <<boundary>> {
   ' --- UC-05 ---
   + getMyReports(): Promise<ReportSummaryData[]>
   + getReportDetail(reportNumber: string): Promise<ReportDetailData>
+  ' --- UC-07 ---
+  + registerDevice(deviceToken: string): Promise<void>
+  + getNotifications(): Promise<NotificationData[]>
 }
 
 ' ---------- Control ----------
@@ -170,6 +173,11 @@ class AuthService <<control>> {
   + currentUserId(): string | null
   ' --- UC-04 (FR-004b, revisi 2026-12-01) ---
   + logout(): Promise<void>
+  ' --- UC-07 ---
+  + setSessionStartedHandler(handler: () => void): void
+  + sessionRestored(): Promise<void>
+  + currentRole(): UserRole | null
+  + openCurrentHome(): void
 }
 
 ' ---------- Entity ----------
@@ -867,4 +875,150 @@ class PhoneDialer <<boundary>> {
 CitizenHomePage "1" *-- "1" Call110Button : label "Hubungi Call Center 110" >
 OutOfAreaPage "1" *-- "1" Call110Button : label "Telepon 110" >
 Call110Button ..> PhoneDialer : memakai >
+
+' ===== UC-07 Menerima notifikasi =====
+' (ApiClient dan AuthService diperluas di atas; CitizenHomePage, TaskListPage, LoginPage, DeviceSettings,
+'  ReportHistoryService, PageNavigation, PermissionState, Session, UserRole, ApiError, NetworkError
+'  dipakai ulang tanpa perubahan)
+
+' ---------- Boundary ----------
+class NotificationListPage <<boundary>> {
+  + open(): void
+  + showLoading(): void
+  + showNotifications(notifications: Notification[]): void
+  + showEmpty(): void
+  + showLoadFailed(): void
+  + showPermissionOff(): void
+  + hidePermissionOff(): void
+}
+
+class NotificationPermissionDialog <<boundary>> {
+  + open(): void
+  + close(): void
+}
+
+class DeviceNotifications <<boundary>> {
+  + checkPermission(): Promise<PermissionState>
+  + requestPermission(): Promise<PermissionState>
+  + getDeviceToken(): Promise<string>
+  + onTapped(handler: (data: NotificationData) => void): void
+}
+
+' ---------- Control ----------
+class NotificationPermissionService <<control>> {
+  + NotificationPermissionService(dialog: NotificationPermissionDialog, device: DeviceNotifications, store: PermissionPromptStore)
+  + promptIfFirstTime(): Promise<void>
+  + continueRequest(): Promise<void>
+  + isGranted(): Promise<boolean>
+}
+
+class PushNotificationService <<control>> {
+  + PushNotificationService(pages: NotificationPages, api: ApiClient, device: DeviceNotifications, session: SessionAccess)
+  + registerDevice(): Promise<void>
+  + handleTap(data: NotificationData): void
+  + openTarget(notification: Notification): void
+}
+
+class NotificationListService <<control>> {
+  + NotificationListService(page: NotificationListPage, api: ApiClient, permissions: NotificationPermissionService)
+  + openList(): Promise<void>
+  + refresh(): Promise<void>
+  - load(): Promise<void>
+  - sortNewestFirst(notifications: Notification[]): Notification[]
+}
+
+' ---------- Entity ----------
+class Notification <<entity>> {
+  + {readOnly} id: string
+  + {readOnly} title: string
+  + {readOnly} body: string
+  + {readOnly} sentAt: Date
+  + {readOnly} eventType: NotificationEventType
+  + {readOnly} incidentId: string
+  + {readOnly} reportNumber: string | null
+  + {readOnly} recipientId: string
+  + Notification(id: string, title: string, body: string, sentAt: Date, eventType: NotificationEventType, incidentId: string, reportNumber: string | null, recipientId: string)
+  + {static} fromData(data: NotificationData): Notification
+}
+
+enum NotificationEventType {
+  statusChanged
+  policeOfficerAssigned
+  disposition
+  polsekPersonnelAssigned
+  assignmentWithdrawn
+}
+
+' ---------- Utility ----------
+interface NotificationData <<utility>> {
+  + {readOnly} id: string
+  + {readOnly} title: string
+  + {readOnly} body: string
+  + {readOnly} sentAt: Date
+  + {readOnly} eventType: NotificationEventType
+  + {readOnly} incidentId: string
+  + {readOnly} reportNumber: string | null
+  + {readOnly} recipientId: string
+}
+
+interface NotificationPages <<utility>> {
+  + {readOnly} loginPage: PageNavigation
+  + {readOnly} reportDetail: ReportDetailOpener
+  + {readOnly} incidentNavigation: IncidentNavigation
+}
+
+interface SessionAccess <<utility>> {
+  + setSessionStartedHandler(handler: () => void): void
+  + sessionRestored(): Promise<void>
+  + currentUserId(): string | null
+  + currentRole(): UserRole | null
+  + openCurrentHome(): void
+}
+
+interface ReportDetailOpener <<utility>> {
+  + openDetail(reportNumber: string): Promise<void>
+}
+
+interface IncidentNavigation <<utility>> {
+  + openIncidentDetail(incidentId: string): void
+  + openAssignmentWithdrawn(incidentId: string): void
+}
+
+class PermissionPromptStore <<utility>> {
+  + wasAsked(): Promise<boolean>
+  + markAsked(): Promise<void>
+}
+
+' ---------- Hubungan UC-07 ----------
+Notification --> NotificationEventType
+Notification ..> NotificationData : dibuat dari >
+NotificationData --> NotificationEventType
+CitizenHomePage ..> NotificationPermissionService : promptIfFirstTime >
+TaskListPage ..> NotificationPermissionService : promptIfFirstTime >
+NotificationPermissionDialog ..> NotificationPermissionService : continueRequest >
+NotificationPermissionService ..> NotificationPermissionDialog : memakai >
+NotificationPermissionService ..> DeviceNotifications : memakai >
+NotificationPermissionService ..> PermissionPromptStore : memakai >
+DeviceNotifications ..> PermissionState : menghasilkan >
+SessionAccess ..> PushNotificationService : sessionStartedHandler >
+DeviceNotifications ..> PushNotificationService : onTapped >
+AuthService ..|> SessionAccess
+ReportHistoryService ..|> ReportDetailOpener
+PushNotificationService ..> NotificationPages : memakai >
+PushNotificationService ..> ApiClient : memakai >
+PushNotificationService ..> DeviceNotifications : memakai >
+PushNotificationService ..> SessionAccess : memakai >
+PushNotificationService ..> Notification : membuat >
+NotificationPages --> PageNavigation
+NotificationPages --> ReportDetailOpener
+NotificationPages --> IncidentNavigation
+NotificationListPage ..> NotificationListService : memakai >
+NotificationListPage ..> PushNotificationService : openTarget >
+NotificationListPage ..> DeviceSettings : membuka >
+NotificationListPage ..> TaskListPage : tab Tugas >
+NotificationListService ..> NotificationListPage : memakai >
+NotificationListService ..> ApiClient : memakai >
+NotificationListService ..> NotificationPermissionService : memakai >
+NotificationListService ..> Notification : membuat >
+ApiClient ..> NotificationData : menghasilkan >
 @enduml

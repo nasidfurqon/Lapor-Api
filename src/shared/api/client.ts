@@ -9,6 +9,8 @@
  *   out_of_area → OutOfAreaError (spec 8a, research R-13)
  * - UC-05: GET /reports/mine dan GET /reports/{no} (contracts/get-reports-mine.md,
  *   get-report-detail.md); posisi petugas tidak pernah dibaca (BR-14)
+ * - UC-07: POST /devices dan GET /notifications (specs/007-uc07-notifikasi/contracts/post-devices.md,
+ *   get-notifications.md); token perangkat tidak pernah masuk log atau pesan galat (FR-012)
  * Tidak ada log isi permintaan/respons (FR-010, constitution VI).
  */
 import { API_BASE_URL, API_MODE, REPORT_UPLOAD_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../config';
@@ -18,6 +20,7 @@ import {
 	INCIDENT_STATUS_VALUES,
 	LOGIN_ROLE_VALUES,
 	LoginResult,
+	NOTIFICATION_EVENT_VALUES,
 	REGISTRATION_API_FIELDS,
 	REJECTION_REASON_VALUES,
 	RejectionReason,
@@ -25,6 +28,7 @@ import {
 	type CitizenRegistrationData,
 	type IncidentStatus,
 	type LoginRequestData,
+	type NotificationData,
 	type ReportDetailData,
 	type ReportSubmissionData,
 	type ReportSummaryData,
@@ -37,6 +41,10 @@ const REGISTER_PATH = '/auth/register';
 const REPORTS_PATH = '/reports';
 /** UC-05: daftar laporan milik Warga; tanpa parameter status (saringan di aplikasi, research R-06 / P-4). */
 const REPORTS_MINE_PATH = '/reports/mine';
+/** UC-07: pendaftaran token perangkat (contracts/post-devices.md). */
+const DEVICES_PATH = '/devices';
+/** UC-07: daftar notifikasi milik akun yang masuk (contracts/get-notifications.md). */
+const NOTIFICATIONS_PATH = '/notifications';
 
 /** Kode galat 422 untuk lokasi di luar Kabupaten Sekadau (contracts/post-reports.md). */
 const OUT_OF_AREA_CODE = 'out_of_area';
@@ -82,6 +90,18 @@ interface ReportDetailBody extends ReportSummaryBody {
 	catatan_admin?: unknown;
 	petugas_polres?: unknown;
 	riwayat?: unknown;
+}
+
+/** Item GET /notifications (contracts/get-notifications.md). */
+interface NotificationBody {
+	id?: unknown;
+	judul?: unknown;
+	isi?: unknown;
+	waktu?: unknown;
+	jenis?: unknown;
+	incident_id?: unknown;
+	report_no?: unknown;
+	recipient_id?: unknown;
 }
 
 interface ErrorBody {
@@ -264,6 +284,61 @@ export class ApiClient {
 		};
 	}
 
+	/**
+	 * UC-07 prasyarat sesi + langkah 1: POST /devices (contracts/post-devices.md; FR-001a).
+	 * PNS -> API : registerDevice(deviceToken). Non-2xx → ApiError; 401 tetap memanggil handler *a.
+	 */
+	async registerDevice(deviceToken: string): Promise<void> {
+		await this.request('POST', DEVICES_PATH, { token: deviceToken, platform: 'android' });
+	}
+
+	/**
+	 * UC-07 langkah 2: GET /notifications (contracts/get-notifications.md; FR-003a, FR-003b).
+	 * NLS -> API : getNotifications(). Respons tanpa larik data → ApiError (2b).
+	 * Item dengan field wajib kosong atau jenis tidak dikenal dilewati.
+	 */
+	async getNotifications(): Promise<NotificationData[]> {
+		const { status, body } = await this.request('GET', NOTIFICATIONS_PATH);
+		const data = (body as { data?: unknown } | null)?.data;
+		if (!Array.isArray(data)) throw new ApiError(status);
+
+		const notifications: NotificationData[] = [];
+		for (const item of data) {
+			const raw = (item ?? {}) as NotificationBody;
+			const id = toText(raw.id);
+			const title = toText(raw.judul);
+			const body = toText(raw.isi);
+			const sentAt = toDate(raw.waktu);
+			const kind = toText(raw.jenis);
+			const eventType = Object.hasOwn(NOTIFICATION_EVENT_VALUES, kind)
+				? NOTIFICATION_EVENT_VALUES[kind]
+				: null;
+			const incidentId = toText(raw.incident_id);
+			const recipientId = toText(raw.recipient_id);
+			if (
+				id === '' ||
+				title === '' ||
+				sentAt === null ||
+				eventType === null ||
+				incidentId === '' ||
+				recipientId === ''
+			) {
+				continue;
+			}
+			notifications.push({
+				id,
+				title,
+				body,
+				sentAt,
+				eventType,
+				incidentId,
+				reportNumber: toText(raw.report_no) || null,
+				recipientId
+			});
+		}
+		return notifications;
+	}
+
 	private async request(
 		method: string,
 		path: string,
@@ -277,7 +352,13 @@ export class ApiClient {
 		try {
 			response =
 				API_MODE === 'mock'
-					? await handleMockRequest(method, path, body, controller.signal)
+					? await handleMockRequest(
+							method,
+							path,
+							body,
+							controller.signal,
+							UNAUTHENTICATED_PATHS.includes(path) ? null : (this.tokenProvider?.() ?? null)
+						)
 					: await this.fetchJson(method, path, body, controller.signal);
 		} catch {
 			throw new NetworkError();

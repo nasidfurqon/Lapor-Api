@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { open as openCitizenHome } from '#pages/beranda-warga';
 	import { rememberReportNumber } from '#pages/laporan-detail';
+	import { notificationListPage } from '#pages/notifikasi';
 	import { ReportHistoryPage } from '#pages/riwayat';
 	import { draftResendService } from '../../../providers/draft';
 	import { reportHistoryService } from '../../../providers/history';
@@ -20,4 +21,5 @@
 	onOpenDrafts={() => draftResendService.openDraftList()}
 	onCreateReport={() => reportService.startReport()}
 	onHome={openCitizenHome}
+	onNotifications={() => notificationListPage.open()}
 />
