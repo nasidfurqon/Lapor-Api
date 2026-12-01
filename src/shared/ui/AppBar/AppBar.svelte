@@ -1,6 +1,7 @@
 <!--
-	AppBar — design.md §7.1 (Design System 2.0: tombol kembali bulat 44 dengan garis). Komponen bersama, pertama dibuat di UC-01.
-	Tombol kembali hanya tampil bila onBack diberikan (UC-01 tanpa onBack, plan P-3).
+	AppBar — design.md §7.1 (Design System Mobile v0.7, "DS Mobile/Bilah Atas").
+	Jenis Utama (tanpa onBack): judul saja. Jenis Kembali (dengan onBack): ikon kembali 24 lalu judul.
+	Bilah selebar layar: menembus padding samping .layar dan menempel di atas saat digulir.
 -->
 <script lang="ts">
 	import Icon from '../Icon/Icon.svelte';
@@ -13,49 +14,56 @@
 	let { title, onBack }: Props = $props();
 </script>
 
-<header class="app-bar">
+<header class="bilah-atas">
 	{#if onBack}
 		<button class="kembali" type="button" aria-label="Kembali" onclick={onBack}>
-			<Icon name="kembali" size="var(--ikon-ukuran-s)" />
+			<Icon name="kembali" />
 		</button>
 	{/if}
 	<h2 class="judul">{title}</h2>
 </header>
 
 <style>
-	.app-bar {
+	.bilah-atas {
+		position: sticky;
+		top: 0;
+		z-index: 1;
 		display: flex;
 		align-items: center;
-		gap: var(--ruang-3);
-		min-height: var(--tinggi-sentuh);
-		background: transparent;
+		gap: var(--ruang-1);
+		box-sizing: border-box;
+		min-height: var(--tinggi-bilah-atas);
+		margin: calc(-1 * var(--ruang-3)) calc(-1 * var(--layar-padding)) 0;
+		padding: 0 var(--ruang-4);
+		background: var(--latar-permukaan);
+		border-bottom: var(--tebal-garis) solid var(--garis-default);
 	}
 
 	.kembali {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		box-sizing: border-box;
-		width: var(--tombol-kembali-ukuran);
-		height: var(--tombol-kembali-ukuran);
+		width: var(--tinggi-sentuh);
+		height: var(--tinggi-sentuh);
+		margin-left: calc(-1 * var(--ruang-3));
 		padding: 0;
-		border: var(--tebal-garis) solid var(--garis-default);
+		border: none;
 		border-radius: var(--sudut-penuh);
-		background: var(--latar-permukaan);
+		background: transparent;
 		color: var(--teks-utama);
 		cursor: pointer;
 	}
 
 	.kembali:active {
-		background: var(--latar-lembut);
+		background: var(--latar-kanvas);
 	}
 
 	.kembali:focus-visible {
-		outline: none;
-		box-shadow: var(--cincin-fokus);
+		outline: var(--tebal-garis-fokus) solid var(--brand-primer);
 	}
 
 	.judul {
+		flex: 1;
 		margin: 0;
 		color: var(--teks-utama);
 		font-family: var(--huruf-judul);

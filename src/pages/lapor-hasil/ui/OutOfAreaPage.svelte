@@ -15,18 +15,18 @@
 	let { onHome }: Props = $props();
 </script>
 
-<ResultLayout icon="lokasi">
+<ResultLayout icon="lokasi" tone="peringatan">
 	<p class="isi" role="alert">{OUT_OF_AREA_MESSAGE}</p>
 	{#snippet actions()}
 		<a class="telepon" href="tel:110">{CALL_110_LABEL}</a>
-		<Button variant="garis" onclick={onHome}>{HOME_LABEL}</Button>
+		<Button variant="teks" onclick={onHome}>{HOME_LABEL}</Button>
 	{/snippet}
 </ResultLayout>
 
 <style>
 	.isi {
 		margin: 0;
-		color: var(--teks-utama);
+		color: var(--teks-sekunder);
 		font-size: var(--isi-m-ukuran);
 		line-height: var(--isi-m-tinggi);
 	}
@@ -39,11 +39,10 @@
 		box-sizing: border-box;
 		width: 100%;
 		min-height: var(--tinggi-sentuh);
-		padding: var(--ruang-3) var(--ruang-4);
+		padding: 0 var(--ruang-6);
 		border-radius: var(--sudut-m);
 		background: var(--brand-primer);
 		color: var(--teks-on-brand);
-		box-shadow: var(--bayangan-primer);
 		font-family: var(--huruf-isi);
 		font-size: var(--tombol-ukuran);
 		line-height: var(--tombol-tinggi);
@@ -56,7 +55,7 @@
 	}
 
 	.telepon:focus-visible {
-		outline: none;
-		box-shadow: var(--cincin-fokus);
+		outline: var(--tebal-garis-fokus) solid var(--brand-primer);
+		outline-offset: var(--tebal-garis-fokus);
 	}
 </style>

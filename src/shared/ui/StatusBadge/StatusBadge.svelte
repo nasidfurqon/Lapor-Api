@@ -1,17 +1,21 @@
 <!--
-	StatusBadge — design.md §7.4 (Lencana/Status), label dan warna §2.3, saran §11.
+	StatusBadge — design.md §7.4 (Design System Mobile v0.7, "DS Mobile/Lencana Status": 7 status + Draf).
 	Komponen bersama, pertama dibuat di UC-03 (research R-20). Label status hanya ditulis di sini.
+	'draft' = laporan yang masih tersimpan di perangkat (UC-04), belum menjadi status di server.
 -->
 <script lang="ts">
 	import { IncidentStatus } from '../../api';
 
+	type BadgeStatus = IncidentStatus | 'draft';
+
 	interface Props {
-		status: IncidentStatus;
+		status: BadgeStatus;
 	}
 
 	let { status }: Props = $props();
 
-	const LABELS: Readonly<Record<IncidentStatus, string>> = {
+	const LABELS: Readonly<Record<BadgeStatus, string>> = {
+		draft: 'Draf',
 		[IncidentStatus.received]: 'Diterima',
 		[IncidentStatus.verified]: 'Terverifikasi',
 		[IncidentStatus.assigned]: 'Petugas Ditugaskan',
@@ -26,7 +30,7 @@
 	class="lencana"
 	style:--latar="var(--st-{status}-bg)"
 	style:--warna="var(--st-{status}-fg)"
-	class:ditutup={status === IncidentStatus.closed}
+	class:draf={status === 'draft'}
 >
 	<span class="titik" aria-hidden="true"></span>
 	{LABELS[status]}
@@ -39,7 +43,7 @@
 		gap: var(--lencana-jarak);
 		box-sizing: border-box;
 		min-height: var(--lencana-tinggi);
-		padding: var(--ruang-1) var(--ruang-3) var(--ruang-1) var(--ruang-2);
+		padding: 0 var(--ruang-3);
 		border-radius: var(--sudut-penuh);
 		border: var(--tebal-garis) solid transparent;
 		background: var(--latar);
@@ -50,8 +54,8 @@
 		font-weight: var(--label-s-tebal);
 	}
 
-	.lencana.ditutup {
-		border-color: var(--warna);
+	.lencana.draf {
+		border: var(--tebal-garis) dashed var(--garis-kuat);
 	}
 
 	.titik {

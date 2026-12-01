@@ -1,6 +1,7 @@
 <!--
-	Button — design.md §7.2 (5 gaya, Design System 2.0). Komponen bersama, pertama dibuat di UC-01.
-	Keadaan: ditekan (:active) dan nonaktif (disabled). Keadaan memuat belum dibuat (plan P-2).
+	Button — design.md §7.2 (Design System Mobile v0.7, komponen "DS Mobile/Tombol": 5 gaya × 4 keadaan).
+	Keadaan: Default, Tekan (:active), Nonaktif (disabled), Memuat (loading: pemutar + label dari pemanggil,
+	sentuhan dinonaktifkan agar aksi tidak terkirim dua kali). `full` = lebar penuh (bawaan formulir).
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -11,6 +12,8 @@
 		variant?: Variant;
 		type?: 'button' | 'submit' | 'reset';
 		disabled?: boolean;
+		loading?: boolean;
+		full?: boolean;
 		onclick?: (event: MouseEvent) => void;
 		children: Snippet;
 	}
@@ -19,12 +22,25 @@
 		variant = 'primer',
 		type = 'button',
 		disabled = false,
+		loading = false,
+		full = true,
 		onclick,
 		children
 	}: Props = $props();
 </script>
 
-<button class="tombol {variant}" {type} {disabled} {onclick}>
+<button
+	class="tombol {variant}"
+	class:penuh={full}
+	class:memuat={loading}
+	{type}
+	disabled={disabled || loading}
+	aria-busy={loading ? 'true' : undefined}
+	{onclick}
+>
+	{#if loading}
+		<span class="pemutar" aria-hidden="true"></span>
+	{/if}
 	{@render children()}
 </button>
 
@@ -35,9 +51,8 @@
 		justify-content: center;
 		gap: var(--ruang-2);
 		box-sizing: border-box;
-		width: 100%;
 		min-height: var(--tinggi-sentuh);
-		padding: var(--ruang-3) var(--ruang-4);
+		padding: 0 var(--ruang-6);
 		border: var(--tebal-garis) solid transparent;
 		border-radius: var(--sudut-m);
 		font-family: var(--huruf-isi);
@@ -47,21 +62,18 @@
 		cursor: pointer;
 	}
 
-	.tombol:focus-visible {
-		outline: none;
-		box-shadow: var(--cincin-fokus);
+	.penuh {
+		width: 100%;
 	}
 
-	.tombol:disabled {
-		opacity: var(--opasitas-nonaktif);
-		box-shadow: none;
-		cursor: not-allowed;
+	.tombol:focus-visible {
+		outline: var(--tebal-garis-fokus) solid var(--brand-primer);
+		outline-offset: var(--tebal-garis-fokus);
 	}
 
 	.primer {
 		background: var(--brand-primer);
 		color: var(--teks-on-brand);
-		box-shadow: var(--bayangan-primer);
 	}
 	.primer:active:not(:disabled) {
 		background: var(--brand-primer-tekan);
@@ -71,21 +83,68 @@
 		background: var(--brand-lembut);
 		color: var(--brand-teks);
 	}
+	.sekunder:active:not(:disabled) {
+		background: var(--sekunder-tekan);
+	}
 
 	.garis {
 		background: var(--latar-permukaan);
 		border-color: var(--garis-kuat);
 		color: var(--teks-utama);
 	}
+	.garis:active:not(:disabled) {
+		background: var(--latar-kanvas);
+	}
 
 	.teks {
 		background: transparent;
 		color: var(--brand-teks);
 	}
+	.teks:active:not(:disabled) {
+		background: var(--brand-lembut);
+	}
 
-	/* DS 2.0: Bahaya memakai arang gelap agar tidak tertukar dengan aksi utama oranye */
 	.bahaya {
-		background: var(--latar-gelap);
-		color: var(--teks-on-brand);
+		background: var(--latar-permukaan);
+		border: var(--tebal-garis-bahaya) solid var(--brand-primer);
+		color: var(--brand-teks);
+	}
+	.bahaya:active:not(:disabled) {
+		background: var(--umpan-galat-latar);
+	}
+
+	/* Nonaktif: latar dan teks nonaktif (bukan opasitas). Memuat mempertahankan warna gayanya. */
+	.tombol:disabled {
+		cursor: not-allowed;
+	}
+	.tombol:disabled:not(.memuat) {
+		background: var(--latar-nonaktif);
+		border-color: transparent;
+		color: var(--teks-nonaktif);
+	}
+	.teks:disabled:not(.memuat) {
+		background: transparent;
+	}
+
+	.pemutar {
+		width: var(--pemutar-ukuran);
+		height: var(--pemutar-ukuran);
+		box-sizing: border-box;
+		border: var(--tebal-garis-fokus) solid currentColor;
+		border-right-color: transparent;
+		border-radius: var(--sudut-penuh);
+		animation: putar var(--pemutar-durasi) linear infinite;
+	}
+
+	@keyframes putar {
+		to {
+			transform: rotate(1turn);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.pemutar {
+			animation: none;
+		}
 	}
 </style>

@@ -3,19 +3,21 @@
 	UC-03 langkah 1: tombol LAPOR (design.md §7.9) → CH -> RS : startReport() lewat prop onReport.
 	UC-04 langkah 4: tombol Draf → CH -> DRS : openDraftList() lewat prop onDrafts (CDR P-9).
 	UC-04 FR-004b: tombol Keluar → CH -> LD : open(); Ya → onLogout (LD -> AS : logout()).
-	Tampilan mengikuti Design System 2.0 "Pelapor · Beranda": judul ajakan, kalimat penjelas,
-	tombol LAPOR bergradasi api dengan dua lingkaran halo dan simbol logo putih.
-	Elemen lain di Figma (sapaan nama, lonceng, pil GPS, laporan terakhir, nomor darurat,
-	tab bawah) belum ada di spec → dicatat sebagai temuan di design.md §12, tidak dibuat.
+	Tampilan mengikuti Design System Mobile v0.7 (pola Beranda): bilah atas Utama, judul ajakan,
+	kalimat penjelas, dan tombol LAPOR bulat 184 berwarna brand/primer dengan ikon api.
+	Elemen v0.7 milik UC lain (lonceng notifikasi UC-07, tombol 110 UC-06, laporan terakhir dan
+	navigasi bawah UC-05) belum dibuat sampai UC tersebut dikerjakan.
 -->
 <script lang="ts">
-	import { Button, LogoSymbol } from '#shared/ui';
+	import { AppBar, Button, Icon } from '#shared/ui';
 	import {
+		APP_TITLE,
 		DRAFTS_LABEL,
 		HOME_HEADLINE,
 		HOME_HINT,
 		LOGOUT_LABEL,
-		REPORT_BUTTON_LABEL
+		REPORT_BUTTON_LABEL,
+		REPORT_BUTTON_SUBLABEL
 	} from '../config/messages';
 	import { logoutDialog } from '../model/logout-dialog.svelte';
 	import LogoutDialog from './LogoutDialog.svelte';
@@ -30,19 +32,20 @@
 </script>
 
 <main class="layar">
+	<AppBar title={APP_TITLE} />
 	<section class="ajakan">
 		<h1 class="judul">{HOME_HEADLINE}</h1>
 		<p class="petunjuk">{HOME_HINT}</p>
-		<div class="halo-luar">
-			<div class="halo-dalam">
-				<button class="lapor" type="button" onclick={onReport}>
-					<LogoSymbol size="var(--tombol-lapor-logo)" />
-					<span class="teks">{REPORT_BUTTON_LABEL}</span>
-				</button>
-			</div>
-		</div>
 	</section>
-
+	<div class="tengah">
+		<span class="gelombang" aria-hidden="true"></span>
+		<span class="gelombang tunda" aria-hidden="true"></span>
+		<button class="lapor" type="button" onclick={onReport}>
+			<Icon name="api" size="var(--ikon-lapor)" />
+			<span class="teks">{REPORT_BUTTON_LABEL}</span>
+			<span class="sub">{REPORT_BUTTON_SUBLABEL}</span>
+		</button>
+	</div>
 	<section class="aksi-lain">
 		<Button variant="garis" onclick={onDrafts}>{DRAFTS_LABEL}</Button>
 		<Button variant="garis" onclick={() => logoutDialog.open()}>{LOGOUT_LABEL}</Button>
@@ -52,40 +55,32 @@
 <LogoutDialog onConfirm={onLogout} />
 
 <style>
-	.aksi-lain {
-		display: flex;
-		flex-direction: column;
-		gap: var(--ruang-3);
-	}
-
 	.layar {
 		display: flex;
 		flex-direction: column;
 		gap: var(--ruang-4);
-		padding: var(--ruang-6) var(--layar-padding) var(--layar-padding);
+		padding: 0 var(--layar-padding) var(--layar-padding);
 	}
 
 	.ajakan {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
 		gap: var(--ruang-2);
-		text-align: center;
+		padding-top: var(--ruang-2);
 	}
 
 	.judul {
 		margin: 0;
 		color: var(--teks-utama);
 		font-family: var(--huruf-judul);
-		font-size: var(--ajakan-ukuran);
-		line-height: var(--ajakan-tinggi);
-		font-weight: var(--display-l-tebal);
-		letter-spacing: var(--display-l-jarak);
+		font-size: var(--h2-ukuran);
+		line-height: var(--h2-tinggi);
+		font-weight: var(--h2-tebal);
+		letter-spacing: var(--h2-jarak);
 	}
 
 	.petunjuk {
-		margin: 0 0 var(--ruang-2);
-		max-width: 30ch;
+		margin: 0;
 		color: var(--teks-sekunder);
 		font-family: var(--huruf-isi);
 		font-size: var(--isi-m-ukuran);
@@ -93,118 +88,112 @@
 		font-weight: var(--isi-m-tebal);
 	}
 
-	.halo-luar,
-	.halo-dalam {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		border-radius: var(--sudut-penuh);
+	.tengah {
+		position: relative;
+		display: grid;
+		place-items: center;
+		padding: var(--ruang-6) 0;
 	}
 
-	.halo-luar {
-		width: var(--tombol-lapor-halo-luar);
-		height: var(--tombol-lapor-halo-luar);
-		background: var(--tombol-lapor-halo-luar-warna);
-		animation: denyut-halo var(--tombol-lapor-denyut-durasi) ease-in-out infinite;
-	}
-
-	/* Gelombang denyut: cincin bara yang melebar dari tombol lalu memudar.
-	   z-index -1 di dalam konteks .halo-dalam: di atas kedua halo, di bawah tombol */
-	.halo-dalam::before,
-	.halo-dalam::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		margin: auto;
+	/* Efek denyut: dua gelombang melebar dari tombol lalu memudar, bergantian setengah siklus */
+	.gelombang {
+		grid-area: 1 / 1;
 		width: var(--tombol-lapor-diameter);
 		height: var(--tombol-lapor-diameter);
 		border-radius: var(--sudut-penuh);
-		background: var(--tombol-lapor-denyut-warna);
-		z-index: -1;
+		background: var(--lapor-denyut-warna);
 		pointer-events: none;
-		animation: denyut-gelombang var(--tombol-lapor-denyut-durasi) ease-out infinite;
+		animation: denyut var(--lapor-denyut-durasi) ease-out infinite;
 	}
 
-	.halo-dalam::after {
-		animation-delay: calc(var(--tombol-lapor-denyut-durasi) / 2);
+	.gelombang.tunda {
+		animation-delay: calc(var(--lapor-denyut-durasi) / 2);
 	}
 
-	.halo-dalam {
-		position: relative;
-		z-index: 1;
-		width: var(--tombol-lapor-halo-dalam);
-		height: var(--tombol-lapor-halo-dalam);
-		background: var(--tombol-lapor-halo-dalam-warna);
-		animation: denyut-halo var(--tombol-lapor-denyut-durasi) ease-in-out infinite;
-		animation-delay: calc(var(--tombol-lapor-denyut-durasi) / 4);
-	}
-
-	@keyframes denyut-halo {
-		0%,
-		100% {
-			transform: scale(1);
-		}
-		50% {
-			transform: scale(var(--tombol-lapor-denyut-skala-halo));
-		}
-	}
-
-	@keyframes denyut-gelombang {
+	@keyframes denyut {
 		0% {
 			transform: scale(1);
 			opacity: 1;
 		}
 		100% {
-			transform: scale(var(--tombol-lapor-denyut-skala-gelombang));
+			transform: scale(var(--lapor-denyut-skala));
 			opacity: 0;
 		}
 	}
 
-	/* Aksesibilitas: hormati pengaturan "kurangi animasi" di perangkat */
+	/* "Kurangi animasi" aktif: gelombang tidak membesar, hanya berpendar di tempat */
+	@keyframes pendar {
+		0%,
+		100% {
+			opacity: 0.2;
+		}
+		50% {
+			opacity: 1;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
-		.halo-luar,
-		.halo-dalam,
-		.halo-dalam::before,
-		.halo-dalam::after {
-			animation: none;
+		.gelombang {
+			transform: scale(1.08);
+			animation-name: pendar;
+			animation-timing-function: ease-in-out;
 		}
 
-		.halo-dalam::before,
-		.halo-dalam::after {
-			opacity: 0;
+		.gelombang.tunda {
+			display: none;
 		}
 	}
 
+	/* Tombol LAPOR — design.md §7.9 ("DS Mobile/Tombol LAPOR": Default, Tekan) */
 	.lapor {
+		grid-area: 1 / 1;
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: var(--ruang-2);
+		gap: var(--isian-jarak);
 		width: var(--tombol-lapor-diameter);
 		height: var(--tombol-lapor-diameter);
+		padding: 0;
 		border: none;
 		border-radius: var(--sudut-penuh);
-		background: var(--tombol-lapor-gradasi);
-		box-shadow: var(--cahaya-lapor);
+		background: var(--brand-primer);
+		box-shadow: var(--bayangan-lapor);
 		color: var(--teks-on-brand);
 		cursor: pointer;
 	}
 
 	.lapor:active {
 		background: var(--brand-primer-tekan);
+		box-shadow:
+			0 0 0 var(--cincin-lapor-tekan) var(--brand-lembut),
+			var(--bayangan-lapor);
 	}
 
 	.lapor:focus-visible {
-		outline: none;
-		box-shadow: var(--cincin-fokus);
+		outline: var(--tebal-garis-fokus) solid var(--teks-utama);
+		outline-offset: var(--cincin-lapor-tekan);
 	}
 
 	.teks {
 		font-family: var(--huruf-judul);
-		font-size: var(--tombol-lapor-teks-ukuran);
-		line-height: var(--tombol-tinggi);
-		font-weight: var(--display-l-tebal);
-		letter-spacing: var(--tombol-lapor-teks-jarak);
+		font-size: var(--h1-ukuran);
+		line-height: var(--h1-tinggi);
+		font-weight: var(--h1-tebal);
+		letter-spacing: var(--h1-jarak);
+	}
+
+	.sub {
+		font-family: var(--huruf-isi);
+		font-size: var(--label-s-ukuran);
+		line-height: var(--label-s-tinggi);
+		font-weight: var(--label-s-tebal);
+	}
+
+	.aksi-lain {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ruang-3);
 	}
 </style>

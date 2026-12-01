@@ -1,6 +1,6 @@
 <!--
 	DraftSavedPage «boundary» — class-UC-04; layar storyboard S6 Disimpan sebagai Draf (FR-003).
-	Pola Layar hasil design.md §7.10. Lihat Daftar Draf → DSP -> DRS : openDraftList();
+	Pola Layar hasil design.md §7.10 (DS Mobile v0.7, nada info). Lihat Daftar Draf → DSP -> DRS : openDraftList();
 	Kembali ke Beranda → DSP -> CH : open(). ResultLayout (pages/lapor-hasil) tidak diimpor (R-16).
 -->
 <script lang="ts">
@@ -22,13 +22,13 @@
 
 <main class="layar">
 	<div class="isi">
-		<span class="ikon" aria-hidden="true"><Icon name="cek" /></span>
+		<span class="ikon" aria-hidden="true"><Icon name="cek" size="var(--ikon-hasil)" /></span>
 		<h2 class="judul">{DRAFT_SAVED_TITLE}</h2>
 		<p class="pesan">{DRAFT_SAVED_MESSAGE}</p>
 	</div>
 	<div class="aksi">
 		<Button onclick={onOpenDrafts}>{VIEW_DRAFTS_LABEL}</Button>
-		<Button variant="garis" onclick={onHome}>{BACK_HOME_LABEL}</Button>
+		<Button variant="teks" onclick={onHome}>{BACK_HOME_LABEL}</Button>
 	</div>
 </main>
 
@@ -40,7 +40,7 @@
 		flex-direction: column;
 		justify-content: space-between;
 		gap: var(--ruang-8);
-		padding: var(--ruang-8) var(--layar-padding) var(--layar-padding);
+		padding: var(--ruang-12) var(--layar-padding) var(--layar-padding);
 	}
 
 	.isi {
@@ -51,24 +51,24 @@
 		text-align: center;
 	}
 
+	/* Wadah ikon hasil: lingkaran, ikon 48, warna mengikuti nada (sukses / info / peringatan) */
 	.ikon {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: var(--hasil-ikon-ukuran);
-		height: var(--hasil-ikon-ukuran);
+		padding: var(--ruang-6);
 		border-radius: var(--sudut-penuh);
-		background: var(--brand-lembut);
-		color: var(--brand-teks);
+		background: var(--umpan-info-latar);
+		color: var(--umpan-info-teks);
 	}
 
 	.judul {
 		margin: 0;
 		font-family: var(--huruf-judul);
-		font-size: var(--h2-ukuran);
-		line-height: var(--h2-tinggi);
-		font-weight: var(--h2-tebal);
-		letter-spacing: var(--h2-jarak);
+		font-size: var(--h1-ukuran);
+		line-height: var(--h1-tinggi);
+		font-weight: var(--h1-tebal);
+		letter-spacing: var(--h1-jarak);
 		color: var(--teks-utama);
 	}
 

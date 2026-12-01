@@ -1,5 +1,5 @@
 /*
- * Token desain Lapor Api — diturunkan dari docs/design.md (§2.2, §2.3, §3, §4, §5, §7.3, §11).
+ * Token desain Lapor Api — diturunkan dari docs/design.md (Design System Mobile v0.7, Figma node 4242:365).
  * SATU-SATUNYA berkas yang boleh berisi nilai warna atau ukuran mentah.
  * Komponen hanya memakai var(--...).
  */
@@ -35,8 +35,10 @@
 	--st-in_progress-fg: #ffffff;
 	--st-resolved-bg: #e3f3e8;
 	--st-resolved-fg: #1b6b3f;
-	--st-closed-bg: #ffffff;
-	--st-closed-fg: #1b6b3f;
+	--st-closed-bg: #1b6b3f;
+	--st-closed-fg: #ffffff;
+	--st-draft-bg: #ffffff;
+	--st-draft-fg: #5a4a41;
 	--st-rejected-bg: #f4eeea;
 	--st-rejected-fg: #5a4a41;
 
@@ -58,7 +60,7 @@
 	/* garis & area sentuh (§4, §7.3) */
 	--tebal-garis: 1px;
 	--tebal-garis-fokus: 2px;
-	--tinggi-sentuh: 44px;
+	--tinggi-sentuh: 48px;
 
 	/* keluarga huruf (§3, §11) */
 	--huruf-judul: 'Bricolage Grotesque', system-ui, sans-serif;
@@ -89,11 +91,6 @@
 	--tombol-tinggi: 1;
 	--tombol-tebal: 600;
 
-	/* efek (§5, §11) */
-	--bayangan-primer: 0 6px 16px rgba(229, 52, 26, 0.28);
-	--cahaya-lapor: 0 12px 32px rgba(232, 51, 26, 0.35);
-	--cincin-fokus: 0 0 0 3px #ffd0b8;
-	--opasitas-nonaktif: 0.4;
 	/* UC-03: komponen laporan (§3 Display/L, Mono/S; §7.4, §7.5, §7.9, §7.10, §7.12) */
 	--display-l-ukuran: 40px;
 	--display-l-tinggi: 1.08;
@@ -102,36 +99,19 @@
 	--mono-s-ukuran: 12px;
 	--mono-s-tinggi: 1.4;
 	--mono-s-tebal: 500;
-	--lencana-tinggi: 24px;
+	--lencana-tinggi: 26px;
 	--lencana-jarak: 6px;
 	--lencana-titik: 6px;
-	--foto-pratinjau-tinggi: 180px;
 	/* Foto mini kartu draf S7 (UC-04, pola Daftar design.md §8) */
 	--draf-foto-mini: 64px;
-	--tombol-lapor-diameter: 196px;
-	--tombol-lapor-gradasi: var(--gradasi-api);
-	--hasil-ikon-ukuran: 56px;
+	--tombol-lapor-diameter: 184px;
 	--latar-redup: rgba(34, 20, 15, 0.5);
 
-	/* Design System 2.0 (Figma "Design System 2.0 · Lapor Api") — design.md §1a, §3, §5, §6, §7 */
-	--gradasi-api: linear-gradient(160deg, #ff7a45, #e81a12);
-	--tombol-lapor-halo-luar: 280px;
-	--tombol-lapor-halo-dalam: 240px;
-	--tombol-lapor-halo-luar-warna: #ffe8dc;
-	--tombol-lapor-halo-dalam-warna: #fee2d6;
-	--tombol-lapor-logo: 56px;
-	--tombol-lapor-denyut-durasi: 2.4s;
-	--tombol-lapor-denyut-warna: rgba(255, 122, 69, 0.35);
-	--tombol-lapor-denyut-skala-halo: 1.04;
-	--tombol-lapor-denyut-skala-gelombang: 1.5;
-	--tombol-lapor-teks-ukuran: 28px;
-	--tombol-lapor-teks-jarak: 0.08em;
+	/* tipografi tambahan dan ikon (design.md §3, §6) */
 	--display-xl-ukuran: 56px;
 	--display-xl-tinggi: 1.04;
 	--display-xl-tebal: 800;
 	--display-xl-jarak: -0.025em;
-	--ajakan-ukuran: 36px;
-	--ajakan-tinggi: 1.15;
 	--angka-stat-ukuran: 36px;
 	--angka-stat-tinggi: 1;
 	--angka-stat-tebal: 800;
@@ -145,8 +125,57 @@
 	--ikon-ukuran: 24px;
 	--ikon-ukuran-s: 18px;
 	--ikon-goresan: 1.8;
-	--tombol-kembali-ukuran: 44px;
-	--tab-lebar: 76px;
-	--tab-tinggi: 50px;
 	--logo-simbol-min: 24px;
+
+	/* Design System Mobile · v0.7 (Figma page "Design System Mobile · v0.7", node 4242:365) — design.md */
+	/* umpan balik dan keadaan nonaktif */
+	--umpan-sukses-latar: #e3f3e8;
+	--umpan-sukses-teks: #1b6b3f;
+	--umpan-galat-latar: #fff6f1;
+	--umpan-galat-teks: #c2240f;
+	--umpan-info-latar: #ddf3f1;
+	--umpan-info-teks: #0b6b66;
+	--umpan-peringatan-latar: #fff1cc;
+	--umpan-peringatan-teks: #925c00;
+	--latar-nonaktif: #f4eeea;
+	--teks-nonaktif: #a8978c;
+	--sekunder-tekan: #ffd0b8;
+	/* prioritas (dipakai mulai UC-08) */
+	--prioritas-darurat-latar: #e5341a;
+	--prioritas-darurat-teks: #ffffff;
+	--prioritas-biasa-latar: #f4eeea;
+	--prioritas-biasa-teks: #3b2c25;
+	/* elevasi */
+	--elevasi-1: 0 1px 2px rgba(17, 23, 35, 0.06), 0 4px 12px rgba(17, 23, 35, 0.06);
+	--elevasi-float: 0 18px 32px rgba(17, 23, 35, 0.45);
+	--bayangan-lembar: 0 -24px 48px -12px rgba(17, 23, 35, 0.65);
+	--bayangan-lapor: 0 34px 60px -14px rgba(248, 25, 29, 0.65);
+	/* ukuran komponen */
+	--tinggi-bilah-atas: 56px;
+	--tebal-garis-bahaya: 1.5px;
+	--tebal-garis-info: 4px;
+	--isian-jarak: 6px;
+	--area-teks-tinggi: 112px;
+	--slot-foto: 104px;
+	--peta-mini-tinggi: 120px;
+	--ikon-hasil: 48px;
+	--ikon-lapor: 40px;
+	--ikon-peta: 32px;
+	--cincin-lapor-tekan: 8px;
+	--pemutar-ukuran: 16px;
+	--pemutar-durasi: 0.8s;
+
+	/* denyut tombol LAPOR (design.md §7.9) */
+	--lapor-denyut-durasi: 2.4s;
+	--lapor-denyut-warna: rgba(229, 52, 26, 0.35);
+	--lapor-denyut-skala: 1.45;
+
+	/* peta lokasi (design.md §7.6a) — ubin OpenStreetMap 256 px */
+	--peta-ubin: 256px;
+	--peta-penanda: 32px;
+	--peta-penanda-bayangan: drop-shadow(0 1px 2px rgba(34, 20, 15, 0.5));
+	--peta-akurasi-warna: rgba(229, 52, 26, 0.16);
+	--peta-akurasi-garis: rgba(229, 52, 26, 0.55);
+	--peta-atribusi-latar: rgba(255, 255, 255, 0.8);
+	--peta-atribusi-ukuran: 10px;
 }

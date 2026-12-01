@@ -1,10 +1,10 @@
 <!--
 	DraftListPage «boundary» — class-UC-04; layar storyboard S7 Daftar Draf (FR-005, FR-006a).
-	Pola Daftar dan Kosong design.md §8. Kirim ulang → DL -> DRS : resend(deviceReportId).
+	Pola Daftar dan Status Kosong design.md §8 (DS Mobile v0.7). Kirim ulang → DL -> DRS : resend(deviceReportId).
 	Pesan 5a dan 6b di kotak info; selama mengirim semua tombol Kirim ulang nonaktif.
 -->
 <script lang="ts">
-	import { AppBar } from '#shared/ui';
+	import { AppBar, Icon, InfoBox } from '#shared/ui';
 	import {
 		DRAFT_LIST_TITLE,
 		EMPTY_DRAFTS_MESSAGE,
@@ -26,15 +26,18 @@
 	<AppBar title={DRAFT_LIST_TITLE} {onBack} />
 
 	{#if draftListView.message !== null}
-		<div class="kotak-info" role="alert">
-			<p class="kotak-info-isi">
-				{draftListView.message === 'offline' ? OFFLINE_MESSAGE : SEND_FAILED_MESSAGE}
-			</p>
-		</div>
+		<InfoBox kind={draftListView.message === 'offline' ? 'peringatan' : 'galat'}>
+			<p>{draftListView.message === 'offline' ? OFFLINE_MESSAGE : SEND_FAILED_MESSAGE}</p>
+		</InfoBox>
 	{/if}
 
 	{#if draftListView.drafts.length === 0}
-		<p class="kosong">{EMPTY_DRAFTS_MESSAGE}</p>
+		<div class="kosong">
+			<span class="ikon-kosong" aria-hidden="true"
+				><Icon name="laporan" size="var(--ikon-peta)" /></span
+			>
+			<p class="pesan-kosong">{EMPTY_DRAFTS_MESSAGE}</p>
+		</div>
 	{:else}
 		<ul class="daftar">
 			{#each draftListView.drafts as draft (draft.deviceReportId)}
@@ -56,7 +59,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--ruang-4);
-		padding: var(--ruang-4) var(--layar-padding) var(--layar-padding);
+		padding: 0 var(--layar-padding) var(--layar-padding);
 	}
 
 	.daftar {
@@ -68,26 +71,32 @@
 		list-style: none;
 	}
 
+	/* Status Kosong (design.md §7.13) */
 	.kosong {
-		margin: var(--ruang-8) 0 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--ruang-3);
+		padding: var(--ruang-8) var(--ruang-6);
+		border: var(--tebal-garis) solid var(--garis-default);
+		border-radius: var(--sudut-l);
+		background: var(--latar-permukaan);
 		text-align: center;
+	}
+
+	.ikon-kosong {
+		display: inline-flex;
+		padding: var(--ruang-4);
+		border-radius: var(--sudut-penuh);
+		background: var(--brand-lembut);
+		color: var(--brand-teks);
+	}
+
+	.pesan-kosong {
+		margin: 0;
 		color: var(--teks-sekunder);
 		font-size: var(--isi-m-ukuran);
 		line-height: var(--isi-m-tinggi);
 		font-weight: var(--isi-m-tebal);
-	}
-
-	.kotak-info {
-		padding: var(--ruang-3);
-		border-radius: var(--sudut-m);
-		background: var(--latar-lembut);
-	}
-
-	.kotak-info-isi {
-		margin: 0;
-		color: var(--teks-utama);
-		font-size: var(--isi-m-ukuran);
-		line-height: var(--isi-m-tinggi-kuat);
-		font-weight: var(--isi-m-tebal-kuat);
 	}
 </style>

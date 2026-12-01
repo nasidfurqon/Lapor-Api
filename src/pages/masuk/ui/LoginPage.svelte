@@ -7,7 +7,7 @@
 	import { page } from '$app/state';
 	import { LoginCredentials, LoginOutcomeKind, type LoginOutcome } from '#features/login';
 	import { RegistrationField, type FieldError } from '#shared/api';
-	import { Button, TextField } from '#shared/ui';
+	import { Button, InfoBox, TextField } from '#shared/ui';
 	import {
 		ACCOUNT_DISABLED_MESSAGE,
 		ADMIN_REJECTED_MESSAGE,
@@ -138,7 +138,7 @@
 	<h1 class="judul">Masuk</h1>
 
 	{#if successMessage}
-		<p class="pesan-berhasil" role="status">{successMessage}</p>
+		<InfoBox kind="sukses"><p>{successMessage}</p></InfoBox>
 	{/if}
 
 	<form class="formulir" novalidate onsubmit={handleSubmit}>
@@ -162,7 +162,7 @@
 		</div>
 
 		{#if generalMessage}
-			<p class="pesan-umum" role="alert">{generalMessage}</p>
+			<InfoBox kind="galat"><p>{generalMessage}</p></InfoBox>
 		{/if}
 
 		<Button type="submit">Masuk</Button>
@@ -191,17 +191,6 @@
 		letter-spacing: var(--h1-jarak);
 	}
 
-	.pesan-berhasil {
-		margin: 0;
-		padding: var(--ruang-3);
-		border-radius: var(--sudut-m);
-		background: var(--latar-lembut);
-		color: var(--teks-utama);
-		font-size: var(--isi-m-ukuran);
-		line-height: var(--isi-m-tinggi-kuat);
-		font-weight: var(--isi-m-tebal-kuat);
-	}
-
 	.formulir {
 		display: flex;
 		flex-direction: column;
@@ -212,17 +201,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--ruang-4);
-	}
-
-	.pesan-umum {
-		margin: 0;
-		padding: var(--ruang-3);
-		border-radius: var(--sudut-m);
-		background: var(--latar-lembut);
-		color: var(--galat);
-		font-size: var(--isi-m-ukuran);
-		line-height: var(--isi-m-tinggi-kuat);
-		font-weight: var(--isi-m-tebal-kuat);
 	}
 
 	.aksi {

@@ -37,7 +37,7 @@
 	.foto {
 		width: 100%;
 		height: auto;
-		border-radius: var(--sudut-m);
+		border-radius: var(--sudut-l);
 		object-fit: contain;
 		background: var(--latar-gelap);
 	}

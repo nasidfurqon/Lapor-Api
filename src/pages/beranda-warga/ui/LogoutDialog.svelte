@@ -1,5 +1,5 @@
 <!--
-	LogoutDialog «boundary» — class-UC-04; S3c Keluar dari Akun (FR-004b), design.md §7.12 Dialog.
+	LogoutDialog «boundary» — class-UC-04; S3c Keluar dari Akun (FR-004b), design.md §7.12 Dialog (DS Mobile v0.7: tombol Tidak gaya Teks, Ya gaya Bahaya, rata kanan).
 	Ya → onConfirm (LD -> AS : logout()) lalu close(); Tidak → LD -> LD : close().
 -->
 <script lang="ts">
@@ -24,8 +24,8 @@
 		<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="judul-keluar">
 			<h3 id="judul-keluar" class="judul">{LOGOUT_TITLE}</h3>
 			<div class="aksi">
-				<Button onclick={confirm}>{YES_LABEL}</Button>
-				<Button variant="garis" onclick={() => logoutDialog.close()}>{NO_LABEL}</Button>
+				<Button variant="teks" full={false} onclick={() => logoutDialog.close()}>{NO_LABEL}</Button>
+				<Button variant="bahaya" full={false} onclick={confirm}>{YES_LABEL}</Button>
 			</div>
 		</div>
 	</div>
@@ -35,6 +35,7 @@
 	.redup {
 		position: fixed;
 		inset: 0;
+		z-index: 2;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -47,10 +48,11 @@
 		width: 100%;
 		display: flex;
 		flex-direction: column;
-		gap: var(--ruang-4);
-		padding: var(--layar-padding);
+		gap: var(--ruang-3);
+		padding: var(--ruang-6);
 		border-radius: var(--sudut-xl);
 		background: var(--latar-permukaan);
+		box-shadow: var(--bayangan-lembar);
 	}
 
 	.judul {
@@ -64,7 +66,7 @@
 
 	.aksi {
 		display: flex;
-		flex-direction: column;
-		gap: var(--ruang-3);
+		justify-content: flex-end;
+		gap: var(--ruang-2);
 	}
 </style>

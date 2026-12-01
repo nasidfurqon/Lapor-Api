@@ -14,6 +14,8 @@ export const RETAKE_LABEL = 'Ulangi';
 
 export const FORM_TITLE = 'Isi Laporan';
 export const LOCATION_LABEL = 'Lokasi';
+export const PHOTO_LABEL = 'Foto titik api';
+export const ACCURACY_LABEL = 'Akurasi';
 export const LOCATING_MESSAGE = 'Mencari lokasi…';
 export const LOCATION_ERROR_MESSAGE = 'Lokasi tidak ditemukan. Aktifkan GPS lalu tekan Coba Lagi.';
 export const RETRY_LABEL = 'Coba Lagi';

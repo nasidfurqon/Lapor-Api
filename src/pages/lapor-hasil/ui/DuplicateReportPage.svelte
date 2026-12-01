@@ -21,7 +21,7 @@
 	let { onHome }: Props = $props();
 </script>
 
-<ResultLayout icon="laporan">
+<ResultLayout icon="laporan" tone="info">
 	<p class="isi">{DUPLICATE_MESSAGE}</p>
 	{#if duplicateReportView.report?.reportNumber && duplicateReportView.report.incident}
 		<dl class="nomor-daftar">

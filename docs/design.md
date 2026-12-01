@@ -1,31 +1,26 @@
 # design.md — Panduan UI/UX Aplikasi Mobile Lapor Api
 
-> **Sumber utama:** Figma "Duplikat Siaga Api (Copy)", page **Design System 2.0 · Lapor Api** (node `4121:347`, versi 2.0 · 12 Nov 2026): bagian 01 Logo, 02 Warna, 03 Tipografi, 04 Ikon, 05 Komponen, serta contoh penerapan Android *Pelapor · Beranda* dan *Pelapor · Status Laporan*. Token: koleksi variabel **LA 2.0 · Primitif**, **LA 2.0 · Semantik (Terang)**, **LA 2.0 · Ruang & Sudut**, dan text style **LA 2.0/\***.
-> **Sumber pendukung:** page Design System 2.0 · Lapor Api.
-> **Alur dan isi layar** mengikuti page **Storyboard Mobile · v0.7 (Wireframe)** dan requirement v0.7. Dokumen ini hanya mengatur *tampilan*, bukan perilaku.
-> **Dicatat:** 28 November 2026. **Diselaraskan ke Design System 2.0:** 30 November 2026. Token "Siaga Colors", "Primitives", dan "Semantic" (palet navy–merah) adalah gaya lama dan **tidak dipakai**.
+> **Sumber utama:** Figma "Duplikat Siaga Api (Copy)", page **Design System Mobile · v0.7** (node `4242:365`, 1 Desember 2026). Komponen berawalan `DS Mobile/*`; token memakai koleksi variabel **LA 2.0 · Primitif**, **LA 2.0 · Semantik**, **LA 2.0 · Ruang & Sudut**, text style **LA 2.0/\***, dan effect style **Elevation/\***, **Shadow/\***.
+> **Menggantikan:** acuan lama page *Design System 2.0 · Lapor Api* (node `4121:347`). Gaya DS 2.0 yang tidak dipakai lagi: tombol LAPOR bergradasi dengan halo dan denyut, tombol Bahaya arang gelap, tombol kembali bulat bergaris, kartu tanpa bayangan, opasitas 40% untuk tombol nonaktif.
+> **Alur dan isi layar** mengikuti spec tiap UC (`specs/00x-*/spec.md`) dan page *Storyboard Mobile · v0.7 (Wireframe)*. Dokumen ini hanya mengatur **tampilan**. Bila contoh di Figma berbeda dengan spec (jumlah foto, batas karakter, tombol tambahan), **spec yang berlaku**.
+> **Riwayat:** dicatat 28 Nov 2026 · diselaraskan ke DS 2.0 30 Nov 2026 · **diganti ke DS Mobile v0.7 1 Des 2026**.
 
-Cara pakai: letakkan berkas ini di akar repositori (`docs/design.md`) dan rujuk dari `CLAUDE.md`. Agen dan pengembang **wajib memakai token di sini**, bukan nilai warna atau ukuran yang ditulis langsung.
+Agen dan pengembang **wajib memakai token di sini** (lewat `src/app/styles/tokens.css`), bukan nilai warna atau ukuran yang ditulis langsung.
 
 ---
 
 ## 1. Karakter visual
 
-- **Hangat dan tegas.** Latar krem keabuan (`arang`), aksen oranye-merah bara (`bara`). Kesan yang dituju: tanggap darurat, tetapi tidak menakutkan.
-- **Satu aksi utama per layar.** Tombol primer berwarna bara dan selalu berada di bawah layar, mudah dijangkau ibu jari.
-- **Data lapangan memakai huruf mono:** koordinat, waktu, akurasi GPS, dan nomor laporan (`LA-2061`). Tujuannya agar mudah dibaca dan dibandingkan.
-- **Status selalu berupa lencana berwarna dengan teks.** Warna tidak pernah menjadi satu-satunya penanda.
-- **Bahasa Indonesia yang singkat dan sopan.** Kalimat aktif, tanpa istilah teknis.
+- **Hangat dan tegas.** Latar krem (`arang/50`), aksen merah-oranye bara. Kesan: tanggap darurat, tetapi tidak menakutkan.
+- **Satu aksi utama per layar.** Tombol Primer di bawah isi, mudah dijangkau ibu jari.
+- **Kerangka layar jelas.** Setiap layar diawali bilah atas putih selebar layar (judul, dan ikon kembali bila layar turunan).
+- **Data lapangan memakai huruf mono:** koordinat, nomor laporan, penghitung karakter.
+- **Status selalu berupa lencana berteks.** Warna tidak pernah menjadi satu-satunya penanda.
+- **Bahasa Indonesia yang singkat dan sopan.**
 
----
+## 1a. Logo
 
-## 1a. Logo (DS 2.0 · 01 Logo)
-
-- **Bentuk:** "Pohon A", yaitu cemara berbentuk huruf A, api sebagai ruang negatif, dan tetes air di dalam api.
-- **Master:** Lockup warna (simbol merah + teks "Lapor Api"), Lockup putih, Simbol merah, Simbol putih, dan Ikon aplikasi (simbol putih di kotak bergradasi api, sudut membulat).
-- **Ukuran minimum** simbol 24 px. **Ruang aman** = tinggi tetes air di setiap sisi.
-- **Versi putih** hanya di atas gradasi api atau foto gelap. Jangan di atas oranye muda.
-- **Implementasi:** `LogoSymbol.svelte` (path dari master Figma, warna `currentColor`). Ikon aplikasi Android diekspor dari master *Logo/Ikon Aplikasi*.
+Tetap dari DS 2.0 ("Pohon A"). `LogoSymbol.svelte` tersedia untuk layar pembuka atau ikon aplikasi, tetapi **tidak lagi dipakai di tombol LAPOR** (diganti ikon api).
 
 ---
 
@@ -35,312 +30,267 @@ Cara pakai: letakkan berkas ini di akar repositori (`docs/design.md`) dan rujuk 
 
 | Skala | 0 / 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **bara** (merah-oranye) | 50 `#FFF6F1` | `#FFE8DC` | `#FFD0B8` | `#FFAA85` | `#FF7A45` | `#F2522A` | `#E5341A` | `#C2240F` | `#8F1C0E` | `#5A140B` |
-| **arang** (netral hangat) | 0 `#FFFFFF`, 50 `#FBF8F6` | `#F4EEEA` | `#E9E0DA` | `#D4C7BF` | `#A8978C` | `#7C6A5F` | `#5A4A41` | `#3B2C25` | — | `#22140F` |
+| **bara** | 50 `#FFF6F1` | `#FFE8DC` | `#FFD0B8` | `#FFAA85` | `#FF7A45` | `#F2522A` | `#E5341A` | `#C2240F` | `#8F1C0E` | `#5A140B` |
+| **arang** | 0 `#FFFFFF`, 50 `#FBF8F6` | `#F4EEEA` | `#E9E0DA` | `#D4C7BF` | `#A8978C` | `#7C6A5F` | `#5A4A41` | `#3B2C25` | — | `#22140F` |
 | **kuning** | — | `#FFF1CC` | — | — | — | `#F2A900` | — | `#925C00` | — | — |
 | **tosca** | — | `#DDF3F1` | — | — | — | `#14A39A` | — | `#0B6B66` | — | — |
-| **hutan** (hijau) | — | `#E3F3E8` | — | — | — | `#2E9B5F` | — | `#1B6B3F` | — | — |
+| **hutan** | — | `#E3F3E8` | — | — | — | `#2E9B5F` | — | `#1B6B3F` | — | — |
 
-### 2.2 Semantik (`LA 2.0 · Semantik (Terang)`) — **pakai yang ini di kode**
+Primitif hanya dipakai lewat token semantik.
 
-| Token | Nilai | Kegunaan |
-|---|---|---|
-| `latar/kanvas` | arang/50 `#FBF8F6` | latar layar |
-| `latar/permukaan` | arang/0 `#FFFFFF` | kartu, kolom isian, dialog |
-| `latar/lembut` | bara/50 `#FFF6F1` | sorotan halus |
-| `latar/gelap` | arang/900 `#22140F` | lencana "ditangani", *toast* gelap |
-| `teks/utama` | arang/900 `#22140F` | judul dan isi |
-| `teks/sekunder` | arang/600 `#5A4A41` | keterangan, label |
-| `teks/redup` | arang/400 `#A8978C` | *placeholder*, teks nonaktif (lihat §10) |
-| `teks/on-brand` | arang/0 `#FFFFFF` | teks di atas bara |
-| `brand/primer` | bara/600 `#E5341A` | tombol primer, ikon aktif |
-| `brand/primer-tekan` | bara/700 `#C2240F` | keadaan ditekan |
-| `brand/aksen` | bara/400 `#FF7A45` | aksen ilustrasi |
-| `brand/lembut` | bara/100 `#FFE8DC` | wadah ikon, latar tab aktif |
-| `brand/teks` | bara/700 `#C2240F` | tautan teks, nomor laporan |
-| `garis/default` | arang/200 `#E9E0DA` | batas kartu, pemisah |
-| `garis/kuat` | arang/300 `#D4C7BF` | batas kolom isian |
-| `keparahan/rendah · sedang · tinggi · kritis` | hutan/500 · kuning/500 · bara/500 · bara/800 | lencana keparahan (§7.4a) |
+### 2.2 Semantik (`LA 2.0 · Semantik`) — pakai yang ini di kode
 
-**Aturan DS 2.0:** bara adalah warna merek dan aksi; arang hangat menggantikan navy untuk teks dan permukaan gelap; **kuning, tosca, dan hutan hanya untuk status**. Komponen tidak memakai hex langsung.
+| Token Figma | CSS | Nilai | Kegunaan |
+|---|---|---|---|
+| `latar/kanvas` | `--latar-kanvas` | arang/50 | latar layar |
+| `latar/permukaan` | `--latar-permukaan` | arang/0 | bilah atas, kartu, kolom isian, dialog |
+| `latar/lembut` | `--latar-lembut` | bara/50 | sorotan halus |
+| `latar/gelap` | `--latar-gelap` | arang/900 | toast, lencana Pemadaman Berlangsung |
+| `latar/nonaktif` | `--latar-nonaktif` | arang/100 | tombol dan kolom nonaktif |
+| `teks/utama` | `--teks-utama` | arang/900 | judul, isi, label kolom |
+| `teks/sekunder` | `--teks-sekunder` | arang/600 | keterangan |
+| `teks/redup` | `--teks-redup` | arang/400 | placeholder, langkah yang belum terjadi (§10) |
+| `teks/nonaktif` | `--teks-nonaktif` | arang/400 | teks tombol/kolom nonaktif |
+| `teks/on-brand` | `--teks-on-brand` | arang/0 | teks di atas bara atau gelap |
+| `brand/primer` | `--brand-primer` | bara/600 | tombol Primer, tombol LAPOR, garis fokus |
+| `brand/primer-tekan` | `--brand-primer-tekan` | bara/700 | keadaan Tekan |
+| `brand/lembut` | `--brand-lembut` | bara/100 | latar Sekunder, wadah ikon, cincin tekan LAPOR |
+| `brand/teks` | `--brand-teks` | bara/700 | tombol Teks, nomor laporan |
+| `garis/default` | `--garis-default` | arang/200 | batas kartu dan bilah atas |
+| `garis/kuat` | `--garis-kuat` | arang/300 | batas kolom isian, tombol Garis, kartu Draf |
+| `umpan/sukses-latar · -teks` | `--umpan-sukses-*` | hutan/100 · hutan/700 | Kotak Info Sukses, wadah ikon hasil sukses |
+| `umpan/galat-latar · -teks` | `--umpan-galat-*` | bara/50 · bara/700 | Kotak Info Galat, kolom Galat, pesan galat |
+| `umpan/info-latar · -teks` | `--umpan-info-*` | tosca/100 · tosca/700 | Kotak Info Info, peta mini, wadah ikon izin |
+| `umpan/peringatan-latar · -teks` | `--umpan-peringatan-*` | kuning/100 · kuning/700 | Kotak Info Peringatan, hasil di luar wilayah |
+| `prioritas/darurat-latar · -teks` | `--prioritas-darurat-*` | bara/600 · arang/0 | lencana Darurat (mulai UC-08) |
+| `prioritas/biasa-latar · -teks` | `--prioritas-biasa-*` | arang/100 · arang/700 | lencana Tidak Darurat (mulai UC-08) |
 
-**Gradasi api:** `#FF7A45 → #E81A12` (160°). Dipakai untuk tombol LAPOR, ikon aplikasi, dan latar lockup putih.
+Tambahan khusus kode: `--galat` (= bara/700, garis kolom Galat) dan `--sekunder-tekan` (= bara/200, Sekunder ditekan).
 
-### 2.3 Warna status laporan (disesuaikan ke 7 status v0.7)
+### 2.3 Warna status laporan (7 status + Draf)
 
-Lencana di Figma masih punya 6 varian lama. Pemetaan ke status baru:
-
-| Status (label UI) | Nilai kode | Varian Figma lama | Latar | Teks dan titik |
+| Label UI | Kode | Token latar / teks | CSS | Arti bagi pengguna |
 |---|---|---|---|---|
-| Diterima | `received` | Baru | `status/baru-latar` bara/100 | `status/baru-teks` bara/700 |
-| Terverifikasi | `verified` | Diverifikasi | `status/verifikasi-latar` kuning/100 | `status/verifikasi-teks` kuning/700 |
-| Petugas Ditugaskan | `assigned` | Diteruskan | `status/diteruskan-latar` tosca/100 | `status/diteruskan-teks` tosca/700 |
-| Pemadaman Berlangsung | `in_progress` | Ditangani | `status/ditangani-latar` arang/900 | `status/ditangani-teks` arang/0 |
-| Pemadaman Selesai | `resolved` | Selesai | `status/selesai-latar` hutan/100 | `status/selesai-teks` hutan/700 |
-| **Ditutup** | `closed` | *(belum ada — usulan)* | `latar/permukaan` + garis `hutan/700` 1 px | hutan/700 |
-| Ditolak | `rejected` | Ditolak | `status/ditolak-latar` arang/100 | `status/ditolak-teks` arang/600 |
-| Draf (lokal) | — | *(belum ada — usulan)* | `latar/permukaan` + garis `garis/kuat` putus-putus | `teks/sekunder` |
-
-**Lencana prioritas (usulan, belum ada di Figma).** Darurat: latar `brand/primer`, teks putih. Tidak Darurat: latar arang/100, teks arang/600. Bentuknya sama dengan lencana status, tetapi tanpa titik.
+| **Draf** | `draft` (lokal) | `status/draf-*` (putih · arang/600, garis putus-putus `garis/kuat`) | `--st-draft-*` | tersimpan di perangkat, belum terkirim |
+| Diterima | `received` | `status/baru-*` (bara/100 · bara/700) | `--st-received-*` | menunggu verifikasi Admin Polsek |
+| Terverifikasi | `verified` | `status/verifikasi-*` (kuning/100 · kuning/700) | `--st-verified-*` | laporan valid |
+| Petugas Ditugaskan | `assigned` | `status/diteruskan-*` (tosca/100 · tosca/700) | `--st-assigned-*` | disposisi ke instansi + Petugas Polres ditugaskan |
+| Pemadaman Berlangsung | `in_progress` | `status/ditangani-*` (arang/900 · putih) | `--st-in_progress-*` | petugas memadamkan api |
+| Pemadaman Selesai | `resolved` | `status/selesai-*` (hutan/100 · hutan/700) | `--st-resolved-*` | menunggu konfirmasi warga |
+| **Ditutup** | `closed` | `status/ditutup-*` (**hutan/700 · putih**, pejal) | `--st-closed-*` | dikonfirmasi warga atau otomatis 3 hari |
+| Ditolak | `rejected` | `status/ditolak-*` (arang/100 · arang/600) | `--st-rejected-*` | tidak valid, disertai alasan |
 
 ---
 
 ## 3. Tipografi
 
-Tiga keluarga huruf (Google Fonts, lisensi OFL). **Bundel lokal** dengan `@fontsource/*`, karena aplikasi harus tetap rapi saat jaringan buruk.
+Bundel lokal dengan `@fontsource/*`.
 
-| Style | Huruf | Ukuran / tinggi baris / jarak huruf | Dipakai untuk |
+| Style | Huruf | Ukuran / tinggi baris | Dipakai untuk (mobile) |
 |---|---|---|---|
-| `Display/XL` | Bricolage Grotesque ExtraBold | 56 / 104% / −2,5% | judul besar web; di Android diturunkan ke 36 untuk judul ajakan beranda ("Ada kebakaran?") |
-| `Display/L` | Bricolage Grotesque ExtraBold | 40 / 108% / −2% | angka atau judul tampilan besar |
-| `Angka/Stat` | Bricolage Grotesque ExtraBold | 36 / 100% / −2% | angka ringkasan (kartu statistik) |
-| `Judul/H1` | Bricolage Grotesque Bold | 28 / 120% / −1% | judul layar utama ("Halo, Yohanes", "Masuk") |
-| `Judul/H2` | Bricolage Grotesque Bold | 20 / 125% / −0,5% | judul app bar dan detail ("Isi Laporan", "LA-2061"), judul hasil |
-| `Judul/H3` | Hanken Grotesk Bold | 16 / 130% | judul kartu, ikon kembali |
-| `Isi/L` | Hanken Grotesk Regular | 16 / 150% | paragraf panjang (jarang) |
-| `Isi/M` | Hanken Grotesk Regular | 14 / 150% | isi utama, nilai kolom isian |
-| `Isi/M Tebal` | Hanken Grotesk SemiBold | 14 / 145% | tautan teks, pesan sukses |
-| `Label/S` | Hanken Grotesk SemiBold | 12 / 135% | label kolom isian, teks lencana |
-| `Overline` | Hanken Grotesk Bold | 11 / 130% / +8%, HURUF BESAR | judul bagian ("RIWAYAT STATUS", "LAPORAN TERAKHIR") |
-| `Tombol` | Hanken Grotesk SemiBold | 14 / 100% | teks tombol |
-| `Mono/S` | JetBrains Mono Medium | 12 / 140% | koordinat, waktu, akurasi, nomor laporan, jam status bar |
+| `Judul/H1` | Bricolage Grotesque Bold | 28 / 120% | judul layar Hasil, judul Masuk, teks "LAPOR" |
+| `Judul/H2` | Bricolage Grotesque Bold | 20 / 125% | judul bilah atas, judul ajakan beranda |
+| `Judul/H3` | Hanken Grotesk Bold | 16 / 130% | judul dialog dan status kosong |
+| `Angka/Stat` | Bricolage Grotesque ExtraBold | 36 / 100% | hitungan di beranda petugas (UC-08) |
+| `Isi/L` | Hanken Grotesk Regular | 16 / 150% | **nilai di kolom isian** |
+| `Isi/M` | Hanken Grotesk Regular | 14 / 150% | isi, Kotak Info, dialog |
+| `Isi/M Tebal` | Hanken Grotesk SemiBold | 14 / 145% | judul kartu, pesan lokasi galat |
+| `Label/S` | Hanken Grotesk SemiBold | 12 / 135% | label kolom, lencana, keterangan kartu |
+| `Overline` | Hanken Grotesk Bold 11, +8%, HURUF BESAR | | judul bagian ("RIWAYAT STATUS") |
+| `Mono/S` | JetBrains Mono Medium | 12 / 140% | koordinat, nomor laporan, penghitung |
+| `Tombol` | Hanken Grotesk SemiBold | 14 / 100% | label tombol |
 
-Teks "LAPOR" di tombol beranda: Bricolage ExtraBold 28, jarak huruf +8% (Figma *Pelapor · Beranda*).
-
-Aturan pemakaian:
-
-- Satu H1 per layar.
-- Gunakan Overline untuk memisahkan kelompok informasi, bukan garis tebal.
-- Angka dan kode selalu memakai Mono/S.
+`Display/XL` dan `Display/L` tidak dipakai di mobile.
 
 ---
 
 ## 4. Ruang, sudut, dan tata letak
 
-| Token | Nilai | | Token | Nilai |
-|---|---|---|---|---|
-| `ruang/1` | 4 | | `sudut/s` | 8 |
-| `ruang/2` | 8 | | `sudut/m` | 12 |
-| `ruang/3` | 12 | | `sudut/l` | 16 |
-| `ruang/4` | 16 | | `sudut/xl` | 24 |
-| `ruang/6` | 24 | | `sudut/penuh` | 999 |
-| `ruang/8` | 32 | | | |
-| `ruang/12` | 48 | | | |
+| Token | Nilai | | Token | Nilai | Dipakai untuk |
+|---|---|---|---|---|---|
+| `ruang/1` | 4 | | `sudut/s` | 8 | chip kecil, lencana prioritas |
+| `ruang/2` | 8 | | `sudut/m` | 12 | tombol, kolom isian, foto |
+| `ruang/3` | 12 | | `sudut/l` | 16 | kartu, Kotak Info, kartu lokasi |
+| `ruang/4` | 16 | | `sudut/xl` | 24 | dialog |
+| `ruang/6` | 24 | | `sudut/penuh` | 999 | lencana status, tombol LAPOR, wadah ikon |
+| `ruang/8` | 32 | | | | |
+| `ruang/12` | 48 | | | | |
 
-Kerangka layar (acuan 360 × 760 dp):
-
-- Bilah status 32 dp dengan padding samping 20.
-- Isi layar memakai padding samping **20**. Padding atas 12 dan bawah 20 untuk area tombol.
-- Jarak antarelemen dalam satu kelompok 6–8; antarkelompok 16; antarbagian 24.
-- Tombol primer menempel di bawah isi, di atas navigasi bawah jika ada.
-- Sudut: tombol dan foto `sudut/m` (12); kartu 14–16 (`sudut/l`); lencana dan *chip* `sudut/penuh`.
-- Area sentuh minimal 44 × 44 dp, termasuk ikon kembali dan item navigasi.
+- Ukuran acuan layar **390 × 844**. Padding samping **20** (`--layar-padding`).
+- Bilah atas **56**, menempel di atas, selebar layar.
+- Jarak dalam kelompok 6–8; antarkelompok 16; antarbagian 24; antarkartu 12.
+- **Target sentuh minimum 48 × 48** (`--tinggi-sentuh`).
 
 ---
 
-## 5. Elevasi dan efek
+## 5. Elevasi
 
-| Nama | Nilai | Dipakai untuk |
-|---|---|---|
-| Bayangan tombol primer | `0 6px 16px rgba(229,52,26,0.28)` | tombol Primer |
-| Cahaya tombol LAPOR | `0 12px 32px rgba(232,51,26,0.35)` | lingkaran LAPOR di beranda |
-| Halo tombol LAPOR | lingkaran 280 `#FFE8DC` dan 240 `#FEE2D6` di belakang tombol | beranda warga |
-| Cincin fokus | `0 0 0 3px #FFD0B8` (bara/200) | kolom isian keadaan Fokus, fokus keyboard |
-| Kartu | tanpa bayangan; batas 1 px `garis/default` | kartu laporan, kotak info |
+| Effect style | CSS | Nilai | Dipakai untuk |
+|---|---|---|---|
+| `Elevation/1` | `--elevasi-1` | `0 1 2 /6%` + `0 4 12 /6%` | kartu laporan, kartu Draf |
+| `Elevation/Float` | `--elevasi-float` | `0 18 32 /45%` | toast |
+| `Shadow/Sheet` | `--bayangan-lembar` | `0 −24 48 −12 /65%` | dialog |
+| `Shadow/Panic` | `--bayangan-lapor` | `0 34 60 −14` merah 65% | tombol LAPOR |
+| `Shadow/Navbar` | — | | navigasi bawah (mulai UC-05) |
 
-Hindari bayangan abu-abu tebal. Kedalaman cukup ditunjukkan dengan batas dan latar permukaan.
+Kolom isian, Kotak Info, kartu lokasi: tanpa bayangan, cukup garis 1 px.
 
 ---
 
 ## 6. Ikon
 
-- **Gaya (DS 2.0):** ikon garis 24 px, goresan 1,8, ujung membulat. Satu gaya untuk web dan Android. Di dalam tombol, lencana, atau pil boleh diperkecil ke 16–18; di navigasi bawah 20.
-- **Set ikon (20):** beranda, laporan, peta, instansi, riwayat, notifikasi, akun, cari, pengaturan, lokasi, kamera, telepon, cek, silang, panah, api, ekspor, kirim, tambah, filter. Ditambah `kembali` (panah dibalik) untuk app bar.
-- **Ikon api** hanya untuk hal yang berkaitan dengan laporan kebakaran.
-- **Implementasi:** `Icon.svelte` di `shared/ui` dengan path SVG statis yang digambar ulang mengikuti bentuk ikon Figma. Tidak memakai pustaka ikon tambahan dan tidak memakai emoji.
-- **Warna:** ikon mengikuti warna teks di sebelahnya (`currentColor`). Ikon aktif memakai `brand/primer`.
+- Ikon garis 24 px (goresan 1,8, ujung membulat), warna `currentColor`. Di dalam tombol atau keterangan kartu 18; di tombol LAPOR 40; di wadah hasil 48; di peta mini dan status kosong 32.
+- Set ikon `Icon.svelte`: beranda, laporan, peta, instansi, riwayat, notifikasi, akun, cari, pengaturan, lokasi, kamera, telepon, cek, silang, panah, kembali, api, ekspor, kirim, tambah, filter.
+- Ikon tambahan yang dibutuhkan UC berikutnya (digambar ulang di `Icon.svelte` saat dipakai): mata/mata-coret (sandi), segitiga peringatan (Darurat), navigasi (rute), lingkar cek (selesai).
 
 ---
 
 ## 7. Komponen
 
-### 7.1 App bar
-Tombol kembali berbentuk lingkaran 44 (latar permukaan, garis 1 px `garis/default`, ikon `kembali` 18) diikuti judul H2. Pada layar detail, di bawah judul boleh ada nomor laporan Mono/S `brand/teks` (contoh DS 2.0 *Status Laporan*). Tanpa latar, menyatu dengan kanvas. Beranda tidak memakai app bar, tetapi menampilkan Overline tanggal dan H1 sapaan.
+Nama Figma → nama di kode (`src/shared/ui/`).
 
-### 7.2 Tombol (`Tombol`, 5 gaya)
+### 7.1 Bilah Atas (`DS Mobile/Bilah Atas` → `AppBar`)
+- Selebar layar, tinggi 56, latar `latar/permukaan`, garis bawah 1 px `garis/default`, padding samping 16, menempel di atas saat digulir.
+- **Utama:** judul H2 saja (Beranda: "Lapor Api"). Ikon notifikasi di kanan baru ditambah saat UC-07.
+- **Kembali:** ikon `kembali` 24 di area sentuh 48 (tanpa lingkaran), lalu judul H2.
 
-| Gaya | Tampilan | Kapan dipakai |
-|---|---|---|
-| **Primer** | latar `brand/primer`, teks putih, bayangan tombol, tinggi ±44, padding 12/20/12/16, ikon di kiri dengan jarak 8 | satu aksi utama: Daftar, Masuk, Kirim Laporan, Lihat status, Nyatakan selesai, Tiba di lokasi |
-| **Sekunder** | latar `brand/lembut`, teks `brand/teks` | aksi kedua yang tetap penting |
-| **Garis** | latar permukaan, garis 1 px `garis/kuat`, teks utama | Kembali, Buka peta, Muat ulang |
-| **Teks** | tanpa latar, teks `brand/teks` (Isi/M Tebal) | "Sudah punya akun? Masuk", "Kembali ke beranda" |
-| **Bahaya** | latar `latar/gelap` (arang/900), teks putih | menolak atau aksi merusak; sengaja arang agar tidak tertukar dengan aksi utama oranye. Tidak dipakai warga |
+### 7.2 Tombol (`DS Mobile/Tombol` → `Button`)
 
-Keadaan tombol: ditekan memakai `brand/primer-tekan`; nonaktif memakai opasitas 40% tanpa bayangan; saat memuat, spinner menggantikan ikon dan teks tetap terlihat.
+Tinggi 48, padding samping 24, sudut 12, label `Tombol`. Prop: `variant`, `disabled`, `loading`, `full` (bawaan lebar penuh).
 
-### 7.3 Kolom isian (`Kolom Isian`: Default, Fokus)
-- Label Label/S warna sekunder, lalu kotak isian dengan jarak 6.
-- Kotak isian: latar permukaan, garis 1 px `garis/kuat`, sudut 12, padding 12/14, nilai Isi/M.
-- **Fokus:** garis 2 px `brand/primer` ditambah cincin bara/200.
-- **Galat (usulan):** garis 2 px bara/700 dan pesan Label/S bara/700 di bawah kotak, diawali ikon peringatan. Pesan menjelaskan cara memperbaiki, misalnya "Kata sandi minimal 8 karakter".
-- Penghitung karakter Mono/S rata kanan (misalnya `112 / 300`).
+| Gaya | Default | Tekan | Kapan dipakai |
+|---|---|---|---|
+| **Primer** | `brand/primer`, teks putih, tanpa bayangan | `brand/primer-tekan` | satu aksi utama: Masuk, Daftar, Kirim Laporan, Lanjutkan |
+| **Sekunder** | `brand/lembut`, teks `brand/teks` | bara/200 | aksi kedua yang tetap penting |
+| **Garis** | permukaan, garis `garis/kuat`, teks utama | `latar/kanvas` | Draf, Keluar, Ulangi, Coba Lagi di formulir |
+| **Teks** | tanpa latar, teks `brand/teks` | `brand/lembut` | Tidak (dialog), Kembali ke Beranda (hasil), Kirim ulang (kartu Draf), Coba Lagi (kartu lokasi) |
+| **Bahaya** | permukaan, garis 1,5 px `brand/primer`, teks `brand/teks` | `umpan/galat-latar` | Ya pada dialog Batalkan laporan dan Keluar dari akun |
 
-### 7.4 Lencana status (`Lencana/Status`)
-Bentuk pil (`sudut/penuh`), tinggi 24, padding 4/10/4/8, jarak 6. Isinya titik 6 px berwarna teks, lalu label Label/S. Warna mengikuti §2.3, dan label selalu memakai nama status lengkap.
+- **Nonaktif:** latar `latar/nonaktif`, teks `teks/nonaktif` (tombol Teks tetap tanpa latar). Tidak memakai opasitas.
+- **Memuat:** pemutar 16 px di kiri label, tombol tidak bisa ditekan. Label diisi pemanggil; bila spec menentukan teks (mis. "Mengirim…" di kartu Draf), pakai teks spec, bila tidak ada pakai "Memproses…".
+- Fokus keyboard: garis luar 2 px `brand/primer`.
 
-### 7.4a Lencana keparahan (`Lencana/Keparahan`)
-Empat bar naik di kiri label Label/S: Rendah (1 bar, `keparahan/rendah`), Sedang (2, `keparahan/sedang`), Tinggi (3, `keparahan/tinggi`), Kritis (4, `keparahan/kritis`, label ikut berwarna). Bar lain berwarna `garis/default`. **Jumlah bar** menunjukkan tingkat, jadi tetap terbaca tanpa membedakan warna.
-**Belum dipakai di aplikasi mobile:** tingkat keparahan belum ada di spec (lihat §12a, temuan DS-2).
+### 7.3 Kolom Isian dan Area Teks (`DS Mobile/Kolom Isian`, `DS Mobile/Area Teks` → `TextField`)
+- Label `Label/S` warna `teks/utama` di atas kolom (jarak 6). Label selalu terlihat.
+- Kolom: tinggi 48, padding samping 16, latar permukaan, garis 1 px `garis/kuat`, sudut 12, nilai `Isi/L`.
+- **Fokus:** garis 2 px `brand/primer` (tanpa cincin).
+- **Galat:** garis 2 px bara/700, latar `umpan/galat-latar`, pesan `Label/S` `umpan/galat-teks` di bawah kolom, tanpa ikon. Teks pesan mengikuti spec.
+- **Nonaktif** (ada di Figma, dibuat di kode saat dibutuhkan UC): latar `latar/nonaktif`, teks `teks/nonaktif`.
+- **Area Teks** (`multiline`): tinggi minimum 112, padding 12/16. Penghitung `Mono/S` `teks/sekunder` rata kanan di bawahnya, mis. `58/300`.
 
-### 7.5 Foto laporan (`SB/Foto Laporan`)
-- **Pratinjau besar:** lebar penuh, tinggi 180, sudut 12. Tombol "Ambil ulang" berupa pil putih kecil di pojok kanan bawah.
-- **Thumbnail di daftar:** 90 × 56, sudut 12.
+### 7.4 Lencana Status (`DS Mobile/Lencana Status` → `StatusBadge`)
+Pil tinggi 26, padding samping 12, titik 6 px + label `Label/S`, warna §2.3. Menerima nilai kode atau `'draft'`. Label hanya ditulis di komponen ini.
 
-### 7.6 Kartu laporan (daftar riwayat atau tugas)
-- Latar permukaan, garis `garis/default`, sudut 14, padding 12.
-- Isi kartu, dari kiri: thumbnail, nomor laporan (Mono/S, `brand/teks`), lokasi dan waktu (Isi/M sekunder), lalu lencana status.
-- Seluruh kartu bisa diketuk.
+### 7.4a Lencana Prioritas (`DS Mobile/Lencana Prioritas`)
+Tinggi 24, sudut 8, teks `Overline`. Darurat: latar `prioritas/darurat-latar` + segitiga; Tidak Darurat: `prioritas/biasa-*`. Hanya sisi petugas; dibuat saat UC-08.
 
-### 7.7 Kotak info dan alasan
-- Latar arang/100 (netral) atau `latar/lembut` (penting), sudut 12, padding 12–14.
-- Judul memakai Overline ("ALASAN PENOLAKAN"), diikuti isi Isi/M Tebal dan catatan Isi/M sekunder.
-- Dipakai untuk alasan penolakan, info laporan ganda, batas waktu konfirmasi 3 hari, dan penugasan ditarik.
+### 7.5 Slot Foto (`DS Mobile/Slot Foto`)
+- **Terisi:** foto 104 × 104, sudut 12, `object-fit: cover`. Dipakai di formulir laporan (satu foto per laporan, sesuai spec UC-03).
+- **Kosong:** garis putus-putus `garis/kuat`, ikon kamera + "Tambah foto". Belum dipakai: UC-03 membuka kamera langsung dari tombol LAPOR.
+- Pratinjau Foto (S3b) menampilkan foto lebar penuh, sudut 16, latar gelap di belakang foto.
 
-### 7.8 Navigasi bawah (`Navigasi/Tab Bawah`)
-- **Warga:** 4 tab (Beranda, Riwayat, Notifikasi, Akun). **Petugas:** 3 tab (Tugas, Notifikasi, Akun).
-- Setiap tab 76 × 50: ikon 20 dan label Label/S dengan jarak 4.
-- **Tab aktif:** ikon dalam pil `brand/lembut`, ikon dan label `brand/primer`.
-- **Tab tidak aktif:** `teks/redup`.
+### 7.6 Kartu Laporan (`DS Mobile/Kartu Laporan`)
+- Latar permukaan, garis 1 px `garis/default`, sudut 16, padding 16, `--elevasi-1`. Seluruh kartu bisa diketuk (kecuali varian Draf).
+- **Warga:** lencana status, nomor `Mono/S` di kanan, judul `Isi/M Tebal`, keterangan waktu dengan ikon riwayat.
+- **Petugas:** lencana Prioritas + lencana status, judul, jarak dan waktu ditugaskan.
+- **Draf (UC-04):** garis **putus-putus** `garis/kuat`, lencana Draf, foto mini 64, keterangan (bila ada) `Isi/M Tebal`, waktu lapor `Label/S` dengan ikon riwayat, tombol Teks "Kirim ulang" (keadaan Memuat saat mengirim). Tanpa hapus atau ubah (FR-005a).
 
-### 7.9 Tombol LAPOR (khusus beranda warga)
-- Di atasnya: judul ajakan "Ada kebakaran?" (Bricolage ExtraBold 36, rata tengah) dan kalimat penjelas Isi/M sekunder.
-- Tombol berupa lingkaran berdiameter 196 dengan **gradasi api** dan cahaya tombol LAPOR, dikelilingi dua lingkaran halo (280 dan 240, §5).
-- Isinya **simbol logo putih** 56 di atas teks "LAPOR" (Bricolage ExtraBold 28, +8%, putih).
-- Tanpa kartu pembungkus; halo langsung di atas kanvas.
-- **Efek denyut:** dua halo membesar-mengecil pelan (skala 1,04), dan dua gelombang bara transparan melebar dari tombol sampai 1,5× lalu memudar. Siklusnya 2,4 detik, dengan gelombang kedua berselang setengah siklus. Bila perangkat memakai pengaturan "kurangi animasi" (`prefers-reduced-motion`), efek dimatikan.
+### 7.6a Kartu Lokasi (`DS Mobile/Kartu Lokasi`)
+- Kartu bergaris `garis/default`, sudut 16. Bagian atas peta mini 120. **Terkunci:** peta OpenStreetMap statis (`LocationMap`, zoom 16, 3×3 ubin) dengan penanda lokasi 32 `brand/primer` di koordinat, lingkaran akurasi bara transparan, dan atribusi "© OpenStreetMap". **Mencari:** latar `umpan/info-latar` dengan ikon lokasi 32. Bila ubin gagal dimuat (luring), latar dan penanda tetap tampil. Catatan: koordinat dipakai untuk mengambil ubin dari server OSM.
+- Bawah (padding 12): **Terkunci** = koordinat `Mono/S` + "Akurasi ±N m" `Label/S` sekunder; **Mencari** = "Mencari lokasi…" `Mono/S`; **Galat** = peta mini abu (`latar/nonaktif`, ikon redup), pesan `umpan/galat-teks`, tombol Teks "Coba Lagi".
+- Tidak ada penggeseran titik (tidak ada di spec UC-03).
 
-### 7.10 Layar hasil (sukses atau gagal)
-- Isi rata tengah: wadah ikon 56 berbentuk lingkaran `brand/lembut` berisi ikon cek atau lokasi, judul H2, isi Isi/M sekunder, lalu lencana status jika ada.
-- Tombol Primer dan tombol Garis atau Teks menempel di bawah.
+### 7.7 Kotak Info (`DS Mobile/Kotak Info` → `InfoBox`)
+- Latar `umpan/<jenis>-latar`, garis kiri 4 px dan teks `umpan/<jenis>-teks`, sudut 16, padding 12/16, `Isi/M`.
+- Jenis: **Info**, **Peringatan**, **Galat**, **Sukses**. Galat/Peringatan diumumkan `role="alert"`, Info/Sukses `role="status"`.
+- Pemakaian UC-01–04: galat umum Masuk/Daftar (Galat), "Akun berhasil dibuat" (Sukses), foto belum ada dan gagal kirim/simpan draf (Galat), izin ditolak (Peringatan), jaringan belum tersedia di Daftar Draf (Peringatan).
 
-### 7.11 Riwayat status (*timeline*)
-- Diawali Overline "RIWAYAT STATUS", lalu baris-baris status dari yang terbaru di atas.
-- Setiap baris: waktu (Mono/S, sekunder, **sertakan tanggal**), titik berwarna status, dan nama status (Isi/M).
+### 7.8 Navigasi Bawah (`DS Mobile/Navigasi Bawah`)
+Tinggi 64, `Shadow/Navbar`. Warga 4 tab (Beranda, Laporan, Notifikasi, Akun); Petugas 3 tab (Tugas, Notifikasi, Akun). Tab aktif: ikon dalam pil `brand/lembut`, ikon dan label `brand/teks`. **Dibuat saat UC-05.**
 
-### 7.12 Dialog
-- Kanvas diredupkan dengan arang/900 opasitas 50%.
-- Kotak dialog: latar permukaan, sudut 16–24, padding 20.
-- Isinya judul H3 dan isi Isi/M, lalu tombol Primer di atas tombol Garis atau Teks.
-- Dipakai untuk izin kamera dan lokasi serta konfirmasi "Nyatakan pemadaman selesai".
+### 7.9 Tombol LAPOR (`DS Mobile/Tombol LAPOR`)
+- Lingkaran **184**, latar `brand/primer` pejal, bayangan `--bayangan-lapor`, di tengah dengan jarak atas-bawah 24.
+- Isi: ikon api 40 putih, "LAPOR" (`Judul/H1` putih), "Kebakaran" (`Label/S` putih).
+- **Tekan:** latar `brand/primer-tekan` + cincin 8 px `brand/lembut`.
+- Satu sentuhan (bukan tekan-tahan). Tanpa halo atau gradasi.
+- **Denyut:** dua gelombang `--lapor-denyut-warna` melebar dari tombol (skala 1 → 1,45, memudar) setiap 2,4 s, bergantian setengah siklus. Saat "kurangi animasi" aktif, gelombang hanya berpendar tanpa membesar.
+
+### 7.10 Layar Hasil (pola Hasil → `ResultLayout`)
+- Rata tengah dengan jarak atas 48: wadah ikon (lingkaran, padding 24, ikon 48), judul `Judul/H1`, isi `Isi/M` sekunder, nomor `Mono/S` `brand/teks`, lencana status.
+- Nada wadah ikon: **sukses** (`umpan/sukses-*`, ikon cek) untuk Laporan terkirim; **info** (`umpan/info-*`) untuk Laporan Ganda dan Disimpan sebagai Draf; **peringatan** (`umpan/peringatan-*`, ikon lokasi) untuk Di Luar Wilayah.
+- Tombol di bawah: Primer, lalu Teks ("Kembali ke Beranda").
+
+### 7.11 Linimasa Status (`DS Mobile/Linimasa Status`)
+Rel kiri: titik 16 + garis 2. **Selesai** = titik dan garis `status/selesai-teks`; **Aktif** = titik `brand/primer` dengan cincin `brand/lembut`; **Menunggu** = titik bergaris `garis/kuat`, teks redup. Urutan dari atas ke bawah sesuai waktu (terlama di atas). Dibuat saat UC-05.
+
+### 7.12 Dialog (`DS Mobile/Dialog`)
+- Kanvas diredupkan `--latar-redup` (arang/900 50%). Kotak: permukaan, sudut 24, padding 24, jarak 12, `--bayangan-lembar`.
+- Judul `Judul/H3`, isi `Isi/M` sekunder (bila ada).
+- Tombol **sebaris, rata kanan**: aksi batal gaya Teks di kiri, aksi utama di kanan (Primer; Bahaya bila menghapus atau mengakhiri sesuatu).
+- UC-03 "Batalkan laporan?" dan UC-04 "Keluar dari akun?": **Tidak** (Teks) · **Ya** (Bahaya). Label Ya/Tidak ditetapkan spec.
+
+### 7.13 Status Kosong (`DS Mobile/Status Kosong`) dan Kerangka (`DS Mobile/Kerangka Kartu`)
+- Status Kosong: kartu bergaris, padding 32/24, wadah ikon `brand/lembut` (ikon 32), pesan `Isi/M` sekunder rata tengah, tombol Sekunder bila spec menyediakan aksi. UC-04 Daftar Draf: "Tidak ada draf laporan." tanpa tombol.
+- Kerangka Kartu: balok `latar/nonaktif` sudut 6 saat daftar dimuat dari server (mulai UC-05).
+
+### 7.14 Toast (`DS Mobile/Toast`)
+Latar `latar/gelap`, teks `Isi/M Tebal` putih, ikon berwarna (hutan/500 sukses, bara/400 galat, kuning/500 info), sudut 12, `--elevasi-float`, tampil 4 detik di atas navigasi bawah. **Belum dipakai UC-01–04** (spec memakai Kotak Info dan layar hasil).
+
+### 7.15 Chip Filter (`DS Mobile/Chip Filter`)
+Tinggi 36, sudut penuh. Aktif: `latar/gelap` + teks putih; Default: permukaan + garis `garis/kuat`. Dibuat saat UC-05/UC-08.
 
 ---
 
 ## 8. Pola layar
 
-| Pola | Contoh layar | Susunan |
+| Pola | Layar | Susunan |
 |---|---|---|
-| Formulir | Daftar, Masuk, Isi Laporan | judul H1 atau app bar → kelompok kolom → ruang kosong → tombol Primer → tautan Teks |
-| Beranda | Beranda warga, Tugas petugas | Overline tanggal → H1 sapaan → aksi utama (LAPOR) atau daftar tugas → kartu terakhir → pintasan 110 → navigasi bawah |
-| Daftar | Riwayat, Notifikasi, Draf | H1 → baris *chip* penyaring (bisa digulir) → kartu → navigasi bawah |
-| Detail | Detail laporan, Detail kejadian | app bar dengan nomor laporan → foto → lencana → kotak info → lokasi (Mono) → riwayat status → tombol aksi bila berwenang |
-| Hasil | Terkirim, Di luar wilayah, Laporan ganda, Draf tersimpan | pola §7.10 |
-| Kosong (usulan) | Riwayat atau Tugas tanpa data | ikon dalam wadah lembut, satu kalimat, tombol menuju aksi pertama |
+| **Beranda** | S3 Beranda Warga | Bilah Atas Utama → judul ajakan H2 + kalimat penjelas → Tombol LAPOR → tombol Garis (Draf, Keluar). Tombol 110 (UC-06), laporan terakhir dan navigasi bawah (UC-05) ditambah saat UC-nya dikerjakan |
+| **Formulir** | Masuk, Daftar, Isi Laporan | (Bilah Atas atau H1) → kelompok kolom → Kotak Info bila ada → tombol Primer → tombol Teks |
+| **Hasil** | Terkirim, Di Luar Wilayah, Laporan Ganda, Disimpan sebagai Draf | §7.10 |
+| **Daftar** | Daftar Draf, (Laporan Saya, Tugas, Notifikasi) | Bilah Atas → (chip filter) → Kotak Info bila ada → kartu → Status Kosong bila tidak ada data |
+| **Detail** | Detail Laporan, Detail Tugas (UC-05, UC-08) | Bilah Atas Kembali → lencana + nomor → judul H2 → Kotak Info → kartu lokasi / linimasa → tombol aksi bila berwenang |
+| **Izin** | S3a Izin Kamera dan Lokasi | Bilah Atas → wadah ikon `umpan/info` (kamera + lokasi) → penjelasan → tombol Primer; bila ditolak Kotak Info Peringatan + Primer + Garis |
 
 ---
 
-## 9. Penulisan teks (*microcopy*)
+## 9. Penulisan teks (microcopy)
 
-- **Sapaan dan nada:** sapa dengan nama ("Halo, Yohanes"). Gunakan "Anda", bukan "kamu".
-- **Tombol:** berupa kata kerja dan objek: "Kirim Laporan", "Lihat status laporan", "Nyatakan pemadaman selesai".
-- **Pesan galat:** sebutkan masalah dan cara memperbaikinya dalam satu kalimat: "Lokasi GPS belum didapat. Aktifkan GPS lalu coba lagi."
-- **Label status:** selalu memakai nama lengkap dari §2.3. Jangan menyingkat di detail; singkatan hanya boleh di *chip* penyaring.
-- **Format data:**
-  - koordinat lima desimal, misalnya `0.12840, 110.78230 · akurasi ± 8 m`;
-  - waktu `17 Nov 2026 · 10.02 WIB` (titik sebagai pemisah jam);
-  - nomor laporan `LA-xxxx`.
-- **Privasi:** jangan menampilkan posisi petugas. Cukup tulis "posisi petugas tidak ditampilkan" bila relevan.
+- Gunakan "Anda". Tombol berupa kata kerja: "Kirim Laporan", "Lanjutkan", "Coba Lagi".
+- Pesan galat: masalah + cara memperbaiki, mis. "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan Coba Lagi."
+- Label status selalu nama lengkap §2.3.
+- Format: koordinat enam desimal di formulir (`-0.031200, 110.987600`) dan "Akurasi ±N m"; waktu `17 Nov 2026 · 10.02 WIB`; nomor laporan `LA-xxxx`.
+- **Teks yang sudah ditetapkan spec tidak diubah** demi gaya.
 
 ---
 
-## 10. Aksesibilitas (hasil cek kontras WCAG)
+## 10. Aksesibilitas
 
-| Pasangan | Rasio | Catatan |
+| Kode | Aturan | Status |
 |---|---|---|
-| teks/utama di atas kanvas | 16,9 : 1 | lolos |
-| teks/sekunder di atas kanvas | 8,0 : 1 | lolos |
-| arang/500 di atas kanvas | 4,9 : 1 | lolos AA |
-| **teks/redup (arang/400) di atas kanvas** | **2,7 : 1** | **tidak lolos.** Hanya untuk *placeholder* atau teks nonaktif, jangan untuk informasi penting. Tab tidak aktif sebaiknya memakai arang/500 |
-| **putih di atas brand/primer (#E5341A)** | **4,3 : 1** | **sedikit di bawah AA (4,5) untuk teks 14 px.** Pilihan: teks tombol 16 px Bold, atau latar tombol bara/700 (≈ 5,7 : 1). Perlu diputuskan |
-| teks lencana di atas latarnya (bara, kuning, tosca, hutan, arang) | 5,0–7,3 : 1 | lolos |
-| brand/teks (bara/700) di atas kanvas | 5,6 : 1 | lolos, aman untuk tautan |
-
-Hal lain:
-
-- Area sentuh minimal 44 dp.
-- Dukung pembesaran teks sistem: hindari tinggi tetap pada kotak berisi teks.
-- Setiap ikon tanpa label diberi `aria-label`.
+| A-01 | Putih di atas `brand/primer` = 4,34 : 1, sedikit di bawah AA (4,5) untuk teks 14 px. Usulan: latar Primer bara/700 (5,91 : 1). | **Terbuka** |
+| A-02 | `teks/redup` = 2,66 : 1. Hanya placeholder dan langkah linimasa yang belum terjadi. | Berlaku |
+| A-03 | Target sentuh minimum 48 × 48, jarak antartarget minimal 8. | Berlaku |
+| A-04 | Status tidak dibedakan dengan warna saja; lencana selalu berteks. | Berlaku |
+| A-05 | Dukung pembesaran teks sistem; hindari tinggi tetap pada kotak berisi teks. | Berlaku |
+| A-06 | Label tombol berupa kata kerja; pengecualian label yang ditetapkan spec (Ya/Tidak pada dialog Batal dan Keluar). | Berlaku |
+| A-07 | Admin hanya di web. Petugas Instansi dan personel Polsek: layar tugas hanya-baca. | Berlaku |
+| A-08 | Kirim ulang draf hanya manual per draf (FR-005a). | Berlaku |
+| A-09 | Ikon tanpa teks diberi `aria-label`; animasi pemutar mati bila `prefers-reduced-motion`. | Berlaku |
 
 ---
 
 ## 11. Implementasi di SvelteKit + Capacitor
 
-Simpan token sebagai CSS custom properties di `src/app/styles/tokens.css` dan impor di `+layout.svelte`. Nama variabel CSS mengikuti nama token Figma, agar mudah dilacak. **Berkas itu adalah daftar token lengkap**; cuplikan di bawah hanya intinya. Token tambahan DS 2.0 (gradasi api, halo LAPOR, Display/XL, Angka/Stat, Overline, ikon, tab) ada di bagian akhir berkas tersebut.
-
-```css
-:root {
-  /* warna semantik */
-  --latar-kanvas:#FBF8F6; --latar-permukaan:#FFFFFF; --latar-lembut:#FFF6F1; --latar-gelap:#22140F;
-  --teks-utama:#22140F; --teks-sekunder:#5A4A41; --teks-redup:#A8978C; --teks-on-brand:#FFFFFF;
-  --brand-primer:#E5341A; --brand-primer-tekan:#C2240F; --brand-aksen:#FF7A45; --brand-lembut:#FFE8DC; --brand-teks:#C2240F;
-  --garis-default:#E9E0DA; --garis-kuat:#D4C7BF;
-  /* status (latar / teks) */
-  --st-received-bg:#FFE8DC;   --st-received-fg:#C2240F;
-  --st-verified-bg:#FFF1CC;   --st-verified-fg:#925C00;
-  --st-assigned-bg:#DDF3F1;   --st-assigned-fg:#0B6B66;
-  --st-in_progress-bg:#22140F;--st-in_progress-fg:#FFFFFF;
-  --st-resolved-bg:#E3F3E8;   --st-resolved-fg:#1B6B3F;
-  --st-closed-bg:#FFFFFF;     --st-closed-fg:#1B6B3F;   /* + border 1px var(--st-closed-fg) */
-  --st-rejected-bg:#F4EEEA;   --st-rejected-fg:#5A4A41;
-  /* ruang & sudut */
-  --ruang-1:4px; --ruang-2:8px; --ruang-3:12px; --ruang-4:16px; --ruang-6:24px; --ruang-8:32px; --ruang-12:48px;
-  --sudut-s:8px; --sudut-m:12px; --sudut-l:16px; --sudut-xl:24px; --sudut-penuh:999px;
-  --layar-padding:20px;
-  /* huruf */
-  --huruf-judul:'Bricolage Grotesque', system-ui, sans-serif;
-  --huruf-isi:'Hanken Grotesk', system-ui, sans-serif;
-  --huruf-mono:'JetBrains Mono', ui-monospace, monospace;
-  /* efek */
-  --bayangan-primer:0 6px 16px rgba(229,52,26,.28);
-  --cahaya-lapor:0 12px 32px rgba(232,51,26,.35);
-  --cincin-fokus:0 0 0 3px #FFD0B8;
-}
-```
-
-- **Status:** buat satu komponen `StatusBadge.svelte` yang menerima nilai kode (`received` … `rejected`) dan memetakannya ke label Indonesia dan warna di §2.3. Jangan menulis label status di banyak tempat.
-- **Safe area Android:** padding atas mengikuti `env(safe-area-inset-top)`, ditambah 12.
-- **Tema gelap:** di luar cakupan. Hanya mode terang.
+- Semua token di `src/app/styles/tokens.css` (satu-satunya berkas berisi nilai mentah), diimpor di `+layout.svelte`. Blok "Design System Mobile · v0.7" di akhir berkas berisi token umpan balik, nonaktif, prioritas, elevasi, dan ukuran komponen.
+- Komponen bersama di `src/shared/ui`: `AppBar`, `Button`, `TextField`, `StatusBadge`, `InfoBox`, `Icon`, `LogoSymbol`. Komponen lain dari Figma (Navigasi Bawah, Linimasa, Chip, Toast, Lencana Prioritas, Kerangka) dibuat ketika UC pertama yang memakainya dikerjakan.
+- Safe area: padding atas `env(safe-area-inset-top)` + 12; Bilah Atas menempel di atasnya.
+- Hanya mode terang.
 
 ---
 
-## 12. Celah yang perlu ditambahkan di Figma
+## 12. Celah yang masih terbuka
 
-1. Varian lencana **Ditutup**, **Draf**, dan lencana **Prioritas** (Darurat / Tidak Darurat).
-2. Keadaan **Galat** dan **Nonaktif** pada Kolom Isian; keadaan **Nonaktif** dan **Memuat** pada Tombol.
-3. Label lencana lama masih memakai nama status lama ("Laporan Diterima", "Penanganan Selesai", "Petugas Ditugaskan"). Perlu diganti ke label §2.3.
-4. Layar petugas (Tugas, Detail kejadian) dan UC-10 belum memiliki versi bergaya. Acuannya wireframe di page *Storyboard Mobile · v0.7*.
-5. Keputusan kontras tombol primer (§10).
-6. DS 2.0 hanya punya 6 lencana status dengan nama lama (Baru, Diverifikasi, Diteruskan, Ditangani, Selesai, Ditolak). Aplikasi tetap memakai 7 status dan label §2.3.
-
-### 12a. Temuan dari Design System 2.0 yang menyentuh perilaku (perlu `/speckit-clarify`, belum dibuat)
-
-Contoh layar DS 2.0 memuat elemen yang **belum ada di spec**. Sesuai constitution (Prinsip II), elemen ini tidak dibuat sampai spec diperbarui:
-
-| Kode | Elemen di Figma | Layar | Catatan |
-|---|---|---|---|
-| DS-1 | Kartu nomor darurat **Pemadam 113** di samping Polisi 110 | Beranda | spec hanya menyebut hubungi 110 |
-| DS-2 | **Tingkat keparahan** (Rendah–Kritis) pada laporan | Status Laporan | atribut belum ada di spec maupun kontrak API |
-| DS-3 | Sapaan nama ("Selamat pagi, …"), tombol lonceng notifikasi, pil "GPS aktif · koordinat" | Beranda | sapaan dan pil GPS perlu data sesi/lokasi saat beranda dibuka; notifikasi milik UC lain |
-| DS-4 | Kartu **laporan terakhir** dan **navigasi tab bawah** | Beranda | milik UC pantau status/riwayat; dibuat saat UC tersebut dikerjakan |
-| DS-5 | Linimasa dengan keterangan per langkah ("Diteruskan ke instansi: BPBD, …") | Status Laporan | isi keterangan bergantung kontrak API |
-| DS-6 | Teks Figma "langsung terkirim ke Polres Sekadau" | Beranda | dilunakkan menjadi "akan dikirim", karena alur UC-03 masih melewati izin, foto, dan formulir |
+1. Keputusan kontras tombol Primer (A-01).
+2. Layar Detail Laporan, Laporan Saya, Notifikasi, Tugas, dan Detail Tugas baru ada sebagai pola di Figma; layar per UC dibuat saat UC-05 s.d. UC-10.
+3. Elemen v0.7 yang menyentuh perilaku dan **belum ada di spec** (perlu `/speckit-clarify` sebelum dibuat): sapaan nama di beranda, lonceng notifikasi di beranda, tombol "Hubungi Call Center 110" di beranda (UC-06), kartu "Laporan Terakhir" di beranda (UC-05).

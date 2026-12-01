@@ -1,11 +1,12 @@
 <!--
 	Kartu draf di S7 (internal pages/draf; tidak diekspor). Clarify T-03: foto mini, waktu lapor,
 	potongan keterangan (bila ada), tombol Kirim ulang. Tanpa hapus/ubah (FR-005a).
+	Tampilan: Kartu Laporan varian Draf (DS Mobile v0.7): lencana Draf, garis putus-putus, aksi gaya Teks.
 	Waktu: format design.md §9 "17 Nov 2026 · 10.02 WIB" (research R-11).
 -->
 <script lang="ts">
 	import type { ReportDraft } from '#entities/draft';
-	import { Button } from '#shared/ui';
+	import { Button, Icon, StatusBadge } from '#shared/ui';
 	import { RESEND_LABEL, SENDING_LABEL } from '../config/messages';
 
 	interface Props {
@@ -44,13 +45,21 @@
 </script>
 
 <article class="kartu">
-	<img class="foto" src={photoUrl} alt="" />
-	<div class="isi">
-		<p class="waktu">{formatReportedAt(draft.photo.takenAt)}</p>
-		{#if draft.description !== ''}
-			<p class="keterangan">{draft.description}</p>
-		{/if}
-		<Button variant="garis" {disabled} onclick={onResend}>
+	<StatusBadge status="draft" />
+	<div class="badan">
+		<img class="foto" src={photoUrl} alt="" />
+		<div class="isi">
+			{#if draft.description !== ''}
+				<p class="keterangan">{draft.description}</p>
+			{/if}
+			<p class="waktu">
+				<Icon name="riwayat" size="var(--ikon-ukuran-s)" />
+				{formatReportedAt(draft.photo.takenAt)}
+			</p>
+		</div>
+	</div>
+	<div class="aksi">
+		<Button variant="teks" full={false} {disabled} loading={sending} onclick={onResend}>
 			{sending ? SENDING_LABEL : RESEND_LABEL}
 		</Button>
 	</div>
@@ -59,11 +68,20 @@
 <style>
 	.kartu {
 		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
 		gap: var(--ruang-3);
-		padding: var(--ruang-3);
-		border: var(--tebal-garis) solid var(--garis-default);
+		padding: var(--ruang-4);
+		border: var(--tebal-garis) dashed var(--garis-kuat);
 		border-radius: var(--sudut-l);
 		background: var(--latar-permukaan);
+		box-shadow: var(--elevasi-1);
+	}
+
+	.badan {
+		align-self: stretch;
+		display: flex;
+		gap: var(--ruang-3);
 	}
 
 	.foto {
@@ -80,16 +98,8 @@
 		flex: 1;
 		display: flex;
 		flex-direction: column;
-		gap: var(--ruang-2);
-	}
-
-	.waktu {
-		margin: 0;
-		color: var(--teks-sekunder);
-		font-family: var(--huruf-mono);
-		font-size: var(--mono-s-ukuran);
-		line-height: var(--mono-s-tinggi);
-		font-weight: var(--mono-s-tebal);
+		justify-content: center;
+		gap: var(--ruang-1);
 	}
 
 	.keterangan {
@@ -99,7 +109,22 @@
 		text-overflow: ellipsis;
 		color: var(--teks-utama);
 		font-size: var(--isi-m-ukuran);
-		line-height: var(--isi-m-tinggi);
-		font-weight: var(--isi-m-tebal);
+		line-height: var(--isi-m-tinggi-kuat);
+		font-weight: var(--isi-m-tebal-kuat);
+	}
+
+	.waktu {
+		display: flex;
+		align-items: center;
+		gap: var(--isian-jarak);
+		margin: 0;
+		color: var(--teks-sekunder);
+		font-size: var(--label-s-ukuran);
+		line-height: var(--label-s-tinggi);
+		font-weight: var(--label-s-tebal);
+	}
+
+	.aksi {
+		margin-left: calc(-1 * var(--ruang-6));
 	}
 </style>

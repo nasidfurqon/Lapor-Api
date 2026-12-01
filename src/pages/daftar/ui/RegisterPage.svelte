@@ -6,7 +6,7 @@
 	import { Citizen } from '#entities/user';
 	import { RegistrationOutcomeKind, registrationService } from '#features/register';
 	import { RegistrationField, type FieldError } from '#shared/api';
-	import { AppBar, Button, TextField } from '#shared/ui';
+	import { AppBar, Button, InfoBox, TextField } from '#shared/ui';
 	import {
 		NETWORK_ERROR_MESSAGE,
 		PHONE_REGISTERED_MESSAGE,
@@ -144,7 +144,7 @@
 		</div>
 
 		{#if generalMessage}
-			<p class="pesan-umum" role="alert">{generalMessage}</p>
+			<InfoBox kind="galat"><p>{generalMessage}</p></InfoBox>
 		{/if}
 
 		<Button type="submit">Daftar</Button>
@@ -169,16 +169,5 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--ruang-4);
-	}
-
-	.pesan-umum {
-		margin: 0;
-		padding: var(--ruang-3);
-		border-radius: var(--sudut-m);
-		background: var(--latar-lembut);
-		color: var(--galat);
-		font-size: var(--isi-m-ukuran);
-		line-height: var(--isi-m-tinggi-kuat);
-		font-weight: var(--isi-m-tebal-kuat);
 	}
 </style>

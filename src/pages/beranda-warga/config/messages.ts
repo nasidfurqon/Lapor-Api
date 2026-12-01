@@ -4,6 +4,9 @@ export const HOME_HEADLINE = 'Ada kebakaran?';
 export const HOME_HINT =
 	'Tekan tombol di bawah. Foto, lokasi, dan waktu akan dikirim ke Polres Sekadau.';
 export const REPORT_BUTTON_LABEL = 'LAPOR';
+export const REPORT_BUTTON_SUBLABEL = 'Kebakaran';
+/** Judul bilah atas Beranda (Design System Mobile v0.7, pola Beranda). */
+export const APP_TITLE = 'Lapor Api';
 /** UC-04: kartu Draf (CDR P-9, tanpa angka jumlah draf). */
 export const DRAFTS_LABEL = 'Draf';
 
