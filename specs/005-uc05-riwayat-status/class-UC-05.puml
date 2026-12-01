@@ -1,0 +1,292 @@
+@startuml class-UC-05
+' UC-05 · Memantau status dan riwayat laporan
+' STATUS: FIX (CDR-UC-05, 2026-12-01)
+' SUMBER: specs/005-uc05-riwayat-status/sequence-UC-05.puml, robustness.puml (FIX, PDR-UC-05)
+!include ../../docs/model/gaya.puml
+title UC-05 · Memantau status dan riwayat laporan — Class Diagram
+
+' Kelas dari UC-02/UC-03/UC-04 sudah ada di model bersama; ditampilkan karena dipakai UC-05.
+' Hanya anggota yang dipakai atau ditambah UC-05 yang ditampilkan ("--- UC-05 ---").
+
+' ---------- Boundary ----------
+class CitizenHomePage <<boundary>> {
+  + open(): void
+  ' --- UC-05 ---
+  + showRecentReports(reports: Report[]): void
+  + hideRecentReports(): void
+}
+
+class ReportHistoryPage <<boundary>> {
+  ' --- UC-04 ---
+  + showDraftCards(drafts: ReportDraft[]): void
+  ' --- UC-05 ---
+  + open(): void
+  + showLoading(): void
+  + showHistory(items: HistoryItem[]): void
+  + showEmpty(): void
+  + showNoDrafts(): void
+  + showFilterEmpty(status: IncidentStatus): void
+  + showLoadFailed(): void
+}
+
+class ReportDetailPage <<boundary>> {
+  + open(): void
+  + showLoading(): void
+  + showLoadFailed(): void
+  + showDetail(report: Report): void
+  + showMapUnavailable(): void
+  + showRejection(reason: RejectionReason, adminNote: string | null): void
+  + showMainReport(mainReportNumber: string): void
+}
+
+class ReportMap <<boundary>> {
+  + render(location: GeoLocation): Promise<void>
+}
+
+class ApiClient <<boundary>> {
+  ' --- UC-05 ---
+  + getMyReports(): Promise<ReportSummaryData[]>
+  + getReportDetail(reportNumber: string): Promise<ReportDetailData>
+}
+
+' ---------- Control ----------
+class ReportHistoryService <<control>> {
+  - reports: Report[]
+  - drafts: ReportDraft[]
+  - filter: HistoryFilter
+  + ReportHistoryService(pages: ReportHistoryPages, api: ApiClient, drafts: DraftRepository, ownerProvider: () => string | null)
+  + openHistory(): Promise<void>
+  + refresh(): Promise<void>
+  + applyFilter(filter: HistoryFilter): void
+  + openDetail(reportNumber: string): Promise<void>
+  + loadRecentReports(): Promise<void>
+  - loadHistory(): Promise<void>
+  - render(): void
+  - sortNewestFirst(items: HistoryItem[]): HistoryItem[]
+}
+
+class DraftResendService <<control>> {
+  ' --- UC-04 ---
+  + openDraftList(): Promise<void>
+}
+
+class ReportService <<control>> {
+  ' --- UC-03 ---
+  + startReport(): Promise<void>
+}
+
+class AuthService <<control>> {
+  ' --- UC-02 ---
+  + handleSessionExpired(): Promise<void>
+  ' --- UC-04 ---
+  + currentUserId(): string | null
+}
+
+' ---------- Entity ----------
+class Report <<entity>> {
+  ' --- UC-03 (dipakai UC-05) ---
+  + {readOnly} deviceReportId: string
+  + {readOnly} photo: Photo | null
+  + {readOnly} reportedAt: Date
+  - location: GeoLocation | null
+  - description: string
+  - reportNumber: string | null
+  - incident: Incident | null
+  ' --- UC-05 (D-1: Report diperluas; photo menjadi Photo | null — PERLU TINJAU ULANG UC-03) ---
+  + {readOnly} photoUrls: string[]
+  + {static} fromSummary(data: ReportSummaryData): Report
+  + {static} fromDetail(data: ReportDetailData): Report
+  + status(): IncidentStatus
+  + isRejected(): boolean
+  + isDuplicate(): boolean
+}
+
+class Photo <<entity>> {
+  + {readOnly} blob: Blob
+  + {readOnly} takenAt: Date
+}
+
+class Incident <<entity>> {
+  + {readOnly} status: IncidentStatus
+  + {readOnly} mainReportNumber: string
+  ' --- UC-05 ---
+  + {readOnly} rejectionReason: RejectionReason | null
+  + {readOnly} adminNote: string | null
+  + {readOnly} policeOfficer: PoliceOfficer | null
+  + {readOnly} statusHistory: StatusHistory[]
+  + Incident(status: IncidentStatus, mainReportNumber: string, rejectionReason?: RejectionReason | null, adminNote?: string | null, policeOfficer?: PoliceOfficer | null, statusHistory?: StatusHistory[])
+  + timeline(): TimelineStep[]
+}
+
+class StatusHistory <<entity>> {
+  + {readOnly} status: IncidentStatus
+  + {readOnly} changedAt: Date
+  + StatusHistory(status: IncidentStatus, changedAt: Date)
+}
+
+class PoliceOfficer <<entity>> {
+  + {readOnly} name: string
+  + PoliceOfficer(name: string)
+}
+
+enum RejectionReason {
+  wasteBurningOrControlled
+  locationMismatch
+  unclearOrNotFire
+  prank
+  other
+}
+
+enum IncidentStatus {
+  received
+  verified
+  assigned
+  in_progress
+  resolved
+  closed
+  rejected
+}
+
+class GeoLocation <<entity>> {
+  + {readOnly} latitude: number
+  + {readOnly} longitude: number
+  + {readOnly} accuracyM: number
+}
+
+class ReportDraft <<entity>> {
+  + {readOnly} deviceReportId: string
+  + {readOnly} photo: Photo
+}
+
+abstract class User <<entity>>
+class Citizen <<entity>>
+
+' ---------- Utility ----------
+interface ReportHistoryPages <<utility>> {
+  + {readOnly} citizenHomePage: CitizenHomePage
+  + {readOnly} reportHistoryPage: ReportHistoryPage
+  + {readOnly} reportDetailPage: ReportDetailPage
+}
+
+class DraftRepository <<utility>> {
+  ' --- UC-04 ---
+  + listDrafts(ownerId: string): Promise<ReportDraft[]>
+}
+
+class HistoryItem <<utility>> {
+  + {readOnly} kind: HistoryItemKind
+  + {readOnly} report: Report | null
+  + {readOnly} draft: ReportDraft | null
+  + {readOnly} time: Date
+  + {static} ofReport(report: Report): HistoryItem
+  + {static} ofDraft(draft: ReportDraft): HistoryItem
+}
+
+enum HistoryItemKind {
+  report
+  draft
+}
+
+class HistoryFilter <<utility>> {
+  + {readOnly} kind: HistoryFilterKind
+  + {readOnly} status: IncidentStatus | null
+}
+
+enum HistoryFilterKind {
+  all
+  draft
+  status
+}
+
+class TimelineStep <<utility>> {
+  + {readOnly} status: IncidentStatus
+  + {readOnly} changedAt: Date | null
+  + {readOnly} state: TimelineStepState
+}
+
+enum TimelineStepState {
+  done
+  active
+  pending
+}
+
+interface ReportSummaryData <<utility>> {
+  + {readOnly} reportNumber: string
+  + {readOnly} photoUrl: string
+  + {readOnly} reportedAt: Date
+  + {readOnly} status: IncidentStatus
+  + {readOnly} mainReportNumber: string
+}
+
+interface ReportDetailData <<utility>> {
+  + {readOnly} reportNumber: string
+  + {readOnly} photoUrls: string[]
+  + {readOnly} reportedAt: Date
+  + {readOnly} latitude: number
+  + {readOnly} longitude: number
+  + {readOnly} accuracyM: number
+  + {readOnly} description: string
+  + {readOnly} status: IncidentStatus
+  + {readOnly} mainReportNumber: string
+  + {readOnly} rejectionReason: RejectionReason | null
+  + {readOnly} adminNote: string | null
+  + {readOnly} policeOfficerName: string | null
+  + {readOnly} statusHistory: StatusHistoryData[]
+}
+
+interface StatusHistoryData <<utility>> {
+  + {readOnly} status: IncidentStatus
+  + {readOnly} changedAt: Date
+}
+
+class MapLoadError <<utility>>
+class NetworkError <<utility>>
+class ApiError <<utility>> {
+  + {readOnly} status: number
+}
+
+' ---------- Hubungan ----------
+Citizen "1" -- "0..*" Report : membuat >
+Report "0..*" --> "0..1" Incident : dikelompokkan dalam >
+Report "1" *-- "0..1" Photo
+Report "1" *-- "0..1" GeoLocation
+Incident "1" *-- "0..*" StatusHistory
+Incident --> IncidentStatus
+Incident "0..*" --> "0..1" RejectionReason : ditolak dengan >
+Incident "0..*" --> "0..1" PoliceOfficer : ditangani >
+StatusHistory --> IncidentStatus
+PoliceOfficer --|> User
+Incident ..> TimelineStep : menghasilkan >
+TimelineStep --> TimelineStepState
+TimelineStep --> IncidentStatus
+Report ..> ReportSummaryData : dibuat dari >
+Report ..> ReportDetailData : dibuat dari >
+ReportDetailData "1" o-- "0..*" StatusHistoryData
+HistoryItem --> HistoryItemKind
+HistoryItem --> Report
+HistoryItem --> ReportDraft
+HistoryFilter --> HistoryFilterKind
+CitizenHomePage ..> ReportHistoryService : memakai >
+ReportHistoryPage ..> ReportHistoryService : memakai >
+ReportHistoryPage ..> DraftResendService : memakai >
+ReportHistoryPage ..> ReportService : memakai >
+ReportHistoryPage ..> CitizenHomePage : membuka >
+ReportDetailPage ..> ReportHistoryService : memakai >
+ReportDetailPage ..> ReportMap : memakai >
+ReportDetailPage ..> Incident : membaca timeline >
+ReportMap ..> MapLoadError : melempar >
+ReportHistoryService ..> ReportHistoryPages : memakai >
+ReportHistoryService ..> ApiClient : memakai >
+ReportHistoryService ..> DraftRepository : memakai >
+ReportHistoryService ..> AuthService : ownerProvider >
+ReportHistoryService ..> Report : membuat >
+ReportHistoryService ..> HistoryItem : membuat >
+ReportHistoryService ..> HistoryFilter : memakai >
+ApiClient ..> ReportSummaryData : menghasilkan >
+ApiClient ..> ReportDetailData : menghasilkan >
+ApiClient ..> NetworkError : melempar >
+ApiClient ..> ApiError : melempar >
+ReportHistoryPages --> CitizenHomePage
+ReportHistoryPages --> ReportHistoryPage
+ReportHistoryPages --> ReportDetailPage
+@enduml

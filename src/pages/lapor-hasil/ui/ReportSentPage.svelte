@@ -3,7 +3,8 @@
 	Kembali ke Beranda → SP -> CH : open().
 -->
 <script lang="ts">
-	import { Button, StatusBadge } from '#shared/ui';
+	import { StatusBadge } from '#entities/incident';
+	import { Button } from '#shared/ui';
 	import { HOME_LABEL, REPORT_NUMBER_LABEL, SENT_TITLE } from '../config/messages';
 	import { reportSentView } from '../model/report-sent-page.svelte';
 	import ResultLayout from './ResultLayout.svelte';

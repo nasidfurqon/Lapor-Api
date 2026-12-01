@@ -61,6 +61,7 @@ Peta ini menjaga keterlacakan antara *domain model* dan kode (NFR-08). Konsep ba
 | Laporan | `Report` | | Notifikasi | `Notification` |
 | Draf Laporan | `ReportDraft` | | Sesi | `Session` |
 | Foto | `Photo` | | Lokasi | `GeoLocation` |
+| Alasan Penolakan | `RejectionReason` (enum, UC-05) | | | |
 
 Nilai `IncidentStatus`: `received`, `verified`, `assigned`, `in_progress`, `resolved`, `closed`, `rejected`.
 

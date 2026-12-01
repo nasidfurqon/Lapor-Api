@@ -10,6 +10,8 @@
 		"#widgets/*": "./src/widgets/*/index.ts",
 		"#features/*": "./src/features/*/index.ts",
 		"#entities/report/@x/*": "./src/entities/report/@x/*.ts",
+		"#entities/incident/@x/*": "./src/entities/incident/@x/*.ts",
+		"#entities/user/@x/*": "./src/entities/user/@x/*.ts",
 		"#entities/*": "./src/entities/*/index.ts",
 		"#shared/*": "./src/shared/*/index.ts"
 	},

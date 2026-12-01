@@ -1,0 +1,199 @@
+@startuml robustness-UC-05
+' UC-05 · Memantau status dan riwayat laporan
+' STATUS: FIX (PDR-UC-05, 2026-12-01)
+' SUMBER: specs/005-uc05-riwayat-status/spec.md
+!include ../../docs/model/gaya.puml
+left to right direction
+title UC-05 · Memantau status dan riwayat laporan — Robustness Diagram
+
+note as UCT
+  <b>UC-05 Memantau status dan riwayat laporan</b>
+  Prasyarat: Warga sudah masuk dan pernah mengirim laporan.
+  <b>Alur utama</b>
+  1. Warga membuka tab Riwayat.
+     (= tab Laporan di navigasi bawah Warga [Beranda, Laporan];
+     membuka layar "Riwayat Laporan")
+  2. Aplikasi meminta daftar laporan milik warga dari API dan
+     menampilkannya, termasuk draf lokal.
+     (kartu laporan: foto mini + status kejadian [BR-09] + nomor
+     LA-xxxx + "Dikirim {tanggal}", tanpa judul; laporan dan draf
+     bercampur, waktu lapor terbaru di atas; dimuat ulang saat tab
+     Laporan dibuka dan tarik-untuk-segarkan, tidak saat kembali dari
+     detail;
+     kartu draf: lencana "Draf" tanpa nomor/status, ketuk → Daftar
+     Draf, hanya draf milik Warga yang masuk — UC-04 FR-012)
+  3. Warga dapat menyaring daftar menurut status.
+     (chip Semua [bawaan] + Draf + 7 chip status, pilih satu;
+     kosong: "Tidak ada laporan berstatus {label status}." /
+     "Tidak ada draf laporan.")
+  4. Warga memilih satu laporan.
+  5. Aplikasi menampilkan detail: foto, keterangan, lokasi, status,
+     nama Petugas Polres yang menangani, dan riwayat status
+     bertanggal.
+     (satu layar Detail Laporan untuk semua status: lencana + nomor
+     tanpa judul, Kotak Info bila berlaku, Data Laporan [foto "1 / N"
+     dapat digeser, lokasi + peta lokasi laporan, keterangan, tanggal
+     lapor; peta gagal: "Peta tidak dapat dimuat."], nama Petugas
+     Polres [disembunyikan pada Diterima, Terverifikasi, Ditolak],
+     linimasa Riwayat Status [label + tanggal saja, tanpa nama
+     pengubah; tahap berikutnya redup])
+  <b>Alur alternatif</b>
+  2a. Belum ada laporan: aplikasi menampilkan keadaan kosong
+      dengan ajakan melapor.
+      (tanpa laporan dan tanpa draf: "Belum ada riwayat laporan."
+      + Buat Laporan → UC-03)
+  2b. Daftar gagal dimuat (jaringan/batas waktu/galat server):
+      "Riwayat laporan tidak dapat dimuat. Periksa jaringan lalu
+      tekan Coba Lagi." + Coba Lagi; draf tetap tampil.
+  4a. Detail gagal dimuat: "Detail laporan tidak dapat dimuat.
+      Periksa jaringan lalu tekan Coba Lagi." + Coba Lagi.
+  5a. Laporan ditolak: detail menampilkan alasan penolakan
+      dan catatan admin. (Kotak Info, alasan baku BR-13; keadaan S9b;
+      catatan kosong: "Tidak ada catatan dari admin.")
+  5b. Laporan ganda: detail menampilkan nomor laporan utama;
+      status mengikuti laporan utama. (Kotak Info; nomor hanya teks,
+      tidak dapat diketuk; keadaan S9c;
+      dapat tampil bersama 5a atau 5c)
+  5c. Status Pemadaman Selesai: lanjut ke UC-10.
+      (layar Detail Laporan yang sama; bagian konfirmasi milik UC-10)
+  ~*a. 401 saat meminta daftar/detail: alur ~*a UC-02 (rujukan).
+  <b>Tambahan clarify:</b> Beranda Warga menampilkan Laporan Terakhir:
+  maks. 3 laporan terkirim terbaru (tanpa draf); ketuk → Detail
+  Laporan; disembunyikan bila 0 laporan atau gagal dimuat.
+  <b>Pascakondisi:</b> Warga mengetahui perkembangan laporannya
+  tanpa melihat posisi petugas. (BR-14: hanya nama petugas;
+  peta hanya menandai lokasi laporan)
+end note
+
+actor "Warga" as A
+
+boundary "Layar Beranda Warga" as BB
+boundary "Layar Riwayat Laporan" as BR
+boundary "Layar Detail Laporan" as BDL
+boundary "Layar Daftar Draf" as BD
+boundary "API Lapor Api" as API
+
+control "Ambil daftar laporan" as C2
+control "Tampilkan riwayat laporan" as C2t
+control "Tampilkan draf di riwayat" as CR
+control "Kembali ke beranda" as CB
+control "2a Tampilkan keadaan kosong" as C2a
+control "2a Lanjut ke kirim laporan UC-03" as C2a3
+control "2b Tampilkan gagal memuat daftar" as C2b
+control "Saring menurut status" as C3
+control "Ambil detail laporan" as C4
+control "4a Tampilkan gagal memuat detail" as C4a
+control "Tampilkan detail laporan" as C5
+control "Tampilkan peta lokasi" as CP
+control "Tampilkan laporan terakhir" as CLT
+control "Tampilkan daftar draf" as CD
+control "5a Tampilkan alasan penolakan" as C5a
+control "5b Tampilkan laporan utama" as C5b
+control "5c Lanjut ke pemadaman selesai UC-10" as C5c
+control "~*a Lanjut ke sesi berakhir UC-02" as CXa
+
+entity "Warga" as EW
+entity "Laporan" as EL
+entity "Draf Laporan" as ED
+entity "Foto" as EF
+entity "Lokasi" as ELo
+entity "Kejadian" as EK
+entity "Status Penanganan" as ES
+entity "Riwayat Status" as ERS
+entity "Penugasan" as EPn
+entity "Petugas Polres" as EPP
+entity "Alasan Penolakan" as EAP
+
+' 1. Warga menekan tab Laporan (navigasi bawah: Beranda, Laporan)
+A --> BB : "1 tab Laporan"
+BB --> C2 : "1"
+
+' 2. Daftar laporan milik Warga diminta dari API dan ditampilkan, termasuk draf lokal
+C2 --> API : "2"
+C2 --> EW : "2 milik warga"
+C2 --> EL : "2"
+C2 --> EK : "2 status kejadian (BR-09)"
+C2 --> ES : "2"
+C2 --> C2t : "2"
+C2t --> CR : "2 draf lokal"
+CR --> EW : "2 akun yang masuk"
+CR --> ED : "2 baca draf"
+CR --> BR : "2 lencana Draf"
+C2t --> BR : "2"
+BR --> A : "2"
+BR --> CD : "2 kartu Draf (UC-04 FR-012)"
+CD --> ED : "UC-04"
+CD --> BD : "UC-04"
+BR --> CB : "tab Beranda"
+CB --> BB : "tab Beranda"
+
+' 2a. Tanpa laporan dan tanpa draf: keadaan kosong + Buat Laporan
+C2t --> C2a : "2a"
+C2a --> BR : "2a"
+BR --> C2a3 : "2a Buat Laporan"
+
+' 2b. Daftar gagal dimuat: pesan + Coba Lagi; draf tetap tampil
+C2 --> C2b : "2b"
+C2b --> CR : "2b draf tetap"
+C2b --> BR : "2b"
+BR --> C2 : "2b Coba Lagi"
+BR --> C2 : "tarik-untuk-segarkan"
+
+' 3. Saring menurut status (chip Semua + 7 status)
+A --> BR : "3, 4"
+BR --> C3 : "3"
+C3 --> ES : "3"
+C3 --> EL : "3"
+C3 --> CR : "3 chip Semua / Draf"
+C3 --> BR : "3"
+
+' 4–5. Pilih laporan, detail diminta dari API dan ditampilkan
+BR --> C4 : "4"
+C4 --> API : "4"
+C4 --> EL : "5"
+C4 --> EF : "5"
+C4 --> ELo : "5 lokasi laporan + peta"
+C4 --> EK : "5"
+C4 --> ES : "5"
+C4 --> ERS : "5 bertanggal"
+C4 --> EPn : "5"
+C4 --> EPP : "5 nama saja (BR-14)"
+C4 --> C5 : "5"
+C5 --> BDL : "5"
+BDL --> A : "5"
+C5 --> CP : "5 peta"
+CP --> ELo : "5 lokasi laporan"
+CP --> BDL : "5 peta / Peta tidak dapat dimuat"
+
+' 4a. Detail gagal dimuat: pesan + Coba Lagi
+C4 --> C4a : "4a"
+C4a --> BDL : "4a"
+BDL --> C4 : "4a Coba Lagi"
+
+' 5a. Ditolak: Kotak Info alasan baku dan catatan admin (keadaan S9b)
+C5 --> C5a : "5a"
+C5a --> EK : "5a catatan admin"
+C5a --> EAP : "5a alasan baku (BR-13)"
+C5a --> BDL : "5a"
+
+' 5b. Laporan ganda: Kotak Info nomor laporan utama (keadaan S9c)
+C5 --> C5b : "5b"
+C5b --> EK : "5b laporan utama"
+C5b --> EL : "5b nomor utama"
+C5b --> BDL : "5b"
+
+' 5c. Pemadaman Selesai: layar yang sama, lanjut ke UC-10
+C5 --> C5c : "5c"
+
+' Tambahan clarify (T-15): Laporan Terakhir di Beranda Warga (maks. 3, tanpa draf)
+A --> BB : "Beranda"
+BB --> C2 : "Beranda dibuka"
+C2 --> CLT : "maks. 3 terbaru"
+CLT --> EL : "terkirim saja"
+CLT --> BB : "Laporan Terakhir"
+BB --> C4 : "ketuk kartu"
+
+' *a. 401: alur sesi berakhir UC-02
+C2 --> CXa : "*a"
+C4 --> CXa : "*a"
+@enduml

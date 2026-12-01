@@ -10,3 +10,4 @@ export type { LocationReading } from './location-provider';
 export { PhotoCompressor, photoCompressor } from './photo-compressor';
 export { DraftStore, draftStore, DraftStorageError } from './draft-store';
 export type { ReportDraftData } from './draft-store';
+export { formatReportDateTime } from './format-date-time';

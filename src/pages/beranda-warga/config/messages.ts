@@ -15,3 +15,6 @@ export const LOGOUT_LABEL = 'Keluar';
 export const LOGOUT_TITLE = 'Keluar dari akun?';
 export const YES_LABEL = 'Ya';
 export const NO_LABEL = 'Tidak';
+
+/** UC-05 (clarify T-15): bagian Laporan Terakhir (label Overline sesuai Figma Beranda Warga). */
+export const RECENT_REPORTS_LABEL = 'Laporan Terakhir';

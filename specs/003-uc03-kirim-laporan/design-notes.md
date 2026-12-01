@@ -204,3 +204,15 @@ Tidak ada langkah spec yang tidak dapat digambarkan, jadi **tidak ada temuan unt
 - [x] Stereotip lengkap, termasuk `LocationReading` «utility». Tidak ada kelas ganda di model bersama.
 - [x] Hubungan entity sesuai *domain model* (catatan konseptual D-8).
 - [ ] Nama di kode sama dengan diagram. Dicek saat implement dan converge.
+
+## PERLU TINJAU ULANG · perluasan `Report` oleh UC-05 (D-1, keputusan peneliti 2026-12-01) · DITERIMA CDR-UC-05 2026-12-01
+
+UC-05 memakai `Report` untuk laporan yang dibaca dari API (`GET /reports/mine`, `GET /reports/{no}`). Usulan perubahan pada kelas FIX ini:
+- `photo: Photo` menjadi `Photo | null`;
+- `Report "1" *-- "0..1" Photo`;
+- anggota baru `photoUrls`, `fromSummary()`, `fromDetail()`, `status()`, `isRejected()`, `isDuplicate()`;
+- `deviceReportId = ''` untuk laporan dari API.
+
+Perilaku UC-03 tidak berubah. Pemakai `report.photo` hanya diberi penjaga `null`. `Incident` juga dipindah ke `entities/incident` dan konstruktornya diperluas dengan parameter opsional (UC-05 D-5, P-1).
+
+Rincian: `specs/005-uc05-riwayat-status/design-notes.md` §7. **Diterima CDR-UC-05 (2026-12-01):** `class-UC-03.puml` diperbarui (`photo: Photo | null`, `Report "1" *-- "0..1" Photo`, anggota UC-05 dengan komentar revisi, catatan `Incident`) dan tetap FIX dengan catatan revisi di kepala berkas. `sequence-UC-03.puml` tidak berubah, karena alur UC-03 tetap.

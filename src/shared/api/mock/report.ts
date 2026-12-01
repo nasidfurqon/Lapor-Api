@@ -7,6 +7,7 @@
  * Data hanya di memori; tanpa log.
  * UC-04 (contracts/post-reports-resend.md): `#hilang` (tersimpan, jawaban tidak dikirim) dan
  * `#gagal-sekali` (500 sekali per device_report_id).
+ * UC-05: laporan yang tersimpan di sesi ini dapat dibaca mock riwayat lewat listSessionReports().
  */
 import type { MockResponse } from './types';
 
@@ -24,6 +25,26 @@ interface MockIncident {
 }
 
 const incidents: MockIncident[] = [];
+
+/** UC-05: laporan yang dibuat mock POST /reports di sesi ini (hanya di memori, tanpa log). */
+export interface MockSessionReport {
+	readonly reportNumber: string;
+	readonly status: string;
+	readonly mainReportNumber: string;
+	readonly reportedAt: string;
+	readonly latitude: number;
+	readonly longitude: number;
+	readonly accuracyM: number;
+	readonly description: string;
+	readonly photo: Blob | null;
+}
+
+const sessionReports: MockSessionReport[] = [];
+
+/** UC-05 (tasks T006): dibaca shared/api/mock/report-history.ts; perilaku POST /reports tidak berubah. */
+export function listSessionReports(): readonly MockSessionReport[] {
+	return sessionReports;
+}
 const responsesByDeviceId = new Map<string, MockResponse>();
 /** UC-04 `#gagal-sekali`: device_report_id yang sudah pernah digagalkan sekali (R-13). */
 const failedOnce = new Set<string>();
@@ -133,6 +154,23 @@ export async function mockReport(body: unknown, signal: AbortSignal): Promise<Mo
 	}
 
 	responsesByDeviceId.set(deviceReportId, response);
+	const created = response.body as {
+		report_no: string;
+		status: string;
+		main_report_no: string | null;
+	};
+	const photo = form?.get('foto');
+	sessionReports.push({
+		reportNumber: created.report_no,
+		status: created.status,
+		mainReportNumber: created.main_report_no ?? created.report_no,
+		reportedAt: field(form, 'waktu'),
+		latitude,
+		longitude,
+		accuracyM: Number(field(form, 'akurasi')) || 0,
+		description,
+		photo: photo instanceof Blob ? photo : null
+	});
 	// UC-04 US4: laporan tersimpan tetapi jawaban hilang → batas waktu → draf (R-13)
 	if (description.startsWith('#hilang')) return never(signal);
 	return response;
