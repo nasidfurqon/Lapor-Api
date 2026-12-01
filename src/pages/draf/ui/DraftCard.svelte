@@ -6,7 +6,9 @@
 -->
 <script lang="ts">
 	import type { ReportDraft } from '#entities/draft';
-	import { Button, Icon, StatusBadge } from '#shared/ui';
+	import { formatReportDateTime } from '#shared/lib';
+	import { StatusBadge } from '#entities/incident';
+	import { Button, Icon } from '#shared/ui';
 	import { RESEND_LABEL, SENDING_LABEL } from '../config/messages';
 
 	interface Props {
@@ -25,23 +27,8 @@
 		return () => URL.revokeObjectURL(url);
 	});
 
-	const DATE_FORMAT = new Intl.DateTimeFormat('id-ID', {
-		day: 'numeric',
-		month: 'short',
-		year: 'numeric',
-		timeZone: 'Asia/Jakarta'
-	});
-	const TIME_FORMAT = new Intl.DateTimeFormat('id-ID', {
-		hour: '2-digit',
-		minute: '2-digit',
-		hour12: false,
-		timeZone: 'Asia/Jakarta'
-	});
-
-	function formatReportedAt(date: Date): string {
-		const time = TIME_FORMAT.format(date).replace(':', '.');
-		return `${DATE_FORMAT.format(date)} · ${time} WIB`;
-	}
+	/** Format waktu bersama (shared/lib, UC-05 P-3); tampilan sama dengan UC-04 R-11. */
+	const formatReportedAt = formatReportDateTime;
 </script>
 
 <article class="kartu">

@@ -20,8 +20,9 @@ export class DraftSaveService {
 		// DSS -> AS : currentUserId()
 		const userId = this.ownerProvider();
 		const location = report.location;
-		if (userId === null || location === null) {
-			// Pengaman (P-8): tanpa sesi atau lokasi draf tidak dapat disimpan → 2a
+		const photo = report.photo;
+		if (userId === null || location === null || photo === null) {
+			// Pengaman (P-8; UC-05 D-1 photo null): tanpa sesi, lokasi, atau foto draf tidak dapat disimpan → 2a
 			this.pages.reportFormPage.showDraftSaveFailed();
 			return;
 		}
@@ -30,7 +31,7 @@ export class DraftSaveService {
 		const draft = new ReportDraft(
 			report.deviceReportId,
 			userId,
-			report.photo,
+			photo,
 			location,
 			report.description
 		);

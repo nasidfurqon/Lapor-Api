@@ -178,4 +178,38 @@
 	--peta-akurasi-garis: rgba(229, 52, 26, 0.55);
 	--peta-atribusi-latar: rgba(255, 255, 255, 0.8);
 	--peta-atribusi-ukuran: 10px;
+
+	/* UC-05 — kartu laporan Warga (design.md §7.6; Figma Kartu Laporan Warga + foto mini) */
+	--kartu-foto-mini: 64px;
+
+	/* UC-05 — chip saringan (design.md §7.15) */
+	--chip-tinggi: 36px;
+
+	/* UC-05 — kerangka kartu (design.md §7.13) */
+	--kerangka-tinggi: 88px;
+	--kerangka-baris: 12px;
+
+	/* UC-05 — status kosong (design.md §7.13: padding 32/24, ikon 32) */
+	--kosong-padding-y: 32px;
+	--kosong-padding-x: 24px;
+	--kosong-ikon: 32px;
+
+	/* UC-05 — linimasa status (design.md §7.11: titik 16, garis 2) */
+	--linimasa-titik: 16px;
+	--linimasa-garis: 2px;
+	--linimasa-cincin: 4px;
+	--linimasa-selesai: var(--st-resolved-fg);
+
+	/* UC-05 — navigasi bawah (design.md §7.8: tinggi 64, Shadow/Navbar) */
+	--navigasi-tinggi: 64px;
+	--navigasi-pil-lebar: 56px;
+	--navigasi-pil-tinggi: 32px;
+	--bayangan-navigasi: 0 -4px 12px rgba(17, 23, 35, 0.08);
+
+	/* UC-05 — detail laporan: peta dan foto (FR-007, FR-007a) */
+	--peta-detail-tinggi: 180px;
+	--foto-detail-tinggi: 220px;
+
+	/* UC-05 — tarik-untuk-segarkan (research R-10) */
+	--tarik-ambang: 64px;
 }

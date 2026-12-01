@@ -7,6 +7,8 @@
  *   /auth/login memanggil handler dari setUnauthorizedHandler() (spec *a, research R-09)
  * - UC-03: POST /reports multipart (FormData) dengan batas waktu unggah sendiri; 422 code
  *   out_of_area → OutOfAreaError (spec 8a, research R-13)
+ * - UC-05: GET /reports/mine dan GET /reports/{no} (contracts/get-reports-mine.md,
+ *   get-report-detail.md); posisi petugas tidak pernah dibaca (BR-14)
  * Tidak ada log isi permintaan/respons (FR-010, constitution VI).
  */
 import { API_BASE_URL, API_MODE, REPORT_UPLOAD_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../config';
@@ -17,16 +19,24 @@ import {
 	LOGIN_ROLE_VALUES,
 	LoginResult,
 	REGISTRATION_API_FIELDS,
+	REJECTION_REASON_VALUES,
+	RejectionReason,
 	ReportResult,
 	type CitizenRegistrationData,
+	type IncidentStatus,
 	type LoginRequestData,
-	type ReportSubmissionData
+	type ReportDetailData,
+	type ReportSubmissionData,
+	type ReportSummaryData,
+	type StatusHistoryData
 } from './types';
 
 /** Path masuk: 401 di sini berarti kredensial salah (4a), bukan sesi berakhir (*a). */
 const LOGIN_PATH = '/auth/login';
 const REGISTER_PATH = '/auth/register';
 const REPORTS_PATH = '/reports';
+/** UC-05: daftar laporan milik Warga; tanpa parameter status (saringan di aplikasi, research R-06 / P-4). */
+const REPORTS_MINE_PATH = '/reports/mine';
 
 /** Kode galat 422 untuk lokasi di luar Kabupaten Sekadau (contracts/post-reports.md). */
 const OUT_OF_AREA_CODE = 'out_of_area';
@@ -50,6 +60,28 @@ interface ReportBody {
 	status?: unknown;
 	is_duplicate?: unknown;
 	main_report_no?: unknown;
+}
+
+/** Item GET /reports/mine (contracts/get-reports-mine.md). */
+interface ReportSummaryBody {
+	report_no?: unknown;
+	foto_url?: unknown;
+	waktu?: unknown;
+	status?: unknown;
+	main_report_no?: unknown;
+}
+
+/** Balikan GET /reports/{no} (contracts/get-report-detail.md). */
+interface ReportDetailBody extends ReportSummaryBody {
+	foto_urls?: unknown;
+	lat?: unknown;
+	lng?: unknown;
+	akurasi?: unknown;
+	keterangan?: unknown;
+	alasan_tolak?: unknown;
+	catatan_admin?: unknown;
+	petugas_polres?: unknown;
+	riwayat?: unknown;
 }
 
 interface ErrorBody {
@@ -148,6 +180,90 @@ export class ApiClient {
 		}).then(() => undefined);
 	}
 
+	/**
+	 * UC-05 langkah 2: GET /reports/mine (contracts/get-reports-mine.md).
+	 * RHS -> API : getMyReports(). Item tanpa report_no atau dengan status tidak dikenal dilewati;
+	 * body tanpa larik `data` → ApiError (respons tak terduga, 2b).
+	 */
+	async getMyReports(): Promise<ReportSummaryData[]> {
+		const { status, body } = await this.request('GET', REPORTS_MINE_PATH);
+		const data = (body as { data?: unknown } | null)?.data;
+		if (!Array.isArray(data)) throw new ApiError(status);
+
+		const reports: ReportSummaryData[] = [];
+		for (const item of data) {
+			const raw = (item ?? {}) as ReportSummaryBody;
+			const reportNumber = toText(raw.report_no);
+			const incidentStatus = toIncidentStatus(raw.status);
+			const reportedAt = toDate(raw.waktu);
+			if (reportNumber === '' || incidentStatus === null || reportedAt === null) continue;
+			reports.push({
+				reportNumber,
+				photoUrl: toText(raw.foto_url),
+				reportedAt,
+				status: incidentStatus,
+				mainReportNumber: toText(raw.main_report_no) || reportNumber
+			});
+		}
+		return reports;
+	}
+
+	/**
+	 * UC-05 langkah 4–5: GET /reports/{no} (contracts/get-report-detail.md).
+	 * RHS -> API : getReportDetail(reportNumber). Respons yang tidak memenuhi kontrak → ApiError (4a).
+	 * Hanya nama Petugas Polres yang dibaca; posisi dan kontak diabaikan (BR-14).
+	 */
+	async getReportDetail(reportNumber: string): Promise<ReportDetailData> {
+		const { status, body } = await this.request(
+			'GET',
+			`${REPORTS_PATH}/${encodeURIComponent(reportNumber)}`
+		);
+		const raw = (body ?? {}) as ReportDetailBody;
+		const number = toText(raw.report_no);
+		const incidentStatus = toIncidentStatus(raw.status);
+		const reportedAt = toDate(raw.waktu);
+		const photoUrls = Array.isArray(raw.foto_urls)
+			? raw.foto_urls.filter((url): url is string => typeof url === 'string' && url !== '')
+			: [];
+		const statusHistory = toStatusHistory(raw.riwayat);
+		if (
+			number === '' ||
+			incidentStatus === null ||
+			reportedAt === null ||
+			typeof raw.lat !== 'number' ||
+			typeof raw.lng !== 'number' ||
+			photoUrls.length === 0 ||
+			statusHistory.length === 0
+		) {
+			throw new ApiError(status);
+		}
+
+		const rawReason = raw.alasan_tolak;
+		const rejectionReason =
+			typeof rawReason === 'string'
+				? Object.hasOwn(REJECTION_REASON_VALUES, rawReason)
+					? REJECTION_REASON_VALUES[rawReason]
+					: RejectionReason.other
+				: null;
+		const officer = (raw.petugas_polres ?? null) as { nama?: unknown } | null;
+
+		return {
+			reportNumber: number,
+			photoUrls,
+			reportedAt,
+			latitude: raw.lat,
+			longitude: raw.lng,
+			accuracyM: typeof raw.akurasi === 'number' ? raw.akurasi : 0,
+			description: toText(raw.keterangan),
+			status: incidentStatus,
+			mainReportNumber: toText(raw.main_report_no) || number,
+			rejectionReason,
+			adminNote: toText(raw.catatan_admin) || null,
+			policeOfficerName: toText(officer?.nama) || null,
+			statusHistory
+		};
+	}
+
 	private async request(
 		method: string,
 		path: string,
@@ -232,6 +348,39 @@ function toIsoWithOffset(date: Date): string {
 		`T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}` +
 		`${sign}${pad(offset / 60)}:${pad(offset % 60)}`
 	);
+}
+
+/** Teks dari nilai mentah; selain string → ''. */
+function toText(value: unknown): string {
+	return typeof value === 'string' ? value : '';
+}
+
+/** Nilai status mentah → IncidentStatus; tidak dikenal → null. */
+function toIncidentStatus(value: unknown): IncidentStatus | null {
+	return typeof value === 'string' && Object.hasOwn(INCIDENT_STATUS_VALUES, value)
+		? INCIDENT_STATUS_VALUES[value]
+		: null;
+}
+
+/** ISO 8601 → Date; tidak sah → null. */
+function toDate(value: unknown): Date | null {
+	if (typeof value !== 'string') return null;
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** `riwayat` mentah → StatusHistoryData[]; entri dengan status/waktu tidak sah dilewati (T-07: tanpa pengubah). */
+function toStatusHistory(value: unknown): StatusHistoryData[] {
+	if (!Array.isArray(value)) return [];
+	const history: StatusHistoryData[] = [];
+	for (const item of value) {
+		const entry = (item ?? {}) as { status?: unknown; waktu?: unknown };
+		const entryStatus = toIncidentStatus(entry.status);
+		const changedAt = toDate(entry.waktu);
+		if (entryStatus !== null && changedAt !== null)
+			history.push({ status: entryStatus, changedAt });
+	}
+	return history;
 }
 
 export const apiClient = new ApiClient();

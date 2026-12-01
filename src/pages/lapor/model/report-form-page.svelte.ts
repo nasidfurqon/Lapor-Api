@@ -36,7 +36,8 @@ export const reportFormPage = {
 	open(report: Report): void {
 		if (reportFormView.photoUrl) URL.revokeObjectURL(reportFormView.photoUrl);
 		reportFormView.report = report;
-		reportFormView.photoUrl = URL.createObjectURL(report.photo.blob);
+		// UC-05 D-1: laporan lokal selalu punya foto; penjaga null tanpa mengubah perilaku
+		reportFormView.photoUrl = report.photo ? URL.createObjectURL(report.photo.blob) : '';
 		reportFormView.locationStatus = 'searching';
 		reportFormView.location = null;
 		reportFormView.charCount = report.descriptionLength();

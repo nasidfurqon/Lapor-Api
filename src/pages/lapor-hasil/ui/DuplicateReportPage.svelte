@@ -4,7 +4,8 @@
 	Kembali ke Beranda → DP -> CH : open().
 -->
 <script lang="ts">
-	import { Button, StatusBadge } from '#shared/ui';
+	import { StatusBadge } from '#entities/incident';
+	import { Button } from '#shared/ui';
 	import {
 		DUPLICATE_MESSAGE,
 		HOME_LABEL,

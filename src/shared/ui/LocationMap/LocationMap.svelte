@@ -3,6 +3,8 @@
 	Menyusun 3×3 ubin OpenStreetMap di sekitar koordinat, titik tepat di tengah,
 	dengan lingkaran akurasi dan penanda. Tidak bisa digeser (UC-03 tanpa penggeseran titik).
 	Bila ubin gagal dimuat (luring), latar dan penanda tetap tampil.
+	UC-05 (FR-007a, research R-04): prop opsional onTileError (ubin pertama gagal) dan onTilesLoaded
+	(semua ubin ber-src selesai dimuat) untuk ReportMap. Tanpa prop, perilaku UC-03 tidak berubah.
 -->
 <script lang="ts">
 	import Icon from '../Icon/Icon.svelte';
@@ -13,9 +15,34 @@
 		/** radius akurasi GPS dalam meter */
 		accuracyM?: number;
 		zoom?: number;
+		/** UC-05: dipanggil sekali saat ubin pertama gagal dimuat */
+		onTileError?: () => void;
+		/** UC-05: dipanggil saat semua ubin yang punya src selesai dimuat */
+		onTilesLoaded?: () => void;
 	}
 
-	let { latitude, longitude, accuracyM = 0, zoom = 16 }: Props = $props();
+	let {
+		latitude,
+		longitude,
+		accuracyM = 0,
+		zoom = 16,
+		onTileError,
+		onTilesLoaded
+	}: Props = $props();
+
+	let tileErrorReported = false;
+	let tilesLoaded = 0;
+
+	function handleTileError(): void {
+		if (tileErrorReported) return;
+		tileErrorReported = true;
+		onTileError?.();
+	}
+
+	function handleTileLoad(): void {
+		tilesLoaded += 1;
+		if (tilesLoaded === tiles.filter((tile) => tile.src).length) onTilesLoaded?.();
+	}
 
 	const TILE_URL = 'https://tile.openstreetmap.org';
 	/** ukuran ubin OSM dalam piksel (sama dengan --peta-ubin) */
@@ -50,6 +77,14 @@
 		return list;
 	});
 
+	// Koordinat/zoom berganti pada komponen yang sama (Detail Laporan UC-05) → hitung ulang dari awal,
+	// agar status gagal/selesai peta sebelumnya tidak terbawa (FR-007a; converge T080).
+	$effect(() => {
+		void tiles;
+		tileErrorReported = false;
+		tilesLoaded = 0;
+	});
+
 	/** diameter lingkaran akurasi dalam satuan ubin */
 	const accuracyTiles = $derived(
 		(2 * accuracyM) /
@@ -69,7 +104,14 @@
 	<div class="ubin">
 		{#each tiles as tile (tile.key)}
 			{#if tile.src}
-				<img src={tile.src} alt="" draggable="false" loading="lazy" />
+				<img
+					src={tile.src}
+					alt=""
+					draggable="false"
+					loading="lazy"
+					onerror={handleTileError}
+					onload={handleTileLoad}
+				/>
 			{:else}
 				<span></span>
 			{/if}

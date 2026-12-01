@@ -112,3 +112,58 @@ export class ReportResult {
 		readonly mainReportNumber: string
 	) {}
 }
+
+/**
+ * RejectionReason (enum) — class-UC-05 (domain: Alasan Penolakan, aturan-diagram §0.4).
+ * Daftar baku BR-13; label Indonesia di entities/incident/config/messages.ts.
+ */
+export enum RejectionReason {
+	wasteBurningOrControlled = 'wasteBurningOrControlled',
+	locationMismatch = 'locationMismatch',
+	unclearOrNotFire = 'unclearOrNotFire',
+	prank = 'prank',
+	other = 'other'
+}
+
+/** Kode `alasan_tolak` di API → RejectionReason (contracts/get-report-detail.md, design D-7). */
+export const REJECTION_REASON_VALUES: Readonly<Record<string, RejectionReason>> = {
+	pembakaran_terkendali: RejectionReason.wasteBurningOrControlled,
+	lokasi_tidak_sesuai: RejectionReason.locationMismatch,
+	foto_tidak_jelas: RejectionReason.unclearOrNotFire,
+	laporan_iseng: RejectionReason.prank,
+	lainnya: RejectionReason.other
+};
+
+/** ReportSummaryData «utility» — class-UC-05. Satu item GET /reports/mine (contracts/get-reports-mine.md). */
+export interface ReportSummaryData {
+	readonly reportNumber: string;
+	readonly photoUrl: string;
+	readonly reportedAt: Date;
+	/** status kejadian, bukan status laporan (BR-09) */
+	readonly status: IncidentStatus;
+	readonly mainReportNumber: string;
+}
+
+/** StatusHistoryData «utility» — class-UC-05. Satu entri riwayat; tanpa nama pengubah (T-07). */
+export interface StatusHistoryData {
+	readonly status: IncidentStatus;
+	readonly changedAt: Date;
+}
+
+/** ReportDetailData «utility» — class-UC-05. Balikan GET /reports/{no} (contracts/get-report-detail.md). */
+export interface ReportDetailData {
+	readonly reportNumber: string;
+	readonly photoUrls: string[];
+	readonly reportedAt: Date;
+	readonly latitude: number;
+	readonly longitude: number;
+	readonly accuracyM: number;
+	readonly description: string;
+	readonly status: IncidentStatus;
+	readonly mainReportNumber: string;
+	readonly rejectionReason: RejectionReason | null;
+	readonly adminNote: string | null;
+	/** hanya nama; tanpa posisi atau kontak (BR-14) */
+	readonly policeOfficerName: string | null;
+	readonly statusHistory: StatusHistoryData[];
+}

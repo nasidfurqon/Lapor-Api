@@ -1,12 +1,18 @@
-import type { ReportSubmissionData } from '#shared/api';
+import {
+	IncidentStatus,
+	type ReportDetailData,
+	type ReportSubmissionData,
+	type ReportSummaryData
+} from '#shared/api';
+import { PoliceOfficer } from '#entities/user/@x/incident';
 import {
 	DESCRIPTION_MAX_LENGTH,
 	DESCRIPTION_TOO_LONG_MESSAGE,
 	LOCATION_MISSING_MESSAGE,
 	PHOTO_MISSING_MESSAGE
 } from '../config/messages';
-import type { GeoLocation } from './geo-location';
-import type { Incident } from './incident';
+import { GeoLocation } from './geo-location';
+import { Incident, StatusHistory } from '#entities/incident/@x/report';
 import type { Photo } from './photo';
 import { ReportField, ReportFieldError } from './report-field-error';
 
@@ -14,11 +20,16 @@ import { ReportField, ReportFieldError } from './report-field-error';
  * Report «entity» — class-UC-03 (domain: Laporan); data-model.md.
  * Getter `location`, `description`, `reportNumber`, `incident` adalah akses atribut class diagram,
  * bukan operasi baru (analyze I2).
+ * UC-05 (design D-1, research R-13; revisi CDR-UC-05): juga mewakili laporan yang dibaca dari API.
+ * Laporan dari API: `photo = null`, `deviceReportId = ''`, `photoUrls` terisi; laporan lokal: `photoUrls = []`.
  */
 export class Report {
 	/** Nomor unik perangkat, dibuat sekali per laporan dan dipakai ulang (R-15, FR-13). */
 	readonly deviceReportId: string;
-	readonly photo: Photo;
+	/** null untuk laporan yang dibaca dari API (UC-05 D-1). */
+	readonly photo: Photo | null;
+	/** URL foto laporan dari API, urutan tampil (UC-05); [] untuk laporan lokal. */
+	readonly photoUrls: string[] = [];
 	/** Waktu lapor = waktu foto diambil (clarify Q3). */
 	readonly reportedAt: Date;
 	#location: GeoLocation | null = null;
@@ -28,11 +39,22 @@ export class Report {
 
 	/** Nomor unik yang dipulihkan oleh restore(); null di luar restore() (UC-04 T013, analyze A1). */
 	static #restoreId: string | null = null;
+	/** Data API yang dipakai fromSummary()/fromDetail(); null di luar kedua pabrik (UC-05 R-13). */
+	static #fromApi: { reportedAt: Date; photoUrls: string[] } | null = null;
 
 	constructor(photo: Photo) {
-		this.deviceReportId = Report.#restoreId ?? crypto.randomUUID();
-		this.photo = photo;
-		this.reportedAt = photo.takenAt;
+		const fromApi = Report.#fromApi;
+		if (fromApi) {
+			// Laporan dari API: tanpa Blob foto dan tanpa nomor unik perangkat (D-1)
+			this.deviceReportId = '';
+			this.photo = null;
+			this.photoUrls = fromApi.photoUrls;
+			this.reportedAt = fromApi.reportedAt;
+		} else {
+			this.deviceReportId = Report.#restoreId ?? crypto.randomUUID();
+			this.photo = photo;
+			this.reportedAt = photo.takenAt;
+		}
 	}
 
 	get location(): GeoLocation | null {
@@ -68,7 +90,7 @@ export class Report {
 	/** Langkah 6: foto (pengaman), lokasi, keterangan ≤ 300. */
 	validate(): ReportFieldError[] {
 		const errors: ReportFieldError[] = [];
-		if (this.photo.blob.size === 0) {
+		if (this.photo === null || this.photo.blob.size === 0) {
 			errors.push(new ReportFieldError(ReportField.photo, PHOTO_MISSING_MESSAGE));
 		}
 		if (this.#location === null) {
@@ -119,5 +141,65 @@ export class Report {
 	markSent(reportNumber: string, incident: Incident): void {
 		this.#reportNumber = reportNumber;
 		this.#incident = incident;
+	}
+
+	/** Membuat Report dari data API tanpa randomUUID dan tanpa Blob (pola bendera statis restore()). */
+	static #createFromApi(reportedAt: Date, photoUrls: string[]): Report {
+		Report.#fromApi = { reportedAt, photoUrls };
+		try {
+			return new Report(null as unknown as Photo);
+		} finally {
+			Report.#fromApi = null;
+		}
+	}
+
+	/** RHS -> SR : Report.fromSummary(data); SR -> I : new Incident(status, mainReportNumber) — UC-05 langkah 2. */
+	static fromSummary(data: ReportSummaryData): Report {
+		const report = Report.#createFromApi(data.reportedAt, data.photoUrl ? [data.photoUrl] : []);
+		report.markSent(data.reportNumber, new Incident(data.status, data.mainReportNumber));
+		return report;
+	}
+
+	/**
+	 * RHS -> SR : Report.fromDetail(data) — UC-05 langkah 5.
+	 * SR -> SH : new StatusHistory(…); SR -> PO : new PoliceOfficer(name) bila ada; SR -> I : new Incident(…).
+	 */
+	static fromDetail(data: ReportDetailData): Report {
+		const report = Report.#createFromApi(data.reportedAt, [...data.photoUrls]);
+		const statusHistory = data.statusHistory.map(
+			(entry) => new StatusHistory(entry.status, entry.changedAt)
+		);
+		const policeOfficer =
+			data.policeOfficerName !== null ? new PoliceOfficer(data.policeOfficerName) : null;
+		report.markSent(
+			data.reportNumber,
+			new Incident(
+				data.status,
+				data.mainReportNumber,
+				data.rejectionReason,
+				data.adminNote,
+				policeOfficer,
+				statusHistory
+			)
+		);
+		report.setLocation(new GeoLocation(data.latitude, data.longitude, data.accuracyM));
+		report.setDescription(data.description);
+		return report;
+	}
+
+	/** RHS -> SR : status() — status kejadian (BR-09); hanya untuk laporan yang sudah punya kejadian. */
+	status(): IncidentStatus {
+		if (this.#incident === null) throw new Error('Laporan belum memiliki kejadian');
+		return this.#incident.status;
+	}
+
+	/** RHS -> SR : isRejected() — 5a. */
+	isRejected(): boolean {
+		return this.status() === IncidentStatus.rejected;
+	}
+
+	/** RHS -> SR : isDuplicate() — 5b; laporan baru: nomor utama = nomor sendiri (pola UC-03). */
+	isDuplicate(): boolean {
+		return this.#incident !== null && this.#incident.mainReportNumber !== this.#reportNumber;
 	}
 }

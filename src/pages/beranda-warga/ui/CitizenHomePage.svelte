@@ -5,30 +5,36 @@
 	UC-04 FR-004b: tombol Keluar → CH -> LD : open(); Ya → onLogout (LD -> AS : logout()).
 	Tampilan mengikuti Design System Mobile v0.7 (pola Beranda): bilah atas Utama, judul ajakan,
 	kalimat penjelas, dan tombol LAPOR bulat 184 berwarna brand/primer dengan ikon api.
-	Elemen v0.7 milik UC lain (lonceng notifikasi UC-07, tombol 110 UC-06, laporan terakhir dan
-	navigasi bawah UC-05) belum dibuat sampai UC tersebut dikerjakan.
+	UC-05: navigasi bawah [Beranda, Laporan] (FR-001, T-01) → onTabReports (CH -> RHS : openHistory());
+	bagian Laporan Terakhir maks. 3 kartu (FR-012c, T-15) → onOpenReport (CH -> RHS : openDetail(no)).
+	Elemen v0.7 milik UC lain (lonceng notifikasi UC-07, tombol 110 UC-06) belum dibuat.
 -->
 <script lang="ts">
-	import { AppBar, Button, Icon } from '#shared/ui';
+	import { ReportCard } from '#entities/report';
+	import { AppBar, BottomNav, Button, Icon } from '#shared/ui';
 	import {
 		APP_TITLE,
 		DRAFTS_LABEL,
 		HOME_HEADLINE,
 		HOME_HINT,
 		LOGOUT_LABEL,
+		RECENT_REPORTS_LABEL,
 		REPORT_BUTTON_LABEL,
 		REPORT_BUTTON_SUBLABEL
 	} from '../config/messages';
 	import { logoutDialog } from '../model/logout-dialog.svelte';
+	import { recentReportsView } from '../model/recent-reports.svelte';
 	import LogoutDialog from './LogoutDialog.svelte';
 
 	interface Props {
 		onReport: () => void;
 		onDrafts: () => void;
 		onLogout: () => void;
+		onTabReports: () => void;
+		onOpenReport: (reportNumber: string) => void;
 	}
 
-	let { onReport, onDrafts, onLogout }: Props = $props();
+	let { onReport, onDrafts, onLogout, onTabReports, onOpenReport }: Props = $props();
 </script>
 
 <main class="layar">
@@ -50,7 +56,19 @@
 		<Button variant="garis" onclick={onDrafts}>{DRAFTS_LABEL}</Button>
 		<Button variant="garis" onclick={() => logoutDialog.open()}>{LOGOUT_LABEL}</Button>
 	</section>
+	{#if recentReportsView.visible}
+		<section class="terakhir">
+			<h2 class="judul-bagian">{RECENT_REPORTS_LABEL}</h2>
+			<ul class="daftar">
+				{#each recentReportsView.reports as report (report.reportNumber)}
+					<li><ReportCard {report} onOpen={() => onOpenReport(report.reportNumber ?? '')} /></li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
 </main>
+
+<BottomNav active="home" onHome={() => {}} onReports={onTabReports} />
 
 <LogoutDialog onConfirm={onLogout} />
 
@@ -59,7 +77,33 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--ruang-4);
-		padding: 0 var(--layar-padding) var(--layar-padding);
+		padding: 0 var(--layar-padding) calc(var(--navigasi-tinggi) + var(--layar-padding));
+	}
+
+	.terakhir {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ruang-3);
+	}
+
+	.judul-bagian {
+		margin: 0;
+		color: var(--teks-sekunder);
+		font-family: var(--huruf-isi);
+		font-size: var(--overline-ukuran);
+		line-height: var(--overline-tinggi);
+		font-weight: var(--overline-tebal);
+		letter-spacing: var(--overline-jarak);
+		text-transform: uppercase;
+	}
+
+	.daftar {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ruang-3);
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
 
 	.ajakan {

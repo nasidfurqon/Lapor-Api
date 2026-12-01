@@ -1,12 +1,11 @@
 <!--
 	StatusBadge — design.md §7.4 (Design System Mobile v0.7, "DS Mobile/Lencana Status": 7 status + Draf).
-	Komponen bersama, pertama dibuat di UC-03 (research R-20). Label status hanya ditulis di sini.
+	Komponen bersama, pertama dibuat di UC-03 (research R-20); dipindah ke entities/incident/ui di UC-05 (P-2).
+	Label status hanya ditulis di config/messages.ts slice ini (dipakai juga chip saringan dan linimasa).
 	'draft' = laporan yang masih tersimpan di perangkat (UC-04), belum menjadi status di server.
 -->
 <script lang="ts">
-	import { IncidentStatus } from '../../api';
-
-	type BadgeStatus = IncidentStatus | 'draft';
+	import { STATUS_LABELS, type BadgeStatus } from '../config/messages';
 
 	interface Props {
 		status: BadgeStatus;
@@ -14,16 +13,7 @@
 
 	let { status }: Props = $props();
 
-	const LABELS: Readonly<Record<BadgeStatus, string>> = {
-		draft: 'Draf',
-		[IncidentStatus.received]: 'Diterima',
-		[IncidentStatus.verified]: 'Terverifikasi',
-		[IncidentStatus.assigned]: 'Petugas Ditugaskan',
-		[IncidentStatus.in_progress]: 'Pemadaman Berlangsung',
-		[IncidentStatus.resolved]: 'Pemadaman Selesai',
-		[IncidentStatus.closed]: 'Ditutup',
-		[IncidentStatus.rejected]: 'Ditolak'
-	};
+	const LABELS = STATUS_LABELS;
 </script>
 
 <span

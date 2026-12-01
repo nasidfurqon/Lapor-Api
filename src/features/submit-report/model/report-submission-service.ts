@@ -3,7 +3,8 @@
  * Mengirim satu Report dan memetakan balikan ke SubmitOutcome, tanpa menyentuh layar,
  * sehingga dapat dipakai ulang UC-04. Urutan = sequence-UC-03 langkah 6–8.
  */
-import { Incident, SubmitOutcome, SubmitOutcomeKind, type Report } from '#entities/report';
+import { Incident } from '#entities/incident';
+import { SubmitOutcome, SubmitOutcomeKind, type Report } from '#entities/report';
 import { ApiError, NetworkError, OutOfAreaError, type ApiClient } from '#shared/api';
 import type { NetworkStatus, PhotoCompressor } from '#shared/lib';
 
@@ -22,9 +23,13 @@ export class ReportSubmissionService {
 		// 7a sebelum mengirim
 		if (!(await this.network.isOnline())) return new SubmitOutcome(SubmitOutcomeKind.offline);
 
+		// UC-05 D-1: photo null hanya untuk laporan dari API (tidak pernah dikirim) → seperti respons tak terduga
+		const photo = report.photo;
+		if (photo === null) return new SubmitOutcome(SubmitOutcomeKind.failed);
+
 		try {
 			// 7
-			const compressedPhoto = await this.compressor.compress(report.photo);
+			const compressedPhoto = await this.compressor.compress(photo);
 			const data = report.toSubmissionData(compressedPhoto);
 			const result = await this.api.postReport(data);
 
