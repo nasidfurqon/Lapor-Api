@@ -1,0 +1,48 @@
+@startuml class-UC-06
+' UC-06 · Menghubungi Call Center 110
+' STATUS: FIX (CDR-UC-06, 2026-12-01)
+' SUMBER: specs/006-uc06-hubungi-110/sequence-UC-06.puml, robustness.puml (FIX, PDR-UC-06)
+!include ../../docs/model/gaya.puml
+title UC-06 · Menghubungi Call Center 110 — Class Diagram
+
+' Kelas dari UC-02/UC-03/UC-05 sudah ada di model bersama; ditampilkan karena dipakai UC-06.
+' Hanya anggota yang dipakai atau ditambah UC-06 yang ditampilkan ("--- UC-06 ---").
+
+' ---------- Boundary ----------
+class CitizenHomePage <<boundary>> {
+  + open(): void
+}
+
+class OutOfAreaPage <<boundary>> {
+  + open(): void
+}
+
+class Call110Button <<boundary>> {
+  ' --- UC-06 ---
+  + {static} {readOnly} PHONE_NUMBER: string = "110"
+  - label: string
+  - fallbackVisible: boolean
+  + Call110Button(label: string)
+  - showFallback(): void
+}
+
+class PhoneDialer <<boundary>> {
+  ' --- UC-06 ---
+  + open(phoneNumber: string): Promise<boolean>
+}
+
+' ---------- Hubungan UC-06 ----------
+CitizenHomePage "1" *-- "1" Call110Button : label "Hubungi Call Center 110" >
+OutOfAreaPage "1" *-- "1" Call110Button : label "Telepon 110" >
+Call110Button ..> PhoneDialer : memakai >
+
+note right of Call110Button
+  2a: showFallback() menampilkan teks di bawah tombol
+  (FR-008); fallbackVisible mencegah teks berganda
+end note
+note right of PhoneDialer
+  true = aplikasi telepon terbuka berisi nomor;
+  false = tidak dapat dibuka (2a).
+  Tidak memanggil, tidak memeriksa SIM/sinyal
+end note
+@enduml

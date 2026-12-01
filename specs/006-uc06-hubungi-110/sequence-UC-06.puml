@@ -1,0 +1,89 @@
+@startuml sequence-UC-06
+' UC-06 · Menghubungi Call Center 110
+' STATUS: FIX (CDR-UC-06, 2026-12-01)
+' SUMBER: specs/006-uc06-hubungi-110/spec.md, robustness.puml (FIX, PDR-UC-06)
+!include ../../docs/model/gaya.puml
+title UC-06 · Menghubungi Call Center 110 — Sequence Diagram
+
+actor "Warga" as A
+boundary "CitizenHomePage" as CH
+' Layar Beranda Warga (S3) — dari UC-02/UC-05
+boundary "OutOfAreaPage" as OA
+' Layar Di Luar Wilayah (S5b) — dari UC-03 (8a) / UC-04 (6a)
+boundary "Call110Button" as CB
+' Tombol 110 + teks 2a; komponen bersama di S3 dan S5b (D-1)
+boundary "PhoneDialer" as PD
+' Aplikasi Telepon (S10) — aplikasi telepon bawaan perangkat (D-2)
+
+note left of A
+  <b>UC-06 Menghubungi Call Center 110</b>
+  Prasyarat: Aplikasi terbuka di beranda atau
+  di layar lokasi di luar wilayah.
+  1. Warga menekan tombol Hubungi 110.
+     (Beranda: "Hubungi Call Center 110";
+     Di Luar Wilayah: "Telepon 110";
+     tombol tampil di semua perangkat)
+  2. Aplikasi membuka aplikasi telepon bawaan
+     dengan nomor 110 terisi (tautan tel:110).
+     (tepat "110"; tanpa izin, tanpa konfirmasi,
+     tanpa API, tanpa memeriksa SIM/sinyal;
+     panggilan hanya dimulai oleh Warga)
+  2a. Perangkat tidak dapat menelepon: aplikasi
+      menampilkan nomor 110 untuk dihubungi manual.
+      (hanya bila aplikasi telepon tidak dapat
+      dibuka; teks di bawah tombol + 110 besar;
+      tanpa dialog; tidak berganda; hilang saat
+      layar ditinggalkan)
+  Pascakondisi: Aplikasi telepon terbuka
+  dengan nomor 110.
+end note
+
+== Prasyarat: layar asal tampil bersama tombol 110 ==
+alt Beranda Warga (S3)
+  CH -> CB : Call110Button("Hubungi Call Center 110")
+  note right of CH : FR-001; open() dari UC-02/UC-05
+else Di Luar Wilayah (S5b; UC-03 8a / UC-04 6a)
+  OA -> CB : Call110Button("Telepon 110")
+  note right of OA : FR-002; open() dari UC-03, label tidak berubah
+end
+note over CB
+  tampil di semua perangkat (FR-008a);
+  fallbackVisible = false
+end note
+
+== 1. Warga menekan tombol Hubungi 110 ==
+A -> CB : tekan tombol 110
+note right of CB
+  langsung ke langkah 2: tanpa izin telepon
+  dan tanpa dialog konfirmasi (FR-005)
+end note
+
+== 2. Aplikasi membuka aplikasi telepon bawaan dengan nomor 110 terisi ==
+CB -> PD : open(PHONE_NUMBER)
+note right of PD
+  AppLauncher.openUrl({ url: "tel:110" }) (D-2);
+  opened = completed — hanya membuka aplikasi telepon
+  berisi "110", tidak memanggil (FR-003, FR-004);
+  tidak memeriksa SIM/sinyal (FR-008a);
+  tidak memakai API/internet (FR-006)
+end note
+PD --> CB : opened: boolean
+
+alt opened = true
+  PD -> A : aplikasi telepon tampil berisi "110"
+  note right of A
+    Warga sendiri yang menekan tombol panggil.
+    Kembali ke Lapor Api: layar asal tetap tampil,
+    tombol dapat ditekan lagi (FR-007)
+  end note
+else 2a aplikasi telepon tidak dapat dibuka (opened = false)
+  CB -> CB : showFallback()
+  note right of CB
+    di bawah tombol: "Perangkat ini tidak dapat
+    menelepon. Hubungi Call Center 110 dari
+    telepon lain." + "110" besar (FR-008);
+    fallbackVisible = true; ditekan lagi → tetap satu teks;
+    layar ditinggalkan → komponen dibuang, teks hilang
+  end note
+end
+@enduml

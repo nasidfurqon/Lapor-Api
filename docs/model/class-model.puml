@@ -1,7 +1,7 @@
 @startuml class-model
 ' Model kelas bersama Lapor Api Mobile — gabungan class-UC-xx.puml
 ' STATUS: DRAF (diisi bertahap mulai UC-01)
-' ISI: UC-01 (FIX, CDR-UC-01, 2026-11-30; termasuk revisi P-1); UC-02 (FIX, CDR-UC-02, 2026-11-30; termasuk revisi P-1); UC-03 (FIX, CDR-UC-03, 2026-11-30; termasuk penyelarasan P-1); UC-04 (FIX, CDR-UC-04, 2026-11-30; termasuk penyelarasan P-1 dan revisi userId UC-02; revisi tombol Keluar FIX, CDR revisi 2026-12-01); UC-05 (FIX, CDR-UC-05, 2026-12-01; termasuk revisi Report/Incident UC-03)
+' ISI: UC-01 (FIX, CDR-UC-01, 2026-11-30; termasuk revisi P-1); UC-02 (FIX, CDR-UC-02, 2026-11-30; termasuk revisi P-1); UC-03 (FIX, CDR-UC-03, 2026-11-30; termasuk penyelarasan P-1); UC-04 (FIX, CDR-UC-04, 2026-11-30; termasuk penyelarasan P-1 dan revisi userId UC-02; revisi tombol Keluar FIX, CDR revisi 2026-12-01); UC-05 (FIX, CDR-UC-05, 2026-12-01; termasuk revisi Report/Incident UC-03); UC-06 (FIX, CDR-UC-06, 2026-12-01)
 !include gaya.puml
 title Lapor Api Mobile — Class Model Bersama
 
@@ -846,4 +846,25 @@ ApiClient ..> ReportDetailData : menghasilkan >
 ReportHistoryPages --> CitizenHomePage
 ReportHistoryPages --> ReportHistoryPage
 ReportHistoryPages --> ReportDetailPage
+
+' ===== UC-06 Menghubungi Call Center 110 =====
+' (CitizenHomePage dan OutOfAreaPage dipakai ulang tanpa metode baru; hanya menambah komposisi Call110Button)
+
+' ---------- Boundary ----------
+class Call110Button <<boundary>> {
+  + {static} {readOnly} PHONE_NUMBER: string = "110"
+  - label: string
+  - fallbackVisible: boolean
+  + Call110Button(label: string)
+  - showFallback(): void
+}
+
+class PhoneDialer <<boundary>> {
+  + open(phoneNumber: string): Promise<boolean>
+}
+
+' ---------- Hubungan UC-06 ----------
+CitizenHomePage "1" *-- "1" Call110Button : label "Hubungi Call Center 110" >
+OutOfAreaPage "1" *-- "1" Call110Button : label "Telepon 110" >
+Call110Button ..> PhoneDialer : memakai >
 @enduml
