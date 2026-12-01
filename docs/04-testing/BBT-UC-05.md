@@ -1,0 +1,121 @@
+# Black Box Testing · UC-05 Memantau status dan riwayat laporan
+
+> **DRAF kasus uji** disusun agen pada 2026-12-01 dari skenario penerimaan `specs/005-uc05-riwayat-status/spec.md` (80 skenario → 80 kasus uji; satu baris = satu skenario US-x.n). Kolom kriteria, kondisi awal, langkah, dan hasil yang diharapkan disalin dari spec; teknik dan data uji adalah usulan agen dan boleh diubah peneliti.
+> **Diisi peneliti:** identitas uji di bawah, kolom *Hasil aktual*, *Bukti*, *Status*, dan rekap. Agen tidak mengisi hasil uji.
+
+- **Penguji:** peneliti · **Tanggal:** · **Perangkat / Android:** · **Build / komit:**
+- **Lingkungan API:** mock / staging tim web · **Kondisi jaringan:**
+- **Panduan menjalankan:** `specs/005-uc05-riwayat-status/quickstart.md`
+- **Skenario mock** (mode mock): `localStorage.setItem('mock-riwayat', '<nilai>')` lewat `chrome://inspect`, lalu tekan tab Laporan. Pilihan nilai: `normal`, `kosong`, `gagal`, `lambat`, `401`, `detail-gagal`, `tujuh-status`, `dua-tolak`, `tiga`, `empat`, `satu`. Data contoh tiap skenario ada di `contracts/get-reports-mine.md` dan `get-report-detail.md`. Saran pemetaan:
+  - US3-1 → `tujuh-status`;
+  - US3-2, US3-3 → `dua-tolak`;
+  - US1-1, US8-2 → `tiga`;
+  - US8-1 → `empat`;
+  - US1-6, US8-3 → `satu`;
+  - 2a → `kosong`;
+  - 2b → `gagal` atau mode pesawat;
+  - 4a → `detail-gagal`;
+  - \*a → `401`.
+
+| Kode | Kriteria penerimaan (spec.md) | Teknik | Kondisi awal | Langkah | Data uji | Hasil yang diharapkan | Hasil aktual | Bukti | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| TC-05-01 | US1-1 (langkah 1–2; FR-14; clarify 2026-12-01) | BVA | Warga yang sedang masuk memiliki 3 laporan terkirim di API | Warga menekan tab Laporan di navigasi bawah | 3 laporan | layar berjudul "Riwayat Laporan" tampil berisi tepat 3 kartu laporan, masing-masing dengan nomor laporan `LA-xxxx` dan label status |  |  |  |
+| TC-05-02 | US1-2 (langkah 2 "milik warga") | EP | Warga A dan Warga B masing-masing memiliki laporan | Warga A membuka tab Laporan | — | hanya laporan milik Warga A yang tampil |  |  |  |
+| TC-05-03 | US1-3 (langkah 2 "termasuk draf lokal"; UC-04 FR-012 / US7-1) | DT | Warga memiliki 1 laporan terkirim dan 1 draf | Riwayat Laporan dibuka | 1 laporan; 1 draf | keduanya tampil; kartu draf berlencana "Draf" tanpa nomor laporan dan status, sedangkan kartu laporan terkirim menampilkan nomor laporan dan status |  |  |  |
+| TC-05-04 | US1-4 (UC-04 FR-012 / US7-2) | EP | kartu draf tampil di Riwayat Laporan | Warga mengetuknya | — | layar Daftar Draf terbuka |  |  |  |
+| TC-05-05 | US1-5 (UC-04 FR-004a) | EP | Warga A memiliki draf di perangkat dan Warga B masuk di perangkat yang sama | Warga B membuka Riwayat Laporan | — | draf milik Warga A tidak tampil |  |  |  |
+| TC-05-06 | US1-6 (langkah 2 / 2a; kondisi batas 1 vs 0) | BVA | Warga memiliki tepat 1 laporan terkirim dan tidak punya draf | Riwayat Laporan dibuka | 1 laporan | tampil 1 kartu laporan dan keadaan kosong tidak tampil |  |  |  |
+| TC-05-07 | US1-7 (2a; clarify 2026-12-01) | EP | Warga tidak memiliki laporan terkirim maupun draf | Riwayat Laporan dibuka | — | tampil "Belum ada riwayat laporan." dengan tombol Buat Laporan, dan tidak ada kartu |  |  |  |
+| TC-05-08 | US1-8 (2a; clarify 2026-12-01) | EP | keadaan kosong 2a tampil | Warga menekan Buat Laporan | — | alur UC-03 dimulai seperti saat menekan tombol LAPOR di Beranda Warga |  |  |  |
+| TC-05-09 | US1-9 (2a; kondisi batas 0 laporan + 1 draf; clarify 2026-12-01) | BVA | Warga tidak memiliki laporan terkirim tetapi memiliki 1 draf | Riwayat Laporan dibuka | 1 draf | kartu draf tampil dan keadaan kosong tidak tampil |  |  |  |
+| TC-05-10 | US1-10 (langkah 2; NFR-08; `docs/design.md` §2.3) | EP | Warga memiliki 7 laporan, satu untuk setiap status | Riwayat Laporan dibuka | 7 laporan | label status yang tampil berturut-turut Diterima, Terverifikasi, Petugas Ditugaskan, Pemadaman Berlangsung, Pemadaman Selesai, Ditutup, dan Ditolak, sesuai kode statusnya |  |  |  |
+| TC-05-11 | US1-11 (BR-09, BR-04) | EP | laporan Warga dikaitkan sebagai laporan ganda pada kejadian berstatus Petugas Ditugaskan | Riwayat Laporan dibuka | — | kartu laporan itu menampilkan status Petugas Ditugaskan, bukan Diterima |  |  |  |
+| TC-05-12 | US1-12 (langkah 1–2: daftar diminta dari API setiap tab Laporan dibuka) | EP | status kejadian suatu laporan berubah di API dari Diterima menjadi Terverifikasi | Warga membuka tab Laporan lagi | — | kartu laporan itu menampilkan Terverifikasi |  |  |  |
+| TC-05-13 | US1-13 (langkah 1; clarify 2026-12-01) | EP | Warga berada di Beranda Warga | navigasi bawah diperiksa | — | hanya ada dua tab, Beranda dan Laporan; Beranda aktif. Menekan tab Beranda dari Riwayat Laporan membuka Beranda Warga |  |  |  |
+| TC-05-14 | US1-14 (langkah 2; clarify 2026-12-01 sesi 2) | EP | laporan `LA-0102` dengan foto F dikirim 17 Nov 2026 pukul 10.02 WIB | Riwayat Laporan dibuka | LA-0102 | kartunya menampilkan foto F (mini), lencana status, `LA-0102`, dan "Dikirim 17 Nov 2026 · 10.02 WIB", tanpa judul |  |  |  |
+| TC-05-15 | US1-15 (langkah 2; clarify sesi 2, T-02) | EP | laporan A dikirim 10 Nov, draf D disimpan 12 Nov, dan laporan B dikirim 14 Nov | Riwayat Laporan dibuka (chip Semua) | — | urutan kartu dari atas: B, D, A |  |  |  |
+| TC-05-16 | US1-16 (clarify sesi 3, T-12) | ST | Riwayat Laporan tampil dengan chip Ditolak aktif dan sudah digulir ke bawah | Warga membuka detail sebuah laporan lalu kembali | — | chip Ditolak masih aktif, posisi gulir sama, dan log API tiruan tidak mencatat permintaan daftar baru |  |  |  |
+| TC-05-17 | US1-17 (clarify sesi 3, T-12) | EP | status sebuah laporan berubah di API dari Terverifikasi menjadi Petugas Ditugaskan saat Riwayat Laporan terbuka dengan chip Semua | Warga menarik daftar ke bawah | — | daftar dimuat ulang, kartu itu menampilkan Petugas Ditugaskan, dan chip Semua tetap aktif |  |  |  |
+| TC-05-18 | US1-18 (clarify sesi 3, T-12) | EP | chip Terverifikasi aktif | Warga menarik daftar ke bawah | — | chip Terverifikasi tetap aktif setelah daftar dimuat ulang |  |  |  |
+| TC-05-19 | US1-19 (2b; clarify sesi 3, T-12) | ST | Riwayat Laporan tampil lalu perangkat masuk mode pesawat | Warga menarik daftar ke bawah | — | pesan 2b tampil dengan tombol Coba Lagi dan kartu draf tetap tampil |  |  |  |
+| TC-05-20 | US2-1 (langkah 4–5; FR-14, FR-15; clarify 2026-12-01) | EP | laporan berstatus Pemadaman Berlangsung dengan Petugas Polres bernama "Bripka Andi" | Warga memilih laporan itu | Bripka Andi | layar Detail Laporan tampil berisi lencana Pemadaman Berlangsung dan nomor laporan, bagian Data Laporan (foto, lokasi beserta peta, keterangan, tanggal lapor), nama "Bripka Andi", dan Riwayat Status |  |  |  |
+| TC-05-21 | US2-2 (langkah 5; `docs/design.md` §7.11; clarify 2026-12-01) | EP | kejadian berubah status Diterima (17 Nov 2026 · 10.02 WIB) → Terverifikasi → Petugas Ditugaskan → Pemadaman Berlangsung | detail dibuka | — | Riwayat Status menampilkan 4 tahap bertanggal (label status + tanggal-waktu) urut dari yang terlama di atas dengan Pemadaman Berlangsung ditandai aktif, lalu Pemadaman Selesai dan Ditutup tampil redup tanpa tanggal |  |  |  |
+| TC-05-22 | US2-3 (langkah 5; kondisi batas riwayat minimum; clarify 2026-12-01) | BVA | laporan baru berstatus Diterima tanpa perubahan status | detail dibuka | — | Riwayat Status berisi tepat 1 tahap bertanggal (Diterima, aktif), diikuti 5 tahap redup tanpa tanggal (Terverifikasi sampai Ditutup) |  |  |  |
+| TC-05-23 | US2-4 (langkah 5; BR-01; kondisi batas) | BVA | keterangan laporan tepat 300 karakter | detail dibuka | 300 karakter | keterangan tampil utuh 300 karakter, tidak terpotong |  |  |  |
+| TC-05-24 | US2-5 (langkah 5; keterangan opsional BR-01) | EP | keterangan laporan kosong | detail dibuka | — | bagian Data Laporan tetap menampilkan foto, lokasi beserta peta, dan tanggal lapor tanpa galat, dan Riwayat Status tetap tampil |  |  |  |
+| TC-05-25 | US2-6 (BR-14; pascakondisi; kriteria penerimaan UC-05) | EP | laporan berstatus Petugas Ditugaskan, Pemadaman Berlangsung, atau Pemadaman Selesai | detail dibuka dan seluruh layar diperiksa | — | peta hanya menandai satu titik, yaitu lokasi laporan; tidak ada koordinat, jarak, atau penanda posisi petugas, dan yang tampil tentang petugas hanya nama Petugas Polres |  |  |  |
+| TC-05-26 | US2-7 (BR-09) | EP | Warga A dan Warga B melapor pada kejadian yang sama | status kejadian menjadi Pemadaman Berlangsung dan keduanya membuka detail laporan masing-masing | — | keduanya melihat status yang sama |  |  |  |
+| TC-05-27 | US2-8 (langkah 5; clarify 2026-12-01) | EP | lokasi laporan tersimpan dengan koordinat dan akurasi | detail dibuka | — | koordinat dan akurasi di bagian Data Laporan sama dengan lokasi laporan saat dikirim, dan penanda di peta berada di koordinat itu |  |  |  |
+| TC-05-28 | US2-9 (langkah 5; clarify 2026-12-01; format `docs/design.md` §9) | EP | laporan dikirim dengan waktu lapor 17 Nov 2026 pukul 10.02 WIB | detail dibuka | — | bagian Data Laporan menampilkan tanggal "17 Nov 2026 · 10.02 WIB" |  |  |  |
+| TC-05-29 | US2-10 (langkah 5; status akhir; clarify 2026-12-01) | EP | laporan berstatus Ditutup | detail dibuka | — | keenam tahap Diterima sampai Ditutup bertanggal dan tidak ada tahap redup |  |  |  |
+| TC-05-30 | US2-11 (langkah 5; clarify sesi 2, T-06) | EP | laporan berstatus Diterima, Terverifikasi, atau Ditolak (diuji ketiganya) | detail dibuka | — | bagian petugas tidak tampil sama sekali (tanpa label maupun teks pengganti) |  |  |  |
+| TC-05-31 | US2-12 (langkah 5; kondisi batas status pertama dan terakhir yang menampilkan petugas; clarify sesi 2) | BVA | laporan berstatus Petugas Ditugaskan atau Ditutup dengan Petugas Polres "Bripka Andi" | detail dibuka | Bripka Andi | nama "Bripka Andi" tampil |  |  |  |
+| TC-05-32 | US2-13 (langkah 5; clarify sesi 2, T-09) | EP | detail dibuka saat jaringan cukup untuk data laporan tetapi gambar peta tidak dapat dimuat (API tiruan peta diblokir) | bagian Data Laporan diperiksa | — | tampil "Peta tidak dapat dimuat." di tempat peta, koordinat dan akurasi tetap tampil, dan foto, keterangan, tanggal, petugas, serta Riwayat Status tidak terpengaruh |  |  |  |
+| TC-05-33 | US2-14 (langkah 5; kondisi batas; clarify sesi 2, T-09) | BVA | laporan dengan 3 foto | detail dibuka | — | foto pertama tampil dengan penanda "1 / 3"; lalu Warga menggeser dua kali, → foto ketiga tampil dengan penanda "3 / 3". Kartu laporan di daftar menampilkan foto pertama |  |  |  |
+| TC-05-34 | US2-15 (langkah 5; kondisi batas; clarify sesi 2) | BVA | laporan dengan tepat 1 foto | detail dibuka | — | foto tampil dengan penanda "1 / 1" |  |  |  |
+| TC-05-35 | US2-16 (langkah 5; BR-14; clarify sesi 3, T-07) | EP | tahap Terverifikasi diubah oleh Admin Polsek dan Pemadaman Berlangsung oleh Petugas Polres "Bripka Andi" | Riwayat Status diperiksa | Bripka Andi | setiap tahap hanya berisi label status dan tanggal-waktu; tidak ada nama admin maupun petugas di linimasa (nama petugas hanya di bagian petugas) |  |  |  |
+| TC-05-36 | US3-1 (langkah 3; FR-14; kriteria penerimaan UC-05) | EP | Warga memiliki tujuh laporan, satu untuk setiap status | Warga memilih saringan status S (diuji untuk ketujuh status: Diterima, Terverifikasi, Petugas Ditugaskan, Pemadaman Berlangsung, Pemadaman Selesai, Ditutup, Ditolak) | — | hanya kartu laporan berstatus S yang tampil, tepat satu kartu |  |  |  |
+| TC-05-37 | US3-2 (langkah 3; kondisi batas jumlah > 1) | BVA | Warga memiliki 2 laporan berstatus Ditolak dan 1 laporan berstatus Diterima | saringan Ditolak dipilih | 2 laporan; 1 laporan | tepat 2 kartu tampil dan keduanya berstatus Ditolak |  |  |  |
+| TC-05-38 | US3-3 (langkah 3; kondisi batas 0 hasil; clarify 2026-12-01) | BVA | Warga tidak memiliki laporan berstatus Ditutup | saringan Ditutup dipilih | — | tidak ada kartu yang tampil dan muncul "Tidak ada laporan berstatus Ditutup." |  |  |  |
+| TC-05-39 | US3-4 (langkah 3; BR-09, BR-04) | EP | laporan ganda Warga mengikuti kejadian berstatus Pemadaman Berlangsung | saringan Pemadaman Berlangsung dipilih | — | laporan ganda itu ikut tampil; lalu saringan Diterima dipilih, → laporan ganda itu tidak tampil |  |  |  |
+| TC-05-40 | US3-5 (langkah 3–4) | EP | saringan Ditolak aktif | Warga memilih salah satu kartu yang tampil | — | detail laporan itu terbuka seperti US4 |  |  |  |
+| TC-05-41 | US3-6 (langkah 3; clarify 2026-12-01, sesi 2) | EP | Warga membuka Riwayat Laporan | layar tampil | — | chip Semua aktif, diikuti chip Draf dan 7 chip status (Diterima, Terverifikasi, Petugas Ditugaskan, Pemadaman Berlangsung, Pemadaman Selesai, Ditutup, Ditolak), dan hanya satu chip aktif |  |  |  |
+| TC-05-42 | US3-7 (langkah 3; clarify 2026-12-01, sesi 2) | EP | Warga memiliki 1 laporan berstatus Diterima dan 1 draf | saringan Diterima dipilih | 1 laporan; 1 draf | hanya kartu laporan tampil (draf tidak); lalu chip Draf dipilih, → hanya kartu draf tampil; lalu chip Semua dipilih kembali, → laporan dan draf tampil lagi |  |  |  |
+| TC-05-43 | US3-8 (langkah 3; pilih satu; clarify 2026-12-01) | EP | saringan Ditolak aktif | Warga memilih chip Terverifikasi | — | chip Ditolak tidak lagi aktif dan daftar hanya berisi laporan Terverifikasi |  |  |  |
+| TC-05-44 | US3-9 (langkah 3; kondisi batas; clarify 2026-12-01) | BVA | Warga hanya memiliki draf (tanpa laporan terkirim) | saringan status apa pun dipilih | — | tidak ada kartu dan muncul "Tidak ada laporan berstatus {label status}." |  |  |  |
+| TC-05-45 | US3-10 (langkah 3; clarify sesi 2; UC-04 FR-012) | BVA | Warga memiliki 2 draf dan 3 laporan terkirim | chip Draf dipilih | 2 draf; 3 laporan | tepat 2 kartu draf tampil, terbaru di atas, masing-masing berlencana "Draf"; mengetuk kartu draf membuka Daftar Draf |  |  |  |
+| TC-05-46 | US3-11 (langkah 3; kondisi batas 0 draf; clarify sesi 2) | BVA | Warga memiliki laporan terkirim tetapi tidak punya draf | chip Draf dipilih | — | tidak ada kartu dan muncul "Tidak ada draf laporan." |  |  |  |
+| TC-05-47 | US4-1 (5a; FR-15, BR-13; clarify 2026-12-01) | EP | laporan berstatus Ditolak dengan alasan "Foto tidak jelas atau bukan kebakaran" dan catatan admin "Foto hanya menampilkan asap dapur" | Warga memilih laporan itu | Foto tidak jelas atau bukan kebakaran; Foto hanya menampilkan asap dapur | layar Detail Laporan tampil dengan lencana Ditolak dan Kotak Info berisi alasan "Foto tidak jelas atau bukan kebakaran" serta catatan admin tersebut (keadaan S9b) |  |  |  |
+| TC-05-48 | US4-2 (5a; BR-13; kondisi batas: kelima nilai) | BVA | lima laporan ditolak dengan alasan berbeda | detail masing-masing dibuka | — | alasan yang tampil berturut-turut sesuai daftar baku: pembakaran sampah atau terkendali, lokasi tidak sesuai, foto tidak jelas atau bukan kebakaran, laporan iseng, lainnya |  |  |  |
+| TC-05-49 | US4-3 (langkah 5 + 5a; BR-07, BR-15; clarify 2026-12-01) | EP | laporan ditolak | riwayat status di detail diperiksa | — | tahap terakhir adalah Ditolak beserta tanggalnya dan tidak ada tahap redup |  |  |  |
+| TC-05-50 | US4-4 (langkah 2; BR-15 laporan yang ditolak tidak dihapus) | EP | laporan ditolak | Riwayat Laporan dibuka | — | kartu laporan itu tetap tampil dengan status Ditolak |  |  |  |
+| TC-05-51 | US4-5 (5a; clarify 2026-12-01) | EP | laporan ditolak | detail dibuka | — | bagian Data Laporan (foto, lokasi beserta peta, keterangan, tanggal lapor) tetap tampil bersama Kotak Info alasan |  |  |  |
+| TC-05-52 | US4-6 (5a; kondisi batas catatan kosong; clarify sesi 3, T-08) | BVA | laporan ditolak dengan alasan "Laporan iseng" tanpa catatan admin | detail dibuka | Laporan iseng | Kotak Info menampilkan alasan "Laporan iseng" dan "Tidak ada catatan dari admin." |  |  |  |
+| TC-05-53 | US4-7 (5a; clarify sesi 3) | EP | laporan ditolak dengan alasan "Lainnya" tanpa catatan admin | detail dibuka | Lainnya | Kotak Info menampilkan alasan "Lainnya" dan "Tidak ada catatan dari admin." |  |  |  |
+| TC-05-54 | US5-1 (5b; FR-11, FR-15; clarify 2026-12-01) | EP | laporan Warga `LA-0102` adalah laporan ganda dari laporan utama `LA-0100` yang berstatus Terverifikasi | Warga memilih `LA-0102` | LA-0102; LA-0100 | layar Detail Laporan tampil dengan nomor laporan Warga `LA-0102`, lencana Terverifikasi, dan Kotak Info berisi "Kejadian ini sudah dilaporkan. Laporan Anda digabungkan dengan laporan utama." serta nomor laporan utama `LA-0100` (keadaan S9c) |  |  |  |
+| TC-05-55 | US5-2 (5b "status mengikuti laporan utama"; BR-09) | ST | skenario 1 (TC-05-54) | status laporan utama berubah menjadi Petugas Ditugaskan lalu detail dibuka lagi | — | status `LA-0102` juga Petugas Ditugaskan |  |  |  |
+| TC-05-56 | US5-3 (5b; kondisi batas) | BVA | skenario 1 (TC-05-54) | layar diperiksa | — | nomor laporan utama berbeda dari nomor laporan Warga |  |  |  |
+| TC-05-57 | US5-4 (langkah 5 vs 5b) | EP | laporan yang bukan laporan ganda | detailnya dibuka | — | Kotak Info laporan ganda dan nomor laporan utama tidak tampil |  |  |  |
+| TC-05-58 | US5-5 (5a + 5b; kondisi batas kombinasi; clarify 2026-12-01) | BVA | laporan ganda yang kejadiannya Ditolak | detail dibuka | — | Kotak Info alasan penolakan (5a) dan Kotak Info laporan ganda dengan nomor laporan utama (5b) tampil bersamaan |  |  |  |
+| TC-05-59 | US5-6 (5b; privasi pelapor lain; clarify sesi 3, T-11) | EP | skenario 1 (TC-05-54) | Warga mengetuk nomor laporan utama `LA-0100` | LA-0100 | tidak terjadi apa-apa; layar tetap Detail Laporan `LA-0102` |  |  |  |
+| TC-05-60 | US6-1 (5c; clarify 2026-12-01; bagian konfirmasi diuji pada BBT UC-10) | EP | laporan berstatus Pemadaman Selesai | Warga memilihnya dari Riwayat Laporan | — | layar Detail Laporan terbuka dengan lencana Pemadaman Selesai, bagian Data Laporan, nama Petugas Polres, dan Riwayat Status (Pemadaman Selesai aktif, Ditutup redup), lalu alur UC-10 berlaku di layar ini |  |  |  |
+| TC-05-61 | US6-2 (5c; kondisi batas status) | BVA | laporan berstatus selain Pemadaman Selesai | Warga memilihnya | — | bagian konfirmasi UC-10 tidak tampil |  |  |  |
+| TC-05-62 | US6-3 (5b + 5c; clarify 2026-12-01) | EP | laporan ganda yang kejadiannya Pemadaman Selesai | detail dibuka | — | Kotak Info laporan ganda dengan nomor laporan utama tetap tampil di layar Detail Laporan bersama bagian UC-10 |  |  |  |
+| TC-05-63 | US7-1 (2b; clarify 2026-12-01) | EP | perangkat dalam mode pesawat dan Warga memiliki 1 draf | Warga membuka tab Laporan | 1 draf | tampil "Riwayat laporan tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol Coba Lagi, dan kartu draf tetap tampil |  |  |  |
+| TC-05-64 | US7-2 (2b; clarify 2026-12-01) | BVA | API tiruan tidak dapat dijangkau, tidak menjawab sampai batas waktu habis, atau menjawab galat server | Warga membuka tab Laporan | — | hasilnya sama dengan skenario 1 (TC-05-63) |  |  |  |
+| TC-05-65 | US7-3 (2b "tanpa salinan data lama"; clarify 2026-12-01) | ST | daftar pernah berhasil dimuat lalu perangkat masuk mode pesawat | Warga membuka tab Laporan lagi | — | pesan 2b tampil dan tidak ada kartu laporan terkirim dari muatan sebelumnya |  |  |  |
+| TC-05-66 | US7-4 (2b lalu langkah 2; clarify 2026-12-01) | ST | pesan 2b tampil | jaringan kembali tersedia dan Warga menekan Coba Lagi | — | daftar laporan tampil seperti US1-1 dan pesan hilang |  |  |  |
+| TC-05-67 | US7-5 (4a; clarify 2026-12-01) | ST | daftar sudah tampil lalu jaringan terputus | Warga memilih satu laporan | — | tampil "Detail laporan tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol Coba Lagi |  |  |  |
+| TC-05-68 | US7-6 (4a lalu langkah 5; clarify 2026-12-01) | ST | pesan 4a tampil | jaringan kembali tersedia dan Warga menekan Coba Lagi | — | detail laporan tampil seperti US2-1 |  |  |  |
+| TC-05-69 | US7-7 (\*a; UC-02) | DT | sesi Warga kedaluwarsa | Warga membuka tab Laporan dan API menjawab 401 | — | layar Masuk terbuka dengan "Sesi Anda telah berakhir. Silakan masuk kembali.", bukan pesan 2b |  |  |  |
+| TC-05-70 | US7-8 (\*a; UC-02) | DT | sesi Warga kedaluwarsa | Warga memilih laporan dan API menjawab 401 | — | hasilnya sama dengan skenario 7 (TC-05-69), bukan pesan 4a |  |  |  |
+| TC-05-71 | US7-9 (2b; clarify sesi 5, U2) | EP | pesan 2b tampil dan Warga memiliki 1 draf | Warga memilih chip Ditolak | 1 draf | pesan 2b dan tombol Coba Lagi tetap tampil, tanpa kartu dan tanpa "Tidak ada laporan berstatus Ditolak."; lalu Warga memilih chip Draf atau Semua, → pesan 2b tampil beserta kartu draf |  |  |  |
+| TC-05-72 | US8-1 (kondisi batas 4 → 3) | BVA | Warga memiliki 4 laporan terkirim dengan waktu lapor berbeda | Beranda Warga dibuka | 4 laporan | bagian Laporan Terakhir menampilkan tepat 3 kartu, yaitu 3 laporan dengan waktu lapor terbaru, terbaru di atas; laporan tertua tidak tampil |  |  |  |
+| TC-05-73 | US8-2 (kondisi batas = 3) | BVA | Warga memiliki tepat 3 laporan terkirim | Beranda dibuka | 3 laporan | ketiganya tampil |  |  |  |
+| TC-05-74 | US8-3 (kondisi batas 1; draf tidak ikut) | BVA | Warga memiliki 1 laporan terkirim dan 1 draf | Beranda dibuka | 1 laporan; 1 draf | bagian Laporan Terakhir menampilkan tepat 1 kartu laporan terkirim; draf tidak tampil di bagian ini |  |  |  |
+| TC-05-75 | US8-4 (kondisi batas 0) | BVA | Warga belum memiliki laporan terkirim (dengan atau tanpa draf) | Beranda dibuka | — | bagian Laporan Terakhir tidak tampil |  |  |  |
+| TC-05-76 | US8-5 (gagal memuat) | EP | perangkat dalam mode pesawat atau API tiruan galat server | Beranda dibuka | — | bagian Laporan Terakhir tidak tampil, tanpa pesan galat, dan tombol LAPOR tetap dapat dipakai |  |  |  |
+| TC-05-77 | US8-6 (langkah 4–5) | EP | bagian Laporan Terakhir tampil | Warga mengetuk salah satu kartu | — | layar Detail Laporan laporan itu terbuka seperti US2 |  |  |  |
+| TC-05-78 | US8-7 (FR-002) | EP | kartu di Laporan Terakhir | dibandingkan dengan kartu laporan yang sama di Riwayat Laporan | — | isinya sama: foto mini, lencana status, nomor laporan, dan "Dikirim {tanggal lapor}" |  |  |  |
+| TC-05-79 | US8-8 (\*a) | EP | sesi Warga kedaluwarsa | Beranda dibuka dan API menjawab 401 | — | berlaku alur \*a UC-02 seperti US7-7 |  |  |  |
+| TC-05-80 | US8-9 (clarify sesi 4, DT-1) | ST | Warga membuka Detail Laporan dari kartu Laporan Terakhir dan status laporan itu berubah di API | Warga menekan Kembali ke Beranda | — | Laporan Terakhir dimuat ulang dari API (log API tiruan mencatat permintaan daftar baru) dan kartu menampilkan status terbaru |  |  |  |
+
+Teknik: EP = *equivalence partitioning*, BVA = *boundary value analysis*, DT = *decision table*, ST = *state transition*.
+
+**Rekap:** lulus x / 80. **Kasus gagal:** ditangani lewat spec-anchored loop (catat nomor clarify atau perbaikan kode), lalu diuji ulang.
+
+## Uji regresi UC-03 dan UC-04 (tasks T078; CDR-UC-05 butir tertunda 4)
+
+UC-05 memindahkan `Incident` dan `StatusBadge` ke `entities/incident`, mengubah `Report.photo` menjadi `Photo | null`, dan memindahkan format waktu ke `shared/lib`. Perilaku UC-03 dan UC-04 seharusnya tidak berubah. Uji singkat berikut **wajib** di perangkat Android (kamera dan GPS):
+
+| Kode | Pemeriksaan | Rujukan | Hasil yang diharapkan | Hasil aktual | Bukti | Status |
+|---|---|---|---|---|---|---|
+| TC-05-R01 | Kirim laporan baru sampai layar Laporan Terkirim | BBT-UC-03 (US1) | Layar Terkirim, nomor `LA-xxxx`, lencana **Diterima** tampil seperti sebelum UC-05 | | | |
+| TC-05-R02 | Kirim laporan ≤ 50 m dari laporan pertama (laporan ganda) | BBT-UC-03 (8b) | Layar Laporan Ganda dengan nomor utama dan lencana status kejadian | | | |
+| TC-05-R03 | Kirim laporan tanpa jaringan → draf; buka Daftar Draf | BBT-UC-04 (US1, US3) | Layar Disimpan sebagai Draf; kartu draf dengan lencana **Draf** dan waktu `17 Nov 2026 · 10.02 WIB` (format sama seperti sebelumnya) | | | |
+| TC-05-R04 | Kirim ulang draf saat jaringan tersedia | BBT-UC-04 (US3) | Layar Laporan Terkirim; draf hilang dari Daftar Draf dan dari Riwayat Laporan | | | |
+| TC-05-R05 | Buka detail dari Laporan Terakhir, ubah data (mis. skenario mock), tekan Kembali | quickstart 17 (US8-9) | Laporan Terakhir dimuat ulang | | | |
+| TC-05-R06 | Detail laporan saat ubin peta tidak dapat dimuat | quickstart 15b (US2-13) | "Peta tidak dapat dimuat."; koordinat, foto, dan linimasa tetap tampil | | | |
+
+**Rekap regresi:** lulus x / 6.
+
