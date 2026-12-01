@@ -7,8 +7,8 @@
 | No | Operasi | Contoh endpoint | Dipakai UC | Catatan |
 |---|---|---|---|---|
 | 1 | Daftar akun warga | `POST /auth/register` | UC-01 | nama, no_hp, alamat, kata_sandi; 409 jika HP terdaftar; 422 validasi |
-| 2 | Masuk | `POST /auth/login` | UC-02 | balikan: token, peran (`warga`, `petugas_polres`, `petugas_instansi`, admin ditolak), nama, instansi |
-| 3 | Kirim laporan | `POST /reports` (multipart) | UC-03, UC-04 | foto, lat, lng, akurasi, waktu, keterangan ≤300, `device_report_id`; balikan: nomor `LA-xxxx`, status, `is_duplicate`, `main_report_no`, atau 422 `out_of_area` |
+| 2 | Masuk | `POST /auth/login` | UC-02 | balikan: token, peran (`warga`, `petugas_polres`, `petugas_instansi`, admin ditolak), **`user_id` (stabil per akun; UC-04 draf per akun, `specs/004-uc04-draf-laporan/contracts/post-auth-login-user-id.md`)**, nama, instansi |
+| 3 | Kirim laporan | `POST /reports` (multipart) | UC-03, UC-04 | foto, lat, lng, akurasi, waktu, keterangan ≤300, `device_report_id`; balikan: nomor `LA-xxxx`, status, `is_duplicate`, `main_report_no`, atau 422 `out_of_area`. **`device_report_id` idempoten: ID yang sama dikirim ulang → 200 dengan isi laporan lama, bukan galat dan bukan laporan baru (UC-04 FR-13, `specs/004-uc04-draf-laporan/contracts/post-reports-resend.md`)** |
 | 4 | Daftar laporan saya | `GET /reports/mine?status=` | UC-05 | status mengikuti kejadian |
 | 5 | Detail laporan | `GET /reports/{no}` | UC-05, UC-10 | foto, keterangan, lokasi, status, petugas Polres, alasan tolak, laporan utama, riwayat bertanggal, `resolved_at` |
 | 6 | Nyatakan selesai | `POST /incidents/{id}/close` | UC-10 | hanya pelapor; 409 jika sudah closed |

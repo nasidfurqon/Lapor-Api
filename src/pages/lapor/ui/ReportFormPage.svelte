@@ -16,6 +16,7 @@
 		LOCATION_LABEL,
 		RETRY_LABEL,
 		SEND_FAILED_MESSAGE,
+		DRAFT_SAVE_FAILED_MESSAGE,
 		SUBMIT_LABEL
 	} from '../config/messages';
 	import { cancelReportDialog } from '../model/cancel-report-dialog.svelte';
@@ -57,6 +58,7 @@
 	function handleSubmit(): void {
 		reportFormView.fieldErrors = [];
 		reportFormView.sendFailed = false;
+		reportFormView.draftSaveFailed = false;
 		onSubmit();
 	}
 </script>
@@ -104,6 +106,12 @@
 	{#if reportFormView.sendFailed}
 		<div class="kotak-info" role="alert">
 			<p class="kotak-info-isi">{SEND_FAILED_MESSAGE}</p>
+		</div>
+	{/if}
+
+	{#if reportFormView.draftSaveFailed}
+		<div class="kotak-info" role="alert">
+			<p class="kotak-info-isi">{DRAFT_SAVE_FAILED_MESSAGE}</p>
 		</div>
 	{/if}
 

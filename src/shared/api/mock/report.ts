@@ -5,6 +5,8 @@
  * Kotak batas Sekadau dan jarak Haversine HANYA ada di mock ini. Aplikasi tidak menghitung
  * wilayah atau jarak 50 m sendiri; logika sebenarnya ada di API tim web (FR-016, NFR-02).
  * Data hanya di memori; tanpa log.
+ * UC-04 (contracts/post-reports-resend.md): `#hilang` (tersimpan, jawaban tidak dikirim) dan
+ * `#gagal-sekali` (500 sekali per device_report_id).
  */
 import type { MockResponse } from './types';
 
@@ -23,6 +25,8 @@ interface MockIncident {
 
 const incidents: MockIncident[] = [];
 const responsesByDeviceId = new Map<string, MockResponse>();
+/** UC-04 `#gagal-sekali`: device_report_id yang sudah pernah digagalkan sekali (R-13). */
+const failedOnce = new Set<string>();
 let lastNumber = 0;
 
 function delay(ms: number, signal: AbortSignal): Promise<void> {
@@ -80,8 +84,15 @@ export async function mockReport(body: unknown, signal: AbortSignal): Promise<Mo
 	}
 	if (description.startsWith('#lambat')) return never(signal);
 
+	// Kiriman ulang dengan device_report_id sama → 200 isi lama (FR-13); diperiksa sebelum kata kunci UC-04
 	const previous = responsesByDeviceId.get(deviceReportId);
 	if (previous) return { status: 200, body: previous.body };
+
+	// UC-04 US6b-3: kiriman pertama per device_report_id gagal 500, berikutnya diproses normal
+	if (description.startsWith('#gagal-sekali') && !failedOnce.has(deviceReportId)) {
+		failedOnce.add(deviceReportId);
+		return { status: 500, body: {} };
+	}
 
 	const inside =
 		latitude >= SEKADAU_BOUNDS.minLat &&
@@ -122,5 +133,7 @@ export async function mockReport(body: unknown, signal: AbortSignal): Promise<Mo
 	}
 
 	responsesByDeviceId.set(deviceReportId, response);
+	// UC-04 US4: laporan tersimpan tetapi jawaban hilang → batas waktu → draf (R-13)
+	if (description.startsWith('#hilang')) return never(signal);
 	return response;
 }

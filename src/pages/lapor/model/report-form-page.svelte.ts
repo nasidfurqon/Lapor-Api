@@ -13,6 +13,7 @@ interface ReportFormView {
 	charCount: number;
 	fieldErrors: ReportFieldError[];
 	sendFailed: boolean;
+	draftSaveFailed: boolean;
 	dialogOpen: boolean;
 }
 
@@ -25,6 +26,7 @@ export const reportFormView = $state<ReportFormView>({
 	charCount: 0,
 	fieldErrors: [],
 	sendFailed: false,
+	draftSaveFailed: false,
 	dialogOpen: false
 });
 
@@ -40,6 +42,7 @@ export const reportFormPage = {
 		reportFormView.charCount = report.descriptionLength();
 		reportFormView.fieldErrors = [];
 		reportFormView.sendFailed = false;
+		reportFormView.draftSaveFailed = false;
 		reportFormView.dialogOpen = false;
 		void goto(resolve('/(warga)/lapor'), { replaceState: inReportFlow() });
 	},
@@ -67,6 +70,10 @@ export const reportFormPage = {
 	/** RS -> RF : showSendFailed() — 8c */
 	showSendFailed(): void {
 		reportFormView.sendFailed = true;
+	},
+	/** DSS -> RF : showDraftSaveFailed() — UC-04 2a; isian tetap */
+	showDraftSaveFailed(): void {
+		reportFormView.draftSaveFailed = true;
 	},
 	/** CD -> RF : resumeEditing() — 4a Tidak; isian tetap */
 	resumeEditing(): void {

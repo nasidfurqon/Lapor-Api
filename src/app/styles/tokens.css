@@ -106,6 +106,8 @@
 	--lencana-jarak: 6px;
 	--lencana-titik: 6px;
 	--foto-pratinjau-tinggi: 180px;
+	/* Foto mini kartu draf S7 (UC-04, pola Daftar design.md §8) */
+	--draf-foto-mini: 64px;
 	--tombol-lapor-diameter: 196px;
 	--tombol-lapor-gradasi: var(--gradasi-api);
 	--hasil-ikon-ukuran: 56px;

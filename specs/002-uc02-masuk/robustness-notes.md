@@ -92,3 +92,11 @@ Tidak ada temuan terbuka. Temuan T-01 sampai T-08 sudah terjawab lewat `/speckit
 - **Usulan perubahan:** tambahkan karakter lolos `~` di depan `*` pada baris 41 (`~*a. Token kedaluwarsa …`) dan baris 71–73 (`control "~*a Hapus token sesi"` dst.). Label panah `"*a"` tidak terdampak.
 - **Dampak ke objek dan hubungan:** **tidak ada.** Hanya tampilan teks; nama objek, hubungan, dan perilaku tetap. Tidak ada usulan objek baru dan tidak ada temuan baru.
 - **Artefak lain:** `sequence-UC-02.puml` (DRAF) sudah memakai `~*a` pada `note` dan pembatas `== ~*a. … ==`.
+
+## Catatan clarify 2026-12-01 (dari /speckit-analyze UC-04, temuan C1)
+
+Spec menambah FR-009b (sesi tersimpan tanpa identitas akun → dianggap tidak ada token, layar Masuk tanpa pesan) dan FR-003b (balikan masuk tanpa `user_id` → 4d). **Robustness FIX tidak berubah**, karena kedua perilaku memakai objek yang sudah ada:
+- FR-009b → `Periksa sesi tersimpan` → cabang PL tanpa token → `Layar Masuk`;
+- FR-003b → `Kirim data masuk` → `4d Tampilkan gagal masuk`.
+
+Tidak ada usulan objek baru.

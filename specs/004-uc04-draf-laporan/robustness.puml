@@ -1,0 +1,197 @@
+@startuml robustness-UC-04
+' UC-04 · Menyimpan dan mengirim ulang draf laporan
+' STATUS: FIX (PDR-UC-04, 2026-11-30) — revisi tombol Keluar (FR-004b) disetujui peneliti 2026-12-01
+' SUMBER: specs/004-uc04-draf-laporan/spec.md
+!include ../../docs/model/gaya.puml
+left to right direction
+title UC-04 · Menyimpan dan mengirim ulang draf laporan — Robustness Diagram
+
+note as UCT
+  <b>UC-04 Menyimpan dan mengirim ulang draf laporan</b>
+  Prasyarat: Warga sedang mengirim laporan (UC-03) dan jaringan
+  tidak tersedia. UC ini memperluas (extend) UC-03.
+  <b>Alur utama</b>
+  1. Aplikasi mendeteksi pengiriman gagal karena jaringan
+     tidak tersedia. (UC-03 7a: tidak terhubung, gagal
+     terhubung, atau batas waktu habis)
+  2. Aplikasi menyimpan laporan sebagai draf di perangkat beserta
+     foto, lokasi, waktu, keterangan, dan nomor unik perangkat.
+     (draf disimpan per akun Warga)
+  3. Aplikasi menampilkan layar Disimpan sebagai Draf.
+     ("Laporan disimpan sebagai draf. Kirim ulang dari Daftar Draf
+     saat jaringan tersedia." + Lihat Daftar Draf / Kembali ke Beranda)
+  4. Saat jaringan tersedia, warga membuka Daftar Draf
+     dan menekan Kirim ulang.
+     (dibuka dari Lihat Daftar Draf, tombol/kartu Draf di Beranda,
+     atau kartu Draf di Riwayat Laporan; hanya draf milik Warga yang
+     sedang masuk; kartu: foto mini, waktu lapor, potongan keterangan,
+     Kirim ulang; terbaru di atas; kosong: "Tidak ada draf laporan.";
+     hanya kirim ulang manual, tanpa kirim otomatis/hapus/ubah)
+  5. Aplikasi mengirim draf ke API dengan nomor unik yang sama.
+     (tombol "Mengirim…", semua Kirim ulang nonaktif sampai hasil keluar)
+  6. API menyimpan laporan, atau mengembalikan laporan yang sudah
+     pernah tersimpan dengan nomor unik tersebut.
+  7. Aplikasi menghapus draf dari perangkat dan menampilkan hasil
+     seperti UC-03 langkah 9. (Laporan Terkirim + Kembali ke Beranda)
+  <b>Alur alternatif</b>
+  2a. Draf gagal disimpan (mis. memori penuh): "Draf tidak dapat
+      disimpan. Kosongkan ruang penyimpanan perangkat lalu coba lagi.";
+      tetap di Isi Laporan dengan isian utuh.
+  5a. Jaringan masih belum tersedia: draf tetap tersimpan
+      dan aplikasi menampilkan pesan.
+      (definisi 7a UC-03; "Jaringan belum tersedia. Draf tetap
+      tersimpan, coba kirim ulang nanti." di Daftar Draf)
+  6a. Hasilnya di luar wilayah atau laporan ganda: aplikasi
+      mengikuti alternatif 8a atau 8b pada UC-03.
+      (draf dihapus pada 8a maupun 8b)
+  6b. Galat validasi API / galat server / respons tak terduga:
+      "Gagal mengirim laporan, coba lagi" di Daftar Draf; draf tetap.
+  ~*a. 401 saat kirim ulang: alur ~*a UC-02 (sesi berakhir);
+      draf tetap tersimpan di perangkat.
+  <b>Keluar akun</b> (clarify): tombol Keluar di Beranda → dialog
+  "Keluar dari akun?" Ya → sesi dihapus, layar Masuk; draf tetap.
+  Tidak → kembali ke Beranda.
+  <b>Kriteria penerimaan:</b> draf dibedakan dari laporan terkirim
+  di Riwayat Laporan (lencana "Draf", tanpa nomor dan status; UC-05).
+  <b>Pascakondisi:</b> draf terkirim tanpa tersimpan dua kali di API.
+end note
+
+actor "Warga" as A
+
+boundary "Layar Isi Laporan" as BL
+boundary "Layar Disimpan sebagai Draf" as BS
+boundary "Layar Beranda Warga" as BB
+boundary "Layar Daftar Draf" as BD
+boundary "Layar Riwayat Laporan" as BR
+boundary "Layar Laporan Terkirim" as BT
+boundary "Layar Di Luar Wilayah" as BW
+boundary "Layar Laporan Ganda" as BG
+boundary "Dialog Keluar Akun" as BKA
+boundary "Layar Masuk" as BM
+boundary "API Lapor Api" as API
+
+control "Kirim laporan (UC-03)" as C0
+control "Deteksi jaringan tidak tersedia" as C1
+control "Simpan draf" as C2
+control "Tampilkan disimpan sebagai draf" as C3
+control "Tampilkan daftar draf" as C4
+control "Tampilkan draf di riwayat" as CR
+control "Kirim ulang draf" as C5
+control "Hapus draf" as C7
+control "Tampilkan laporan terkirim" as C9
+control "Kembali ke beranda" as CB
+control "2a Tampilkan draf gagal disimpan" as C2a
+control "5a Tampilkan jaringan belum tersedia" as C5a
+control "6a Tampilkan di luar wilayah" as C6a1
+control "6a Tampilkan laporan ganda" as C6a2
+control "6b Tampilkan gagal mengirim" as C6b
+control "~*a Lanjut ke sesi berakhir UC-02" as CXa
+control "Tampilkan konfirmasi keluar" as CK1
+control "Keluar akun" as CK2
+
+entity "Warga" as EW
+entity "Laporan" as EL
+entity "Draf Laporan" as ED
+entity "Foto" as EF
+entity "Lokasi" as ELo
+entity "Kejadian" as EK
+entity "Status Penanganan" as ES
+entity "Sesi" as ESe
+
+' Titik perluasan: UC-03 langkah 5–7 (Kirim Laporan) gagal di 7a
+A --> BL : "UC-03 5"
+BL --> C0 : "UC-03 5"
+C0 --> API : "UC-03 7"
+
+' 1. Pengiriman gagal karena jaringan tidak tersedia
+C0 --> C1 : "1 (UC-03 7a)"
+
+' 2. Laporan disimpan sebagai draf milik Warga yang sedang masuk
+C1 --> C2 : "2"
+C2 --> EL : "2 baca isi + nomor unik"
+C2 --> EF : "2"
+C2 --> ELo : "2"
+C2 --> EW : "2 pemilik"
+C2 --> ED : "2 simpan"
+
+' 2a. Draf gagal disimpan: pesan di Isi Laporan, isian utuh
+C2 --> C2a : "2a"
+C2a --> BL : "2a"
+
+' 3. Layar Disimpan sebagai Draf: Lihat Daftar Draf / Kembali ke Beranda
+C2 --> C3 : "3"
+C3 --> BS : "3"
+BS --> A : "3"
+BS --> C4 : "3 Lihat Daftar Draf"
+BS --> CB : "3 Kembali ke Beranda"
+
+' 4. Daftar Draf dibuka (dari S6 atau tombol/kartu Draf di Beranda); Kirim ulang
+A --> BB : "4"
+BB --> C4 : "4 Draf"
+C4 --> EW : "4 akun yang masuk"
+C4 --> ED : "4 baca draf milik Warga"
+C4 --> BD : "4"
+A --> BD : "4"
+BD --> C5 : "4 Kirim ulang"
+
+' Kriteria penerimaan (FR-012): draf tampil di Riwayat Laporan (S8, UC-05)
+A --> BR : "FR-012"
+CR --> EW : "FR-012"
+CR --> ED : "FR-012 baca"
+CR --> BR : "FR-012 lencana Draf"
+BR --> C4 : "FR-012 kartu Draf"
+
+' 5. Draf dikirim ke API dengan nomor unik yang sama
+C5 --> ED : "5 baca"
+C5 --> BD : "5 Mengirim…, Kirim ulang nonaktif"
+C5 --> API : "5, 6"
+
+' 6–7. Tersimpan / laporan lama dikembalikan: draf dihapus, hasil seperti UC-03 langkah 9
+C5 --> C7 : "6, 6a"
+C7 --> ED : "7, 6a hapus"
+C7 --> C9 : "7"
+C9 --> EL : "7"
+C9 --> EK : "7"
+C9 --> ES : "7"
+C9 --> BT : "7"
+BT --> A : "7"
+BT --> CB : "7 Kembali ke Beranda"
+
+' 5a. Jaringan masih belum tersedia: draf tetap, pesan di Daftar Draf
+C5 --> C5a : "5a"
+C5a --> BD : "5a"
+
+' 6a. Di luar wilayah (UC-03 8a) atau laporan ganda (UC-03 8b): draf dihapus lebih dulu
+C7 --> C6a1 : "6a (8a)"
+C6a1 --> BW : "6a"
+BW --> A : "6a"
+BW --> CB : "6a Kembali ke Beranda"
+
+C7 --> C6a2 : "6a (8b)"
+C6a2 --> EL : "6a"
+C6a2 --> EK : "6a"
+C6a2 --> ES : "6a"
+C6a2 --> BG : "6a"
+BG --> A : "6a"
+BG --> CB : "6a Kembali ke Beranda"
+
+' 6b. Galat validasi API / server / respons tak terduga: draf tetap
+C5 --> C6b : "6b"
+C6b --> BD : "6b"
+
+' *a. 401: sesi berakhir (UC-02); draf tetap
+C5 --> CXa : "*a"
+
+' Kembali ke beranda
+CB --> BB
+
+' Keluar akun (FR-004b, clarify): draf tidak dihapus (tidak ada panah ke Draf Laporan)
+BB --> CK1 : "Keluar"
+CK1 --> BKA : "Keluar"
+A --> BKA : "Keluar"
+BKA --> CK2 : "Ya"
+CK2 --> ESe : "hapus sesi"
+CK2 --> BM : "Ya"
+BKA --> CK1 : "Tidak"
+CK1 --> BB : "Tidak"
+@enduml

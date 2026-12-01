@@ -160,3 +160,21 @@ Keputusan peneliti 2026-11-30 (dialog pertanyaan) untuk D-1, D-2, D-4, dan D-8 s
 - [x] Stereotip lengkap, termasuk `AuthPages`, `PageNavigation`, `LoginPageNavigation` «utility». Tidak ada kelas ganda di model bersama.
 - [x] Hubungan entity sesuai *domain model* (`User "1" -- "0..1" Session`, konseptual).
 - [ ] Nama di kode sama dengan diagram. Dicek saat implement dan converge.
+
+## 8. PERLU TINJAU ULANG · usulan dari UC-04 (2026-11-30) · DITERIMA SAAT CDR-UC-04
+
+> Diagram UC-02 berstatus FIX (CDR-UC-02) dan **tidak diubah**. Perubahan di bawah ini diusulkan oleh UC-04 (temuan desain **D-1**, `specs/004-uc04-draf-laporan/design-notes.md`) dan disetujui arahnya oleh peneliti saat `/speckit-plan` UC-04. **Diputuskan saat CDR-UC-04 (2026-11-30):** diterima. `sequence-UC-02.puml` (`LoginResult(token, role, userId)`, `new Session(token, role, userId)`, cabang "PL tanpa token" mencakup sesi tanpa `userId`) dan `class-UC-02.puml` (`userId` pada `Session`, `SessionData`, `LoginResult`) sudah diselaraskan; status tetap FIX dengan catatan revisi. `currentUserId()` hanya digambar di `class-UC-04.puml`, karena pesan asalnya di `sequence-UC-04.puml`.
+
+**Alasan:** draf laporan disimpan per akun Warga (UC-04 FR-004a). Untuk itu dibutuhkan identitas Warga yang tetap antar-masuk, padahal `Session` hanya memuat `token` (berubah setiap masuk) dan `role`.
+
+| Kelas UC-02 | Perubahan yang diusulkan | Pesan sequence UC-02 terdampak |
+|---|---|---|
+| `LoginResult` | + `{readOnly} userId: string` (dari `user_id` di balikan `POST /auth/login`) | `API --> AS : LoginResult(token, role, userId)` |
+| `SessionData`, `Session` | + `{readOnly} userId: string`; konstruktor `Session(token, role, userId)` | `AS -> SE : new Session(token, role, userId)`; `restoreSession()` membaca `userId` |
+| `AuthService` | + `currentUserId(): string \| null` (pesan asal di `sequence-UC-04.puml`) | — |
+| `SecureStorage` | data sesi tanpa `userId` dianggap tidak ada sesi (masuk ulang sekali setelah pembaruan) | `restoreSession()` cabang "tanpa token" |
+| `ApiClient.postLogin()` | balikan 200 tanpa `user_id` → `role = null` → 4d (respons tak terduga) | 4d |
+
+Perilaku yang teramati di UC-02 tidak berubah, kecuali satu hal: Warga yang sudah masuk sebelum pembaruan diminta masuk ulang sekali. Kontrak: `specs/004-uc04-draf-laporan/contracts/post-auth-login-user-id.md`. Di `docs/model/class-model.puml` ditandai `' --- UC-04 (D-1, PERLU TINJAU ULANG UC-02) ---`.
+
+**Clarify 2026-12-01:** perilaku di tabel §8 kini tercatat di spec UC-02, yaitu FR-009b (sesi lama tanpa `userId` → layar Masuk tanpa pesan) dan FR-003b (balikan tanpa `user_id` → 4d). Label cabang 4d di `sequence-UC-02.puml` diselaraskan ("tanpa user_id"); metode dan pesan tidak berubah. Temuan analyze UC-04 **C1 terselesaikan**.

@@ -8,3 +8,5 @@ export { DeviceSettings, deviceSettings } from './device-settings';
 export { LocationProvider, locationProvider, LocationUnavailableError } from './location-provider';
 export type { LocationReading } from './location-provider';
 export { PhotoCompressor, photoCompressor } from './photo-compressor';
+export { DraftStore, draftStore, DraftStorageError } from './draft-store';
+export type { ReportDraftData } from './draft-store';

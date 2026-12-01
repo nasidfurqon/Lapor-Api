@@ -9,6 +9,8 @@
 	import { onMount } from 'svelte';
 	import favicon from '#lib/assets/favicon.svg';
 	import { authService } from '../providers/auth';
+	// UC-04: memasang titik sambung 7a (setOfflineHandler) sejak aplikasi dibuka
+	import '../providers/draft';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();

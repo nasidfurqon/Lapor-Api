@@ -42,11 +42,15 @@ export interface LoginRequestData {
 	readonly password: string;
 }
 
-/** LoginResult «utility» — class-UC-02. role = null bila peran kosong/tidak dikenal atau token tidak sah (4d). */
+/**
+ * LoginResult «utility» — class-UC-02 (revisi userId, CDR-UC-04).
+ * role = null bila peran kosong/tidak dikenal, token tidak sah, atau user_id tidak ada (4d; UC-02 FR-003b).
+ */
 export class LoginResult {
 	constructor(
 		readonly token: string,
-		readonly role: UserRole | null
+		readonly role: UserRole | null,
+		readonly userId: string
 	) {}
 }
 

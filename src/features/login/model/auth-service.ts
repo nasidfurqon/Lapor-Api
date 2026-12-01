@@ -46,7 +46,7 @@ export class AuthService {
 			return;
 		}
 		// PL token tersimpan
-		const session = new Session(data.token, data.role);
+		const session = new Session(data.token, data.role, data.userId);
 		this.currentSession = session;
 		this.openHome(session);
 	}
@@ -90,7 +90,7 @@ export class AuthService {
 		}
 
 		// 5. Simpan token secara aman
-		const session = new Session(result.token, result.role);
+		const session = new Session(result.token, result.role, result.userId);
 		try {
 			await secureStorage.saveSession(session);
 		} catch {
@@ -117,6 +117,26 @@ export class AuthService {
 			this.pages.citizenHomePage.open();
 		} else {
 			this.pages.taskListPage.open();
+		}
+	}
+
+	/** UC-04 D-1: pemilik draf (DSS/DRS -> AS : currentUserId()). */
+	currentUserId(): string | null {
+		return this.currentSession?.userId ?? null;
+	}
+
+	/**
+	 * UC-04 FR-004b: LD -> AS : logout(); layar Masuk tanpa pesan; draf tidak dihapus.
+	 * Pola handleSessionExpired(): layar Masuk tetap dibuka walaupun penghapusan token gagal.
+	 */
+	async logout(): Promise<void> {
+		try {
+			// AS -> SST : clearSession()
+			await secureStorage.clearSession();
+		} finally {
+			this.currentSession = null;
+			// AS -> LP : open()
+			this.pages.loginPage.open();
 		}
 	}
 

@@ -1,7 +1,7 @@
 @startuml class-model
 ' Model kelas bersama Lapor Api Mobile — gabungan class-UC-xx.puml
 ' STATUS: DRAF (diisi bertahap mulai UC-01)
-' ISI: UC-01 (FIX, CDR-UC-01, 2026-11-30; termasuk revisi P-1); UC-02 (FIX, CDR-UC-02, 2026-11-30; termasuk revisi P-1); UC-03 (FIX, CDR-UC-03, 2026-11-30; termasuk penyelarasan P-1)
+' ISI: UC-01 (FIX, CDR-UC-01, 2026-11-30; termasuk revisi P-1); UC-02 (FIX, CDR-UC-02, 2026-11-30; termasuk revisi P-1); UC-03 (FIX, CDR-UC-03, 2026-11-30; termasuk penyelarasan P-1); UC-04 (FIX, CDR-UC-04, 2026-11-30; termasuk penyelarasan P-1 dan revisi userId UC-02; revisi tombol Keluar FIX, CDR revisi 2026-12-01)
 !include gaya.puml
 title Lapor Api Mobile — Class Model Bersama
 
@@ -160,13 +160,19 @@ class AuthService <<control>> {
   + checkRole(role: UserRole | null): LoginOutcomeKind
   + openHome(session: Session): void
   + handleSessionExpired(): Promise<void>
+  ' --- UC-04 (D-1, diselaraskan CDR-UC-04) ---
+  + currentUserId(): string | null
+  ' --- UC-04 (FR-004b, revisi 2026-12-01) ---
+  + logout(): Promise<void>
 }
 
 ' ---------- Entity ----------
 class Session <<entity>> {
   + {readOnly} token: string
   + {readOnly} role: UserRole
-  + Session(token: string, role: UserRole)
+  ' --- UC-04 (D-1, diselaraskan CDR-UC-04) ---
+  + {readOnly} userId: string
+  + Session(token: string, role: UserRole, userId: string)
 }
 
 enum UserRole {
@@ -206,6 +212,8 @@ interface LoginRequestData <<utility>> {
 interface SessionData <<utility>> {
   + {readOnly} token: string
   + {readOnly} role: UserRole
+  ' --- UC-04 (D-1, diselaraskan CDR-UC-04) ---
+  + {readOnly} userId: string
 }
 
 class SecureStorage <<utility>> {
@@ -217,6 +225,8 @@ class SecureStorage <<utility>> {
 class LoginResult <<utility>> {
   + {readOnly} token: string
   + {readOnly} role: UserRole | null
+  ' --- UC-04 (D-1, diselaraskan CDR-UC-04) ---
+  + {readOnly} userId: string
 }
 
 class LoginOutcome <<utility>> {
@@ -294,6 +304,8 @@ class ReportFormPage <<boundary>> {
   + showFieldErrors(fieldErrors: ReportFieldError[]): void
   + showSendFailed(): void
   + resumeEditing(): void
+  ' --- UC-04 ---
+  + showDraftSaveFailed(): void
 }
 
 class CancelReportDialog <<boundary>> {
@@ -327,6 +339,8 @@ class ReportService <<control>> {
   + updateDescription(text: string): number
   + discardReport(): void
   + submit(): Promise<void>
+  ' --- UC-04 ---
+  + setOfflineHandler(handler: (report: Report) => void): void
 }
 
 class ReportSubmissionService <<control>> {
@@ -350,6 +364,8 @@ class Report <<entity>> {
   + validate(): ReportFieldError[]
   + toSubmissionData(compressedPhoto: Blob): ReportSubmissionData
   + markSent(reportNumber: string, incident: Incident): void
+  ' --- UC-04 ---
+  + {static} restore(deviceReportId: string, photo: Photo, location: GeoLocation, description: string): Report
 }
 
 class Photo <<entity>> {
@@ -510,4 +526,127 @@ ApiClient ..> ReportSubmissionData : mengirim >
 ApiClient ..> ReportResult : menghasilkan >
 ApiClient ..> OutOfAreaError : melempar >
 ReportResult --> IncidentStatus
+
+' ===== UC-04 Menyimpan dan mengirim ulang draf laporan =====
+' (ReportFormPage, ReportService, Report, AuthService, Session, SessionData, LoginResult diperluas di atas;
+'  CitizenHomePage, ReportSentPage, OutOfAreaPage, DuplicateReportPage, ReportSubmissionService,
+'  ApiClient, Photo, GeoLocation, SubmitOutcome, Citizen dipakai ulang tanpa perubahan)
+
+' ---------- Boundary ----------
+class DraftSavedPage <<boundary>> {
+  + open(): void
+}
+
+class LogoutDialog <<boundary>> {
+  + open(): void
+  + close(): void
+}
+
+class DraftListPage <<boundary>> {
+  + show(drafts: ReportDraft[]): void
+  + showSending(deviceReportId: string): void
+  + showOffline(): void
+  + showSendFailed(): void
+}
+
+class ReportHistoryPage <<boundary>> {
+  + showDraftCards(drafts: ReportDraft[]): void
+}
+
+' ---------- Control ----------
+class DraftSaveService <<control>> {
+  + DraftSaveService(pages: DraftSavePages, repository: DraftRepository, ownerProvider: () => string | null)
+  + saveDraft(report: Report): Promise<void>
+}
+
+class DraftResendService <<control>> {
+  - sending: boolean
+  + DraftResendService(pages: DraftResendPages, repository: DraftRepository, submission: ReportSubmissionService, ownerProvider: () => string | null)
+  + openDraftList(): Promise<void>
+  + resend(deviceReportId: string): Promise<void>
+}
+
+' ---------- Entity ----------
+class ReportDraft <<entity>> {
+  + {readOnly} deviceReportId: string
+  + {readOnly} ownerId: string
+  + {readOnly} photo: Photo
+  + {readOnly} location: GeoLocation
+  + {readOnly} description: string
+  + ReportDraft(deviceReportId: string, ownerId: string, photo: Photo, location: GeoLocation, description: string)
+  + toData(): ReportDraftData
+  + toReport(): Report
+}
+
+' ---------- Utility ----------
+interface DraftSavePages <<utility>> {
+  + {readOnly} reportFormPage: ReportFormPage
+  + {readOnly} draftSavedPage: DraftSavedPage
+}
+
+interface DraftResendPages <<utility>> {
+  + {readOnly} draftListPage: DraftListPage
+  + {readOnly} reportSentPage: ReportSentPage
+  + {readOnly} outOfAreaPage: OutOfAreaPage
+  + {readOnly} duplicateReportPage: DuplicateReportPage
+}
+
+class DraftRepository <<utility>> {
+  + DraftRepository(store: DraftStore)
+  + save(draft: ReportDraft): Promise<void>
+  + listDrafts(ownerId: string): Promise<ReportDraft[]>
+  + remove(deviceReportId: string): Promise<void>
+}
+
+class DraftStore <<utility>> {
+  + save(data: ReportDraftData): Promise<void>
+  + listByOwner(ownerId: string): Promise<ReportDraftData[]>
+  + remove(deviceReportId: string): Promise<void>
+}
+
+interface ReportDraftData <<utility>> {
+  + {readOnly} deviceReportId: string
+  + {readOnly} ownerId: string
+  + {readOnly} photo: Blob
+  + {readOnly} takenAt: Date
+  + {readOnly} latitude: number
+  + {readOnly} longitude: number
+  + {readOnly} accuracyM: number
+  + {readOnly} description: string
+}
+
+class DraftStorageError <<utility>>
+
+' ---------- Hubungan UC-04 ----------
+Citizen "1" -- "0..*" ReportDraft : menyimpan >
+ReportDraft "1" *-- "1" Photo
+ReportDraft "1" *-- "1" GeoLocation
+ReportDraft ..> Report : dikirim menjadi >
+ReportDraft ..> ReportDraftData : menghasilkan >
+ReportService ..> DraftSaveService : offlineHandler >
+DraftSavedPage ..> DraftResendService : memakai >
+DraftSavedPage ..> CitizenHomePage : membuka >
+CitizenHomePage ..> DraftResendService : memakai >
+DraftListPage ..> DraftResendService : memakai >
+ReportHistoryPage ..> DraftResendService : memakai >
+ReportHistoryPage ..> DraftRepository : memakai >
+DraftSaveService ..> DraftSavePages : memakai >
+DraftSaveService ..> DraftRepository : memakai >
+DraftSaveService ..> AuthService : ownerProvider >
+DraftSaveService ..> ReportDraft : membuat >
+DraftResendService ..> DraftResendPages : memakai >
+DraftResendService ..> DraftRepository : memakai >
+DraftResendService ..> ReportSubmissionService : memakai >
+DraftResendService ..> AuthService : ownerProvider >
+DraftResendService ..> SubmitOutcome : menerima >
+DraftRepository ..> DraftStore : memakai >
+DraftRepository ..> ReportDraft : membuat >
+DraftRepository ..> Photo : membuat >
+DraftRepository ..> GeoLocation : membuat >
+DraftStore ..> ReportDraftData : menyimpan >
+DraftStore ..> DraftStorageError : melempar >
+CitizenHomePage ..> LogoutDialog : membuka >
+LogoutDialog ..> AuthService : memakai >
+DraftSavePages --> DraftSavedPage
+DraftResendPages --> DraftListPage
 @enduml
