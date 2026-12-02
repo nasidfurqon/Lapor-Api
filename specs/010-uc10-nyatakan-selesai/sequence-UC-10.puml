@@ -1,0 +1,245 @@
+@startuml sequence-UC-10
+' UC-10 · Menyatakan pemadaman selesai
+' STATUS: FIX (CDR-UC-10, 2026-12-02)
+' SUMBER: specs/010-uc10-nyatakan-selesai/spec.md, robustness.puml (FIX, PDR-UC-10)
+!include ../../docs/model/gaya.puml
+title UC-10 · Menyatakan pemadaman selesai — Sequence Diagram
+
+actor "Warga" as A
+boundary "CitizenHomePage" as CH
+' Layar Beranda Warga (S3) — tombol LAPOR untuk ~*b (UC-03)
+boundary "ReportDetailPage" as RD
+' Layar Detail Laporan UC-05 (S9) = Layar Detail Pemadaman Selesai (S15),
+' Layar Laporan Ditutup (S15c), Layar Ditutup Otomatis (S15t) — satu halaman (D-2)
+boundary "CloseConfirmationDialog" as CD
+' Dialog Konfirmasi Selesai (S15d)
+control "ReportHistoryService" as RHS
+control "ReportService" as RS
+control "AuthService" as AS
+entity "Report" as SR
+entity "Incident" as I
+entity "StatusHistory" as SH
+entity "CloseConfirmation" as KS
+' Konfirmasi Selesai
+boundary "ApiClient" as API
+
+note left of A
+  <b>UC-10 Menyatakan pemadaman selesai</b>
+  Prasyarat: Kejadian milik warga berstatus Pemadaman Selesai
+  (resolved). (detail = layar Detail Laporan UC-05, 5c;
+  S15/S15c/S15t = keadaan layar itu [T-04, T-05])
+  1. Warga membuka detail laporan berstatus Pemadaman Selesai.
+  2. Aplikasi menampilkan permintaan konfirmasi dan batas
+     waktunya (3 hari sejak Pemadaman Selesai).
+     (Kotak Info; batas = waktu Pemadaman Selesai + 72 jam [T-01];
+     tombol hanya bagi pelapor laporan utama; laporan ganda:
+     "Menunggu konfirmasi pelapor utama ..." [T-07, jawaban ke-7])
+  3. Warga menekan Nyatakan pemadaman selesai.
+  4. Aplikasi menampilkan dialog konfirmasi bahwa laporan akan
+     ditutup dan tidak dapat dibuka kembali.
+  5. Warga menekan Ya, api sudah padam.
+  6. Aplikasi mengirim perubahan status closed ke API.
+     (dialog terbuka, Ya nonaktif + indikator memuat [T-03])
+  7. Aplikasi menampilkan status Ditutup.
+     (tetap di detail; seluruh detail dimuat ulang; Kotak Info
+     Sukses, hilang setelah 4 detik [T-04, jawaban ke-8];
+     muat ulang gagal = 4a UC-05, tanpa Kotak Info Sukses [DT-1])
+  5a. Warga menekan Batal: dialog ditutup, status tidak berubah.
+  ~*a. Tidak ada konfirmasi dalam 3 hari: API menutup laporan
+     secara otomatis; aplikasi menampilkan status Ditutup dengan
+     keterangan otomatis. (Ditutup tanpa Konfirmasi Selesai
+     [T-05, jawaban ke-6])
+  6a. Laporan sudah ditutup (409): aplikasi menampilkan status
+     terbaru. (Kotak Info Peringatan; seluruh detail dimuat ulang;
+     gagal = 4a UC-05 [T-06])
+  6b. (clarify) Gagal terkirim: Kotak Info Galat; status dan
+     tombol tetap; kirim ulang manual [T-02]
+  6c. (clarify) 403: Kotak Info Galat; tombol dan Kotak Info
+     permintaan disembunyikan selama layar terbuka [T-07]
+  ~*b. Api menyala lagi setelah ditutup: warga membuat laporan
+     baru (UC-03). (tanpa ajakan di layar Ditutup [T-08])
+  (rujukan UC-02) 401: sesi berakhir.
+  Pascakondisi: Kejadian berstatus Ditutup (status akhir).
+end note
+
+== Prasyarat dan 1. Warga membuka detail laporan berstatus Pemadaman Selesai ==
+ref over RD, RHS, API : openDetail(reportNumber) — UC-05 langkah 4 (dari Riwayat Laporan, Laporan Terakhir, atau notifikasi UC-07); GET /reports/{no}; 4a; ~*a
+note right of RHS
+  cabang berhasil UC-05: Report.fromDetail(data) lalu
+  RHS -> RHS : presentDetail(report) (D-3), menggantikan
+  showDetail() + 5a + 5b + "ref UC-10" langsung di openDetail()
+end note
+API --> RHS : ReportDetailData
+RHS -> SR : Report.fromDetail(data)
+SR -> SH : new StatusHistory(status, changedAt)
+note right of SH : setiap entri riwayat (UC-05)
+opt hasCloseConfirmation = true (kejadian ditutup oleh Warga)
+  SR -> KS : new CloseConfirmation()
+end
+SR -> I : new Incident(..., id, ..., closeConfirmation)
+note right of I : id = incidentId dari data detail (D-6)
+RHS -> RHS : presentDetail(report)
+RHS -> RD : showDetail(report)
+note right of RD
+  isi UC-05: lencana status, Data Laporan, nama Petugas Polres,
+  linimasa Riwayat Status (RD -> I : timeline()); 5a/5b UC-05
+  (showRejection, showMainReport) tetap di presentDetail()
+end note
+
+== 2. Aplikasi menampilkan permintaan konfirmasi dan batas waktunya ==
+RHS -> RHS : presentClosure(report)
+RHS -> SR : status()
+SR --> RHS : IncidentStatus
+alt resolved (Pemadaman Selesai)
+  RHS -> I : confirmationDeadline()
+  I --> RHS : Date
+  note right of I
+    changedAt entri statusHistory berstatus resolved
+    + 72 jam (T-01); tanpa entri resolved → null
+    null atau incident.id kosong → tanpa showConfirmationRequest:
+    detail UC-05 tanpa bagian UC-10 (FR-014)
+  end note
+  RHS -> SR : isDuplicate()
+  SR --> RHS : boolean
+  RHS -> RD : showConfirmationRequest(deadline, canClose)
+  note right of RD
+    canClose = !isDuplicate() (T-07)
+    true: Kotak Info "Petugas menyatakan pemadaman selesai. Konfirmasi
+      bahwa api sudah benar-benar padam sebelum {batas}. Tanpa
+      konfirmasi, laporan ditutup otomatis." + tombol "Nyatakan
+      pemadaman selesai" (FR-001, FR-002)
+    false: Kotak Info "Petugas menyatakan pemadaman selesai. Menunggu
+      konfirmasi pelapor utama sampai {batas}. ..." tanpa tombol
+    format batas "20 Nov 2026 · 10.02 WIB"; batas lewat → tampilan sama
+  end note
+else closed (Ditutup)
+  RHS -> I : isAutoClosed()
+  I --> RHS : boolean
+  note right of I : status = closed dan closeConfirmation = null (jawaban ke-6); null hanya bila API menyatakan konfirmasi_selesai = false (FR-014)
+  opt ~*a ditutup otomatis (Ditutup tanpa Konfirmasi Selesai)
+    RHS -> RD : showAutoClosed()
+    note right of RD
+      S15t: Kotak Info "Laporan ditutup otomatis karena tidak ada
+      konfirmasi dalam 3 hari." setiap kali dibuka (FR-007)
+    end note
+  end
+  note over RHS, RD
+    ditutup oleh Warga (S15c): hanya lencana "Ditutup" dari showDetail();
+    tanpa tombol dan tanpa ajakan laporan baru (FR-010, T-08)
+  end note
+else status lain
+  note over RHS, RD : tanpa bagian UC-10 (FR-001)
+end
+
+== 3. Warga menekan Nyatakan pemadaman selesai ==
+A -> RD : tekan "Nyatakan pemadaman selesai"
+RD -> RHS : requestClose()
+
+== 4. Aplikasi menampilkan dialog konfirmasi ==
+RHS -> CD : open()
+note right of CD
+  isi: laporan akan ditutup dan tidak dapat dibuka kembali (FR-003);
+  [Batal] (Teks) · [Ya, api sudah padam] (Primer) — docs/design.md §7.12
+end note
+alt 5a tekan "Batal"
+  A -> CD : tekan "Batal"
+  CD -> CD : close()
+  note right of CD : tanpa pesan ke ReportHistoryService; tidak ada yang dikirim (FR-004)
+else 5. tekan "Ya, api sudah padam"
+  A -> CD : tekan "Ya, api sudah padam"
+  CD -> RHS : confirmClose()
+
+  == 6. Aplikasi mengirim perubahan status closed ke API ==
+  RHS -> CD : showSubmitting()
+  note right of CD : dialog tetap terbuka; Ya nonaktif + indikator memuat (FR-005a, T-03)
+  RHS -> API : postIncidentClose(incident.id)
+  note right of API
+    POST /incidents/{id}/close; Konfirmasi Selesai dicatat API;
+    validasi status dan kewenangan di API (NFR-02)
+  end note
+  alt berhasil (200)
+    API --> RHS : void
+    RHS -> CD : close()
+
+    == 7. Aplikasi menampilkan status Ditutup ==
+    RHS -> RHS : reloadDetail()
+    RHS -> API : getReportDetail(reportNumber)
+    alt berhasil
+      API --> RHS : ReportDetailData
+      RHS -> SR : Report.fromDetail(data)
+      note right of SR : memuat CloseConfirmation (hasCloseConfirmation = true)
+      RHS -> RHS : presentDetail(report)
+      note right of RHS
+        showDetail(): lencana "Ditutup", linimasa Ditutup bertanggal;
+        presentClosure(): closed + bukan otomatis → tanpa tombol
+      end note
+      RHS -> RD : showClosed()
+      note right of RD
+        S15c: Kotak Info Sukses "Laporan ditutup. Terima kasih atas
+        konfirmasi Anda." (FR-006)
+      end note
+      RD -> RD : hideClosedNotice()
+      note right of RD : 4 detik kemudian atau saat layar ditinggalkan (jawaban ke-8)
+    else gagal memuat (NetworkError | ApiError) — DT-1
+      API --> RHS : NetworkError | ApiError
+      RHS -> RD : showLoadFailed()
+      note right of RD
+        pesan 4a UC-05 + Coba Lagi; tanpa Kotak Info Sukses (FR-006, DT-1);
+        Coba Lagi: RD -> RHS : openDetail(reportNumber) (UC-05) →
+        lencana "Ditutup", tetap tanpa showClosed()
+      end note
+    end
+  else 6a laporan sudah ditutup (409)
+    API --> RHS : ApiError(409)
+    RHS -> CD : close()
+    RHS -> RHS : reloadDetail()
+    RHS -> API : getReportDetail(reportNumber)
+    alt berhasil
+      API --> RHS : ReportDetailData
+      RHS -> SR : Report.fromDetail(data)
+      RHS -> RHS : presentDetail(report)
+      note right of RHS : lencana dan Kotak Info mengikuti status terbaru; Ditutup otomatis → showAutoClosed()
+      RHS -> RD : showAlreadyClosed()
+      note right of RD
+        Kotak Info Peringatan "Laporan ini sudah ditutup. Status
+        terbaru ditampilkan."; tanpa Kotak Info Sukses (FR-008)
+      end note
+    else gagal memuat (NetworkError | ApiError)
+      API --> RHS : NetworkError | ApiError
+      RHS -> RD : showLoadFailed()
+      note right of RD
+        pesan 4a UC-05 + Coba Lagi;
+        Coba Lagi: RD -> RHS : openDetail(reportNumber) (UC-05)
+      end note
+    end
+  else 6c akun tidak berwenang (403)
+    API --> RHS : ApiError(403)
+    RHS -> CD : close()
+    RHS -> RD : showNotAuthorized()
+    note right of RD
+      Kotak Info Galat "Anda tidak berwenang menutup laporan ini.";
+      tombol dan Kotak Info permintaan disembunyikan selama layar
+      terbuka; lencana dan linimasa tetap; tanpa muat ulang (FR-013)
+    end note
+  else 6b tidak terhubung / batas waktu / 5xx / respons tak terduga
+    API --> RHS : NetworkError | ApiError
+    RHS -> CD : close()
+    RHS -> RD : showCloseFailed()
+    note right of RD
+      Kotak Info Galat "Laporan belum ditutup. Periksa jaringan lalu
+      coba lagi."; lencana, Kotak Info permintaan, dan tombol tetap;
+      kirim ulang manual = langkah 3 lagi (FR-005b)
+    end note
+  else (rujukan UC-02) sesi kedaluwarsa (401)
+    API -> AS : handleSessionExpired()
+    API --> RHS : ApiError(401)
+    RHS -> CD : close()
+    note right of AS : ref UC-02 ~*a; layar Masuk
+  end
+end
+
+== ~*b. Api menyala lagi setelah ditutup: warga membuat laporan baru (UC-03) ==
+A -> CH : tekan "LAPOR"
+CH -> RS : startReport()
+note right of RS : ref UC-03; laporan Ditutup tidak berubah (BR-17)
+@enduml

@@ -8,4 +8,6 @@
 <ReportDetailPage
 	onRetry={(reportNumber) => reportHistoryService.openDetail(reportNumber)}
 	onBack={() => history.back()}
+	onRequestClose={() => reportHistoryService.requestClose()}
+	onConfirmClose={() => reportHistoryService.confirmClose()}
 />

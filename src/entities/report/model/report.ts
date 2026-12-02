@@ -13,7 +13,7 @@ import {
 	PHOTO_MISSING_MESSAGE
 } from '../config/messages';
 import { GeoLocation } from './geo-location';
-import { Incident, StatusHistory } from '#entities/incident/@x/report';
+import { CloseConfirmation, Incident, StatusHistory } from '#entities/incident/@x/report';
 import type { Photo } from './photo';
 import { ReportField, ReportFieldError } from './report-field-error';
 
@@ -164,6 +164,8 @@ export class Report {
 	/**
 	 * RHS -> SR : Report.fromDetail(data) — UC-05 langkah 5.
 	 * SR -> SH : new StatusHistory(…); SR -> PO : new PoliceOfficer(name) bila ada; SR -> I : new Incident(…).
+	 * UC-10 langkah 1 (class-UC-10, design D-6): SR -> KS : new CloseConfirmation() bila data API memuat
+	 * Konfirmasi Selesai; id kejadian dari data detail (FR-014: tidak ada → '').
 	 */
 	static fromDetail(data: ReportDetailData): Report {
 		const report = Report.#createFromApi(data.reportedAt, [...data.photoUrls]);
@@ -172,6 +174,7 @@ export class Report {
 		);
 		const policeOfficer =
 			data.policeOfficerName !== null ? new PoliceOfficer(data.policeOfficerName) : null;
+		const closeConfirmation = data.hasCloseConfirmation ? new CloseConfirmation() : null;
 		report.markSent(
 			data.reportNumber,
 			new Incident(
@@ -180,7 +183,11 @@ export class Report {
 				data.rejectionReason,
 				data.adminNote,
 				policeOfficer,
-				statusHistory
+				statusHistory,
+				data.incidentId,
+				null,
+				null,
+				closeConfirmation
 			)
 		);
 		report.setLocation(new GeoLocation(data.latitude, data.longitude, data.accuracyM));
