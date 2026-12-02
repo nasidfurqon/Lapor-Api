@@ -3,7 +3,7 @@ import { mockRegister } from './register';
 import { mockReport } from './report';
 import { mockMyReports, mockReportDetail } from './report-history';
 import { mockNotifications, mockRegisterDevice } from './notifications';
-import { mockAssignments, mockIncidentDetail } from './assignments';
+import { mockAssignments, mockIncidentDetail, mockPatchIncidentStatus } from './assignments';
 import type { MockResponse } from './types';
 
 export type { MockResponse } from './types';
@@ -32,6 +32,11 @@ export function handleMockRequest(
 	if (method === 'GET' && path === '/notifications') return mockNotifications(token, signal);
 	// UC-08 (contracts/get-assignments.md, get-incident-detail.md)
 	if (method === 'GET' && path === '/assignments') return mockAssignments(token, signal);
+	// UC-09 (contracts/patch-incident-status.md) — sebelum rute GET /incidents/
+	if (method === 'PATCH' && path.startsWith('/incidents/') && path.endsWith('/status')) {
+		const id = path.slice('/incidents/'.length, -'/status'.length);
+		return mockPatchIncidentStatus(decodeURIComponent(id), body, token, signal);
+	}
 	if (method === 'GET' && path.startsWith('/incidents/')) {
 		return mockIncidentDetail(decodeURIComponent(path.slice('/incidents/'.length)), token, signal);
 	}

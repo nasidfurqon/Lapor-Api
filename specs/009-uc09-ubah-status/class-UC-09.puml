@@ -1,0 +1,117 @@
+@startuml class-UC-09
+' UC-09 · Memperbarui status penanganan
+' STATUS: FIX (CDR-UC-09, 2026-12-02)
+' SUMBER: specs/009-uc09-ubah-status/sequence-UC-09.puml, robustness.puml (FIX, PDR-UC-09),
+'         docs/01-requirements/domain-model.puml (tanpa perubahan)
+!include ../../docs/model/gaya.puml
+title UC-09 · Memperbarui status penanganan — Class Diagram
+
+' ---------- Boundary (baru) ----------
+class StatusChangeDialog <<boundary>> {
+  + open(nextStatus: IncidentStatus): void
+  + close(): void
+}
+
+' ---------- Boundary (diperluas) ----------
+class IncidentDetailPage <<boundary>> {
+  + showDetail(incident: Incident): void
+  + showLoadFailed(): void
+  ' --- UC-09 ---
+  + showStatusAction(nextStatus: IncidentStatus | null): void
+  + showSubmitting(): void
+  + showStatusUpdated(): void
+  + showStatusChanged(): void
+  + showNotAuthorized(): void
+  + showSendFailed(): void
+}
+
+class ApiClient <<boundary>> {
+  + getIncidentDetail(incidentId: string): Promise<IncidentDetailData>
+  ' --- UC-09 ---
+  + patchIncidentStatus(incidentId: string, status: IncidentStatus): Promise<IncidentDetailData>
+}
+
+' ---------- Control (diperluas) ----------
+class IncidentDetailService <<control>> {
+  - incident: Incident | null
+  + openDetail(incidentId: string): Promise<void>
+  ' --- UC-09 ---
+  - submitting: boolean
+  + IncidentDetailService(page: IncidentDetailPage, api: ApiClient, session: SessionAccess, mapApp: MapApp, browser: WebBrowser, dialog: StatusChangeDialog)
+  + requestStatusChange(): void
+  + confirmStatusChange(): Promise<void>
+  - presentDetail(incident: Incident): void
+  - reloadDetail(): Promise<void>
+}
+
+' ---------- Control (dipakai ulang) ----------
+class AuthService <<control>> {
+  + handleSessionExpired(): Promise<void>
+  + currentRole(): UserRole | null
+}
+
+' ---------- Entity (diperluas) ----------
+class Incident <<entity>> {
+  + {readOnly} id: string
+  + {readOnly} status: IncidentStatus
+  + {readOnly} statusHistory: StatusHistory[]
+  + {static} fromDetail(data: IncidentDetailData): Incident
+  ' --- UC-09 ---
+  + nextOfficerStatus(): IncidentStatus | null
+}
+
+' ---------- Entity (dipakai ulang) ----------
+class StatusHistory <<entity>> {
+  + {readOnly} status: IncidentStatus
+  + {readOnly} changedAt: Date
+}
+
+enum IncidentStatus {
+  received
+  verified
+  assigned
+  in_progress
+  resolved
+  closed
+  rejected
+}
+
+enum UserRole {
+  citizen
+  policeOfficer
+  agencyOfficer
+  admin
+}
+
+' ---------- Utility (dipakai ulang) ----------
+interface SessionAccess <<utility>> {
+  + currentRole(): UserRole | null
+}
+
+interface IncidentDetailData <<utility>>
+class ApiError <<utility>> {
+  + {readOnly} status: number
+}
+class NetworkError <<utility>>
+
+' ---------- Hubungan ----------
+Incident --> IncidentStatus
+Incident "1" *-- "0..*" StatusHistory
+Incident ..> IncidentDetailData : dibuat dari >
+
+IncidentDetailPage ..> IncidentDetailService : requestStatusChange >
+IncidentDetailPage ..> Incident : membaca status >
+StatusChangeDialog ..> IncidentDetailService : confirmStatusChange >
+StatusChangeDialog ..> IncidentStatus
+IncidentDetailService ..> IncidentDetailPage : memakai >
+IncidentDetailService ..> StatusChangeDialog : membuka >
+IncidentDetailService ..> ApiClient : memakai >
+IncidentDetailService ..> SessionAccess : currentRole >
+IncidentDetailService ..> Incident : membuat / nextOfficerStatus >
+AuthService ..|> SessionAccess
+SessionAccess ..> UserRole
+
+ApiClient ..> IncidentDetailData : menghasilkan >
+ApiClient ..> ApiError : melempar >
+ApiClient ..> NetworkError : melempar >
+@enduml

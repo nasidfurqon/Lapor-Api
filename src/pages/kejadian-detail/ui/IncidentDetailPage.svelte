@@ -4,12 +4,25 @@
 	Pola Detail design.md §8 dan Detail Laporan UC-05: lencana + nomor → Kotak Info (P2t) → Data Laporan
 	(foto "1 / N", keterangan, tanggal lapor, koordinat + akurasi, peta mini) → Riwayat Status → Buka peta.
 	Data laporan utama saja (T-09); lencana prioritas disembunyikan bila belum ditetapkan (T-06).
-	Tidak ada tombol ubah status atau konfirmasi di UC-08 (FR-007, FR-008, T-12): slot `statusActions`
-	disiapkan untuk UC-09 dan hanya dirender bila diberikan (research R-09).
+	UC-09 (design D-2; plan P-2, R-03): P3 Pemadaman Berlangsung, P4 Pemadaman Selesai, dan P3e Status Sudah
+	Berubah adalah halaman ini juga. Kotak Info perubahan status di bawah lencana + nomor; tombol perubahan
+	status di atas Buka peta bila `statusAction` (hanya Petugas Polres, FR-001/FR-002); dialog konfirmasi
+	(T-03), ditutup saat kejadian lain dimuat (T035). Petugas Instansi (P2i) tidak pernah mendapat tombol
+	(FR-008). Slot `statusActions` UC-08 dihapus.
 -->
 <script lang="ts">
-	import type { Snippet } from 'svelte';
-	import { PriorityBadge, StatusBadge } from '#entities/incident';
+	import { PriorityBadge, STATUS_LABELS, StatusBadge } from '#entities/incident';
+	import {
+		AWAITING_CONFIRMATION_MESSAGE,
+		NOT_AUTHORIZED_MESSAGE,
+		SEND_FAILED_MESSAGE,
+		STATUS_CHANGED_MESSAGE,
+		STATUS_UPDATED_MESSAGE,
+		StatusActionButton,
+		StatusChangeDialogView,
+		statusChangeDialog
+	} from '#features/update-incident-status';
+	import { IncidentStatus } from '#shared/api';
 	import { formatReportDateTime } from '#shared/lib';
 	import { AppBar, Button, Icon, InfoBox, SkeletonCard } from '#shared/ui';
 	import { PhotoCarousel } from '#widgets/photo-carousel';
@@ -33,13 +46,22 @@
 		onRetry: (incidentId: string) => void;
 		onOpenMap: () => void;
 		onBack: () => void;
-		/** UC-09: tombol perubahan status P2 (4a). Tidak diberikan di UC-08. */
-		statusActions?: Snippet;
+		/** UC-09 langkah 1/4: ID -> IDS : requestStatusChange() */
+		onRequestStatusChange: () => void;
+		/** UC-09: SCD -> IDS : confirmStatusChange() (Ya pada dialog) */
+		onConfirmStatusChange: () => void;
 	}
 
-	let { onRetry, onOpenMap, onBack, statusActions }: Props = $props();
+	let { onRetry, onOpenMap, onBack, onRequestStatusChange, onConfirmStatusChange }: Props =
+		$props();
 
 	const COORDINATE_DIGITS = 6;
+
+	// T035: kejadian lain dimuat tanpa halaman dilepas (mis. notifikasi diketuk saat dialog terbuka) →
+	// SCD -> SCD : close(), agar teks dialog tidak berbeda dengan perubahan yang dikirim (FR-002a).
+	$effect(() => {
+		if (incidentDetailView.mode === 'loading') statusChangeDialog.close();
+	});
 </script>
 
 <main class="layar">
@@ -78,6 +100,30 @@
 			</InfoBox>
 		{/if}
 
+		{#if incidentDetailView.notice === 'updated'}
+			<InfoBox kind="sukses">
+				<p>{STATUS_UPDATED_MESSAGE(STATUS_LABELS[incident.status])}</p>
+			</InfoBox>
+		{:else if incidentDetailView.notice === 'changed'}
+			<InfoBox kind="peringatan">
+				<p>{STATUS_CHANGED_MESSAGE}</p>
+			</InfoBox>
+		{:else if incidentDetailView.notice === 'notAuthorized'}
+			<InfoBox kind="galat">
+				<p>{NOT_AUTHORIZED_MESSAGE}</p>
+			</InfoBox>
+		{:else if incidentDetailView.notice === 'sendFailed'}
+			<InfoBox kind="galat">
+				<p>{SEND_FAILED_MESSAGE}</p>
+			</InfoBox>
+		{/if}
+
+		{#if incidentDetailView.officerView && incident.status === IncidentStatus.resolved}
+			<InfoBox kind="info">
+				<p>{AWAITING_CONFIRMATION_MESSAGE}</p>
+			</InfoBox>
+		{/if}
+
 		{#if report}
 			<section class="bagian">
 				<h2 class="judul-bagian">{REPORT_DATA_LABEL}</h2>
@@ -106,6 +152,13 @@
 		</section>
 
 		<section class="aksi">
+			{#if incidentDetailView.statusAction !== null}
+				<StatusActionButton
+					nextStatus={incidentDetailView.statusAction}
+					submitting={incidentDetailView.submitting}
+					onclick={onRequestStatusChange}
+				/>
+			{/if}
 			<Button onclick={onOpenMap}>
 				<Icon name="peta" />
 				{OPEN_MAP_LABEL}
@@ -113,10 +166,11 @@
 			{#if incidentDetailView.mapOpenFailed}
 				<p class="peta-gagal" role="status">{MAP_OPEN_FAILED_MESSAGE}</p>
 			{/if}
-			{@render statusActions?.()}
 		</section>
 	{/if}
 </main>
+
+<StatusChangeDialogView onConfirm={onConfirmStatusChange} />
 
 <style>
 	.layar {

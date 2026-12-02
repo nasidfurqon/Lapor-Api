@@ -1,0 +1,174 @@
+@startuml robustness-UC-09
+' UC-09 · Memperbarui status penanganan
+' STATUS: FIX (PDR-UC-09, 2026-12-02)
+' Disinkronkan dengan clarify 2026-12-02: T-01, T-02, T-03, T-04, T-05, T-06, T-07
+' SUMBER: specs/009-uc09-ubah-status/spec.md
+!include ../../docs/model/gaya.puml
+left to right direction
+title UC-09 · Memperbarui status penanganan — Robustness Diagram
+
+note as UCT
+  <b>UC-09 Memperbarui status penanganan</b>
+  Aktor: Petugas Polres
+  Prasyarat: Petugas Polres ditugaskan pada kejadian
+  berstatus Petugas Ditugaskan (assigned).
+  (tombol hanya bagi Petugas Polres yang ditugaskan dan
+  sesuai urutan status [FR-22]; detail P2 dari UC-08 4a;
+  P3/P4/P3e = P2 pada status/keadaan itu [T-02])
+  <b>Alur utama</b>
+  1. Setelah tiba di lokasi, Petugas Polres menekan
+     Tiba di lokasi · mulai pemadaman.
+     (dialog "Tandai tiba di lokasi? ..." Ya, mulai
+     pemadaman / Batal; Batal tidak mengirim [T-03])
+  2. Aplikasi mengirim perubahan status in_progress ke API.
+     (tombol nonaktif + indikator memuat [T-07])
+  3. API menyimpan status Pemadaman Berlangsung dan
+     memberi tahu pelapor.
+     (tetap di detail; lencana + linimasa dimuat ulang;
+     Kotak Info Sukses "Status diperbarui menjadi ...";
+     tombol berganti Pemadaman selesai [T-01, T-02])
+  4. Setelah pemadaman bersama selesai, Petugas Polres
+     menekan Pemadaman selesai.
+     (dialog "Nyatakan pemadaman selesai? ..." Ya,
+     selesai / Batal [T-03])
+  5. Aplikasi mengirim perubahan status resolved ke API.
+  6. API menyimpan status Pemadaman Selesai dan meminta
+     konfirmasi pelapor.
+  7. Aplikasi menampilkan status terbaru tanpa tombol
+     lanjutan.
+     (P4: Kotak Info Sukses + "Menunggu konfirmasi
+     pelapor." [T-01, T-02])
+  <b>Alur alternatif</b>
+  2a/5a. Status sudah diubah pengguna lain (409): aplikasi
+         menampilkan pesan dan memuat status terbaru.
+         (P3e: Kotak Info Peringatan "Status kejadian sudah
+         berubah. ..."; seluruh detail dimuat ulang, tombol
+         ikut status terbaru; gagal = pesan 4d UC-08 [T-04])
+  2b/5b. Akun tidak berwenang (403): aplikasi menampilkan
+         pesan dan menyembunyikan tombol.
+         (Kotak Info Galat "Anda tidak berwenang ..."; hanya
+         selama layar terbuka; tanpa muat ulang [T-05])
+  2c/5c. Jaringan tidak tersedia: aplikasi menampilkan pesan;
+         status tidak berubah sampai berhasil terkirim.
+         (termasuk batas waktu, 5xx; Kotak Info Galat "Status
+         belum terkirim. ..."; kirim ulang manual [T-06])
+  ~*a. (rujukan UC-02) API menjawab 401: sesi berakhir.
+  <b>Pascakondisi:</b> Status kejadian maju satu tahap
+  sesuai urutan.
+  <i>Tidak ada temuan terbuka (robustness-notes.md §3)</i>
+end note
+
+actor "Petugas Polres" as APP
+
+boundary "Layar Detail Kejadian Petugas Polres" as BDKP
+boundary "Dialog Konfirmasi Perubahan Status" as BDLG
+boundary "Layar Pemadaman Berlangsung" as BPB
+boundary "Layar Pemadaman Selesai" as BPS
+boundary "Layar Status Sudah Berubah" as BSB
+boundary "API Lapor Api" as BAPI
+
+control "Periksa tombol sesuai penugasan dan status" as C0
+control "Tampilkan dialog konfirmasi" as C1
+control "Tutup dialog tanpa mengirim" as C1b
+control "Nonaktifkan tombol selama mengirim" as C1s
+control "Kirim status in_progress" as C2
+control "Tampilkan Pemadaman Berlangsung dan berhasil" as C3
+control "Kirim status resolved" as C5
+control "Tampilkan Pemadaman Selesai menunggu konfirmasi" as C7
+control "2a/5a Tampilkan status sudah berubah" as C2a
+control "2a/5a Muat ulang detail kejadian" as C2a2
+control "2a/5a Tampilkan gagal memuat detail" as C2a3
+control "2b/5b Tampilkan tidak berwenang dan sembunyikan tombol" as C2b
+control "2c/5c Tampilkan status belum terkirim" as C2c
+control "~*a Lanjut ke sesi berakhir UC-02" as CXa
+
+entity "Sesi" as ESe
+entity "Penugasan" as EPn
+entity "Kejadian" as EK
+entity "Status Penanganan" as ES
+entity "Riwayat Status" as ER
+
+' Prasyarat: detail P2 (UC-08 4a) menampilkan tombol sesuai penugasan dan status (FR-22);
+' P3/P4 adalah P2 pada status Pemadaman Berlangsung/Pemadaman Selesai (T-02)
+BDKP --> C0 : "prasyarat"
+C0 --> ESe : "peran"
+C0 --> EPn : "ditugaskan"
+C0 --> ES : "urutan status"
+C0 --> BDKP : "1 tombol Tiba (assigned)"
+C0 --> BPB : "4 tombol Pemadaman selesai (in_progress)"
+C0 --> BPS : "tanpa tombol (status lain)"
+BDKP --> APP : "prasyarat"
+
+' Langkah 1 dan 4: dialog konfirmasi (T-03)
+APP --> BDKP : "1 Tiba di lokasi · mulai pemadaman"
+APP --> BPB : "4 Pemadaman selesai"
+BDKP --> C1 : "1"
+BPB --> C1 : "4"
+C1 --> BDLG : "1, 4"
+BDLG --> APP : "1, 4"
+APP --> BDLG : "Ya / Batal"
+BDLG --> C1b : "Batal"
+C1b --> BDKP : "Batal (1)"
+C1b --> BPB : "Batal (4)"
+BDLG --> C2 : "1 Ya, mulai pemadaman"
+BDLG --> C5 : "4 Ya, selesai"
+
+' Langkah 2 dan 5: tombol nonaktif selama mengirim (T-07)
+C2 --> C1s : "2"
+C5 --> C1s : "5"
+C1s --> BDKP : "2"
+C1s --> BPB : "5"
+
+' Langkah 2-3: in_progress; tetap di detail, Kotak Info Sukses (T-01, T-02)
+C2 --> ESe : "2"
+C2 --> EK : "2"
+C2 --> BAPI : "2 in_progress"
+C2 --> C3 : "3"
+C3 --> ES : "3 Pemadaman Berlangsung"
+C3 --> ER : "3 linimasa"
+C3 --> C0 : "3 tombol berganti"
+C3 --> BPB : "3 Kotak Info Sukses"
+BPB --> APP : "3"
+
+' Langkah 5-7: resolved; P4 tanpa tombol + menunggu konfirmasi pelapor
+C5 --> ESe : "5"
+C5 --> EK : "5"
+C5 --> BAPI : "5 resolved"
+C5 --> C7 : "6"
+C7 --> ES : "6 Pemadaman Selesai"
+C7 --> ER : "6 linimasa"
+C7 --> BPS : "7 Kotak Info Sukses + menunggu konfirmasi"
+BPS --> APP : "7"
+
+' 2a/5a: 409 -> P3e, muat ulang seluruh detail; gagal = 4d UC-08 (T-04)
+C2 --> C2a : "2a 409"
+C5 --> C2a : "5a 409"
+C2a --> BSB : "2a/5a Kotak Info Peringatan"
+BSB --> APP : "2a/5a"
+C2a --> C2a2 : "2a/5a"
+C2a2 --> BAPI : "2a/5a"
+C2a2 --> EK : "2a/5a"
+C2a2 --> ES : "2a/5a status terbaru"
+C2a2 --> ER : "2a/5a linimasa"
+C2a2 --> C0 : "2a/5a tombol sesuai status terbaru"
+C2a2 --> C2a3 : "2a/5a gagal"
+C2a3 --> BSB : "2a/5a pesan 4d + Coba Lagi"
+BSB --> C2a2 : "Coba Lagi"
+
+' 2b/5b: 403; tombol disembunyikan selama layar terbuka, tanpa muat ulang (T-05)
+C2 --> C2b : "2b 403"
+C5 --> C2b : "5b 403"
+C2b --> BDKP : "2b"
+C2b --> BPB : "5b"
+
+' 2c/5c: tidak terhubung, batas waktu, 5xx; status dan tombol tetap; kirim ulang manual (T-06)
+C2 --> C2c : "2c"
+C5 --> C2c : "5c"
+C2c --> BDKP : "2c"
+C2c --> BPB : "5c"
+
+' *a: 401 (rujukan UC-02)
+C2 --> CXa : "*a"
+C5 --> CXa : "*a"
+C2a2 --> CXa : "*a"
+@enduml
