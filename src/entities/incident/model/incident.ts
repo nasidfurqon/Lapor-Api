@@ -1,6 +1,13 @@
-import { IncidentStatus, type RejectionReason } from '#shared/api';
+import {
+	IncidentStatus,
+	type IncidentDetailData,
+	type Priority,
+	type RejectionReason,
+	type TaskData
+} from '#shared/api';
+import { Report } from '#entities/report/@x/incident';
 import type { PoliceOfficer } from '#entities/user/@x/incident';
-import type { StatusHistory } from './status-history';
+import { StatusHistory } from './status-history';
 import { TimelineStep, TimelineStepState } from './timeline-step';
 
 /** Urutan tahap tetap untuk tampilan linimasa (BR-05); bukan validasi transisi (NFR-02). */
@@ -21,6 +28,9 @@ const FINAL_STATUSES: readonly IncidentStatus[] = [IncidentStatus.closed, Incide
  * Domain: Kejadian. Status, alasan penolakan, catatan admin, petugas, dan riwayat melekat pada kejadian (BR-09).
  * Laporan baru: mainReportNumber = nomor laporan itu sendiri; laporan ganda: nomor laporan utama.
  * Parameter UC-05 opsional, sehingga `new Incident(status, mainReportNumber)` UC-03 tetap sah.
+ * UC-08 (class-UC-08, design D-5; CDR-UC-08): tiga parameter opsional lagi di akhir — `id`, `priority`
+ * (null = belum ditetapkan → lencana tidak tampil, FR-003b), `mainReport` (laporan utama, T-09) — serta
+ * fromTask() dan fromDetail(). Pemanggilan UC-03/UC-05 tetap sah.
  */
 export class Incident {
 	/** SR -> I : new Incident(status, mainReportNumber, rejectionReason, adminNote, policeOfficer, statusHistory) */
@@ -30,8 +40,47 @@ export class Incident {
 		readonly rejectionReason: RejectionReason | null = null,
 		readonly adminNote: string | null = null,
 		readonly policeOfficer: PoliceOfficer | null = null,
-		readonly statusHistory: StatusHistory[] = []
+		readonly statusHistory: StatusHistory[] = [],
+		readonly id: string = '',
+		readonly priority: Priority | null = null,
+		readonly mainReport: Report | null = null
 	) {}
+
+	/** TI -> I : Incident.fromTask(data) — UC-08 langkah 2 (satu entri Daftar Tugas). */
+	static fromTask(data: TaskData): Incident {
+		return new Incident(
+			data.status,
+			data.mainReportNumber,
+			null,
+			null,
+			null,
+			[],
+			data.incidentId,
+			data.priority
+		);
+	}
+
+	/**
+	 * IDS -> I : Incident.fromDetail(data) — UC-08 langkah 4.
+	 * I -> R : Report.fromIncidentDetail(data) — data laporan utama saja (T-09).
+	 */
+	static fromDetail(data: IncidentDetailData): Incident {
+		const statusHistory = data.statusHistory.map(
+			(entry) => new StatusHistory(entry.status, entry.changedAt)
+		);
+		const mainReport = Report.fromIncidentDetail(data);
+		return new Incident(
+			data.status,
+			data.mainReportNumber,
+			null,
+			null,
+			null,
+			statusHistory,
+			data.id,
+			data.priority,
+			mainReport
+		);
+	}
 
 	/**
 	 * RD -> I : timeline() — data-model.md "timeline()", research R-12.

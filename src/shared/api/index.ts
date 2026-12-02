@@ -5,6 +5,8 @@ export {
 	LoginResult,
 	NOTIFICATION_EVENT_VALUES,
 	NotificationEventType,
+	PRIORITY_VALUES,
+	Priority,
 	RegistrationField,
 	RejectionReason,
 	ReportResult,
@@ -12,10 +14,12 @@ export {
 } from './types';
 export type {
 	CitizenRegistrationData,
+	IncidentDetailData,
 	LoginRequestData,
 	NotificationData,
 	ReportDetailData,
 	ReportSubmissionData,
 	ReportSummaryData,
-	StatusHistoryData
+	StatusHistoryData,
+	TaskData
 } from './types';

@@ -1,4 +1,4 @@
-import { IncidentStatus, RejectionReason } from '#shared/api';
+import { IncidentStatus, Priority, RejectionReason } from '#shared/api';
 
 /** Nilai lencana: tujuh status kejadian atau 'draft' (laporan masih di perangkat, UC-04). */
 export type BadgeStatus = IncidentStatus | 'draft';
@@ -22,4 +22,10 @@ export const REJECTION_REASON_LABELS: Readonly<Record<RejectionReason, string>> 
 	[RejectionReason.unclearOrNotFire]: 'Foto tidak jelas atau bukan kebakaran',
 	[RejectionReason.prank]: 'Laporan iseng',
 	[RejectionReason.other]: 'Lainnya'
+};
+
+/** Label Lencana Prioritas (BR-08; design.md §7.4a) — UC-08. */
+export const PRIORITY_LABELS: Readonly<Record<Priority, string>> = {
+	[Priority.emergency]: 'Darurat',
+	[Priority.nonEmergency]: 'Tidak Darurat'
 };

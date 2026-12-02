@@ -1,7 +1,7 @@
 @startuml class-model
 ' Model kelas bersama Lapor Api Mobile — gabungan class-UC-xx.puml
 ' STATUS: DRAF (diisi bertahap mulai UC-01)
-' ISI: UC-01 (FIX, CDR-UC-01, 2026-11-30; termasuk revisi P-1); UC-02 (FIX, CDR-UC-02, 2026-11-30; termasuk revisi P-1); UC-03 (FIX, CDR-UC-03, 2026-11-30; termasuk penyelarasan P-1); UC-04 (FIX, CDR-UC-04, 2026-11-30; termasuk penyelarasan P-1 dan revisi userId UC-02; revisi tombol Keluar FIX, CDR revisi 2026-12-01); UC-05 (FIX, CDR-UC-05, 2026-12-01; termasuk revisi Report/Incident UC-03); UC-06 (FIX, CDR-UC-06, 2026-12-01); UC-07 (FIX (CDR-UC-07, 2026-12-01); termasuk revisi plan P-2/P-3/P-4)
+' ISI: UC-01 (FIX, CDR-UC-01, 2026-11-30; termasuk revisi P-1); UC-02 (FIX, CDR-UC-02, 2026-11-30; termasuk revisi P-1); UC-03 (FIX, CDR-UC-03, 2026-11-30; termasuk penyelarasan P-1); UC-04 (FIX, CDR-UC-04, 2026-11-30; termasuk penyelarasan P-1 dan revisi userId UC-02; revisi tombol Keluar FIX, CDR revisi 2026-12-01); UC-05 (FIX, CDR-UC-05, 2026-12-01; termasuk revisi Report/Incident UC-03); UC-06 (FIX, CDR-UC-06, 2026-12-01); UC-07 (FIX (CDR-UC-07, 2026-12-01); termasuk revisi plan P-2/P-3/P-4); UC-08 (FIX (CDR-UC-08, 2026-12-02); termasuk revisi plan P-1)
 !include gaya.puml
 title Lapor Api Mobile — Class Model Bersama
 
@@ -58,6 +58,9 @@ class ApiClient <<boundary>> {
   ' --- UC-07 ---
   + registerDevice(deviceToken: string): Promise<void>
   + getNotifications(): Promise<NotificationData[]>
+  ' --- UC-08 ---
+  + getAssignments(): Promise<TaskData[]>
+  + getIncidentDetail(incidentId: string): Promise<IncidentDetailData>
 }
 
 ' ---------- Control ----------
@@ -158,6 +161,11 @@ class CitizenHomePage <<boundary>> {
 
 class TaskListPage <<boundary>> {
   + open(): void
+  ' --- UC-08 ---
+  + showLoading(): void
+  + showTasks(tasks: TaskItem[]): void
+  + showEmpty(): void
+  + showLoadFailed(): void
 }
 
 ' ---------- Control ----------
@@ -388,6 +396,8 @@ class Report <<entity>> {
   + status(): IncidentStatus
   + isRejected(): boolean
   + isDuplicate(): boolean
+  ' --- UC-08 ---
+  + {static} fromIncidentDetail(data: IncidentDetailData): Report
 }
 
 class Photo <<entity>> {
@@ -411,8 +421,14 @@ class Incident <<entity>> {
   + {readOnly} adminNote: string | null
   + {readOnly} policeOfficer: PoliceOfficer | null
   + {readOnly} statusHistory: StatusHistory[]
-  + Incident(status: IncidentStatus, mainReportNumber: string, rejectionReason?: RejectionReason | null, adminNote?: string | null, policeOfficer?: PoliceOfficer | null, statusHistory?: StatusHistory[])
+  + Incident(status: IncidentStatus, mainReportNumber: string, rejectionReason?: RejectionReason | null, adminNote?: string | null, policeOfficer?: PoliceOfficer | null, statusHistory?: StatusHistory[], id?: string, priority?: Priority | null, mainReport?: Report | null)
   + timeline(): TimelineStep[]
+  ' --- UC-08 (tiga parameter konstruktor opsional ditambah di akhir; pemanggilan UC-03/UC-05 tetap sah) ---
+  + {readOnly} id: string
+  + {readOnly} priority: Priority | null
+  + {readOnly} mainReport: Report | null
+  + {static} fromTask(data: TaskData): Incident
+  + {static} fromDetail(data: IncidentDetailData): Incident
 }
 
 ' ---------- Utility ----------
@@ -1021,4 +1037,113 @@ NotificationListService ..> ApiClient : memakai >
 NotificationListService ..> NotificationPermissionService : memakai >
 NotificationListService ..> Notification : membuat >
 ApiClient ..> NotificationData : menghasilkan >
+
+' ===== UC-08 Melihat kejadian yang ditugaskan =====
+' (TaskListPage, ApiClient, Incident, Report diperluas di atas; ReportMap, AuthService, SessionAccess,
+'  IncidentNavigation, PushNotificationService, GeoLocation, StatusHistory, StatusHistoryData, MapLoadError,
+'  IncidentStatus, UserRole, ApiError, NetworkError dipakai ulang tanpa perubahan)
+
+' ---------- Boundary ----------
+class IncidentDetailPage <<boundary>> {
+  + open(incidentId: string): void
+  + showLoading(): void
+  + showLoadFailed(): void
+  + showDetail(incident: Incident): void
+  + showMapUnavailable(): void
+  + showWithdrawn(): void
+  + showMapOpenFailed(): void
+}
+
+class MapApp <<boundary>> {
+  + open(location: GeoLocation): Promise<boolean>
+}
+
+class WebBrowser <<boundary>> {
+  + openMap(location: GeoLocation): Promise<boolean>
+}
+
+' ---------- Control ----------
+class TaskListService <<control>> {
+  + TaskListService(page: TaskListPage, api: ApiClient)
+  + openList(): Promise<void>
+  + refresh(): Promise<void>
+  - load(): Promise<void>
+  - sortNewestFirst(tasks: TaskItem[]): TaskItem[]
+}
+
+class IncidentDetailService <<control>> {
+  - incident: Incident | null
+  + IncidentDetailService(page: IncidentDetailPage, api: ApiClient, session: SessionAccess, mapApp: MapApp, browser: WebBrowser)
+  + openDetail(incidentId: string): Promise<void>
+  + openIncidentDetail(incidentId: string): void
+  + openAssignmentWithdrawn(incidentId: string): void
+  + openMap(): Promise<void>
+}
+
+' ---------- Entity ----------
+enum Priority {
+  emergency
+  nonEmergency
+}
+
+' ---------- Utility ----------
+class TaskItem <<utility>> {
+  + {readOnly} incident: Incident
+  + {readOnly} assignedAt: Date
+  + {static} fromData(data: TaskData): TaskItem
+}
+
+interface TaskData <<utility>> {
+  + {readOnly} incidentId: string
+  + {readOnly} mainReportNumber: string
+  + {readOnly} status: IncidentStatus
+  + {readOnly} priority: Priority | null
+  + {readOnly} assignedAt: Date
+}
+
+interface IncidentDetailData <<utility>> {
+  + {readOnly} id: string
+  + {readOnly} mainReportNumber: string
+  + {readOnly} status: IncidentStatus
+  + {readOnly} priority: Priority | null
+  + {readOnly} photoUrls: string[]
+  + {readOnly} reportedAt: Date
+  + {readOnly} latitude: number
+  + {readOnly} longitude: number
+  + {readOnly} accuracyM: number
+  + {readOnly} description: string
+  + {readOnly} statusHistory: StatusHistoryData[]
+  + {readOnly} assignmentWithdrawn: boolean
+}
+
+' ---------- Hubungan UC-08 ----------
+Incident "0..*" --> "0..1" Priority : memiliki >
+Incident "1" o-- "0..1" Report : laporan utama >
+Incident ..> TaskData : dibuat dari >
+Incident ..> IncidentDetailData : dibuat dari >
+Report ..> IncidentDetailData : dibuat dari >
+TaskItem --> Incident
+TaskItem ..> TaskData : dibuat dari >
+TaskData --> Priority
+IncidentDetailData --> Priority
+IncidentDetailData "1" o-- "0..*" StatusHistoryData
+TaskListPage ..> TaskListService : openList / refresh >
+TaskListPage ..> IncidentDetailService : openDetail >
+TaskListService ..> TaskListPage : memakai >
+TaskListService ..> ApiClient : memakai >
+TaskListService ..> TaskItem : membuat >
+IncidentDetailPage ..> IncidentDetailService : openDetail / openMap >
+IncidentDetailPage ..> ReportMap : memakai >
+IncidentDetailPage ..> Incident : membaca timeline >
+IncidentDetailService ..|> IncidentNavigation
+IncidentDetailService ..> IncidentDetailPage : memakai >
+IncidentDetailService ..> ApiClient : memakai >
+IncidentDetailService ..> SessionAccess : currentRole >
+IncidentDetailService ..> MapApp : memakai >
+IncidentDetailService ..> WebBrowser : memakai >
+IncidentDetailService ..> Incident : membuat >
+MapApp ..> GeoLocation
+WebBrowser ..> GeoLocation
+ApiClient ..> TaskData : menghasilkan >
+ApiClient ..> IncidentDetailData : menghasilkan >
 @enduml

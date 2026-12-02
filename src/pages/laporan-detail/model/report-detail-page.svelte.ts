@@ -4,7 +4,7 @@ import { page } from '$app/state';
 import type { TimelineStep } from '#entities/incident';
 import type { Report } from '#entities/report';
 import type { RejectionReason } from '#shared/api';
-import { MapLoadError, reportMap } from './report-map.svelte';
+import { MapLoadError, reportMap } from '#widgets/report-map';
 
 interface DetailView {
 	mode: 'loading' | 'detail' | 'failed';

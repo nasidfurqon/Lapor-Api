@@ -14,10 +14,10 @@ import {
 import { rememberReportNumber } from '#pages/laporan-detail';
 import { open as openLogin } from '#pages/masuk';
 import { notificationListPage } from '#pages/notifikasi';
-import { open as openTaskList } from '#pages/tugas';
 import { apiClient } from '#shared/api';
 import { deviceNotifications, permissionPromptStore } from '#shared/lib';
 import { notificationPermissionDialog } from '#widgets/notification-permission';
+import { incidentDetailService } from './assignment';
 import { authService } from './auth';
 import { reportHistoryService } from './history';
 
@@ -37,11 +37,9 @@ export const pushNotificationService = new PushNotificationService(
 				return reportHistoryService.openDetail(reportNumber);
 			}
 		},
-		// Sementara sampai UC-08 selesai: Daftar Tugas (clarify DT-1). UC-08 mengganti dengan P2/P2i/P2t.
-		incidentNavigation: {
-			openIncidentDetail: () => openTaskList(),
-			openAssignmentWithdrawn: () => openTaskList()
-		}
+		// UC-08 (FR-011, plan P-6): P2/P2i/P2t lewat IncidentDetailService; menggantikan tujuan
+		// sementara Daftar Tugas (UC-07 clarify DT-1)
+		incidentNavigation: incidentDetailService
 	},
 	apiClient,
 	deviceNotifications,

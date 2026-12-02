@@ -8,11 +8,6 @@ export const REPORT_DATA_LABEL = 'Data Laporan';
 export const OFFICER_LABEL = 'Petugas yang menangani';
 export const HISTORY_LABEL = 'Riwayat Status';
 export const ACCURACY_LABEL = (meters: number): string => `Akurasi ±${Math.round(meters)} m`;
-export const PHOTO_ALT = (index: number, total: number): string =>
-	`Foto laporan ${index} dari ${total}`;
-
-/** FR-007a (clarify sesi 2, T-09) */
-export const MAP_UNAVAILABLE = 'Peta tidak dapat dimuat.';
 
 /** 4a (clarify T-05) */
 export const LOAD_FAILED_MESSAGE =

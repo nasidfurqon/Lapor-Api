@@ -3,6 +3,7 @@ import { mockRegister } from './register';
 import { mockReport } from './report';
 import { mockMyReports, mockReportDetail } from './report-history';
 import { mockNotifications, mockRegisterDevice } from './notifications';
+import { mockAssignments, mockIncidentDetail } from './assignments';
 import type { MockResponse } from './types';
 
 export type { MockResponse } from './types';
@@ -29,5 +30,10 @@ export function handleMockRequest(
 	// UC-07 (contracts/post-devices.md, get-notifications.md)
 	if (method === 'POST' && path === '/devices') return mockRegisterDevice(signal);
 	if (method === 'GET' && path === '/notifications') return mockNotifications(token, signal);
+	// UC-08 (contracts/get-assignments.md, get-incident-detail.md)
+	if (method === 'GET' && path === '/assignments') return mockAssignments(token, signal);
+	if (method === 'GET' && path.startsWith('/incidents/')) {
+		return mockIncidentDetail(decodeURIComponent(path.slice('/incidents/'.length)), token, signal);
+	}
 	return Promise.resolve({ status: 404, body: { message: 'Tidak ditemukan' } });
 }

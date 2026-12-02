@@ -1,0 +1,231 @@
+@startuml sequence-UC-08
+' UC-08 · Melihat kejadian yang ditugaskan
+' STATUS: FIX (CDR-UC-08, 2026-12-02) — termasuk revisi plan P-1
+' SUMBER: specs/008-uc08-tugas-petugas/spec.md, robustness.puml (FIX, PDR-UC-08)
+!include ../../docs/model/gaya.puml
+title UC-08 · Melihat kejadian yang ditugaskan — Sequence Diagram
+
+actor "Petugas\n(Petugas Polres /\nPetugas Instansi)" as A
+boundary "TaskListPage" as TL
+' Layar Daftar Tugas (P1) — UC-02/UC-07; navigasi bawah Petugas [Tugas, Notifikasi]
+boundary "IncidentDetailPage" as ID
+' Layar Detail Kejadian Petugas Polres (P2), Petugas Instansi (P2i), Penugasan Ditarik (P2t) — D-2
+boundary "ReportMap" as RM
+' peta mini — UC-05 (D-8 UC-05)
+boundary "MapApp" as MA
+' Aplikasi Peta (sistem luar)
+boundary "WebBrowser" as WB
+' Peramban (sistem luar, 5a)
+control "TaskListService" as TLS
+control "IncidentDetailService" as IDS
+' mengisi IncidentNavigation UC-07 (FR-011)
+control "AuthService" as AS
+' UC-02; dipakai lewat SessionAccess (UC-07)
+control "PushNotificationService" as PNS
+' UC-07; hanya sebagai pemanggil IncidentNavigation
+participant "TaskItem" as TI <<utility>>
+entity "Incident" as I
+entity "Report" as R
+boundary "ApiClient" as API
+
+note left of A
+  <b>UC-08 Melihat kejadian yang ditugaskan</b>
+  Prasyarat: Petugas sudah masuk.
+  1. Petugas membuka tab Tugas.
+     (daftar diminta setiap tab dibuka + tarik-untuk-segarkan;
+     kembali dari detail tidak memuat ulang [T-05])
+  2. Aplikasi menampilkan daftar kejadian yang ditugaskan atau
+     didisposisikan kepadanya, lengkap dengan status dan prioritas.
+     (disaring API [NFR-02; BR-10, BR-11]; semua status, ditarik =
+     Ditolak [T-07]; kartu: prioritas, status, nomor laporan utama,
+     "Ditugaskan {waktu}" [T-01]; terbaru di atas [T-02]; satu kartu
+     per kejadian, waktu paling awal [T-13]; prioritas kosong =
+     lencana disembunyikan [T-06])
+  3. Petugas memilih satu kejadian.
+  4. Aplikasi menampilkan detail: foto, keterangan, lokasi, prioritas,
+     status, dan riwayat. (data laporan utama saja; foto "1 / N";
+     koordinat + akurasi + peta mini; linimasa seperti UC-05 [T-09, T-11])
+  5. Petugas dapat menekan Buka peta untuk membuka lokasi di aplikasi
+     peta sebagai panduan. (koordinat laporan utama [T-09])
+  2a. Belum ada tugas: "Belum ada tugas." [T-03]
+  2b. Daftar gagal dimuat: pesan + Coba Lagi, tanpa data lama [T-04]
+  4a. Petugas Polres yang ditugaskan: tombol perubahan status
+      (lanjut ke UC-09). (sampai UC-09 selesai P2 tanpa tombol [T-12])
+  4b. Petugas Instansi (termasuk personel Polsek): tanpa tombol ubah
+      status atau konfirmasi. [FR-24, BR-18]
+  4c. Penugasan personel Polsek ditarik: pesan penarikan (P2t =
+      Kotak Info + isi P2i + Buka peta [T-08])
+  4d. Detail gagal dimuat: pesan + Coba Lagi, tanpa data lama [T-04]
+  5a. Tanpa aplikasi peta: peta web di peramban; peramban gagal:
+      "Lokasi tidak dapat dibuka di aplikasi peta." [T-10]
+  ~*a. 401: alur ~*a UC-02.
+  Pascakondisi: Petugas mengetahui kejadian dan lokasinya.
+end note
+
+== 1. Petugas membuka tab Tugas ==
+alt tekan tab "Tugas" (navigasi bawah Petugas)
+  A -> TL : tekan tab "Tugas"
+  note right of TL : dari P0 Notifikasi: NL -> TL : open() (UC-07)
+else tiba setelah masuk / sesi tersimpan
+  AS -> TL : open()
+  note right of AS : openHome() UC-02 langkah 6
+end
+TL -> TLS : openList()
+TLS -> TL : showLoading()
+TLS -> TLS : load()
+
+== 2. Aplikasi menampilkan daftar kejadian yang ditugaskan atau didisposisikan ==
+TLS -> API : getAssignments()
+note right of API
+  GET /assignments — milik Petugas yang masuk; disaring API
+  (BR-10, BR-11, NFR-02); semua status (T-07); satu entri per
+  kejadian dengan waktu ditugaskan paling awal (T-13)
+end note
+alt 2b jaringan tidak tersedia / batas waktu habis / galat server / respons tak terduga
+  API --> TLS : NetworkError | ApiError
+  TLS -> TL : showLoadFailed()
+  note right of TL
+    "Daftar tugas tidak dapat dimuat. Periksa jaringan lalu tekan
+    Coba Lagi." + Coba Lagi; kartu lama tidak ditampilkan (FR-009b)
+  end note
+else ~*a sesi kedaluwarsa (401)
+  API -> AS : handleSessionExpired()
+  note right of AS : lewat setUnauthorizedHandler (UC-02); ref UC-02 ~*a
+  API --> TLS : ApiError(401)
+  note right of TLS : tidak menampilkan pesan 2b
+else berhasil (200)
+  API --> TLS : TaskData[]
+  loop setiap entri
+    TLS -> TI : TaskItem.fromData(data)
+    TI -> I : Incident.fromTask(data)
+  end
+  alt 2a daftar kosong
+    TLS -> TL : showEmpty()
+    note right of TL : "Belum ada tugas." (FR-009a)
+  else ada kejadian
+    TLS -> TLS : sortNewestFirst(tasks)
+    note right of TLS : assignedAt terbaru di atas (FR-003a)
+    TLS -> TL : showTasks(tasks)
+    note right of TL
+      kartu: lencana prioritas (disembunyikan bila priority = null, FR-003b),
+      lencana status (label §2.3), nomor laporan utama LA-xxxx,
+      "Ditugaskan {assignedAt}" format 17 Nov 2026 · 10.02 WIB;
+      tanpa judul, jarak, hitungan (FR-003)
+    end note
+  end
+end
+
+opt tarik-untuk-segarkan / tekan "Coba Lagi" (2b)
+  A -> TL : tarik daftar ke bawah / tekan "Coba Lagi"
+  TL -> TLS : refresh()
+  TLS -> TLS : load()
+  ref over TLS, TL, API : load() — langkah 2 di atas (2a, 2b, ~*a)
+end
+
+== 3. Petugas memilih satu kejadian ==
+alt dari Daftar Tugas
+  A -> TL : ketuk kartu kejadian
+  TL -> IDS : openDetail(task.incident.id)
+else dari notifikasi Petugas (UC-07 langkah 4, FR-011)
+  PNS -> IDS : openIncidentDetail(incidentId)
+  note right of PNS : penugasan / disposisi
+  IDS -> IDS : openDetail(incidentId)
+else dari notifikasi penarikan (UC-07 1c)
+  PNS -> IDS : openAssignmentWithdrawn(incidentId)
+  IDS -> IDS : openDetail(incidentId)
+  note right of IDS : P2t ditentukan data detail (assignmentWithdrawn), bukan jenis notifikasi (D-4)
+end
+IDS -> ID : open(incidentId)
+note right of ID : /tugas/kejadian; nomor kejadian diingat untuk Coba Lagi 4d (plan P-1)
+IDS -> ID : showLoading()
+IDS -> API : getIncidentDetail(incidentId)
+note right of API
+  GET /incidents/{id} — data laporan utama, prioritas, status, riwayat,
+  penanda penugasan ditarik bagi Petugas yang meminta; tanpa nomor HP
+  pelapor (NFR-09)
+end note
+
+== 4. Aplikasi menampilkan detail: foto, keterangan, lokasi, prioritas, status, dan riwayat ==
+alt 4d jaringan tidak tersedia / batas waktu habis / galat server / respons tak terduga
+  API --> IDS : NetworkError | ApiError
+  IDS -> ID : showLoadFailed()
+  note right of ID
+    "Detail kejadian tidak dapat dimuat. Periksa jaringan lalu tekan
+    Coba Lagi." + Coba Lagi; tanpa detail lama (FR-009b)
+  end note
+  opt tekan "Coba Lagi"
+    A -> ID : tekan "Coba Lagi"
+    ID -> IDS : openDetail(incidentId)
+    ref over IDS, ID, API : openDetail() — langkah 3–4
+  end
+else ~*a sesi kedaluwarsa (401)
+  API -> AS : handleSessionExpired()
+  API --> IDS : ApiError(401)
+else berhasil (200)
+  API --> IDS : IncidentDetailData
+  IDS -> I : Incident.fromDetail(data)
+  I -> R : Report.fromIncidentDetail(data)
+  note right of R : laporan utama saja: foto, keterangan, waktu lapor, lokasi (T-09)
+  IDS -> AS : currentRole()
+  AS --> IDS : UserRole
+  IDS -> ID : showDetail(incident)
+  note right of ID
+    lencana prioritas (tidak tampil bila null, FR-003b) + status + nomor
+    laporan utama; foto laporan utama (> 1: geser, "1 / N"); keterangan;
+    tanggal lapor; koordinat + akurasi; linimasa incident.timeline() (UC-05);
+    tombol Buka peta (FR-005)
+  end note
+  ID -> RM : render(incident.mainReport.location)
+  opt peta mini gagal (MapLoadError)
+    RM --> ID : MapLoadError
+    ID -> ID : showMapUnavailable()
+    note right of ID : "Peta tidak dapat dimuat."; bagian lain dan Buka peta tetap
+  end
+  alt 4a Petugas Polres yang ditugaskan (UserRole = policeOfficer)
+    note over IDS, ID
+      P2. Sampai UC-09 selesai tidak ada pesan tambahan: P2 tanpa tombol
+      perubahan status dalam bentuk apa pun (FR-007, T-12).
+      UC-09 menambah pesan tombol perubahan status di sini.
+    end note
+  else 4c personel Polsek, penugasan ditarik (data.assignmentWithdrawn)
+    IDS -> ID : showWithdrawn()
+    note right of ID
+      P2t: Kotak Info "Penugasan Anda pada kejadian ini ditarik karena
+      laporan ditolak. Anda tidak perlu menuju lokasi." di bawah lencana
+      dan nomor; isi P2i + Buka peta tetap (FR-009)
+    end note
+  else 4b Petugas Instansi (UserRole = agencyOfficer)
+    note over IDS, ID
+      P2i: tidak ada pesan tambahan — tanpa tombol ubah status atau
+      konfirmasi pada status apa pun (FR-008, FR-24, BR-18)
+    end note
+  end
+end
+
+== Kembali dari detail kejadian ==
+A -> ID : tekan Kembali
+note right of ID
+  kembali ke Daftar Tugas tanpa memuat ulang; posisi gulir tetap
+  (FR-009c, T-05); tidak ada pesan ke TaskListService (D-9)
+end note
+
+== 5. Petugas dapat menekan Buka peta untuk membuka lokasi di aplikasi peta ==
+A -> ID : tekan "Buka peta"
+ID -> IDS : openMap()
+IDS -> MA : open(incident.mainReport.location)
+note right of MA : koordinat laporan utama (FR-006, T-09)
+MA --> IDS : opened: boolean
+alt aplikasi peta terbuka
+  MA -> A : aplikasi peta dengan penanda pada koordinat
+else 5a tidak ada aplikasi peta
+  IDS -> WB : openMap(incident.mainReport.location)
+  note right of WB : peta web di peramban pada koordinat yang sama
+  WB --> IDS : opened: boolean
+  alt peramban terbuka
+    WB -> A : peta web dengan penanda pada koordinat
+  else 5a peramban pun gagal
+    IDS -> ID : showMapOpenFailed()
+    note right of ID : "Lokasi tidak dapat dibuka di aplikasi peta."; detail tetap
+  end
+end
+@enduml
