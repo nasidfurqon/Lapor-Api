@@ -70,3 +70,18 @@ Aturan mock: `contracts/post-reports.md`. Koordinat contoh: dalam Sekadau `0.03,
 | 15 | US8-1 – US8-3 | Keterangan `#422`, lalu `#500`; hapus kata kunci → Kirim | "Gagal mengirim laporan, coba lagi", isian tetap; kiriman berikutnya berhasil |
 | 16 | US8-4 | Keterangan `#401` | Layar Masuk dengan "Sesi Anda telah berakhir. Silakan masuk kembali." (juga memenuhi P-2 UC-02) |
 | 17 | US7-1 – US7-3 | Mode pesawat → Kirim; `#lambat` | **Ditunda ke BBT UC-04** (P-7). Di UC-03: tetap di Isi Laporan, isian utuh, tanpa pesan |
+
+## Skenario lokasi dan wilayah di Beranda (US9, clarify 2026-12-02)
+
+Lokasi emulator: Android Studio → Extended controls → Location. Di dalam Sekadau `0.03, 110.95`; di luar `-0.03, 109.33`.
+
+| No | Skenario | Langkah | Hasil yang diharapkan |
+|---|---|---|---|
+| L1 | US9-1 | Hapus data aplikasi → masuk `081200000101` | Penjelasan izin lokasi + Lanjutkan → dialog izin lokasi sistem → lalu penjelasan izin notifikasi |
+| L2 | US9-2 | Izin diberikan, lokasi di dalam Sekadau | Di atas LAPOR: ikon lokasi + "0.03000, 110.95000 · ±N m", tanpa lencana |
+| L3 | US9-3 – US9-5 | Lokasi di luar Sekadau → tarik Beranda → tekan LAPOR → Hubungi 110 / Tutup | Lencana "Di luar wilayah Sekadau"; popup teks 8a; kamera tidak dibuka; Hubungi 110 membuka telepon; Tutup menutup popup |
+| L4 | US9-6 | Tolak izin lokasi → buka Beranda → LAPOR | "Izin lokasi belum diberikan."; LAPOR membuka layar Izin Kamera dan Lokasi |
+| L5 | US9-7 | Matikan layanan lokasi → buka Beranda → LAPOR | "Lokasi tidak ditemukan. Aktifkan GPS."; setelah ±30 dtk LAPOR menampilkan "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan LAPOR lagi." dan kamera tidak dibuka |
+| L6 | US9-8 | `localStorage["mock-wilayah"]="gagal"`, lokasi di luar Sekadau → LAPOR | Koordinat tanpa lencana; alur laporan berjalan; saat dikirim tetap 8a dari API mock |
+| L7 | US9-9 | Ubah lokasi emulator → tarik Beranda | Koordinat dan lencana diperbarui |
+| L8 | US9-10 | Di dalam Sekadau → LAPOR → foto → Lanjutkan | Isi Laporan menampilkan "Mencari lokasi…" lalu koordinat baru (diambil ulang) |

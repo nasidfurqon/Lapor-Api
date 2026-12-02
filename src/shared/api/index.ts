@@ -22,6 +22,7 @@ export type {
 	ReportSubmissionData,
 	ReportSummaryData,
 	StatusHistoryData,
+	AreaCheckData,
 	TaskData,
 	UserProfileData
 } from './types';

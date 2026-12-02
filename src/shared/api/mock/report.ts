@@ -175,3 +175,37 @@ export async function mockReport(body: unknown, signal: AbortSignal): Promise<Mo
 	if (description.startsWith('#hilang')) return never(signal);
 	return response;
 }
+
+function storage(key: string): string | null {
+	try {
+		return localStorage.getItem(key);
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * GET /api/areas/check tiruan (UC-03 revisi, tasks T073). Memakai SEKADAU_BOUNDS yang sama dengan
+ * mock POST /reports, sehingga lencana Beranda konsisten dengan 8a mock.
+ * Skenario localStorage["mock-wilayah"]: (kosong) normal | gagal → 500 | lambat → tidak menjawab.
+ */
+export async function mockAreaCheck(
+	latitude: number,
+	longitude: number,
+	signal: AbortSignal
+): Promise<MockResponse> {
+	const scenario = storage('mock-wilayah');
+	await delay(300, signal);
+	if (scenario === 'lambat') return never(signal);
+	if (scenario === 'gagal') return { status: 500, body: {} };
+	if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return { status: 422, body: {} };
+	const inside =
+		latitude >= SEKADAU_BOUNDS.minLat &&
+		latitude <= SEKADAU_BOUNDS.maxLat &&
+		longitude >= SEKADAU_BOUNDS.minLng &&
+		longitude <= SEKADAU_BOUNDS.maxLng;
+	return {
+		status: 200,
+		body: { inside, district: inside ? { name: 'Sekadau Hilir' } : null }
+	};
+}

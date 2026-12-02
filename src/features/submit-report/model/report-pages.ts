@@ -10,6 +10,28 @@ export interface PageNavigation {
 	open(): void;
 }
 
+/**
+ * CitizenHomePage «boundary» (S3) — UC-03 revisi (FR-021): pesan GPS saat LAPOR ditekan.
+ * open() dari UC-02 tetap lewat PageNavigation.
+ */
+export interface CitizenHomePageView extends PageNavigation {
+	showLocationRequired(): void;
+}
+
+/** OutOfAreaDialog «boundary» (Popup Di Luar Wilayah, usulan S3d; UC-03 revisi FR-021). */
+export interface OutOfAreaDialogView {
+	open(): void;
+}
+
+/** Nilai ReportReadiness (features/home-location), ditulis ulang karena impor antar-feature dilarang (D-10). */
+export type ReportReadinessValue =
+	'ready' | 'permissionDenied' | 'locationUnavailable' | 'outsideArea';
+
+/** HomeLocationService (features/home-location), tipe struktural untuk RS -> HLS : checkBeforeReport() (D-11). */
+export interface HomeLocationCheck {
+	checkBeforeReport(): Promise<ReportReadinessValue>;
+}
+
 /** PermissionPage «boundary» (S3a). */
 export interface PermissionPageView {
 	showExplanation(): void;
@@ -44,11 +66,12 @@ export interface OutOfAreaPageView {
 }
 
 export interface ReportPages {
-	readonly citizenHomePage: PageNavigation;
+	readonly citizenHomePage: CitizenHomePageView;
 	readonly permissionPage: PermissionPageView;
 	readonly photoPreviewPage: PhotoPreviewPageView;
 	readonly reportFormPage: ReportFormPageView;
 	readonly reportSentPage: ReportResultPageView;
 	readonly outOfAreaPage: OutOfAreaPageView;
 	readonly duplicateReportPage: ReportResultPageView;
+	readonly outOfAreaDialog: OutOfAreaDialogView;
 }

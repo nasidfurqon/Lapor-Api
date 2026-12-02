@@ -274,6 +274,15 @@ Nama di kode **sama persis** dengan `class-UC-03.puml`. Kolom terakhir menunjukk
 | `OutOfAreaError` «utility» | — | shared / api | `src/shared/api/errors.ts` | `class … extends Error` | `API --> SS : OutOfAreaError` |
 | `ApiError`, `NetworkError` | (UC-01) | shared / api | `src/shared/api/errors.ts` | tidak berubah | `API --> SS : ApiError(…) / NetworkError` |
 | `Citizen` «entity» | (UC-01) | entities / user | — | tidak berubah; asosiasi ke `Report` konseptual (D-8) | — |
+| `HomeLocationService` «control» (revisi FR-019–FR-021) | `promptIfFirstTime()`, `continueRequest()`, `loadLocation()`, `checkBeforeReport()` | features / home-location / model | `src/features/home-location/model/home-location-service.ts` | kelas; instans `homeLocationService` di `src/app/providers/home-location.ts` | `CH -> HLS : …`, `RS -> HLS : checkBeforeReport()` |
+| `ReportReadiness` (enum) | 4 nilai | features / home-location / model | `src/features/home-location/model/report-readiness.ts` | enum string; dibaca `ReportService` lewat `ReportReadinessValue` (D-10) | `HLS --> RS : ReportReadiness` |
+| `HomeLocationPages` «utility» | `citizenHomePage` | features / home-location / model | `src/features/home-location/model/home-location-pages.ts` | interface `CitizenHomeLocationView` | — |
+| `ReportService` «control» | konstruktor + `homeLocation?: HomeLocationCheck`; `startReport()` | features / submit-report / model | `report-service.ts`, `report-pages.ts` (`HomeLocationCheck`, `CitizenHomePageView`, `OutOfAreaDialogView`) | **penyelarasan CDR revisi:** parameter konstruktor opsional ke-6 (T076) | `RS -> HLS : checkBeforeReport()` |
+| `CitizenHomePage` «boundary» | `showLocationPrompt/hide…`, `showLocating`, `showLocation`, `showOutsideArea`, `showLocationDenied`, `showLocationUnavailable`, `showLocationRequired` | pages / beranda-warga / model, ui | `model/recent-reports.svelte.ts` (objek `citizenHomePage`), `model/home-location.svelte.ts`, `ui/CitizenHomePage.svelte`, `ui/LocationPermissionDialog.svelte` | `$state` `homeLocationView` | `HLS -> CH : …`, `RS -> CH : showLocationRequired()` |
+| `OutOfAreaDialog` «boundary» | `open()`, `close()` | pages / beranda-warga / model, ui | `model/home-location.svelte.ts` (`outOfAreaDialog`), `ui/OutOfAreaDialog.svelte` | dialog §7.12 + `Call110Button` | `RS -> OAD : open()` |
+| `DevicePermissions` «utility» | `checkLocation()`, `requestLocation()` | shared / lib | `src/shared/lib/device-permissions.ts` | — | `HLS -> PM : …` |
+| `PermissionPromptStore` «utility» | `PermissionPromptStore(key)` | shared / lib | `src/shared/lib/permission-prompt-store.ts` (`locationPromptStore`) | kunci `location_permission_asked` | `HLS -> PPL : wasAsked()/markAsked()` |
+| `ApiClient` «boundary» | `checkArea(location)` | shared / api | `src/shared/api/client.ts`; mock `mockAreaCheck` di `mock/report.ts` | `GET /api/areas/check` (D-16); tipe `AreaCheckData` | `HLS -> API : checkArea(location)` |
 
 **Bukan kelas diagram, tetapi perlu ada sebagai penghubung** (bukan perilaku baru):
 - `src/app/providers/report.ts`: pembuatan instans `reportSubmissionService` dan `reportService`.

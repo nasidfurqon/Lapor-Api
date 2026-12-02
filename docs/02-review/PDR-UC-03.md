@@ -110,3 +110,10 @@ Hubungan terlarang (boundary–boundary, boundary–entity, entity–entity, act
   4. Putuskan T-08 di `/speckit-design` dan T-10 di `/speckit-plan` (E-3a, b).
   5. Sampaikan butir kontrak `POST /reports` ke tim web (E-3d).
 - **Langkah berikutnya:** komit PDR, tag `PDR-UC-03`, kemudian `/speckit-design` untuk UC-03.
+
+
+## Catatan revisi setelah PDR
+
+| Tanggal | Asal | Perubahan | Keputusan |
+|---|---|---|---|
+| 2026-12-02 | clarify UC-03 (FR-019–FR-021, lokasi dan wilayah di Beranda) | `robustness.puml` ditambah boundary `Popup Di Luar Wilayah` (usulan storyboard **S3d**) dan control `Tampilkan penjelasan izin lokasi`, `Ambil lokasi beranda`, `Periksa wilayah`, `Tampilkan popup di luar wilayah`; `BB → CL1/CL2`, `CL2 → ELo/BB/CW`, `CW → API/BB`, `C1 → CL2/CW2`, `CW2 → BWP → CB`. Tanpa entity baru; wilayah dari API (FR-016). | Disetujui peneliti |

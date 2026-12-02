@@ -40,6 +40,7 @@ import {
 	type ReportSubmissionData,
 	type ReportSummaryData,
 	type StatusHistoryData,
+	type AreaCheckData,
 	type TaskData,
 	type UserProfileData,
 	UserRole
@@ -56,6 +57,8 @@ const NOTIFICATIONS_PATH = '/api/notifications';
 const ASSIGNMENTS_PATH = '/api/assignments';
 /** UC-02 revisi (clarify 2026-12-02): profil pengguna yang sedang masuk. */
 const ME_PATH = '/api/auth/me';
+/** UC-03 revisi (clarify 2026-12-02): pemeriksaan wilayah Sekadau untuk Beranda Warga. */
+const AREA_CHECK_PATH = '/api/areas/check';
 
 /** Kanal masuk aplikasi Android (API web UC-02 3c). */
 const LOGIN_CHANNEL = 'android';
@@ -145,6 +148,19 @@ export class ApiClient {
 			address: toText(user.address) || null,
 			unitName
 		};
+	}
+
+	/**
+	 * UC-03 revisi (FR-020, clarify 2026-12-02; design D-16): GET /api/areas/check?lat=&lng=.
+	 * HLS -> API : checkArea(location). Wilayah ditentukan API (FR-016). `inside` bukan boolean →
+	 * ApiError (respons tak terduga). Koordinat tidak ditulis ke log (constitution VI).
+	 */
+	async checkArea(location: { latitude: number; longitude: number }): Promise<AreaCheckData> {
+		const query = `?lat=${encodeURIComponent(String(location.latitude))}&lng=${encodeURIComponent(String(location.longitude))}`;
+		const { status, body } = await this.request('GET', AREA_CHECK_PATH + query);
+		const raw = toRaw(body);
+		if (typeof raw.inside !== 'boolean') throw new ApiError(status);
+		return { inside: raw.inside, districtName: toText(toRaw(raw.district).name) || null };
 	}
 
 	/** UC-01 langkah 5–6: POST /api/auth/register (kesesuaian B.1). Balikan 201 tidak dibaca. */

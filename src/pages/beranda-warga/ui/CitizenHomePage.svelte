@@ -13,6 +13,9 @@
 	UC-06: tombol Hubungi Call Center 110 → Call110Button (CH -> CB : Call110Button(label); P-2 gaya garis).
 	UC-07: navigasi bawah [Beranda, Laporan, Notifikasi] (FR-003, T-12) → onTabNotifications
 	(NL -> NLS : openList()); dialog izin notifikasi (FR-009a, T-05) → onContinuePermission
+	UC-03 revisi (FR-019–FR-021, clarify 2026-12-02): baris lokasi + lencana wilayah di atas LAPOR
+	(homeLocationView), dialog izin lokasi → onContinueLocation (CH -> HLS : continueRequest()),
+	OutOfAreaDialog (RS -> OAD : open()). LAPOR menunggu pemeriksaan lokasi (tombol nonaktif).
 	(PD -> NPS : continueRequest()). Lonceng di bilah atas tidak dibuat (bukan perilaku spec).
 -->
 <script lang="ts">
@@ -23,21 +26,30 @@
 	import { AppBar, BottomNav, EmptyState, Icon, InfoBox, PullToRefresh } from '#shared/ui';
 	import { NotificationPermissionDialog } from '#widgets/notification-permission';
 	import {
+		ACCURACY_PREFIX,
 		APP_TITLE,
 		CALL_110_LABEL,
 		DRAFTS_SECTION_LABEL,
 		HOME_HEADLINE,
 		HOME_HINT,
+		LOCATING_MESSAGE,
+		LOCATION_DENIED_MESSAGE,
+		LOCATION_REQUIRED_MESSAGE,
+		LOCATION_UNAVAILABLE_MESSAGE,
+		OUTSIDE_AREA_BADGE,
 		RECENT_REPORTS_LABEL,
 		REPORT_BUTTON_LABEL,
 		REPORT_BUTTON_SUBLABEL,
 		VIEW_ALL_DRAFTS_LABEL
 	} from '../config/messages';
 	import { homeDraftsView } from '../model/home-drafts.svelte';
+	import { homeLocationView } from '../model/home-location.svelte';
 	import { recentReportsView } from '../model/recent-reports.svelte';
+	import LocationPermissionDialog from './LocationPermissionDialog.svelte';
+	import OutOfAreaDialog from './OutOfAreaDialog.svelte';
 
 	interface Props {
-		onReport: () => void;
+		onReport: () => unknown;
 		onOpenDrafts: () => void;
 		onResendDraft: (deviceReportId: string) => void;
 		onTabAccount: () => void;
@@ -47,6 +59,8 @@
 		onOpenReport: (reportNumber: string) => void;
 		onTabNotifications: () => void;
 		onContinuePermission: () => void;
+		/** UC-03 revisi FR-019: Lanjutkan pada penjelasan izin lokasi */
+		onContinueLocation: () => void;
 	}
 
 	let {
@@ -58,8 +72,22 @@
 		onTabReports,
 		onOpenReport,
 		onTabNotifications,
-		onContinuePermission
+		onContinuePermission,
+		onContinueLocation
 	}: Props = $props();
+
+	/** LAPOR menunggu pemeriksaan lokasi/wilayah (FR-021); tidak dapat ditekan dua kali. */
+	let starting = $state(false);
+
+	async function handleReport(): Promise<void> {
+		if (starting) return;
+		starting = true;
+		try {
+			await onReport();
+		} finally {
+			starting = false;
+		}
+	}
 </script>
 
 <PullToRefresh {onRefresh} disabled={homeDraftsView.sendingId !== null} />
@@ -70,10 +98,38 @@
 		<h1 class="judul">{HOME_HEADLINE}</h1>
 		<p class="petunjuk">{HOME_HINT}</p>
 	</section>
+	<div class="lokasi" aria-live="polite">
+		{#if homeLocationView.status === 'searching'}
+			<span class="lokasi-teks">{LOCATING_MESSAGE}</span>
+		{:else if homeLocationView.status === 'found' && homeLocationView.location}
+			<span class="lokasi-teks mono">
+				<Icon name="lokasi" size="var(--ikon-ukuran-s)" />
+				{homeLocationView.location.latitude.toFixed(5)}, {homeLocationView.location.longitude.toFixed(
+					5
+				)} · {ACCURACY_PREFIX}{Math.round(homeLocationView.location.accuracyM)} m
+			</span>
+			{#if homeLocationView.outsideArea}
+				<span class="lencana-wilayah">{OUTSIDE_AREA_BADGE}</span>
+			{/if}
+		{:else if homeLocationView.status === 'denied'}
+			<span class="lokasi-teks">{LOCATION_DENIED_MESSAGE}</span>
+		{:else if homeLocationView.status === 'unavailable'}
+			<span class="lokasi-teks">{LOCATION_UNAVAILABLE_MESSAGE}</span>
+		{/if}
+	</div>
+	{#if homeLocationView.required}
+		<InfoBox kind="peringatan"><p>{LOCATION_REQUIRED_MESSAGE}</p></InfoBox>
+	{/if}
 	<div class="tengah">
 		<span class="gelombang" aria-hidden="true"></span>
 		<span class="gelombang tunda" aria-hidden="true"></span>
-		<button class="lapor" type="button" onclick={onReport}>
+		<button
+			class="lapor"
+			type="button"
+			disabled={starting}
+			aria-busy={starting ? 'true' : undefined}
+			onclick={handleReport}
+		>
 			<Icon name="api" size="var(--ikon-lapor)" />
 			<span class="teks">{REPORT_BUTTON_LABEL}</span>
 			<span class="sub">{REPORT_BUTTON_SUBLABEL}</span>
@@ -133,6 +189,10 @@
 />
 
 <NotificationPermissionDialog onContinue={onContinuePermission} />
+
+<LocationPermissionDialog onContinue={onContinueLocation} />
+
+<OutOfAreaDialog />
 
 <style>
 	.layar {
@@ -215,6 +275,49 @@
 		font-weight: var(--isi-m-tebal);
 	}
 
+	/* Baris lokasi di atas tombol LAPOR (UC-03 revisi FR-019, FR-020) */
+	.lokasi {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: var(--ruang-2);
+		min-height: var(--lencana-tinggi);
+	}
+
+	.lokasi-teks {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--ruang-1);
+		color: var(--teks-sekunder);
+		font-family: var(--huruf-isi);
+		font-size: var(--label-s-ukuran);
+		line-height: var(--label-s-tinggi);
+		font-weight: var(--label-s-tebal);
+	}
+
+	.lokasi-teks.mono {
+		color: var(--teks-utama);
+		font-family: var(--huruf-mono);
+		font-size: var(--mono-s-ukuran);
+		line-height: var(--mono-s-tinggi);
+		font-weight: var(--mono-s-tebal);
+	}
+
+	.lencana-wilayah {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--lencana-tinggi);
+		padding: 0 var(--ruang-2);
+		border-radius: var(--sudut-penuh);
+		background: var(--brand-lembut);
+		color: var(--brand-teks);
+		font-family: var(--huruf-isi);
+		font-size: var(--label-s-ukuran);
+		line-height: var(--label-s-tinggi);
+		font-weight: var(--label-s-tebal);
+	}
+
 	.tengah {
 		position: relative;
 		display: grid;
@@ -289,6 +392,11 @@
 		box-shadow: var(--bayangan-lapor);
 		color: var(--teks-on-brand);
 		cursor: pointer;
+	}
+
+	/* menunggu pemeriksaan lokasi (FR-021): warna tetap, seperti keadaan Memuat Button */
+	.lapor:disabled {
+		cursor: progress;
 	}
 
 	.lapor:active {

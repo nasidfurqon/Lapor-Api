@@ -113,3 +113,46 @@ Temuan T-01 sampai T-07, T-09, T-11 sampai T-13 sudah terjawab lewat `/speckit-c
 - [x] Tidak ada perilaku di luar spec.md.
 
 > Diagram belum dirender karena PlantUML tidak terpasang di lingkungan ini. Cek render sebelum PDR.
+
+## 5. PERLU TINJAU ULANG · lokasi dan wilayah di Beranda Warga (clarify 2026-12-02, setelah CDR) · DIPUTUSKAN 2026-12-02
+
+> `robustness.puml` berstatus FIX (PDR-UC-03) dan **tidak diubah**. Clarify 2026-12-02 menambah FR-019, FR-020, dan FR-021, mengubah FR-004 dan FR-016, serta menambah US9. Usulan untuk diputuskan peneliti:
+
+| Objek | Jenis | Hubungan |
+|---|---|---|
+| `Tampilkan penjelasan izin lokasi` (CL1) | control baru | `BB → CL1 → BB` (penjelasan + Lanjutkan, sekali per perangkat); `CL1 → C2a2` (minta izin) |
+| `Ambil lokasi beranda` (CL2) | control baru | `BB → CL2` (Beranda dibuka / ditarik); `CL2 → ELo`; `CL2 → BB` (koordinat + akurasi, "Mencari lokasi…", "Izin lokasi belum diberikan.", "Lokasi tidak ditemukan. Aktifkan GPS.") |
+| `Periksa wilayah` (CW) | control baru | `CL2 → CW → API` (endpoint wilayah baru); `CW → BB` (lencana "Di luar wilayah Sekadau"; gagal → tanpa lencana) |
+| `Tampilkan popup di luar wilayah` (CW2) | control baru | `C1 → CW2 → BWP`; `BWP → CB` (Tutup) |
+| `Popup Di Luar Wilayah` (BWP) | boundary baru (dialog di S3; usulan storyboard **S3d**) | `A → BWP`; `BWP → (UC-06 Hubungi 110)` |
+| `Mulai laporan` (C1) | control yang sudah ada | tambahan: `C1 → CL2` (ambil lokasi lagi bila gagal); `C1 → C3a`-pola Beranda (pesan GPS, kamera tidak dibuka); `C1 → CW2` (di luar wilayah); `C1 → CI` tetap (izin ditolak → minta lagi) |
+
+- Entity `Lokasi` sudah ada. Wilayah adalah atribut hasil API, bukan entity baru (FR-016).
+- `Ambil lokasi GPS` (C3) di Isi Laporan **tetap** (koordinat laporan diambil ulang, US9-10).
+
+**Usulan untuk domain model:** tidak ada objek baru.
+
+**Kebutuhan API baru (diminta ke tim web):** endpoint pemeriksaan wilayah untuk Warga, mis. `GET /api/areas/check?lat=&lng=`. Jawaban `{ "inside": boolean, "district": { "name" } | null }`. Lihat `docs/03-api/permintaan-ke-tim-web.md` bagian "Permintaan tambahan".
+
+**Dampak lintas UC:**
+- UC-07: urutan penjelasan izin di Beranda (izin lokasi dulu, lalu notifikasi).
+- UC-06: tombol Hubungi 110 di popup.
+- UC-04: draf tetap dapat dibuat bila wilayah tidak dapat diperiksa.
+
+**Dampak hilir (UC-03 sudah lewat CDR dan diimplementasikan):**
+- `sequence-UC-03.puml`, `class-UC-03.puml`, `class-model.puml`:
+  - layanan lokasi Beranda;
+  - `ApiClient.checkArea()`;
+  - metode `CitizenHomePage` (tampil koordinat/lencana/pesan);
+  - popup luar wilayah;
+  - perubahan `ReportService.startReport()`.
+- `plan.md`, `tasks.md`, `quickstart.md`.
+- Kode:
+  - Beranda;
+  - `features/submit-report`;
+  - `shared/lib/location-provider`;
+  - `shared/api` dan mock;
+  - urutan izin di `notification-permission`.
+- `docs/design.md` §8 Beranda; storyboard S3/S3d.
+
+**Keputusan peneliti (2026-12-02):** usulan disetujui dan diterapkan di `robustness.puml`: boundary `Popup Di Luar Wilayah`, control `Tampilkan penjelasan izin lokasi`, `Ambil lokasi beranda`, `Periksa wilayah`, `Tampilkan popup di luar wilayah`. Semua panah baru boundary↔control, control→entity, atau control→control (matriks §2.2). Tombol Hubungi 110 di popup memakai UC-06 (tidak digambar, pola 8a). Berikutnya: `/speckit-design` → CDR revisi → `/speckit-tasks` → `/speckit-implement`.

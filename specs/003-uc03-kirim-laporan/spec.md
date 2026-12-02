@@ -40,10 +40,24 @@
 - *Langkah 4 (clarify 2026-11-30):* isian keterangan menampilkan penghitung "n/300". Ketikan lebih dari 300 karakter tetap dapat masuk (ditolak di 6a). Karakter dihitung apa adanya: spasi ikut dihitung dan tidak dipangkas.
 - *Langkah 9 (clarify 2026-11-30):* layar Laporan Terkirim menampilkan "Laporan terkirim", nomor laporan, status Diterima, dan tombol **Kembali ke Beranda**.
 
+**Lokasi dan wilayah di Beranda Warga** *(clarify 2026-12-02; keputusan peneliti, bukan langkah teks UC-03)*:
+
+- *Izin lokasi di awal:* saat Warga pertama kali tiba di Beranda Warga setelah masuk, aplikasi menampilkan penjelasan singkat "Izinkan lokasi agar Lapor Api dapat menandai tempat kejadian dan memastikan Anda berada di wilayah Sekadau." dengan tombol **Lanjutkan**, lalu dialog izin lokasi sistem. Penjelasan ini tampil sekali per perangkat, sebelum penjelasan izin notifikasi (UC-07). Izin kamera tetap diminta saat LAPOR ditekan (2a). Petugas tidak diminta izin lokasi.
+- *Koordinat di atas tombol LAPOR:* bila izin lokasi ada, Beranda menampilkan koordinat Warga dengan ikon lokasi, `Mono/S`, 5 desimal, beserta akurasi (contoh "-0.03120, 110.98760 · ±8 m"). Selama mencari tampil "Mencari lokasi…". Lokasi diambil setiap Beranda Warga dibuka dan saat tarik-untuk-segarkan; tidak dipantau terus-menerus.
+- *Wilayah dari API:* setelah koordinat didapat, aplikasi menanyakan ke API apakah koordinat itu di dalam Kabupaten Sekadau (aplikasi tidak menentukan wilayah sendiri, FR-016). Bila API menjawab di luar wilayah, lencana **"Di luar wilayah Sekadau"** tampil di samping koordinat.
+- *Keadaan lain di Beranda:* izin lokasi ditolak → "Izin lokasi belum diberikan."; lokasi tidak didapat (GPS mati atau 30 detik) → "Lokasi tidak ditemukan. Aktifkan GPS."; pemeriksaan wilayah gagal (jaringan tidak tersedia, galat API) → koordinat tampil tanpa lencana wilayah.
+- *LAPOR ditekan:*
+  - izin lokasi ditolak → aplikasi meminta izin lagi lewat layar Izin Kamera dan Lokasi (2a); kamera tidak dibuka sampai izin ada;
+  - lokasi masih dicari → tombol LAPOR menunggu hasil pencarian, lalu mengikuti keadaan di bawah;
+  - lokasi tidak didapat → aplikasi mencoba mengambil lokasi sekali lagi; bila tetap gagal, tampil "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan LAPOR lagi." dan kamera tidak dibuka;
+  - API menjawab di luar wilayah → popup berisi "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110." (sama dengan layar 8a) dengan tombol **Hubungi 110** (UC-06) dan **Tutup**; alur laporan tidak dimulai;
+  - di dalam wilayah, atau wilayah tidak dapat diperiksa karena jaringan/galat → alur laporan berjalan seperti biasa (langkah 2). Penolakan wilayah tetap ditentukan API saat mengirim (8a), sehingga laporan tanpa jaringan tetap dapat menjadi draf (UC-04).
+- Koordinat yang dikirim bersama laporan tetap diambil ulang saat layar Isi Laporan terbuka (3a); lokasi Beranda hanya untuk tampilan dan pemeriksaan wilayah awal.
+
 ### Alur alternatif (*rainy day*)
 
 - **2a.** Izin kamera atau lokasi belum diberikan: aplikasi menampilkan penjelasan singkat lalu meminta izin; jika ditolak, laporan tidak dapat dibuat dan aplikasi menjelaskan cara mengaktifkannya.
-  *Rincian (clarify 2026-11-30):* diperiksa saat LAPOR ditekan. Bila izin kamera atau lokasi belum ada, layar Izin Kamera dan Lokasi menampilkan "Lapor Api memerlukan kamera untuk memotret titik api dan lokasi untuk menandai tempat kejadian." dengan tombol Lanjutkan; lalu izin kamera dan lokasi diminta berurutan. Bila salah satu ditolak, layar yang sama menampilkan "Izin kamera dan lokasi diperlukan untuk membuat laporan. Aktifkan lewat Pengaturan > Aplikasi > Lapor Api > Izin." dengan tombol **Buka Pengaturan** dan **Kembali** (ke Beranda Warga). Jika izin sudah ditolak permanen, permintaan sistem tidak muncul lagi dan pesan penolakan langsung tampil.
+  *Rincian (clarify 2026-11-30; izin lokasi awal: clarify 2026-12-02):* izin lokasi pertama kali diminta di Beranda Warga (lihat "Lokasi dan wilayah di Beranda Warga"); keduanya tetap diperiksa saat LAPOR ditekan. Bila izin kamera atau lokasi belum ada, layar Izin Kamera dan Lokasi menampilkan "Lapor Api memerlukan kamera untuk memotret titik api dan lokasi untuk menandai tempat kejadian." dengan tombol Lanjutkan; lalu izin kamera dan lokasi diminta berurutan. Bila salah satu ditolak, layar yang sama menampilkan "Izin kamera dan lokasi diperlukan untuk membuat laporan. Aktifkan lewat Pengaturan > Aplikasi > Lapor Api > Izin." dengan tombol **Buka Pengaturan** dan **Kembali** (ke Beranda Warga). Jika izin sudah ditolak permanen, permintaan sistem tidak muncul lagi dan pesan penolakan langsung tampil.
 - **2b.** Warga membatalkan kamera sebelum ada foto: aplikasi kembali ke Beranda Warga; laporan tidak dibuat. *(clarify 2026-11-30)*
 - **3a.** GPS gagal didapat: aplikasi menampilkan pesan untuk mengaktifkan GPS dan mencoba lagi (aturan pemakaian koordinat EXIF menunggu P-13).
   *Rincian (clarify 2026-11-30):* lokasi mulai diambil saat layar Isi Laporan terbuka (setelah Lanjutkan); selama mencari tampil "Mencari lokasi…". Jika lokasi tidak didapat dalam 30 detik, atau layanan lokasi perangkat mati, aplikasi menampilkan "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan Coba Lagi." dengan tombol **Coba Lagi** yang mengulang pencarian. Tanpa lokasi, laporan tidak dapat dikirim (lihat rincian 6a). Akurasi dicatat dan dikirim apa adanya, tanpa ambang. Waktu lapor = waktu foto diambil.
@@ -83,6 +97,15 @@ Laporan tersimpan di API dan dikirim bersamaan ke Admin Polres serta Admin Polse
 - Q: Kapan lokasi GPS diambil, apa yang terjadi bila gagal, dan bolehkah laporan dikirim tanpa lokasi? (T-03, T-04, T-05) → A: Lokasi diambil saat layar Isi Laporan terbuka; "Mencari lokasi…" selama mencari; gagal 30 detik atau layanan lokasi mati → "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan Coba Lagi." + tombol Coba Lagi. Langkah 6 memeriksa lokasi; tanpa lokasi tidak dikirim. Waktu lapor = waktu foto diambil. Akurasi dikirim apa adanya tanpa ambang.
 - Q: Kapan izin kamera dan lokasi diminta, dan ke mana Warga diarahkan bila ditolak? (T-02) → A: Saat LAPOR ditekan; layar Izin Kamera dan Lokasi dengan penjelasan + Lanjutkan, lalu izin kamera dan lokasi diminta berurutan. Salah satu ditolak (atau ditolak permanen) → pesan "Izin kamera dan lokasi diperlukan untuk membuat laporan. Aktifkan lewat Pengaturan > Aplikasi > Lapor Api > Izin." + tombol Buka Pengaturan dan Kembali (ke Beranda Warga).
 - Q: Apa isi dan tombol layar hasil, serta bagaimana keterangan dihitung dan pesan 6a ditulis? (T-01, T-11, T-12) → A: Penghitung "n/300"; ketikan > 300 tetap masuk lalu 6a "Keterangan paling banyak 300 karakter."; spasi dihitung, tidak dipangkas. S5: "Laporan terkirim", nomor laporan, status Diterima, Kembali ke Beranda. S5b: "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110." + Telepon 110 + Kembali ke Beranda; isian dibuang. S5c: "Kejadian ini sudah dilaporkan. Laporan Anda digabungkan dengan laporan utama." + nomor laporan Warga + nomor laporan utama + status yang diikuti + Kembali ke Beranda.
+
+### Session 2026-12-02
+
+- Q: Kapan izin lokasi diminta, apa yang tampil di Beranda, dan bagaimana wilayah diperiksa? (keputusan peneliti) → A: Izin lokasi diminta saat Warga pertama tiba di Beranda Warga (penjelasan + dialog sistem, sebelum izin notifikasi); kamera tetap saat LAPOR; Petugas tidak diminta. Beranda menampilkan koordinat di atas LAPOR. Wilayah diperiksa lewat endpoint API baru (bukan di aplikasi); di luar wilayah → lencana "Di luar wilayah Sekadau" di samping koordinat dan LAPOR menampilkan popup berisi Hubungi 110 + Tutup tanpa memulai laporan.
+- Q: Bagaimana koordinat ditampilkan di atas tombol LAPOR? → A: Ikon lokasi + `Mono/S` 5 desimal + akurasi, contoh "-0.03120, 110.98760 · ±8 m"; lencana wilayah di sampingnya.
+- Q: Kapan lokasi Beranda dan status wilayahnya diperbarui? → A: Setiap Beranda Warga dibuka dan saat tarik-untuk-segarkan; tidak dipantau terus-menerus.
+- Q: Apa yang terjadi bila izin lokasi ditolak, GPS gagal, atau wilayah tidak dapat diperiksa? → A: LAPOR diblokir bila izin ditolak (minta izin lagi) atau lokasi tidak didapat (pesan aktifkan GPS). Bila wilayah tidak dapat diperiksa karena jaringan/galat, LAPOR tetap berjalan agar draf UC-04 dapat dibuat; API tetap menolak di akhir (8a).
+- Q: Koordinat laporan diambil dari Beranda atau diambil ulang? → A: Diambil ulang saat layar Isi Laporan terbuka (3a tetap); lokasi Beranda hanya untuk tampilan dan cek wilayah awal.
+- Q: Teks popup di luar wilayah? → A: Sama dengan layar 8a: "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110." Teks status lain: lencana "Di luar wilayah Sekadau", "Izin lokasi belum diberikan.", "Lokasi tidak ditemukan. Aktifkan GPS."
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -256,8 +279,33 @@ Jika API menolak isi kiriman, mengalami galat server, atau menjawab dengan respo
 
 ---
 
+### User Story 9 - Lokasi dan wilayah di Beranda Warga (Priority: P2)
+
+Warga melihat koordinatnya di Beranda dan langsung tahu bila berada di luar Kabupaten Sekadau, sebelum memotret. *(clarify 2026-12-02)*
+
+**Why this priority**: mencegah Warga memotret dan mengisi laporan yang pasti ditolak (8a), dan meminta izin lokasi lebih awal.
+
+**Independent Test**: Pasang ulang aplikasi, masuk sebagai Warga; uji memberi izin, menolak izin, mematikan GPS, memalsukan lokasi di luar Sekadau (emulator), dan mode pesawat.
+
+**Acceptance Scenarios**:
+
+1. **Given** Warga pertama kali tiba di Beranda Warga setelah pemasangan, **When** Beranda tampil, **Then** penjelasan izin lokasi dengan tombol Lanjutkan tampil, lalu dialog izin lokasi sistem; penjelasan izin notifikasi tampil sesudahnya. *(clarify 2026-12-02)*
+2. **Given** izin lokasi diberikan dan GPS aktif di dalam Sekadau, **When** Beranda dibuka, **Then** di atas LAPOR tampil koordinat 5 desimal dan akurasi (mis. "-0.03120, 110.98760 · ±8 m") tanpa lencana wilayah. *(clarify 2026-12-02)*
+3. **Given** lokasi perangkat di luar Kabupaten Sekadau, **When** Beranda dibuka, **Then** lencana "Di luar wilayah Sekadau" tampil di samping koordinat. *(clarify 2026-12-02; wilayah dari API)*
+4. **Given** skenario 3, **When** Warga menekan LAPOR, **Then** popup berisi "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110." dengan tombol Hubungi 110 dan Tutup tampil, dan kamera tidak dibuka. *(clarify 2026-12-02)*
+5. **Given** popup skenario 4, **When** Warga menekan Hubungi 110, **Then** aplikasi telepon terbuka berisi 110 (UC-06); **When** Warga menekan Tutup, **Then** popup tertutup dan Beranda tetap tampil. *(clarify 2026-12-02)*
+6. **Given** izin lokasi ditolak, **When** Beranda dibuka, **Then** tampil "Izin lokasi belum diberikan."; **When** Warga menekan LAPOR, **Then** layar Izin Kamera dan Lokasi tampil untuk meminta izin lagi dan kamera tidak dibuka. *(clarify 2026-12-02; 2a)*
+7. **Given** GPS perangkat mati, **When** Beranda dibuka, **Then** tampil "Lokasi tidak ditemukan. Aktifkan GPS."; **When** Warga menekan LAPOR dan lokasi tetap tidak didapat, **Then** tampil "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan LAPOR lagi." dan kamera tidak dibuka. *(clarify 2026-12-02)*
+8. **Given** izin lokasi ada tetapi perangkat dalam mode pesawat, **When** Beranda dibuka, **Then** koordinat tampil tanpa lencana wilayah; **When** Warga menekan LAPOR, **Then** alur laporan berjalan dan, saat dikirim, laporan menjadi draf (UC-04). *(clarify 2026-12-02)*
+9. **Given** Beranda menampilkan koordinat, **When** Warga berpindah tempat lalu menarik Beranda ke bawah, **Then** koordinat dan status wilayah diperbarui. *(clarify 2026-12-02)*
+10. **Given** Warga di dalam Sekadau menekan LAPOR, **When** layar Isi Laporan terbuka, **Then** lokasi diambil ulang ("Mencari lokasi…", 3a) dan koordinat laporan berasal dari pengambilan ini. *(clarify 2026-12-02)*
+
+---
+
 ### Edge Cases
 
+- **Wilayah tidak dapat diperiksa:** tanpa jaringan atau saat API galat, lencana wilayah tidak tampil dan LAPOR tidak diblokir; API tetap menentukan 8a saat mengirim (US9-8; clarify 2026-12-02).
+- **Lokasi Beranda bukan lokasi laporan:** koordinat laporan diambil ulang di Isi Laporan (US9-10; clarify 2026-12-02).
 - **Batas keterangan:** 300 karakter diterima, 301 ditolak (US2-1, US2-2). Keterangan kosong diterima (opsional, BR-01). Ketikan ke-301 tidak dipotong; penolakan terjadi di 6a (US2-7). Spasi ikut dihitung (US2-8).
 - **Foto selalu ada di layar Isi Laporan:** layar itu hanya terbuka setelah Lanjutkan pada pratinjau; pemeriksaan "foto belum ada" (6a) tetap ada sebagai pengaman (US2-4).
 - **Satu foto per laporan:** Ulangi mengganti foto lama, tidak menambah foto (P-06 tetap terbuka untuk revisi jumlah foto).
@@ -287,7 +335,7 @@ Jika API menolak isi kiriman, mengalami galat server, atau menjawab dengan respo
 - **FR-002b**: Jika Warga membatalkan kamera sebelum ada foto, aplikasi MUST kembali ke Beranda Warga tanpa membuat laporan. *(2b; clarify 2026-11-30)*
 - **FR-002c**: Jika Warga keluar dari layar Isi Laporan sebelum Kirim Laporan, aplikasi MUST menampilkan konfirmasi "Batalkan laporan?". Bila disetujui, isian MUST dibuang dan Beranda Warga dibuka; bila ditolak, isian MUST tetap. *(4a; clarify 2026-11-30)*
 - **FR-003**: Aplikasi MUST mengambil koordinat GPS perangkat beserta akurasinya dan waktu secara otomatis saat laporan dibuat, tanpa pengisian lokasi manual. Pengambilan lokasi MUST dimulai saat layar Isi Laporan terbuka; waktu lapor MUST sama dengan waktu foto diambil; akurasi MUST dikirim apa adanya tanpa ambang. *(langkah 3; FR-06, BR-01; clarify 2026-11-30)*
-- **FR-004**: Aplikasi MUST NOT mengambil lokasi di latar belakang; lokasi hanya diambil saat laporan dibuat. *(NFR-04; batasan, bukan perilaku baru)*
+- **FR-004**: Aplikasi MUST NOT mengambil lokasi di latar belakang; lokasi hanya diambil saat Beranda Warga dibuka atau ditarik untuk disegarkan (FR-019) dan saat laporan dibuat. *(NFR-04; clarify 2026-12-02)*
 - **FR-005**: Layar Isi Laporan MUST menyediakan isian keterangan opsional dengan penghitung "n/300" dan MUST NOT menyediakan pilihan kategori kejadian. Isian MUST NOT memotong ketikan di atas 300 karakter; karakter dihitung apa adanya (spasi dihitung, tidak dipangkas). *(langkah 4; FR-07, BR-01; clarify 2026-11-30)*
 - **FR-006**: Saat Kirim Laporan ditekan, aplikasi MUST memeriksa bahwa foto sudah ada, lokasi sudah didapat, dan keterangan tidak melebihi 300 karakter. *(langkah 5–6; FR-08; pemeriksaan lokasi: clarify 2026-11-30)*
 - **FR-007**: Jika foto belum ada atau keterangan lebih dari 300 karakter, aplikasi MUST menampilkan pesan pada bagian yang salah (foto, keterangan, atau keduanya) dan MUST NOT mengirim laporan. Pesan keterangan: "Keterangan paling banyak 300 karakter." *(6a; FR-08; teks: clarify 2026-11-30)*
@@ -302,7 +350,10 @@ Jika API menolak isi kiriman, mengalami galat server, atau menjawab dengan respo
 - **FR-013b**: Jika API menjawab 401 saat mengirim, aplikasi MUST menjalankan alur \*a UC-02 (FR-009 UC-02). *(\*a; clarify 2026-11-30)*
 - **FR-014**: Jika API menolak laporan karena lokasi di luar Kabupaten Sekadau, aplikasi MUST menampilkan layar Di Luar Wilayah berisi "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110.", tombol Telepon 110, dan tombol Kembali ke Beranda, serta MUST membuang isian laporan. *(8a; FR-10, BR-02; clarify 2026-11-30)*
 - **FR-015**: Jika API mengaitkan laporan sebagai laporan ganda, aplikasi MUST menampilkan layar Laporan Ganda berisi "Kejadian ini sudah dilaporkan. Laporan Anda digabungkan dengan laporan utama.", nomor laporan Warga, nomor laporan utama, status yang diikuti, dan tombol Kembali ke Beranda. *(8b; FR-11, BR-04; clarify 2026-11-30)*
-- **FR-016**: Aplikasi MUST NOT menentukan sendiri wilayah Sekadau maupun jarak 50 m; keduanya MUST diambil dari hasil API. *(NFR-02; CLAUDE.md §1)*
+- **FR-016**: Aplikasi MUST NOT menentukan sendiri wilayah Sekadau maupun jarak 50 m; keduanya MUST diambil dari hasil API (termasuk pemeriksaan wilayah di Beranda, FR-020). *(NFR-02; CLAUDE.md §1)*
+- **FR-019**: Saat Warga pertama kali tiba di Beranda Warga setelah masuk, aplikasi MUST menampilkan penjelasan izin lokasi dengan tombol Lanjutkan lalu meminta izin lokasi, sekali per perangkat dan sebelum penjelasan izin notifikasi (UC-07). Bila izin ada, Beranda MUST menampilkan koordinat (5 desimal) dan akurasi di atas LAPOR; lokasi MUST diambil setiap Beranda dibuka dan saat tarik-untuk-segarkan. Izin ditolak MUST menampilkan "Izin lokasi belum diberikan."; lokasi tidak didapat MUST menampilkan "Lokasi tidak ditemukan. Aktifkan GPS." *(clarify 2026-12-02)*
+- **FR-020**: Setelah koordinat Beranda didapat, aplikasi MUST menanyakan wilayah ke API; bila di luar Kabupaten Sekadau, lencana "Di luar wilayah Sekadau" MUST tampil di samping koordinat. Pemeriksaan yang gagal (jaringan, galat API) MUST NOT menampilkan lencana. *(clarify 2026-12-02)*
+- **FR-021**: Saat LAPOR ditekan: izin lokasi ditolak MUST membuka layar Izin Kamera dan Lokasi (FR-011); lokasi tidak didapat MUST dicoba sekali lagi lalu, bila gagal, menampilkan "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan LAPOR lagi." tanpa membuka kamera; di luar wilayah menurut API MUST menampilkan popup "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110." dengan tombol Hubungi 110 dan Tutup tanpa memulai laporan; wilayah yang tidak dapat diperiksa MUST NOT menghalangi laporan. *(clarify 2026-12-02)*
 - **FR-017**: Nomor HP dan token MUST NOT ditulis ke log. *(constitution VI; batasan, bukan perilaku baru)*
 - **FR-018**: Teks antarmuka MUST berbahasa Indonesia; label status mengikuti `docs/design.md` §2.3 (`received` → "Diterima"). *(NFR-08)*
 
@@ -327,6 +378,8 @@ Jika API menolak isi kiriman, mengalami galat server, atau menjawab dengan respo
 - **SC-006**: Pada 100% foto yang diuji, berkas yang diterima API lebih kecil dari foto asli dan masih memuat EXIF lokasi.
 
 ## Assumptions
+
+- Pemeriksaan wilayah di Beranda (FR-020) membutuhkan endpoint API baru yang diminta ke tim web (`docs/03-api/permintaan-ke-tim-web.md`). Sampai tersedia, dipakai API tiruan; di mode live tanpa endpoint itu, pemeriksaan dianggap gagal sehingga lencana tidak tampil dan LAPOR tidak diblokir (clarify 2026-12-02).
 
 - Sumber perilaku adalah teks UC-03.md v0.7 ditambah jawaban clarify sesi 2026-11-30 (bagian Clarifications). Hal yang tidak diatur dicatat sebagai temuan di `robustness-notes.md`, bukan diasumsikan di sini (CLAUDE.md §6.2).
 - S4b "Isian Belum Lengkap" adalah keadaan galat dari layar Isi Laporan (S4), bukan layar terpisah.

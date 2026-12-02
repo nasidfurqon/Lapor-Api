@@ -46,6 +46,15 @@ export interface LoginRequestData {
 }
 
 /**
+ * AreaCheckData «utility» — class-UC-03 revisi (FR-020, clarify 2026-12-02; design D-16).
+ * Balikan GET /api/areas/check: apakah koordinat di dalam Kabupaten Sekadau (wilayah ditentukan API).
+ */
+export interface AreaCheckData {
+	readonly inside: boolean;
+	readonly districtName: string | null;
+}
+
+/**
  * UserProfileData «utility» — class-UC-02 revisi (clarify 2026-12-02). Balikan GET /api/auth/me
  * (ApiClient.getCurrentUser, design D-12). unitName = instansi, atau Polsek untuk personel Polsek.
  * Tidak disimpan di perangkat (FR-013).

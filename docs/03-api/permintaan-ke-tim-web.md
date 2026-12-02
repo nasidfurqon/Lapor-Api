@@ -126,3 +126,43 @@ Rincian pemetaan lengkap ada di `docs/03-api/kesesuaian-api-web.md` repo mobile.
 - Service account tersebut harus dari **proyek Firebase yang sama** dengan `android/app/google-services.json` aplikasi mobile.
 - Teks catatan tutup otomatis tetap "Ditutup otomatis setelah 3 hari tanpa konfirmasi Warga" (sesuai permintaan).
 
+---
+
+## Permintaan tambahan (3 Desember 2026)
+
+### 7. Pemeriksaan wilayah Sekadau untuk Warga (UC-03 clarify 2026-12-02)
+
+**Kebutuhan.** Beranda Warga menampilkan koordinat Warga dan memberi tahu bila Warga berada di luar Kabupaten Sekadau, **sebelum** laporan dibuat. Aturan proyek: aplikasi mobile tidak menentukan wilayah sendiri, jadi pemeriksaannya harus lewat API, memakai batas kecamatan yang sama dengan `POST /api/reports` (`OUTSIDE_SERVICE_AREA`).
+
+**Usulan endpoint:**
+
+```http
+GET /api/areas/check?lat=-0.0312&lng=110.9876
+Authorization: Bearer <token>   (peran CITIZEN)
+```
+
+Respons `200`:
+
+```json
+{ "inside": true, "district": { "name": "Sekadau Hilir" } }
+```
+
+Bila di luar wilayah: `{ "inside": false, "district": null }`.
+
+| Kode | Arti |
+|---|---|
+| `200` | hasil pemeriksaan (`inside` wajib boolean) |
+| `422 VALIDATION_ERROR` | `lat`/`lng` kosong atau bukan angka dalam rentang |
+| `401` | token tidak sah |
+
+- Hasil **harus sama** dengan pemeriksaan wilayah di `POST /api/reports`. Titik yang dinyatakan `inside: true` tidak boleh ditolak `OUTSIDE_SERVICE_AREA` saat dikirim, dan sebaliknya.
+- Tanpa efek samping. Tidak menyimpan koordinat Warga (data pribadi).
+- Selama endpoint belum ada, aplikasi menganggap pemeriksaan gagal: lencana tidak tampil dan Warga tetap dapat melapor. API tetap menolak di akhir (8a).
+
+**Status butir 7 (dicek 3 Desember 2026, repo web `94ca6b7`): dipenuhi.**
+
+- `GET /api/areas/check` ada di `apps/api/src/routes/areas.ts` dengan `AreaService`, hanya untuk Warga (`403` untuk peran lain).
+- Endpoint memakai `GeoService.findDistrict` yang sama dengan `POST /api/reports`, jadi hasilnya selalu konsisten dengan `OUTSIDE_SERVICE_AREA`.
+- Balikan `{ inside, district: { name } | null }`, `422` untuk `lat`/`lng` tidak sah, dan `Cache-Control: no-store`. Koordinat tidak disimpan.
+- Sudah sesuai dengan `ApiClient.checkArea()` mobile, jadi mobile tidak perlu diubah.
+

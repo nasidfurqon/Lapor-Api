@@ -45,6 +45,8 @@ class RegisterPage <<boundary>> {
 }
 
 class ApiClient <<boundary>> {
+  ' --- UC-03 revisi lokasi di Beranda (clarify 2026-12-02) ---
+  + checkArea(location: GeoLocation): Promise<AreaCheckData>
   ' --- UC-02 revisi halaman Akun (clarify 2026-12-02) ---
   + getCurrentUser(): Promise<UserProfileData>
   + postRegistration(citizen: CitizenRegistrationData): Promise<void>
@@ -163,6 +165,15 @@ class CitizenHomePage <<boundary>> {
   ' --- UC-05 ---
   + showRecentReports(reports: Report[]): void
   + hideRecentReports(): void
+  ' --- UC-03 revisi lokasi di Beranda (clarify 2026-12-02; CDR revisi 2026-12-02) ---
+  + showLocationPrompt(): void
+  + hideLocationPrompt(): void
+  + showLocating(): void
+  + showLocation(location: GeoLocation): void
+  + showOutsideArea(): void
+  + showLocationDenied(): void
+  + showLocationUnavailable(): void
+  + showLocationRequired(): void
   ' --- UC-04 revisi FR-005b (clarify 2026-12-02; CDR revisi 2026-12-02) ---
   + showDrafts(drafts: ReportDraft[]): void
   + showSending(deviceReportId: string): void
@@ -362,7 +373,7 @@ class ReportService <<control>> {
   - currentReport: Report | null
   - currentPhoto: Photo | null
   - offlineHandler: ((report: Report) => void) | null
-  + ReportService(pages: ReportPages, submission: ReportSubmissionService, permissions: DevicePermissions, camera: DeviceCamera, locationProvider: LocationProvider)
+  + ReportService(pages: ReportPages, submission: ReportSubmissionService, permissions: DevicePermissions, camera: DeviceCamera, locationProvider: LocationProvider, homeLocation?: HomeLocationCheck)
   + startReport(): Promise<void>
   + requestPermissions(): Promise<void>
   + openCamera(): Promise<void>
@@ -450,18 +461,23 @@ class Incident <<entity>> {
 
 ' ---------- Utility ----------
 interface ReportPages <<utility>> {
-  + {readOnly} citizenHomePage: PageNavigation
+  + {readOnly} citizenHomePage: CitizenHomePage
   + {readOnly} permissionPage: PermissionPage
   + {readOnly} photoPreviewPage: PhotoPreviewPage
   + {readOnly} reportFormPage: ReportFormPage
   + {readOnly} reportSentPage: ReportSentPage
   + {readOnly} outOfAreaPage: OutOfAreaPage
   + {readOnly} duplicateReportPage: DuplicateReportPage
+  ' --- UC-03 revisi (clarify 2026-12-02; converge T085/T087) ---
+  + {readOnly} outOfAreaDialog: OutOfAreaDialog
 }
 
 class DevicePermissions <<utility>> {
   + checkCameraAndLocation(): Promise<PermissionState>
   + requestCameraAndLocation(): Promise<PermissionState>
+  ' --- UC-03 revisi lokasi di Beranda ---
+  + checkLocation(): Promise<PermissionState>
+  + requestLocation(): Promise<PermissionState>
 }
 
 enum PermissionState {
@@ -1041,6 +1057,8 @@ interface IncidentNavigation <<utility>> {
 }
 
 class PermissionPromptStore <<utility>> {
+  ' --- UC-03 revisi: kunci per jenis izin ---
+  + PermissionPromptStore(key: string)
   + wasAsked(): Promise<boolean>
   + markAsked(): Promise<void>
 }
@@ -1287,4 +1305,59 @@ ProfilePages --> AccountPage
 UserProfile --> UserRole
 UserProfile ..> UserProfileData : dari >
 ApiClient ..> UserProfileData : menghasilkan >
+
+' ===== UC-03 revisi · lokasi dan wilayah di Beranda (FR-019–FR-021, clarify 2026-12-02; CDR revisi 2026-12-02) =====
+
+class OutOfAreaDialog <<boundary>> {
+  + open(): void
+  + close(): void
+}
+note right of OutOfAreaDialog : Popup Di Luar Wilayah (usulan S3d);\nteks 8a + Hubungi 110 (UC-06) + Tutup
+
+class HomeLocationService <<control>> {
+  - location: GeoLocation | null
+  - outsideArea: boolean
+  - pending: Promise<void> | null
+  + HomeLocationService(pages: HomeLocationPages, permissions: DevicePermissions, locationProvider: LocationProvider, api: ApiClient, store: PermissionPromptStore)
+  + promptIfFirstTime(): Promise<void>
+  + continueRequest(): Promise<void>
+  + loadLocation(): Promise<void>
+  + checkBeforeReport(): Promise<ReportReadiness>
+}
+
+enum ReportReadiness {
+  ready
+  permissionDenied
+  locationUnavailable
+  outsideArea
+}
+
+interface HomeLocationPages <<utility>> {
+  + {readOnly} citizenHomePage: CitizenHomePage
+}
+
+interface HomeLocationCheck <<utility>> {
+  + checkBeforeReport(): Promise<ReportReadiness>
+}
+note right of HomeLocationCheck : tipe struktural HomeLocationService
+(impor antar-feature dilarang, D-10/D-11)
+
+interface AreaCheckData <<utility>> {
+  + {readOnly} inside: boolean
+  + {readOnly} districtName: string | null
+}
+
+HomeLocationService ..> HomeLocationPages : memakai >
+HomeLocationService ..> DevicePermissions : memakai >
+HomeLocationService ..> LocationProvider : memakai >
+HomeLocationService ..> ApiClient : checkArea >
+HomeLocationService ..> PermissionPromptStore : memakai >
+HomeLocationService ..> GeoLocation : membuat >
+HomeLocationService ..> ReportReadiness : menghasilkan >
+HomeLocationPages --> CitizenHomePage
+CitizenHomePage ..> HomeLocationService : Beranda dibuka / Lanjutkan >
+ReportService ..> HomeLocationCheck : checkBeforeReport >
+HomeLocationCheck <|.. HomeLocationService
+ReportService ..> OutOfAreaDialog : membuka >
+ApiClient ..> AreaCheckData : menghasilkan >
 @enduml

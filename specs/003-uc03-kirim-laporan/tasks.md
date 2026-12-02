@@ -368,3 +368,156 @@ T040 ReportSentPage + model + rute     (src/pages/lapor-hasil/…terkirim)
 ## Phase 14: Convergence
 
 - [X] T069 Di `specs/003-uc03-kirim-laporan/quickstart.md` "Gerbang kualitas", tambahkan `--exclude-dir=assets` pada `grep` NFR-04 (`watchPosition|ACCESS_BACKGROUND_LOCATION`) yang menyapu `android/app/src/main`, karena `android/app/src/main/assets/public/` adalah keluaran `cap sync` (diabaikan `android/.gitignore`) yang memuat nama metode pustaka plugin dan membuat gerbang gagal palsu per T061, NFR-04 (partial)
+
+## Phase 15: User Story 9 · Lokasi dan wilayah di Beranda Warga (clarify 2026-12-02, CDR revisi 2026-12-02)
+
+**Goal:**
+- Izin lokasi diminta saat Warga pertama tiba di Beranda (sebelum izin notifikasi).
+- Beranda menampilkan koordinat 5 desimal + akurasi di atas LAPOR, dan lencana "Di luar wilayah Sekadau" bila API menjawab di luar wilayah.
+- LAPOR:
+  - meminta izin lagi bila ditolak;
+  - menolak membuka kamera bila GPS tetap gagal;
+  - menampilkan popup teks 8a + Hubungi 110 / Tutup bila di luar wilayah;
+  - tetap berjalan bila wilayah tidak dapat diperiksa (FR-004, FR-016, FR-019–FR-021).
+
+**Sumber:**
+- `spec.md` US9;
+- `sequence-UC-03.puml` bagian "Lokasi dan wilayah di Beranda Warga" dan langkah 1;
+- `class-UC-03.puml`;
+- `design-notes.md` §8 (D-11 s.d. D-16);
+- `docs/03-api/permintaan-ke-tim-web.md` butir 7.
+
+**Independent Test (mode mock, emulator):**
+- Pasang ulang, masuk `081200000101`: penjelasan izin lokasi, lalu dialog sistem, lalu penjelasan izin notifikasi.
+- Lokasi emulator di Sekadau (`0.03, 110.95`) → koordinat tanpa lencana.
+- Lokasi `-0.03, 109.33` → lencana; LAPOR → popup, kamera tidak dibuka.
+- Izin lokasi ditolak → "Izin lokasi belum diberikan."; LAPOR → layar Izin.
+- GPS mati → pesan; LAPOR → "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan LAPOR lagi."
+- `localStorage["mock-wilayah"]="gagal"` di luar wilayah → tanpa lencana, LAPOR berjalan.
+
+### Utilitas dan API
+
+- [X] T070 [P] [US9] Tambahkan `checkLocation(): Promise<PermissionState>` dan `requestLocation(): Promise<PermissionState>` di `src/shared/lib/device-permissions.ts`.
+  - Hanya izin lokasi (`Geolocation.checkPermissions()` / `requestPermissions({ permissions: ['location'] })`).
+  - `'granted'` → granted; `'denied'` → permanentlyDenied pada check, denied pada request; lainnya → prompt.
+  - Galat → pola yang sama dengan `checkCameraAndLocation()` (granted di peramban pengembangan) / denied.
+- [X] T071 [P] [US9] Ubah `src/shared/lib/permission-prompt-store.ts` menjadi `PermissionPromptStore(key: string)`.
+  - Instans `permissionPromptStore` yang ada tetap memakai `'notification_permission_asked'` (UC-07 tidak berubah).
+  - Tambahkan ekspor `locationPromptStore = new PermissionPromptStore('location_permission_asked')`.
+  - Ekspor lewat `src/shared/lib/index.ts`.
+- [X] T072 [P] [US9] Tambahkan `AreaCheckData { readonly inside: boolean; readonly districtName: string | null }` di `src/shared/api/types.ts` (ekspor tipe lewat `index.ts`) dan `checkArea(location: { latitude: number; longitude: number }): Promise<AreaCheckData>` di `src/shared/api/client.ts`.
+  - Permintaan: `GET /api/areas/check?lat=&lng=` (path `/api/areas/check`, query bilangan desimal, bertoken).
+  - `inside` bukan boolean → `ApiError(status)`. `district.name` → `districtName`.
+  - Koordinat tidak ditulis ke log.
+- [X] T073 [US9] Tambahkan rute mock `GET /api/areas/check` di `src/shared/api/mock/index.ts` (dengan pengurai query dari path) dan fungsi `mockAreaCheck(lat, lng, signal)` di `src/shared/api/mock/report.ts`.
+  - `inside` = kotak `SEKADAU_BOUNDS` yang sama dengan mock `POST /reports`, sehingga hasilnya konsisten dengan 8a mock.
+  - Di dalam → `{ inside: true, district: { name: "Sekadau Hilir" } }`; di luar → `{ inside: false, district: null }`.
+  - Skenario `localStorage["mock-wilayah"]`: `gagal` → 500, `lambat` → tidak menjawab sampai batas waktu.
+  - Bergantung pada T072.
+
+### Control (D-11, D-14)
+
+- [X] T074 [US9] Buat slice `src/features/home-location/`.
+  - `model/home-location-pages.ts`:
+    - `CitizenHomeLocationView` dengan `showLocationPrompt()`, `hideLocationPrompt()`, `showLocating()`, `showLocation(location: GeoLocation)`, `showOutsideArea()`, `showLocationDenied()`, `showLocationUnavailable()`;
+    - `HomeLocationPages { readonly citizenHomePage: CitizenHomeLocationView }`.
+  - `model/report-readiness.ts`: enum `ReportReadiness { ready, permissionDenied, locationUnavailable, outsideArea }`.
+  - `index.ts`: ekspor tanpa `export *`.
+  - Bergantung pada T070–T072.
+- [X] T075 [US9] Buat `src/features/home-location/model/home-location-service.ts`: kelas `HomeLocationService(pages, permissions, locationProvider, api: Pick<ApiClient, 'checkArea'>, store: PermissionPromptStore)` dengan field privat `location`, `outsideArea`, `permissionDenied`, dan `pending: Promise<void> | null`.
+  - `promptIfFirstTime()`: `store.wasAsked()` → bila belum, `showLocationPrompt()` dan kembalikan Promise yang selesai setelah `continueRequest()` selesai (D-12).
+  - `continueRequest()`: `markAsked()` → `requestLocation()` → `hideLocationPrompt()` → selesaikan Promise prompt.
+  - `loadLocation()`:
+    - `checkLocation()`; bukan granted → `permissionDenied = true`, `showLocationDenied()`;
+    - selain itu `showLocating()` → `getCurrentLocation(30000)` → `new GeoLocation(...)` → `showLocation()` → `api.checkArea()` → `inside === false` ? `showOutsideArea()` : (tanpa lencana);
+    - `LocationUnavailableError` → `showLocationUnavailable()`;
+    - galat `checkArea` (termasuk 401, sudah ditangani handler \*a) → `outsideArea = false`, tanpa pesan;
+    - simpan `pending` selama berjalan.
+  - `checkBeforeReport()`: tunggu `pending`; bila izin ditolak → `permissionDenied`; bila `location` null → `loadLocation()` sekali lagi, tetap null → `locationUnavailable`; `outsideArea` → `outsideArea`; selain itu `ready`.
+  - Koordinat tidak ditulis ke log (constitution VI).
+  - Bergantung pada T074.
+- [X] T076 [US9] Perluas `src/features/submit-report/model/report-pages.ts` dan `report-service.ts`.
+  - Interface struktural `HomeLocationCheck { checkBeforeReport(): Promise<ReportReadinessValue> }`. Nilai string disamakan dengan enum `ReportReadiness`; feature tidak mengimpor feature lain (pola D-10).
+  - `citizenHomePage` di `ReportPages` diperluas dengan `showLocationRequired(): void`; tambahkan `outOfAreaDialog: { open(): void }`.
+  - Konstruktor `ReportService` mendapat parameter terakhir opsional `homeLocation?: HomeLocationCheck`.
+  - `startReport()`: bila `homeLocation` ada → `checkBeforeReport()`:
+    - `locationUnavailable` → `pages.citizenHomePage.showLocationRequired()` lalu selesai;
+    - `outsideArea` → `pages.outOfAreaDialog.open()` lalu selesai;
+    - lainnya → lanjut ke pemeriksaan izin 2a yang sudah ada.
+  - Catat penambahan parameter konstruktor sebagai penyelarasan class-UC-03 di "Catatan implementasi".
+
+### Boundary Beranda
+
+- [X] T077 [US9] Buat keadaan lokasi Beranda di `src/pages/beranda-warga/model/home-location.svelte.ts`.
+  - `homeLocationView = $state<{ prompt: boolean; status: 'idle' | 'searching' | 'found' | 'denied' | 'unavailable'; location: GeoLocation | null; outsideArea: boolean; required: boolean }>`.
+  - Tambahkan ke objek `citizenHomePage` di `src/pages/beranda-warga/model/recent-reports.svelte.ts` metode: `showLocationPrompt`, `hideLocationPrompt`, `showLocating` (reset `outsideArea`, `required`), `showLocation`, `showOutsideArea`, `showLocationDenied`, `showLocationUnavailable`, `showLocationRequired` (`required = true`).
+- [X] T078 [P] [US9] Buat `src/pages/beranda-warga/ui/OutOfAreaDialog.svelte` dan `model/out-of-area-dialog.svelte.ts` (`outOfAreaDialog.open()/close()`, pola `CancelReportDialog`/Dialog §7.12).
+  - Isi: teks 8a "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110."; tombol `Call110Button` (UC-06, label "Hubungi 110"); tombol Teks "Tutup" → `close()`.
+  - Teks di `config/messages.ts`.
+- [X] T079 [US9] Perbarui `src/pages/beranda-warga/ui/CitizenHomePage.svelte`. Di atas tombol LAPOR (di dalam `.tengah`, sebelum gelombang) tampilkan baris lokasi:
+  - `searching` → "Mencari lokasi…";
+  - `found` → ikon `lokasi` + teks `Mono/S` `lat.toFixed(5), lng.toFixed(5) · ±{Math.round(accuracyM)} m`, plus lencana `brand/lembut` + teks `brand/teks` "Di luar wilayah Sekadau" bila `outsideArea`;
+  - `denied` → "Izin lokasi belum diberikan.";
+  - `unavailable` → "Lokasi tidak ditemukan. Aktifkan GPS.";
+  - `required` → `InfoBox kind="peringatan"` "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan LAPOR lagi."
+  - Tambahkan dialog penjelasan izin lokasi (pola `NotificationPermissionDialog`): teks "Izinkan lokasi agar Lapor Api dapat menandai tempat kejadian dan memastikan Anda berada di wilayah Sekadau." + tombol Lanjutkan → prop baru `onContinueLocation`.
+  - Pasang `<OutOfAreaDialog />`.
+  - Hanya token CSS (token baru bila perlu di `tokens.css`).
+  - Teks di `config/messages.ts`.
+  - Bergantung pada T077, T078.
+
+### Perangkaian app
+
+- [X] T080 [US9] Buat `src/app/providers/home-location.ts`: `homeLocationService = new HomeLocationService({ citizenHomePage }, devicePermissions, locationProvider, apiClient, locationPromptStore)`.
+  - Di `src/app/providers/report.ts`:
+    - perluas `citizenHomePage` dengan `showLocationRequired` (dari `#pages/beranda-warga`);
+    - tambahkan `outOfAreaDialog`;
+    - teruskan `homeLocationService` sebagai argumen terakhir `ReportService`.
+  - Perhatikan urutan impor agar tidak terjadi impor melingkar (`home-location.ts` tidak mengimpor `report.ts`).
+  - Bergantung pada T075, T076, T077, T078.
+- [X] T081 [US9] Perbarui rute `src/app/routes/(warga)/beranda/+page.svelte`.
+  - `onMount`: `await homeLocationService.promptIfFirstTime()`, lalu `void homeLocationService.loadLocation()`, lalu `notificationPermissionService.promptIfFirstTime()`. Penjelasan notifikasi sesudah penjelasan lokasi (D-12).
+  - `onContinueLocation={() => homeLocationService.continueRequest()}`.
+  - `onRefresh` ditambah `homeLocationService.loadLocation()` di dalam `Promise.all`.
+  - Bergantung pada T079, T080.
+
+### Dokumen dan pemeriksaan
+
+- [X] T082 [P] [US9] Perbarui dokumen pendukung.
+  - `specs/003-uc03-kirim-laporan/plan.md`: tabel pemetaan kelas → berkas untuk `HomeLocationService`, `ReportReadiness`, `HomeLocationPages`, `AreaCheckData`, `OutOfAreaDialog`, metode `CitizenHomePage`, `DevicePermissions.checkLocation/requestLocation`, `PermissionPromptStore(key)`, `ApiClient.checkArea`.
+  - `quickstart.md` UC-03: skenario US9-1 s.d. US9-10 (lokasi emulator, `mock-wilayah`).
+  - `docs/design.md` §8 Beranda: baris lokasi di atas LAPOR, lencana, dialog izin lokasi, popup luar wilayah (S3d).
+- [X] T083 Jalankan gerbang constitution.
+  - `bun run check` 0 galat; `bun run build`; ESLint dan Prettier berkas terkait.
+  - `grep -rn "SEKADAU\|inside" src/features src/pages` hanya membaca hasil API (tidak ada batas wilayah di luar mock, FR-016).
+  - `grep -rn "console\." src/features/home-location` kosong.
+  - Bergantung pada T070–T082.
+- [ ] T084 Uji asap di perangkat/emulator Android oleh peneliti: US9-1 s.d. US9-10, regresi US1 (LAPOR → kamera di dalam wilayah), US5 (layar Izin), UC-04 draf saat mode pesawat (US9-8), dan urutan izin notifikasi UC-07.
+
+**Ketergantungan Phase 15:**
+- T070, T071, T072 paralel → T073.
+- T070–T072 → T074 → T075.
+- T076 paralel dengan T075.
+- T077 dan T078 → T079.
+- T075, T076, T077, T078 → T080 → T081.
+- T082 paralel.
+- T083 → T084.
+
+### Catatan implementasi Phase 15 (`/speckit-implement`, 2026-12-02)
+
+- **T073:** rute mock `GET /api/areas/check` mengurai query dari path; diuji dengan skrip Bun: `0.03,110.95` → `inside: true`, `-0.03,109.33` → `inside: false`.
+- **T075:** `promptIfFirstTime()` menunggu Promise yang diselesaikan `continueRequest()` (D-12); `loadLocation()` menggabungkan panggilan bersamaan lewat `pending`.
+- **T076 (penyelarasan class-UC-03):** `ReportService` mendapat parameter konstruktor opsional ke-6 `homeLocation?: HomeLocationCheck`; `ReportPages.citizenHomePage` menjadi `CitizenHomePageView` (+ `showLocationRequired()`), ditambah `outOfAreaDialog`. Dicatat di `plan.md`; class diagram konstruktor diselaraskan saat converge.
+- **T079:** tombol LAPOR nonaktif selama `startReport()` menunggu `checkBeforeReport()` (gaya Memuat, warna tetap). Dialog penjelasan izin lokasi = `ui/LocationPermissionDialog.svelte` (pola `NotificationPermissionDialog`).
+- **T081:** rute Beranda: `await promptIfFirstTime()` → `loadLocation()` → `notificationPermissionService.promptIfFirstTime()`; tarik-untuk-segarkan memuat ulang lokasi.
+- **T083:** `bun run check` 0/0; `bun run build` lolos; ESLint tanpa galat; Prettier diformat; `grep` batas wilayah di luar mock kosong; `console.` di home-location kosong.
+- **T084:** menunggu uji peneliti (quickstart L1–L8 + regresi US1, US5, UC-04 draf, UC-07 urutan izin).
+
+## Phase 16: Convergence
+
+- [X] T085 Selaraskan class diagram dengan penyelarasan T076: di `specs/003-uc03-kirim-laporan/class-UC-03.puml` dan `docs/model/class-model.puml` ubah konstruktor `ReportService` menjadi `ReportService(pages: ReportPages, submission: ReportSubmissionService, permissions: DevicePermissions, camera: DeviceCamera, locationProvider: LocationProvider, homeLocation?: HomeLocationCheck)`, ubah `ReportPages.citizenHomePage` menjadi `CitizenHomePage` (dengan `showLocationRequired()`), tambahkan field `outOfAreaDialog: OutOfAreaDialog`, dan interface utilitas `HomeLocationCheck { + checkBeforeReport(): Promise<ReportReadiness> }` beserta hubungan `ReportService ..> HomeLocationCheck`; catat di `design-notes.md` §8 sebagai penyelarasan setelah CDR revisi per plan: penyelarasan T076 / design D-11 (partial)
+- [X] T086 Kosongkan `homeLocationView.required` di `showLocationDenied()` pada `src/pages/beranda-warga/model/recent-reports.svelte.ts`, agar pesan "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan LAPOR lagi." tidak tampil bersama "Izin lokasi belum diberikan." per FR-019, FR-021 (US9-6) (partial)
+
+## Phase 17: Convergence
+
+- [X] T087 Pulihkan blok `interface ReportPages <<utility>>` di `docs/model/class-model.puml` (sekitar baris 463) yang terpotong oleh suntingan T085: tulis ulang sebagai satu blok utuh berisi `+ {readOnly} citizenHomePage: CitizenHomePage`, `permissionPage: PermissionPage`, `photoPreviewPage: PhotoPreviewPage`, `reportFormPage: ReportFormPage`, `reportSentPage: ReportSentPage`, `outOfAreaPage: OutOfAreaPage`, `duplicateReportPage: DuplicateReportPage`, dan `outOfAreaDialog: OutOfAreaDialog` (sama dengan `class-UC-03.puml` baris 169–178), hapus sisa `} citizenHomePage: PageNavigation` yang tertinggal, lalu pastikan tidak ada baris anggota `ReportPages` yang terlepas di luar blok per plan: penyelarasan T076 / converge T085 (contradicts)

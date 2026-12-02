@@ -11,7 +11,7 @@ import {
 	type DevicePermissions,
 	type LocationProvider
 } from '#shared/lib';
-import type { ReportPages } from './report-pages';
+import type { HomeLocationCheck, ReportPages } from './report-pages';
 import type { ReportSubmissionService } from './report-submission-service';
 
 /** Batas pencarian lokasi (clarify Q3, 3a). */
@@ -28,12 +28,29 @@ export class ReportService {
 		private readonly submission: ReportSubmissionService,
 		private readonly permissions: DevicePermissions,
 		private readonly camera: DeviceCamera,
-		private readonly locationProvider: LocationProvider
+		private readonly locationProvider: LocationProvider,
+		/** UC-03 revisi (FR-021; design D-11): pemeriksaan lokasi dan wilayah Beranda sebelum laporan. */
+		private readonly homeLocation?: HomeLocationCheck
 	) {}
 
 	/** Langkah 1: LAPOR ditekan; izin diperiksa (2a). */
 	async startReport(): Promise<void> {
 		this.discardReport();
+		if (this.homeLocation) {
+			// RS -> HLS : checkBeforeReport() (FR-021)
+			const readiness = await this.homeLocation.checkBeforeReport();
+			if (readiness === 'locationUnavailable') {
+				// RS -> CH : showLocationRequired() — kamera tidak dibuka
+				this.pages.citizenHomePage.showLocationRequired();
+				return;
+			}
+			if (readiness === 'outsideArea') {
+				// RS -> OAD : open() — popup teks 8a + Hubungi 110 / Tutup; laporan tidak dimulai
+				this.pages.outOfAreaDialog.open();
+				return;
+			}
+			// ready / permissionDenied → pemeriksaan izin 2a di bawah (izin lokasi diminta lagi)
+		}
 		const state = await this.permissions.checkCameraAndLocation();
 		if (state === PermissionState.granted) {
 			await this.openCamera();

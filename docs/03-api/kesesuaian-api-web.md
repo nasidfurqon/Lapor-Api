@@ -244,3 +244,14 @@ Keputusan peneliti untuk ketiganya: **mobile tidak mengubah perilaku; diminta ke
 ### Pembaruan 2 Desember 2026 (repo web `46b6079`)
 
 C1, C2, C3 serta catatan notifikasi per Warga dan `assignedAt` sudah dipenuhi tim web. Rincian dan syarat FCM ada di `permintaan-ke-tim-web.md` bagian "Status pemenuhan". Satu-satunya penyesuaian mobile: pembacaan `data` push di `src/shared/lib/device-notifications.ts` (`reportId` → tujuan ketukan, `recipientId` → cek 3a, `createdAt` → waktu).
+
+### Pembaruan 3 Desember 2026 (repo web `94ca6b7`)
+
+`GET /api/areas/check` (UC-03 revisi FR-020) tersedia. Kesesuaiannya dengan mobile:
+- path dan query `lat`, `lng`: sama;
+- `inside` (boolean) → `AreaCheckData.inside`;
+- `district.name` → `districtName`;
+- `401` → \*a; `403`/`422`/galat lain → tanpa lencana (FR-020).
+
+Tidak ada penyesuaian kode mobile.
+

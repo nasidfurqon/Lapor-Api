@@ -45,6 +45,34 @@ export class DevicePermissions {
 			return PermissionState.denied;
 		}
 	}
+
+	/**
+	 * UC-03 revisi (FR-019, clarify 2026-12-02): izin lokasi saja, untuk Beranda Warga.
+	 * HLS -> PM : checkLocation() — 'denied' saat pemeriksaan = ditolak permanen (pola checkCameraAndLocation).
+	 */
+	async checkLocation(): Promise<PermissionState> {
+		let location: RawState;
+		try {
+			location = (await Geolocation.checkPermissions()).location;
+		} catch {
+			// Peramban tanpa dukungan pemeriksaan izin (pengembangan saja)
+			return PermissionState.granted;
+		}
+		if (location === 'granted') return PermissionState.granted;
+		if (location === 'denied') return PermissionState.permanentlyDenied;
+		return PermissionState.prompt;
+	}
+
+	/** HLS -> PM : requestLocation() — dialog izin lokasi sistem (FR-019). */
+	async requestLocation(): Promise<PermissionState> {
+		try {
+			const location = (await Geolocation.requestPermissions({ permissions: ['location'] }))
+				.location;
+			return location === 'granted' ? PermissionState.granted : PermissionState.denied;
+		} catch {
+			return PermissionState.denied;
+		}
+	}
 }
 
 export const devicePermissions = new DevicePermissions();

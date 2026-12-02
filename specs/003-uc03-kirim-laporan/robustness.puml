@@ -1,6 +1,6 @@
 @startuml robustness-UC-03
 ' UC-03 · Mengirim laporan karhutla
-' STATUS: FIX (PDR-UC-03, 2026-11-30)
+' STATUS: FIX (PDR-UC-03, 2026-11-30) — revisi lokasi dan wilayah di Beranda (FR-019–FR-021, clarify 2026-12-02) disetujui peneliti 2026-12-02
 ' SUMBER: specs/003-uc03-kirim-laporan/spec.md
 !include ../../docs/model/gaya.puml
 left to right direction
@@ -53,6 +53,12 @@ note as UCT
   8c. Galat validasi API / galat server / respons tak terduga:
       "Gagal mengirim laporan, coba lagi"; isian tetap.
   ~*a. 401 saat mengirim: alur ~*a UC-02 (sesi berakhir).
+  <b>Lokasi di Beranda</b> (clarify 2026-12-02): izin lokasi diminta saat
+      pertama tiba di Beranda; koordinat + akurasi di atas LAPOR (dibuka /
+      ditarik); wilayah dari API → lencana "Di luar wilayah Sekadau".
+      LAPOR: izin ditolak → minta lagi; GPS gagal → coba sekali lagi lalu
+      pesan; di luar wilayah → popup teks 8a + Hubungi 110 / Tutup;
+      wilayah tak dapat dicek → laporan tetap jalan (8a di API, draf UC-04).
   <b>Pascakondisi:</b> laporan tersimpan di API dan dikirim bersamaan
   ke Admin Polres serta Admin Polsek wilayah, atau dikaitkan
   sebagai laporan ganda.
@@ -70,6 +76,7 @@ boundary "Dialog Batalkan Laporan" as BD
 boundary "Layar Laporan Terkirim" as BT
 boundary "Layar Di Luar Wilayah" as BW
 boundary "Layar Laporan Ganda" as BG
+boundary "Popup Di Luar Wilayah" as BWP
 boundary "API Lapor Api" as API
 
 control "Mulai laporan" as C1
@@ -98,6 +105,10 @@ control "8a Tampilkan di luar wilayah" as C8a
 control "8b Tampilkan laporan ganda" as C8b
 control "8c Tampilkan gagal mengirim" as C8c
 control "~*a Lanjut ke sesi berakhir UC-02" as CXa
+control "Tampilkan penjelasan izin lokasi" as CL1
+control "Ambil lokasi beranda" as CL2
+control "Periksa wilayah" as CW
+control "Tampilkan popup di luar wilayah" as CW2
 
 entity "Laporan" as EL
 entity "Foto" as EF
@@ -219,4 +230,21 @@ C7k --> CXa : "*a"
 
 ' Kembali ke beranda
 CB --> BB
+
+' Lokasi dan wilayah di Beranda Warga (FR-019–FR-021, clarify 2026-12-02)
+BB --> CL1 : "pertama tiba di Beranda"
+CL1 --> BB : "penjelasan izin lokasi"
+CL1 --> C2a2 : "minta izin lokasi"
+BB --> CL2 : "Beranda dibuka / ditarik"
+CL2 --> ELo : "koordinat + akurasi"
+CL2 --> BB : "koordinat / Mencari lokasi… / izin belum diberikan / GPS"
+CL2 --> CW : "koordinat"
+CW --> API : "periksa wilayah"
+CW --> BB : "lencana Di luar wilayah Sekadau"
+' LAPOR ditekan: izin ditolak → CI (2a); GPS gagal → ambil ulang lalu pesan; luar wilayah → popup
+C1 --> CL2 : "1 lokasi belum didapat"
+C1 --> CW2 : "1 di luar wilayah"
+CW2 --> BWP : "teks 8a + Hubungi 110 / Tutup"
+A --> BWP : "Hubungi 110 / Tutup"
+BWP --> CB : "Tutup"
 @enduml

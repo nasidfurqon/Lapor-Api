@@ -216,3 +216,113 @@ UC-05 memakai `Report` untuk laporan yang dibaca dari API (`GET /reports/mine`, 
 Perilaku UC-03 tidak berubah. Pemakai `report.photo` hanya diberi penjaga `null`. `Incident` juga dipindah ke `entities/incident` dan konstruktornya diperluas dengan parameter opsional (UC-05 D-5, P-1).
 
 Rincian: `specs/005-uc05-riwayat-status/design-notes.md` §7. **Diterima CDR-UC-05 (2026-12-01):** `class-UC-03.puml` diperbarui (`photo: Photo | null`, `Report "1" *-- "0..1" Photo`, anggota UC-05 dengan komentar revisi, catatan `Incident`) dan tetap FIX dengan catatan revisi di kepala berkas. `sequence-UC-03.puml` tidak berubah, karena alur UC-03 tetap.
+
+## 8. PERLU TINJAU ULANG · lokasi dan wilayah di Beranda Warga (clarify 2026-12-02, setelah CDR) · DITERIMA CDR REVISI 2026-12-02
+
+> Sumber: `spec.md` FR-004, FR-016, FR-019, FR-020, FR-021 dan US9; `robustness.puml` revisi disetujui (`robustness-notes.md` §5, `docs/02-review/PDR-UC-03.md`). `sequence-UC-03.puml`, `class-UC-03.puml`, dan `docs/model/class-model.puml` diperbarui.
+
+### 8.1 Kelas
+
+| Kelas | Stereotip | Status | Peran (robustness) |
+|---|---|---|---|
+| `HomeLocationService` | control | **baru** | *Tampilkan penjelasan izin lokasi*, *Ambil lokasi beranda*, *Periksa wilayah* |
+| `OutOfAreaDialog` | boundary | **baru** | Popup Di Luar Wilayah (S3d) |
+| `ReportReadiness` | enum | **baru** | hasil `checkBeforeReport()` |
+| `HomeLocationPages` | utility | **baru** | halaman yang disuntikkan (pola P-1) |
+| `AreaCheckData` | utility | **baru** | balikan `ApiClient.checkArea()` |
+| `CitizenHomePage` | boundary | perluasan | 8 metode tampilan lokasi |
+| `ReportService` | control | perluasan perilaku | `startReport()` memanggil `checkBeforeReport()` dulu; tanpa metode baru |
+| `DevicePermissions` | utility | perluasan | `checkLocation()`, `requestLocation()` |
+| `PermissionPromptStore` | utility | perluasan (UC-07) | konstruktor `PermissionPromptStore(key)` |
+| `ApiClient` | boundary | perluasan | `checkArea(location)` |
+
+### 8.2 Operasi baru
+
+| Pesan sequence | Operasi | Kelas |
+|---|---|---|
+| `CH -> HLS : promptIfFirstTime()` | `promptIfFirstTime(): Promise<void>` | `HomeLocationService` |
+| `HLS -> CH : showLocationPrompt()` / `hideLocationPrompt()` | `showLocationPrompt()`, `hideLocationPrompt()` | `CitizenHomePage` |
+| `CH -> HLS : continueRequest()` | `continueRequest(): Promise<void>` | `HomeLocationService` |
+| `HLS -> PM : requestLocation()` / `checkLocation()` | `requestLocation()`, `checkLocation()` | `DevicePermissions` |
+| `CH -> HLS : loadLocation()` | `loadLocation(): Promise<void>` | `HomeLocationService` |
+| `HLS -> CH : showLocating()` / `showLocation(location)` / `showOutsideArea()` / `showLocationDenied()` / `showLocationUnavailable()` | 5 operasi | `CitizenHomePage` |
+| `HLS -> API : checkArea(location)` | `checkArea(location: GeoLocation): Promise<AreaCheckData>` | `ApiClient` |
+| `RS -> HLS : checkBeforeReport()` | `checkBeforeReport(): Promise<ReportReadiness>` | `HomeLocationService` |
+| `RS -> CH : showLocationRequired()` | `showLocationRequired(): void` | `CitizenHomePage` |
+| `RS -> OAD : open()`, `OAD -> OAD : close()` | `open()`, `close()` | `OutOfAreaDialog` |
+
+### 8.3 Keputusan desain
+
+- **D-11 · Control tersendiri.**
+  - `HomeLocationService` berada di slice baru `features/home-location`.
+  - `ReportService` memanggilnya lewat interface struktural `HomeLocationCheck { checkBeforeReport() }`, disuntikkan lapisan app (pola D-10: features tidak saling mengimpor).
+- **D-12 · Urutan izin.**
+  - Rute Beranda menjalankan `await homeLocationService.promptIfFirstTime()` lalu `notificationPermissionService.promptIfFirstTime()` (UC-07).
+  - `promptIfFirstTime()` baru selesai setelah Warga menekan Lanjutkan dan dialog sistem tertutup, sehingga penjelasan izin notifikasi selalu tampil sesudahnya.
+- **D-13 · Penanda sekali per perangkat.**
+  - `PermissionPromptStore` diberi kunci: `notification_permission_asked` (UC-07, tetap) dan `location_permission_asked` (baru). Instans default yang sudah ada tidak berubah.
+- **D-14 · `checkBeforeReport()`.**
+  - Bila pencarian lokasi sedang berjalan, metode menunggu (`pending`). Bila belum ada lokasi, `loadLocation()` dijalankan sekali lagi.
+  - Hasil:
+    - izin ditolak → `permissionDenied`;
+    - tanpa lokasi → `locationUnavailable`;
+    - `outsideArea` hanya bila API menjawab `inside: false`;
+    - selain itu (termasuk gagal cek wilayah) → `ready`.
+  - Pada `permissionDenied` dan `ready`, `ReportService` melanjutkan alur 2a yang sudah ada (`checkCameraAndLocation()` → layar Izin atau kamera). Jadi meminta izin lokasi lagi memakai layar Izin Kamera dan Lokasi (FR-021).
+- **D-15 · Lokasi laporan tidak dipakai ulang.**
+  - `ReportService.locate()` (3a) tetap mengambil lokasi sendiri di Isi Laporan (US9-10).
+  - `HomeLocationService` hanya menyimpan lokasi untuk tampilan dan cek wilayah, di memori, tanpa log (constitution VI).
+- **D-16 · API.**
+  - `checkArea()` memanggil `GET /api/areas/check?lat=&lng=` (permintaan ke tim web butir 7). Balikan `{ inside, district }` → `AreaCheckData`.
+  - Mock: `inside` = kotak Sekadau yang sama dengan mock `POST /reports`. Skenario `localStorage["mock-wilayah"]` = `gagal` atau `lambat`.
+  - Di mode live tanpa endpoint (404) → gagal → tanpa lencana.
+
+### 8.4 Tabel cek: langkah spec → pesan sequence → objek robustness → metode class
+
+| Langkah spec.md | Pesan di sequence | Objek di robustness | Metode di class |
+|---|---|---|---|
+| FR-019 penjelasan izin lokasi sekali | `CH -> HLS : promptIfFirstTime()`; `HLS -> PPL : wasAsked()`; `HLS -> CH : showLocationPrompt()` | Layar Beranda → *Tampilkan penjelasan izin lokasi* → Layar Beranda | `HomeLocationService.promptIfFirstTime()`, `CitizenHomePage.showLocationPrompt()` |
+| FR-019 Lanjutkan → dialog sistem | `CH -> HLS : continueRequest()`; `HLS -> PM : requestLocation()`; `hideLocationPrompt()` | *Tampilkan penjelasan izin lokasi* → *2a Minta izin* | `continueRequest()`, `DevicePermissions.requestLocation()` |
+| FR-019 ambil lokasi (dibuka / ditarik) | `CH -> HLS : loadLocation()`; `HLS -> PM : checkLocation()`; `HLS -> LOC : getCurrentLocation(30000)`; `new GeoLocation()` | Layar Beranda → *Ambil lokasi beranda* → Lokasi | `loadLocation()`, `checkLocation()` |
+| FR-019 tampilan koordinat / mencari / izin ditolak / GPS gagal | `showLocation()`, `showLocating()`, `showLocationDenied()`, `showLocationUnavailable()` | *Ambil lokasi beranda* → Layar Beranda | 4 metode `CitizenHomePage` |
+| FR-020 cek wilayah ke API | `HLS -> API : checkArea(location)` | *Ambil lokasi beranda* → *Periksa wilayah* → API | `ApiClient.checkArea()` |
+| FR-020 lencana di luar wilayah | `HLS -> CH : showOutsideArea()` | *Periksa wilayah* → Layar Beranda | `CitizenHomePage.showOutsideArea()` |
+| FR-021 LAPOR: siap? | `CH -> RS : startReport()`; `RS -> HLS : checkBeforeReport()` | Layar Beranda → *Mulai laporan* → *Ambil lokasi beranda* | `ReportService.startReport()`, `HomeLocationService.checkBeforeReport()` |
+| FR-021 GPS tetap gagal | `RS -> CH : showLocationRequired()` | *Mulai laporan* → Layar Beranda | `CitizenHomePage.showLocationRequired()` |
+| FR-021 di luar wilayah → popup | `RS -> OAD : open()`; Tutup `OAD -> OAD : close()` | *Mulai laporan* → *Tampilkan popup di luar wilayah* → Popup Di Luar Wilayah → *Kembali ke beranda* | `OutOfAreaDialog.open()`, `close()` |
+| FR-021 izin ditolak → minta lagi | `RS -> PM : checkCameraAndLocation()` → 2a (sudah ada) | *Mulai laporan* → *Periksa izin kamera dan lokasi* | tanpa perubahan |
+
+### 8.5 Daftar cek (§3.4, §4.4)
+
+- [x] Langkah tambahan sebagai pembatas `== … ==`; keadaan alternatif di `alt`/`opt`.
+- [x] Setiap pesan baru terpetakan ke control robustness revisi.
+- [x] Tidak ada perilaku di luar spec; wilayah hanya dari API (FR-016).
+- [x] Setiap metode baru punya pesan asal (8.2).
+- [x] Atribut bertipe; enum `ReportReadiness` baru (bukan status kejadian, §0.4 tidak terpengaruh).
+- [x] Tidak ada kelas ganda: `PermissionPromptStore`, `DevicePermissions`, `ApiClient`, `CitizenHomePage` diperluas di tempatnya.
+- [ ] Nama di kode: dicek saat converge (kode belum dibuat).
+
+### 8.6 Temuan
+
+Tidak ada temuan untuk `/speckit-clarify`. Satu ketergantungan luar: endpoint wilayah API (butir 7 permintaan ke tim web).
+
+### 8.7 Dampak hilir
+
+- `plan.md`, `tasks.md`, `quickstart.md` UC-03 (dan catatan UC-07 untuk urutan izin).
+- Kode:
+  - slice baru `features/home-location`;
+  - `features/submit-report` (`ReportService.startReport()`, interface `HomeLocationCheck`);
+  - `shared/lib` (`DevicePermissions`, `PermissionPromptStore(key)`);
+  - `shared/api` (`checkArea`, `AreaCheckData`, mock);
+  - `pages/beranda-warga` (tampilan lokasi, dialog izin lokasi, `OutOfAreaDialog`);
+  - rute Beranda;
+  - `app/providers`.
+- `docs/design.md` §8 Beranda; storyboard S3d.
+
+**Status:** CDR revisi lolos, disetujui peneliti 2026-12-02. **Berikutnya:** `/speckit-tasks` → `/speckit-implement`.
+
+### 8.8 Penyelarasan setelah CDR revisi (converge T085, 2026-12-02)
+
+- `ReportService` mendapat parameter konstruktor opsional ke-6 `homeLocation?: HomeLocationCheck` (implementasi T076). Alasannya: features tidak boleh saling mengimpor (D-10), jadi `HomeLocationService` disuntikkan lewat tipe struktural `HomeLocationCheck { checkBeforeReport() }`, direalisasikan oleh `HomeLocationService`.
+- `ReportPages.citizenHomePage` bertipe `CitizenHomePage` (memakai `showLocationRequired()`), dan `ReportPages` mendapat `outOfAreaDialog: OutOfAreaDialog`.
+- Pesan dan metode di sequence tidak berubah; ini hanya penyelarasan tipe dan konstruktor di `class-UC-03.puml` dan `class-model.puml`.

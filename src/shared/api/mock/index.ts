@@ -1,6 +1,6 @@
 import { mockLogin, mockProfileOf, mockRoleOf } from './login';
 import { mockRegister } from './register';
-import { mockReport } from './report';
+import { mockAreaCheck, mockReport } from './report';
 import { mockIncidentClose, mockMyReports, mockReportDetail } from './report-history';
 import { mockNotifications, mockRegisterDevice } from './notifications';
 import { mockAssignments, mockIncidentDetail, mockPatchIncidentStatus } from './assignments';
@@ -25,6 +25,11 @@ export async function handleMockRequest(
 ): Promise<MockResponse> {
 	if (method === 'POST' && path === '/api/auth/register') return register(body, signal);
 	if (method === 'POST' && path === '/api/auth/login') return login(body, signal);
+	if (method === 'GET' && path.startsWith('/api/areas/check')) {
+		const query = new URLSearchParams(path.slice(path.indexOf('?') + 1));
+		const res = await mockAreaCheck(Number(query.get('lat')), Number(query.get('lng')), signal);
+		return res.status === 200 ? res : fail(res.status, res.body);
+	}
 	if (method === 'GET' && path === '/api/auth/me') {
 		const res = await mockProfileOf(token, signal);
 		return res.status === 200 ? res : fail(res.status, res.body);
