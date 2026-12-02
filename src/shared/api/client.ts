@@ -11,6 +11,8 @@
  *   get-report-detail.md); posisi petugas tidak pernah dibaca (BR-14)
  * - UC-07: POST /devices dan GET /notifications (specs/007-uc07-notifikasi/contracts/post-devices.md,
  *   get-notifications.md); token perangkat tidak pernah masuk log atau pesan galat (FR-012)
+ * - UC-08: GET /assignments dan GET /incidents/{id} (specs/008-uc08-tugas-petugas/contracts/
+ *   get-assignments.md, get-incident-detail.md); nomor HP pelapor tidak pernah dibaca (NFR-09)
  * Tidak ada log isi permintaan/respons (FR-010, constitution VI).
  */
 import { API_BASE_URL, API_MODE, REPORT_UPLOAD_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../config';
@@ -21,18 +23,22 @@ import {
 	LOGIN_ROLE_VALUES,
 	LoginResult,
 	NOTIFICATION_EVENT_VALUES,
+	PRIORITY_VALUES,
 	REGISTRATION_API_FIELDS,
 	REJECTION_REASON_VALUES,
 	RejectionReason,
 	ReportResult,
 	type CitizenRegistrationData,
+	type IncidentDetailData,
 	type IncidentStatus,
 	type LoginRequestData,
 	type NotificationData,
+	type Priority,
 	type ReportDetailData,
 	type ReportSubmissionData,
 	type ReportSummaryData,
-	type StatusHistoryData
+	type StatusHistoryData,
+	type TaskData
 } from './types';
 
 /** Path masuk: 401 di sini berarti kredensial salah (4a), bukan sesi berakhir (*a). */
@@ -45,6 +51,10 @@ const REPORTS_MINE_PATH = '/reports/mine';
 const DEVICES_PATH = '/devices';
 /** UC-07: daftar notifikasi milik akun yang masuk (contracts/get-notifications.md). */
 const NOTIFICATIONS_PATH = '/notifications';
+/** UC-08: daftar kejadian yang ditugaskan/didisposisikan (contracts/get-assignments.md). */
+const ASSIGNMENTS_PATH = '/assignments';
+/** UC-08: detail kejadian untuk Petugas (contracts/get-incident-detail.md). */
+const INCIDENTS_PATH = '/incidents';
 
 /** Kode galat 422 untuk lokasi di luar Kabupaten Sekadau (contracts/post-reports.md). */
 const OUT_OF_AREA_CODE = 'out_of_area';
@@ -102,6 +112,31 @@ interface NotificationBody {
 	incident_id?: unknown;
 	report_no?: unknown;
 	recipient_id?: unknown;
+}
+
+/** Item GET /assignments (contracts/get-assignments.md). */
+interface AssignmentBody {
+	incident_id?: unknown;
+	main_report_no?: unknown;
+	status?: unknown;
+	prioritas?: unknown;
+	waktu_ditugaskan?: unknown;
+}
+
+/** Balikan GET /incidents/{id} (contracts/get-incident-detail.md). Field lain (mis. nomor HP) tidak dibaca. */
+interface IncidentDetailBody {
+	incident_id?: unknown;
+	main_report_no?: unknown;
+	status?: unknown;
+	prioritas?: unknown;
+	foto_urls?: unknown;
+	waktu?: unknown;
+	lat?: unknown;
+	lng?: unknown;
+	akurasi?: unknown;
+	keterangan?: unknown;
+	riwayat?: unknown;
+	penugasan_ditarik?: unknown;
 }
 
 interface ErrorBody {
@@ -339,6 +374,88 @@ export class ApiClient {
 		return notifications;
 	}
 
+	/**
+	 * UC-08 langkah 2: GET /assignments (contracts/get-assignments.md).
+	 * TLS -> API : getAssignments(). Tanpa larik `data` → ApiError (2b). Item tanpa field wajib, dengan
+	 * status tidak dikenal, atau waktu_ditugaskan tidak sah dilewati; prioritas tidak dikenal → null (T-06).
+	 */
+	async getAssignments(): Promise<TaskData[]> {
+		const { status, body } = await this.request('GET', ASSIGNMENTS_PATH);
+		const data = (body as { data?: unknown } | null)?.data;
+		if (!Array.isArray(data)) throw new ApiError(status);
+
+		const tasks: TaskData[] = [];
+		for (const item of data) {
+			const raw = (item ?? {}) as AssignmentBody;
+			const incidentId = toText(raw.incident_id);
+			const mainReportNumber = toText(raw.main_report_no);
+			const incidentStatus = toIncidentStatus(raw.status);
+			const assignedAt = toDate(raw.waktu_ditugaskan);
+			if (
+				incidentId === '' ||
+				mainReportNumber === '' ||
+				incidentStatus === null ||
+				assignedAt === null
+			) {
+				continue;
+			}
+			tasks.push({
+				incidentId,
+				mainReportNumber,
+				status: incidentStatus,
+				priority: toPriority(raw.prioritas),
+				assignedAt
+			});
+		}
+		return tasks;
+	}
+
+	/**
+	 * UC-08 langkah 3–4: GET /incidents/{id} (contracts/get-incident-detail.md).
+	 * IDS -> API : getIncidentDetail(incidentId). Respons yang tidak memenuhi kontrak → ApiError (4d).
+	 * Data laporan utama saja (T-09); nomor HP pelapor tidak dibaca (NFR-09).
+	 */
+	async getIncidentDetail(incidentId: string): Promise<IncidentDetailData> {
+		const { status, body } = await this.request(
+			'GET',
+			`${INCIDENTS_PATH}/${encodeURIComponent(incidentId)}`
+		);
+		const raw = (body ?? {}) as IncidentDetailBody;
+		const id = toText(raw.incident_id);
+		const incidentStatus = toIncidentStatus(raw.status);
+		const reportedAt = toDate(raw.waktu);
+		const photoUrls = Array.isArray(raw.foto_urls)
+			? raw.foto_urls.filter((url): url is string => typeof url === 'string' && url !== '')
+			: [];
+		const statusHistory = toStatusHistory(raw.riwayat);
+		if (
+			id === '' ||
+			incidentStatus === null ||
+			reportedAt === null ||
+			typeof raw.lat !== 'number' ||
+			typeof raw.lng !== 'number' ||
+			photoUrls.length === 0 ||
+			statusHistory.length === 0
+		) {
+			throw new ApiError(status);
+		}
+
+		return {
+			id,
+			mainReportNumber: toText(raw.main_report_no),
+			status: incidentStatus,
+			priority: toPriority(raw.prioritas),
+			photoUrls,
+			reportedAt,
+			latitude: raw.lat,
+			longitude: raw.lng,
+			accuracyM: typeof raw.akurasi === 'number' ? raw.akurasi : 0,
+			description: toText(raw.keterangan),
+			statusHistory,
+			assignmentWithdrawn: raw.penugasan_ditarik === true
+		};
+	}
+
 	private async request(
 		method: string,
 		path: string,
@@ -440,6 +557,13 @@ function toText(value: unknown): string {
 function toIncidentStatus(value: unknown): IncidentStatus | null {
 	return typeof value === 'string' && Object.hasOwn(INCIDENT_STATUS_VALUES, value)
 		? INCIDENT_STATUS_VALUES[value]
+		: null;
+}
+
+/** Kode `prioritas` mentah → Priority; null atau tidak dikenal → null (T-06). */
+function toPriority(value: unknown): Priority | null {
+	return typeof value === 'string' && Object.hasOwn(PRIORITY_VALUES, value)
+		? PRIORITY_VALUES[value]
 		: null;
 }
 

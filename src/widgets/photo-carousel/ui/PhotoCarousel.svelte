@@ -1,6 +1,7 @@
 <!--
 	PhotoCarousel — foto laporan di bagian Data Laporan (FR-007a; clarify sesi 2, T-09; tasks T053).
-	Foto berurutan dengan CSS scroll-snap horizontal; penanda "{urutan} / {jumlah}" diperbarui saat digeser.
+	Foto berurutan dengan CSS scroll-snap horizontal; penanda "{urutan} / {jumlah}" diperbarui saat digeser,
+	hanya tampil bila foto lebih dari satu (UC-08 FR-005, US2/AC9; tasks T050).
 -->
 <script lang="ts">
 	import { PHOTO_ALT } from '../config/messages';
@@ -26,7 +27,9 @@
 			<img class="foto" src={url} alt={PHOTO_ALT(index + 1, urls.length)} />
 		{/each}
 	</div>
-	<span class="penanda" aria-live="polite">{current} / {urls.length}</span>
+	{#if urls.length > 1}
+		<span class="penanda" aria-live="polite">{current} / {urls.length}</span>
+	{/if}
 </div>
 
 <style>

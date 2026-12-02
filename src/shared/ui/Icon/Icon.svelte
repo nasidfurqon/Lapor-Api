@@ -26,7 +26,8 @@
 		| 'ekspor'
 		| 'kirim'
 		| 'tambah'
-		| 'filter';
+		| 'filter'
+		| 'peringatan';
 
 	// Isi SVG statis (viewBox 0 0 24 24), digambar ulang mengikuti bentuk ikon Figma.
 	const PATHS: Readonly<Record<IconName, string>> = {
@@ -56,7 +57,9 @@
 		ekspor: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
 		kirim: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
 		tambah: '<path d="M12 5v14M5 12h14"/>',
-		filter: '<path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/>'
+		filter: '<path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/>',
+		// UC-08: lencana Prioritas Darurat (design.md §7.4a, §4)
+		peringatan: '<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/>'
 	};
 </script>
 

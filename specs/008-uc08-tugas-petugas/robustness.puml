@@ -1,0 +1,206 @@
+@startuml robustness-UC-08
+' UC-08 · Melihat kejadian yang ditugaskan
+' STATUS: FIX (PDR-UC-08, 2026-12-02)
+' Disinkronkan dengan clarify 2026-12-02 sesi 1: T-01, T-02, T-03, T-04, T-05,
+'               T-07, T-08, T-09, T-11; sesi 2: T-06, T-10, T-12, T-13
+' SUMBER: specs/008-uc08-tugas-petugas/spec.md
+!include ../../docs/model/gaya.puml
+left to right direction
+title UC-08 · Melihat kejadian yang ditugaskan — Robustness Diagram
+
+note as UCT
+  <b>UC-08 Melihat kejadian yang ditugaskan</b>
+  Aktor: Petugas (Petugas Polres; Petugas Instansi
+  termasuk personel Polsek)
+  Prasyarat: Petugas sudah masuk.
+  <b>Alur utama</b>
+  1. Petugas membuka tab Tugas.
+     (tab Tugas navigasi bawah Petugas, UC-07 T-12;
+     daftar diminta setiap tab dibuka + tarik-untuk-
+     segarkan; kembali dari detail tidak memuat ulang [T-05])
+  2. Aplikasi menampilkan daftar kejadian yang ditugaskan
+     atau didisposisikan kepadanya, lengkap dengan status
+     dan prioritas.
+     (disaring API [NFR-02]: penugasan Petugas Polres dan
+     disposisi Petugas Instansi [BR-11]; penugasan personel
+     Polsek sebelum verifikasi [BR-10]; semua status tetap
+     tampil, termasuk ditarik = Ditolak [T-07];
+     kartu: prioritas, status, nomor laporan utama,
+     "Ditugaskan {waktu}"; tanpa judul/jarak/hitungan [T-01];
+     waktu ditugaskan terbaru di atas [T-02]; satu kartu per
+     kejadian, penugasan + disposisi = waktu paling awal [T-13];
+     prioritas kosong = lencana disembunyikan [T-06])
+  3. Petugas memilih satu kejadian.
+  4. Aplikasi menampilkan detail: foto, keterangan, lokasi,
+     prioritas, status, dan riwayat.
+     (P2 Petugas Polres; P2i Petugas Instansi; data laporan
+     utama saja, foto "1 / N", koordinat + akurasi + peta
+     mini; linimasa riwayat seperti UC-05 [T-09, T-11])
+  5. Petugas dapat menekan Buka peta untuk membuka lokasi
+     di aplikasi peta sebagai panduan.
+     (koordinat laporan utama [T-09])
+  <b>Alur alternatif</b>
+  2a. Belum ada tugas: "Belum ada tugas." [T-03]
+  2b. Daftar gagal dimuat: "Daftar tugas tidak dapat dimuat.
+      Periksa jaringan lalu tekan Coba Lagi." + Coba Lagi;
+      tanpa data lama [T-04]
+  4a. Petugas Polres yang ditugaskan: detail menampilkan
+      tombol perubahan status (lanjut ke UC-09).
+      (sampai UC-09 selesai P2 tanpa tombol dalam bentuk
+      apa pun; isinya sama dengan P2i [T-12])
+  4b. Petugas Instansi (termasuk personel Polsek): detail
+      tanpa tombol ubah status atau konfirmasi.
+      [FR-24, BR-18]
+  4c. Penugasan personel Polsek ditarik karena laporan
+      ditolak: detail menampilkan pesan penarikan.
+      (P2t dari daftar atau notifikasi; Kotak Info "Penugasan
+      Anda pada kejadian ini ditarik karena laporan ditolak.
+      Anda tidak perlu menuju lokasi." + isi P2i + Buka peta
+      [BR-10, T-08])
+  4d. Detail gagal dimuat: "Detail kejadian tidak dapat
+      dimuat. Periksa jaringan lalu tekan Coba Lagi."
+      + Coba Lagi [T-04]
+  5a. Tidak ada aplikasi peta: peta web di peramban pada
+      koordinat yang sama; peramban pun gagal: "Lokasi tidak
+      dapat dibuka di aplikasi peta.", detail tetap [T-10]
+  ~*a. (rujukan UC-02) API menjawab 401: sesi berakhir.
+  <b>Pascakondisi:</b> Petugas mengetahui kejadian dan
+  lokasinya.
+  <i>Tidak ada temuan terbuka (robustness-notes.md §3)</i>
+end note
+
+actor "Petugas Polres" as APP
+actor "Petugas Instansi" as AI
+
+boundary "Layar Daftar Tugas" as BDT
+boundary "Layar Detail Kejadian Petugas Polres" as BDKP
+boundary "Layar Detail Kejadian Petugas Instansi" as BDKI
+boundary "Layar Penugasan Ditarik" as BPT
+boundary "Aplikasi Peta" as BMP
+boundary "Peramban" as BBR
+boundary "API Lapor Api" as BAPI
+
+control "Ambil daftar tugas" as C1
+control "Tampilkan daftar tugas" as C2
+control "2a Tampilkan belum ada tugas" as C2a
+control "2b Tampilkan gagal memuat daftar" as C2b
+control "Ambil detail kejadian" as C3
+control "Periksa peran dan penugasan" as C3p
+control "Tampilkan detail kejadian" as C4
+control "4a Tampilkan tombol ubah status" as C4a
+control "4a Lanjut ke perbarui status UC-09" as C4a9
+control "4b Tampilkan detail tanpa tombol" as C4b
+control "4c Tampilkan pesan penarikan" as C4c
+control "4d Tampilkan gagal memuat detail" as C4d
+control "Buka peta" as C5
+control "5a Buka peta web" as C5a
+control "5a Tampilkan lokasi tidak dapat dibuka" as C5b
+control "~*a Lanjut ke sesi berakhir UC-02" as CXa
+
+entity "Sesi" as ESe
+entity "Petugas" as EPt
+entity "Penugasan" as EPn
+entity "Disposisi" as EDs
+entity "Kejadian" as EK
+entity "Prioritas" as EPr
+entity "Status Penanganan" as ES
+entity "Riwayat Status" as ER
+entity "Laporan" as EL
+entity "Foto" as EF
+entity "Lokasi" as ELk
+
+' Langkah 1: tab Tugas (dan tarik-untuk-segarkan) meminta daftar (T-05)
+APP --> BDT : "1 tab Tugas, 3 pilih kejadian"
+AI --> BDT : "1 tab Tugas, 3 pilih kejadian"
+BDT --> C1 : "1, tarik-untuk-segarkan, 2b Coba Lagi"
+
+' Langkah 2: daftar disaring API untuk Petugas yang masuk;
+' semua status tetap tampil (T-07)
+C1 --> ESe : "2"
+C1 --> BAPI : "2"
+C1 --> EK : "2"
+C1 --> C2 : "2"
+C1 --> CXa : "*a"
+' kartu: prioritas, status, nomor laporan utama, waktu ditugaskan;
+' urut waktu ditugaskan terbaru di atas (T-01, T-02)
+C2 --> EPr : "2 prioritas"
+C2 --> ES : "2 status"
+C2 --> EL : "2 nomor laporan utama"
+C2 --> EPn : "2 waktu penugasan"
+C2 --> EDs : "2 waktu disposisi"
+C2 --> BDT : "2"
+BDT --> APP : "2"
+BDT --> AI : "2"
+
+' 2a/2b: daftar kosong atau gagal dimuat (T-03, T-04)
+C1 --> C2a : "2a"
+C2a --> BDT : "2a"
+C1 --> C2b : "2b"
+C2b --> BDT : "2b"
+
+' Langkah 3: Petugas memilih satu kejadian
+BDT --> C3 : "3"
+C3 --> BAPI : "3"
+C3 --> EK : "3"
+C3 --> CXa : "*a"
+
+' 4d: detail gagal dimuat (T-04)
+C3 --> C4d : "4d"
+C4d --> BDKP : "4d"
+C4d --> BDKI : "4d"
+BDKP --> C3 : "4d Coba Lagi"
+BDKI --> C3 : "4d Coba Lagi"
+
+' Langkah 4: data laporan utama + linimasa (T-09, T-11);
+' layar detail menurut peran dan penugasan (4a-4c)
+C3 --> C3p : "4"
+C3p --> ESe : "4 peran"
+C3p --> EPt : "4"
+C3p --> EPn : "4, 4c ditarik"
+C3p --> C4 : "4"
+C4 --> EF : "4 foto"
+C4 --> EL : "4 keterangan, nomor"
+C4 --> ELk : "4 lokasi, peta mini"
+C4 --> EPr : "4 prioritas"
+C4 --> ES : "4 status"
+C4 --> ER : "4 riwayat"
+
+' 4a: Petugas Polres yang ditugaskan (P2) + tombol ubah status
+C4 --> C4a : "4a"
+C4a --> BDKP : "4a"
+BDKP --> APP : "4"
+APP --> BDKP : "4a tombol ubah status, 5 Buka peta"
+BDKP --> C4a9 : "4a"
+
+' 4b: Petugas Instansi (P2i) tanpa tombol ubah status/konfirmasi
+C4 --> C4b : "4b"
+C4b --> BDKI : "4b"
+BDKI --> AI : "4"
+
+' 4c: penugasan ditarik (P2t) = Kotak Info + isi P2i + Buka peta (T-08)
+C4 --> C4c : "4c"
+C4c --> EPn : "4c"
+C4c --> BPT : "4c"
+BPT --> AI : "4c"
+
+' Langkah 5: Buka peta pada koordinat laporan utama (T-09)
+AI --> BDKI : "5 Buka peta"
+AI --> BPT : "5 Buka peta (4c)"
+BDKP --> C5 : "5"
+BDKI --> C5 : "5"
+BPT --> C5 : "5"
+C5 --> ELk : "5 koordinat laporan utama"
+C5 --> BMP : "5"
+BMP --> APP : "5"
+BMP --> AI : "5"
+
+' 5a: tanpa aplikasi peta -> peta web di peramban; tanpa peramban -> pesan (T-10)
+C5 --> C5a : "5a tanpa aplikasi peta"
+C5a --> BBR : "5a"
+BBR --> APP : "5a"
+BBR --> AI : "5a"
+C5a --> C5b : "5a peramban gagal"
+C5b --> BDKP : "5a"
+C5b --> BDKI : "5a"
+C5b --> BPT : "5a"
+@enduml

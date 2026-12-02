@@ -1,5 +1,6 @@
 import {
 	IncidentStatus,
+	type IncidentDetailData,
 	type ReportDetailData,
 	type ReportSubmissionData,
 	type ReportSummaryData
@@ -182,6 +183,18 @@ export class Report {
 				statusHistory
 			)
 		);
+		report.setLocation(new GeoLocation(data.latitude, data.longitude, data.accuracyM));
+		report.setDescription(data.description);
+		return report;
+	}
+
+	/**
+	 * I -> R : Report.fromIncidentDetail(data) — UC-08 langkah 4 (class-UC-08; research R-08).
+	 * Laporan utama kejadian untuk Petugas: foto, waktu lapor, lokasi, keterangan (T-09).
+	 * Tanpa markSent(): laporan ini tidak perlu menunjuk balik ke kejadian.
+	 */
+	static fromIncidentDetail(data: IncidentDetailData): Report {
+		const report = Report.#createFromApi(data.reportedAt, [...data.photoUrls]);
 		report.setLocation(new GeoLocation(data.latitude, data.longitude, data.accuracyM));
 		report.setDescription(data.description);
 		return report;

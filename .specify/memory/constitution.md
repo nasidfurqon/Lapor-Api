@@ -1,3 +1,19 @@
+<!--
+Sync Impact Report
+- Version change: 1.2.0 → 1.3.0 (MINOR: kegunaan plugin peluncur aplikasi diperluas)
+- Prinsip yang diubah: tidak ada (Prinsip I–VII tetap)
+- Bagian yang diubah: Batasan Teknologi dan Arsitektur → Plugin Capacitor
+  + `@capacitor/app-launcher` juga boleh membuka tautan `geo:` dan `https` peta web untuk
+  Buka peta UC-08 serta mengetahui apakah berhasil dibuka (alur 5a)
+- Bagian yang ditambah / dihapus: tidak ada
+- Alasan: UC-08 alur 5a (clarify T-10) butuh deteksi berhasil/gagal membuka aplikasi peta;
+  keputusan peneliti 2026-12-02 saat /speckit-plan UC-08
+- Template yang bergantung: tidak diubah (dibaca saat runtime); CLAUDE.md tidak menyebut
+  batasan ini, jadi tidak perlu diubah
+- TODO tertunda: tidak ada
+- Catatan: laporan ini bahan tinjauan sementara; hapus sebelum komit.
+-->
+
 # Constitution Lapor Api Mobile
 
 Aplikasi Android untuk pelaporan kebakaran hutan dan lahan (karhutla) di wilayah hukum Polres
@@ -109,9 +125,13 @@ Alasan: konsistensi visual dan aksesibilitas bagi pengguna lapangan.
   filesystem atau preferences, push notifications, penyimpanan aman, pengaturan aplikasi
   (membuka halaman izin aplikasi di pengaturan perangkat), dan peluncur aplikasi.
 - Plugin peluncur aplikasi WAJIB berupa plugin resmi `@capacitor/app-launcher` dan HANYA dipakai
-  untuk membuka aplikasi telepon bawaan lewat tautan `tel:` serta mengetahui apakah aplikasi itu
-  berhasil dibuka (UC-06). Plugin ini DILARANG dipakai untuk memanggil otomatis, dan aplikasi
-  DILARANG meminta izin `CALL_PHONE`.
+  untuk:
+  - membuka aplikasi telepon bawaan lewat tautan `tel:` serta mengetahui apakah aplikasi itu
+    berhasil dibuka (UC-06). Plugin ini DILARANG dipakai untuk memanggil otomatis, dan aplikasi
+    DILARANG meminta izin `CALL_PHONE`;
+  - membuka lokasi kejadian di aplikasi peta lewat tautan `geo:` atau di peramban lewat tautan
+    `https` peta web, serta mengetahui apakah tautan itu berhasil dibuka (UC-08 Buka peta, alur
+    5a). Tidak ada plugin peta, SDK peta, atau pelacakan lokasi yang ditambahkan.
 - Plugin pengaturan aplikasi BOLEH berupa plugin native lokal di proyek Android, asalkan tanpa
   dependensi pihak ketiga dan hanya berisi metode yang dibutuhkan `plan.md`.
 
@@ -183,4 +203,4 @@ converge → Black Box Testing.
   - PATCH: klarifikasi, perbaikan kata, atau salah ketik.
 - Panduan kerja harian agen ada di `CLAUDE.md`, yang wajib selaras dengan constitution ini.
 
-**Version**: 1.2.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-01
+**Version**: 1.3.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-02

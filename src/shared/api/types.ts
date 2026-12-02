@@ -212,3 +212,55 @@ export interface NotificationData {
 	/** user_id penerima, untuk 3a (T-11) */
 	readonly recipientId: string;
 }
+
+/**
+ * Priority (enum) — class-UC-08; domain Prioritas (BR-08). Ditetapkan Admin Polsek; tidak mengubah status.
+ * Label "Darurat" / "Tidak Darurat" di entities/incident/config/messages.ts (PRIORITY_LABELS).
+ */
+export enum Priority {
+	emergency = 'emergency',
+	nonEmergency = 'nonEmergency'
+}
+
+/** Kode `prioritas` API → Priority (contracts/get-assignments.md, get-incident-detail.md). */
+export const PRIORITY_VALUES: Readonly<Record<string, Priority>> = {
+	darurat: Priority.emergency,
+	tidak_darurat: Priority.nonEmergency
+};
+
+/**
+ * TaskData «utility» — class-UC-08. Satu entri GET /assignments: satu per kejadian (T-13)
+ * (contracts/get-assignments.md; data-model.md).
+ */
+export interface TaskData {
+	readonly incidentId: string;
+	readonly mainReportNumber: string;
+	readonly status: IncidentStatus;
+	/** null = belum ditetapkan → lencana tidak tampil (FR-003b, T-06) */
+	readonly priority: Priority | null;
+	/** waktu paling awal Petugas ditugaskan atau menerima disposisi (T-13) */
+	readonly assignedAt: Date;
+}
+
+/**
+ * IncidentDetailData «utility» — class-UC-08. Balikan GET /incidents/{id}: data laporan utama saja (T-09)
+ * (contracts/get-incident-detail.md; data-model.md). Tanpa nomor HP pelapor (NFR-09).
+ */
+export interface IncidentDetailData {
+	readonly id: string;
+	readonly mainReportNumber: string;
+	readonly status: IncidentStatus;
+	readonly priority: Priority | null;
+	/** ≥ 1, urutan tampil ("1 / N") */
+	readonly photoUrls: string[];
+	readonly reportedAt: Date;
+	readonly latitude: number;
+	readonly longitude: number;
+	readonly accuracyM: number;
+	/** boleh kosong, ≤ 300 karakter */
+	readonly description: string;
+	/** ≥ 1, terlama dahulu, tanpa nama pengubah (T-11) */
+	readonly statusHistory: StatusHistoryData[];
+	/** true hanya bila penugasan Petugas yang meminta ditarik (BR-10, T-08, design D-4) */
+	readonly assignmentWithdrawn: boolean;
+}

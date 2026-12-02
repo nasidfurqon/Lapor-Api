@@ -26,8 +26,8 @@
 		TITLE
 	} from '../config/messages';
 	import { detailView } from '../model/report-detail-page.svelte';
-	import PhotoCarousel from './PhotoCarousel.svelte';
-	import ReportMapView from './ReportMapView.svelte';
+	import { PhotoCarousel } from '#widgets/photo-carousel';
+	import { ReportMapView } from '#widgets/report-map';
 
 	interface Props {
 		onRetry: (reportNumber: string) => void;

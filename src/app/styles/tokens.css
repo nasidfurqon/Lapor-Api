@@ -145,6 +145,8 @@
 	--prioritas-darurat-teks: #ffffff;
 	--prioritas-biasa-latar: #f4eeea;
 	--prioritas-biasa-teks: #3b2c25;
+	/* Lencana Prioritas: tinggi 24 (design.md §7.4a, UC-08) */
+	--lencana-prioritas-tinggi: 24px;
 	/* elevasi */
 	--elevasi-1: 0 1px 2px rgba(17, 23, 35, 0.06), 0 4px 12px rgba(17, 23, 35, 0.06);
 	--elevasi-float: 0 18px 32px rgba(17, 23, 35, 0.45);
