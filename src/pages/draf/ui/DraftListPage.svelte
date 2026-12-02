@@ -6,7 +6,7 @@
 <script lang="ts">
 	import { DraftCard, EMPTY_DRAFTS_MESSAGE } from '#entities/draft';
 	import { OFFLINE_MESSAGE, SEND_FAILED_MESSAGE } from '#features/resend-draft';
-	import { AppBar, Icon, InfoBox } from '#shared/ui';
+	import { AppBar, EmptyState, InfoBox } from '#shared/ui';
 	import { DRAFT_LIST_TITLE } from '../config/messages';
 	import { draftListView } from '../model/draft-list-page.svelte';
 
@@ -28,12 +28,7 @@
 	{/if}
 
 	{#if draftListView.drafts.length === 0}
-		<div class="kosong">
-			<span class="ikon-kosong" aria-hidden="true"
-				><Icon name="laporan" size="var(--ikon-peta)" /></span
-			>
-			<p class="pesan-kosong">{EMPTY_DRAFTS_MESSAGE}</p>
-		</div>
+		<EmptyState message={EMPTY_DRAFTS_MESSAGE} icon="laporan" />
 	{:else}
 		<ul class="daftar">
 			{#each draftListView.drafts as draft (draft.deviceReportId)}
@@ -67,32 +62,4 @@
 		list-style: none;
 	}
 
-	/* Status Kosong (design.md §7.13) */
-	.kosong {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--ruang-3);
-		padding: var(--ruang-8) var(--ruang-6);
-		border: var(--tebal-garis) solid var(--garis-default);
-		border-radius: var(--sudut-l);
-		background: var(--latar-permukaan);
-		text-align: center;
-	}
-
-	.ikon-kosong {
-		display: inline-flex;
-		padding: var(--ruang-4);
-		border-radius: var(--sudut-penuh);
-		background: var(--brand-lembut);
-		color: var(--brand-teks);
-	}
-
-	.pesan-kosong {
-		margin: 0;
-		color: var(--teks-sekunder);
-		font-size: var(--isi-m-ukuran);
-		line-height: var(--isi-m-tinggi);
-		font-weight: var(--isi-m-tebal);
-	}
 </style>

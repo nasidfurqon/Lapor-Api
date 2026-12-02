@@ -19,7 +19,7 @@
 	import { ReportCard } from '#entities/report';
 	import { Call110Button } from '#features/call-110';
 	import { OFFLINE_MESSAGE, SEND_FAILED_MESSAGE } from '#features/resend-draft';
-	import { AppBar, BottomNav, Button, Icon, InfoBox } from '#shared/ui';
+	import { AppBar, BottomNav, Button, EmptyState, Icon, InfoBox } from '#shared/ui';
 	import { NotificationPermissionDialog } from '#widgets/notification-permission';
 	import {
 		APP_TITLE,
@@ -103,7 +103,7 @@
 			</InfoBox>
 		{/if}
 		{#if homeDraftsView.drafts.length === 0}
-			<p class="kosong-draf">{EMPTY_DRAFTS_MESSAGE}</p>
+			<EmptyState message={EMPTY_DRAFTS_MESSAGE} icon="laporan" />
 		{:else}
 			<ul class="daftar">
 				{#each homeDraftsView.drafts as draft (draft.deviceReportId)}
@@ -179,14 +179,6 @@
 		cursor: pointer;
 	}
 
-	.kosong-draf {
-		margin: 0;
-		color: var(--teks-sekunder);
-		font-family: var(--huruf-isi);
-		font-size: var(--isi-m-ukuran);
-		line-height: var(--isi-m-tinggi);
-		font-weight: var(--isi-m-tebal);
-	}
 
 	.daftar {
 		display: flex;
