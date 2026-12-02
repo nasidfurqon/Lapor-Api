@@ -42,6 +42,8 @@ export class AuthService {
 	/** Pemicu lanjutan: aplikasi dibuka (FR-009a). */
 	async restoreSession(): Promise<void> {
 		apiClient.setTokenProvider(() => this.currentSession?.token ?? null);
+		// UC-08 4c: penugasan ditarik dikenali dari id pengguna sesi (kesesuaian-api-web.md B.9)
+		apiClient.setUserIdProvider(() => this.currentSession?.userId ?? null);
 		apiClient.setUnauthorizedHandler(() => {
 			void this.handleSessionExpired();
 		});
@@ -88,7 +90,9 @@ export class AuthService {
 			if (error instanceof ApiError && error.status === 401) {
 				return new LoginOutcome(LoginOutcomeKind.invalidCredentials); // 4a
 			}
-			if (error instanceof ApiError && error.status === 423) {
+			// API tim web: 403 ACCOUNT_INACTIVE = akun nonaktif, 403 CHANNEL_NOT_ALLOWED = admin
+			// (docs/03-api/kesesuaian-api-web.md B.2)
+			if (error instanceof ApiError && error.status === 403 && error.code === 'ACCOUNT_INACTIVE') {
 				return new LoginOutcome(LoginOutcomeKind.accountDisabled); // 4b
 			}
 			if (error instanceof ApiError && error.status === 403) {

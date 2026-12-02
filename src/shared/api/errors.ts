@@ -8,12 +8,16 @@ export class FieldError {
 	) {}
 }
 
-/** ApiError «utility» — respons non-2xx dari API (class-UC-01). */
+/**
+ * ApiError «utility» — respons non-2xx dari API (class-UC-01).
+ * `code` = `error.code` API tim web (mis. ACCOUNT_INACTIVE, CHANNEL_NOT_ALLOWED); '' bila tidak ada.
+ */
 export class ApiError extends Error {
 	constructor(
 		readonly status: number,
 		readonly fieldErrors: FieldError[] = [],
-		readonly message: string = ''
+		readonly message: string = '',
+		readonly code: string = ''
 	) {
 		super(message);
 		this.name = 'ApiError';
@@ -28,7 +32,7 @@ export class NetworkError extends Error {
 	}
 }
 
-/** OutOfAreaError «utility» — class-UC-03. Respons 422 dengan code out_of_area (spec 8a). */
+/** OutOfAreaError «utility» — class-UC-03. Respons 422 dengan code OUTSIDE_SERVICE_AREA (spec 8a). */
 export class OutOfAreaError extends Error {
 	constructor() {
 		super('');

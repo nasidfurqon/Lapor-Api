@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
 	import { StatusBadge } from '#entities/incident/@x/report';
+	import { apiPhoto } from '#shared/api';
 	import { formatReportDateTime } from '#shared/lib';
 	import { Icon } from '#shared/ui';
 	import type { Report } from '../model/report';
@@ -19,7 +20,7 @@
 </script>
 
 <button class="kartu" type="button" onclick={onOpen}>
-	<img class="foto" src={report.photoUrls[0] ?? ''} alt="" />
+	<img class="foto" use:apiPhoto={report.photoUrls[0] ?? ''} alt="" />
 	<span class="isi">
 		<span class="atas">
 			<StatusBadge status={report.status()} />

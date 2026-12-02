@@ -60,3 +60,11 @@ export async function mockLogin(body: unknown, signal: AbortSignal): Promise<Moc
 	if (account && password === CORRECT_PASSWORD) return account;
 	return { status: 401, body: {} };
 }
+
+/** Peran (`peran` lama) dari token tiruan `mock-token-<hp>`; nomor di luar daftar = Warga hasil pendaftaran mock. */
+export function mockRoleOf(token: string | null): string {
+	const phone = (token ?? '').replace('mock-token-', '');
+	const account = Object.hasOwn(ACCOUNTS, phone) ? ACCOUNTS[phone] : undefined;
+	const peran = (account?.body as { peran?: unknown } | undefined)?.peran;
+	return typeof peran === 'string' ? peran : 'warga';
+}

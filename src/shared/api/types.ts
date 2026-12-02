@@ -17,12 +17,15 @@ export interface CitizenRegistrationData {
 	readonly password: string;
 }
 
-/** Kunci isian di API tim web (docs/03-api/kebutuhan-api-mobile.md no. 1) → isian di kode (research R-09). */
+/**
+ * Kunci `error.fields` API tim web (`POST /api/auth/register`, docs/03-api/kesesuaian-api-web.md B.1)
+ * → isian di kode (research R-09).
+ */
 export const REGISTRATION_API_FIELDS: Readonly<Record<string, RegistrationField>> = {
-	nama: RegistrationField.name,
-	no_hp: RegistrationField.phoneNumber,
-	alamat: RegistrationField.address,
-	kata_sandi: RegistrationField.password
+	name: RegistrationField.name,
+	phoneNumber: RegistrationField.phoneNumber,
+	address: RegistrationField.address,
+	password: RegistrationField.password
 };
 
 /** Peran pengguna — class-UC-02 `UserRole` (data-model.md). Personel Polsek = agencyOfficer. */
@@ -55,16 +58,16 @@ export class LoginResult {
 }
 
 /**
- * Nilai `peran` di API tim web → UserRole (research R-08; contracts/post-auth-login.md).
- * Nilai admin belum ada di kontrak; ketiga ejaan dipetakan ke admin agar 4c berlaku.
+ * Nilai `user.role` API tim web → UserRole (docs/03-api/kesesuaian-api-web.md B.2).
+ * Personel Polsek = AGENCY_OFFICER. ADMIN dan SECTOR_ADMIN → admin agar 4c berlaku
+ * bila API sampai meloloskannya (biasanya API sudah menolak dengan 403 CHANNEL_NOT_ALLOWED).
  */
 export const LOGIN_ROLE_VALUES: Readonly<Record<string, UserRole>> = {
-	warga: UserRole.citizen,
-	petugas_polres: UserRole.policeOfficer,
-	petugas_instansi: UserRole.agencyOfficer,
-	admin: UserRole.admin,
-	admin_polres: UserRole.admin,
-	admin_polsek: UserRole.admin
+	CITIZEN: UserRole.citizen,
+	POLICE_OFFICER: UserRole.policeOfficer,
+	AGENCY_OFFICER: UserRole.agencyOfficer,
+	ADMIN: UserRole.admin,
+	SECTOR_ADMIN: UserRole.admin
 };
 
 /** Status penanganan kejadian — class-UC-03 `IncidentStatus` (aturan-diagram §0.4). */
@@ -78,15 +81,26 @@ export enum IncidentStatus {
 	rejected = 'rejected'
 }
 
-/** Nilai `status` mentah di API → IncidentStatus (contracts/post-reports.md). Nilai lain tidak dikenal. */
+/** Nilai `status` API tim web (huruf besar) → IncidentStatus (kesesuaian-api-web.md B.0). Nilai lain tidak dikenal. */
 export const INCIDENT_STATUS_VALUES: Readonly<Record<string, IncidentStatus>> = {
-	received: IncidentStatus.received,
-	verified: IncidentStatus.verified,
-	assigned: IncidentStatus.assigned,
-	in_progress: IncidentStatus.in_progress,
-	resolved: IncidentStatus.resolved,
-	closed: IncidentStatus.closed,
-	rejected: IncidentStatus.rejected
+	RECEIVED: IncidentStatus.received,
+	VERIFIED: IncidentStatus.verified,
+	ASSIGNED: IncidentStatus.assigned,
+	IN_PROGRESS: IncidentStatus.in_progress,
+	RESOLVED: IncidentStatus.resolved,
+	CLOSED: IncidentStatus.closed,
+	REJECTED: IncidentStatus.rejected
+};
+
+/** IncidentStatus → nilai API tim web (`nextStatus` pada POST /api/reports/:id/status). */
+export const INCIDENT_STATUS_API_VALUES: Readonly<Record<IncidentStatus, string>> = {
+	[IncidentStatus.received]: 'RECEIVED',
+	[IncidentStatus.verified]: 'VERIFIED',
+	[IncidentStatus.assigned]: 'ASSIGNED',
+	[IncidentStatus.in_progress]: 'IN_PROGRESS',
+	[IncidentStatus.resolved]: 'RESOLVED',
+	[IncidentStatus.closed]: 'CLOSED',
+	[IncidentStatus.rejected]: 'REJECTED'
 };
 
 /**
@@ -125,13 +139,13 @@ export enum RejectionReason {
 	other = 'other'
 }
 
-/** Kode `alasan_tolak` di API → RejectionReason (contracts/get-report-detail.md, design D-7). */
+/** Kode `rejection.code` API tim web → RejectionReason (kesesuaian-api-web.md B.5; design D-7). */
 export const REJECTION_REASON_VALUES: Readonly<Record<string, RejectionReason>> = {
-	pembakaran_terkendali: RejectionReason.wasteBurningOrControlled,
-	lokasi_tidak_sesuai: RejectionReason.locationMismatch,
-	foto_tidak_jelas: RejectionReason.unclearOrNotFire,
-	laporan_iseng: RejectionReason.prank,
-	lainnya: RejectionReason.other
+	CONTROLLED_BURNING: RejectionReason.wasteBurningOrControlled,
+	LOCATION_MISMATCH: RejectionReason.locationMismatch,
+	UNCLEAR_PHOTO: RejectionReason.unclearOrNotFire,
+	PRANK: RejectionReason.prank,
+	OTHER: RejectionReason.other
 };
 
 /** ReportSummaryData «utility» — class-UC-05. Satu item GET /reports/mine (contracts/get-reports-mine.md). */
@@ -227,10 +241,10 @@ export enum Priority {
 	nonEmergency = 'nonEmergency'
 }
 
-/** Kode `prioritas` API → Priority (contracts/get-assignments.md, get-incident-detail.md). */
+/** Kode `priority` API tim web → Priority (kesesuaian-api-web.md B.8, B.9). */
 export const PRIORITY_VALUES: Readonly<Record<string, Priority>> = {
-	darurat: Priority.emergency,
-	tidak_darurat: Priority.nonEmergency
+	EMERGENCY: Priority.emergency,
+	NON_EMERGENCY: Priority.nonEmergency
 };
 
 /**

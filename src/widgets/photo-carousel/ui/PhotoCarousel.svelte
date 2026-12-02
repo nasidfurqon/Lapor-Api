@@ -4,6 +4,7 @@
 	hanya tampil bila foto lebih dari satu (UC-08 FR-005, US2/AC9; tasks T050).
 -->
 <script lang="ts">
+	import { apiPhoto } from '#shared/api';
 	import { PHOTO_ALT } from '../config/messages';
 
 	interface Props {
@@ -24,7 +25,7 @@
 <div class="carousel">
 	<div class="jalur" onscroll={onScroll}>
 		{#each urls as url, index (index)}
-			<img class="foto" src={url} alt={PHOTO_ALT(index + 1, urls.length)} />
+			<img class="foto" use:apiPhoto={url} alt={PHOTO_ALT(index + 1, urls.length)} />
 		{/each}
 	</div>
 	{#if urls.length > 1}
