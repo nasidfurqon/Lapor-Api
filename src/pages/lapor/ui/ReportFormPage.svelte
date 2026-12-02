@@ -29,7 +29,7 @@
 	interface Props {
 		onDescriptionInput: (text: string) => number;
 		onRetryLocation: () => void;
-		onSubmit: () => void;
+		onSubmit: () => unknown;
 		onDiscard: () => void;
 		onHome: () => void;
 	}
@@ -58,11 +58,20 @@
 		reportFormPage.showCharCount(onDescriptionInput(text));
 	}
 
-	function handleSubmit(): void {
+	/** Tombol Kirim Laporan menampilkan pemutar dan tidak dapat ditekan lagi selama mengirim (2026-12-02). */
+	let submitting = $state(false);
+
+	async function handleSubmit(): Promise<void> {
+		if (submitting) return;
 		reportFormView.fieldErrors = [];
 		reportFormView.sendFailed = false;
 		reportFormView.draftSaveFailed = false;
-		onSubmit();
+		submitting = true;
+		try {
+			await onSubmit();
+		} finally {
+			submitting = false;
+		}
 	}
 </script>
 
@@ -126,7 +135,7 @@
 	{#if reportFormView.draftSaveFailed}
 		<InfoBox kind="galat"><p>{DRAFT_SAVE_FAILED_MESSAGE}</p></InfoBox>
 	{/if}
-	<Button onclick={handleSubmit}>{SUBMIT_LABEL}</Button>
+	<Button loading={submitting} onclick={handleSubmit}>{SUBMIT_LABEL}</Button>
 </main>
 
 {#if reportFormView.dialogOpen}

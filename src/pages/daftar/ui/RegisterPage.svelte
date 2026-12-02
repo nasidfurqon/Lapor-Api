@@ -36,6 +36,8 @@
 
 	let fieldErrorMessages = $state(emptyErrors());
 	let generalMessage = $state('');
+	/** Tombol Daftar menampilkan pemutar dan tidak dapat ditekan lagi selama menunggu API (2026-12-02). */
+	let submitting = $state(false);
 
 	/** 4a: tandai setiap isian yang salah beserta pesannya; nilai isian tidak diubah. */
 	function showFieldErrors(fieldErrors: FieldError[]): void {
@@ -77,11 +79,18 @@
 	/** Pesan aktor `A -> RP : tekan "Daftar"` (langkah 3). */
 	async function handleSubmit(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
+		if (submitting) return;
 		fieldErrorMessages = emptyErrors();
 		generalMessage = '';
 
 		const citizen = new Citizen(name, phoneNumber, address, password);
-		const outcome = await registrationService.register(citizen);
+		submitting = true;
+		let outcome: Awaited<ReturnType<typeof registrationService.register>>;
+		try {
+			outcome = await registrationService.register(citizen);
+		} finally {
+			submitting = false;
+		}
 
 		switch (outcome.kind) {
 			case RegistrationOutcomeKind.invalid:
@@ -150,7 +159,7 @@
 			<InfoBox kind="galat"><p>{generalMessage}</p></InfoBox>
 		{/if}
 
-		<Button type="submit">Daftar</Button>
+		<Button type="submit" loading={submitting}>Daftar</Button>
 	</form>
 
 	<p class="sudah-punya">

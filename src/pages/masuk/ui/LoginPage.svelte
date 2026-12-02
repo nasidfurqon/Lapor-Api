@@ -32,6 +32,8 @@
 	let phoneNumberError = $state('');
 	let passwordError = $state('');
 	let generalMessage = $state('');
+	/** Tombol Masuk menampilkan pemutar dan tidak dapat ditekan lagi selama menunggu API (2026-12-02). */
+	let submitting = $state(false);
 	let successMessage = $state('');
 
 	/** UC-01 langkah 7: tampilkan "Akun berhasil dibuat. Silakan masuk." */
@@ -93,12 +95,19 @@
 	/** Pesan aktor `A -> LP : tekan "Masuk"` (langkah 2). */
 	async function handleSubmit(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
+		if (submitting) return;
 		phoneNumberError = '';
 		passwordError = '';
 		generalMessage = '';
 
 		const credentials = new LoginCredentials(phoneNumber, password);
-		const outcome = await onLogin(credentials);
+		submitting = true;
+		let outcome: Awaited<ReturnType<typeof onLogin>>;
+		try {
+			outcome = await onLogin(credentials);
+		} finally {
+			submitting = false;
+		}
 
 		switch (outcome.kind) {
 			case LoginOutcomeKind.invalid:
@@ -169,7 +178,7 @@
 			<InfoBox kind="galat"><p>{generalMessage}</p></InfoBox>
 		{/if}
 
-		<Button type="submit">Masuk</Button>
+		<Button type="submit" loading={submitting}>Masuk</Button>
 	</form>
 
 	<div class="aksi">

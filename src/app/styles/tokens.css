@@ -217,4 +217,14 @@
 
 	/* UC-05 — tarik-untuk-segarkan (research R-10) */
 	--tarik-ambang: 64px;
+	/* indikator tarik-untuk-segarkan bersama (PullToRefresh, 2026-12-02) */
+	--tarik-indikator: 40px;
+	/* kilau kerangka kartu (SkeletonCard, 2026-12-02) */
+	--kerangka-kilau: linear-gradient(
+		90deg,
+		rgba(255, 255, 255, 0) 0%,
+		rgba(255, 255, 255, 0.7) 50%,
+		rgba(255, 255, 255, 0) 100%
+	);
+	--kerangka-kilau-durasi: 1.4s;
 }

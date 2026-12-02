@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
 	import { PROFILE_LOAD_FAILED_MESSAGE } from '#features/view-profile';
-	import { AppBar, BottomNav, Button, InfoBox, SkeletonCard } from '#shared/ui';
+	import { AppBar, BottomNav, Button, InfoBox, PullToRefresh, SkeletonCard } from '#shared/ui';
 	import {
 		ACCOUNT_TITLE,
 		ADDRESS_LABEL,
@@ -36,6 +36,8 @@
 
 	let { role, onRetry, onLogout, onHome, onReports, onNotifications, onTasks }: Props = $props();
 </script>
+
+<PullToRefresh onRefresh={onRetry} disabled={accountView.status === 'loading'} />
 
 <main class="layar">
 	<AppBar title={ACCOUNT_TITLE} />

@@ -6,17 +6,21 @@
 <script lang="ts">
 	import { DraftCard, EMPTY_DRAFTS_MESSAGE } from '#entities/draft';
 	import { OFFLINE_MESSAGE, SEND_FAILED_MESSAGE } from '#features/resend-draft';
-	import { AppBar, EmptyState, InfoBox } from '#shared/ui';
+	import { AppBar, EmptyState, InfoBox, PullToRefresh } from '#shared/ui';
 	import { DRAFT_LIST_TITLE } from '../config/messages';
 	import { draftListView } from '../model/draft-list-page.svelte';
 
 	interface Props {
 		onResend: (deviceReportId: string) => void;
 		onBack: () => void;
+		/** tarik-untuk-segarkan: baca ulang draf dari perangkat (2026-12-02) */
+		onRefresh: () => unknown;
 	}
 
-	let { onResend, onBack }: Props = $props();
+	let { onResend, onBack, onRefresh }: Props = $props();
 </script>
+
+<PullToRefresh {onRefresh} disabled={draftListView.sendingId !== null} />
 
 <main class="layar">
 	<AppBar title={DRAFT_LIST_TITLE} {onBack} />
@@ -61,5 +65,4 @@
 		padding: 0;
 		list-style: none;
 	}
-
 </style>

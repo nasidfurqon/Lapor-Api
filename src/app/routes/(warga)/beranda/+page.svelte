@@ -29,6 +29,8 @@
 	onOpenDrafts={() => draftResendService.openDraftList()}
 	onResendDraft={(deviceReportId) => draftResendService.resendFromHome(deviceReportId)}
 	onTabAccount={() => profileService.openAccount()}
+	onRefresh={() =>
+		Promise.all([reportHistoryService.loadRecentReports(), draftResendService.loadHomeDrafts()])}
 	onTabReports={() => reportHistoryService.openHistory()}
 	onOpenReport={openReport}
 	onTabNotifications={() => notificationListPage.open()}

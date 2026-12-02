@@ -236,7 +236,9 @@ Rel kiri: titik 16 + garis 2. **Selesai** = titik dan garis `status/selesai-teks
 
 ### 7.13 Status Kosong (`DS Mobile/Status Kosong`) dan Kerangka (`DS Mobile/Kerangka Kartu`)
 - Status Kosong: kartu bergaris, padding 32/24, wadah ikon `brand/lembut` (ikon 32), pesan `Isi/M` sekunder rata tengah, tombol Sekunder bila spec menyediakan aksi. UC-04 Daftar Draf: "Tidak ada draf laporan." tanpa tombol.
-- Kerangka Kartu: balok `latar/nonaktif` sudut 6 saat daftar dimuat dari server (mulai UC-05).
+- Kerangka Kartu: balok `latar/nonaktif` sudut 6 saat daftar dimuat dari server (mulai UC-05). Sejak 2026-12-02 setiap balok berkilau (shimmer: pita terang `--kerangka-kilau` bergerak kiri→kanan, `--kerangka-kilau-durasi` 1,4 s); "kurangi animasi" → diam.
+- **Tarik-untuk-segarkan** (`PullToRefresh`, 2026-12-02): semua halaman data (Beranda, Riwayat Laporan, Detail Laporan, Daftar Draf, Notifikasi, Daftar Tugas, Detail Kejadian, Akun). Aktif hanya di posisi paling atas, ambang `--tarik-ambang` 64. Indikator lingkaran permukaan 40 (`--tarik-indikator`) di bawah bilah atas, pemutar `brand/primer`, turun dan memudar-masuk mengikuti tarikan, berputar selama memuat; isi halaman tidak bergeser.
+- **Tombol memuat:** setiap tombol yang memanggil API memakai keadaan Memuat `Button` (pemutar + label, nonaktif): Masuk, Daftar, Kirim Laporan, Kirim ulang, ubah status, Nyatakan Selesai.
 
 ### 7.14 Toast (`DS Mobile/Toast`)
 Latar `latar/gelap`, teks `Isi/M Tebal` putih, ikon berwarna (hutan/500 sukses, bara/400 galat, kuning/500 info), sudut 12, `--elevasi-float`, tampil 4 detik di atas navigasi bawah. **Belum dipakai UC-01–04** (spec memakai Kotak Info dan layar hasil).

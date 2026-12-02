@@ -10,4 +10,8 @@
 	});
 </script>
 
-<DraftListPage onResend={(id) => draftResendService.resend(id)} onBack={openCitizenHome} />
+<DraftListPage
+	onResend={(id) => draftResendService.resend(id)}
+	onBack={openCitizenHome}
+	onRefresh={() => draftResendService.openDraftList()}
+/>

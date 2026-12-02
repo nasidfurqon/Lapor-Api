@@ -1,6 +1,6 @@
 <!--
 	SkeletonCard — design.md §7.13 ("DS Mobile/Kerangka Kartu"; UC-05 tasks T013, design D-4).
-	Balok latar/nonaktif sudut 6 selama daftar atau detail dimuat dari server. Dekoratif (aria-hidden);
+	Balok latar/nonaktif sudut 6 dengan efek kilau (shimmer) selama daftar atau detail dimuat dari server. Dekoratif (aria-hidden);
 	pemakai membungkusnya dengan elemen aria-busy="true".
 -->
 <div class="kerangka" aria-hidden="true">
@@ -31,11 +31,37 @@
 		gap: var(--ruang-2);
 	}
 
+	/* Efek kilau (skeleton shimmer, 2026-12-02): pita terang bergerak dari kiri ke kanan */
 	.balok {
+		position: relative;
 		display: block;
+		overflow: hidden;
 		height: var(--kerangka-baris);
 		border-radius: var(--sudut-s);
 		background: var(--latar-nonaktif);
+	}
+
+	.balok::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: var(--kerangka-kilau);
+		transform: translateX(-100%);
+		animation: kilau var(--kerangka-kilau-durasi) ease-in-out infinite;
+	}
+
+	@keyframes kilau {
+		to {
+			transform: translateX(100%);
+		}
+	}
+
+	/* "Kurangi animasi": kerangka diam, tanpa kilau */
+	@media (prefers-reduced-motion: reduce) {
+		.balok::after {
+			animation: none;
+			opacity: 0;
+		}
 	}
 
 	.balok.foto {

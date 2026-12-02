@@ -20,7 +20,7 @@
 	import { ReportCard } from '#entities/report';
 	import { Call110Button } from '#features/call-110';
 	import { OFFLINE_MESSAGE, SEND_FAILED_MESSAGE } from '#features/resend-draft';
-	import { AppBar, BottomNav, EmptyState, Icon, InfoBox } from '#shared/ui';
+	import { AppBar, BottomNav, EmptyState, Icon, InfoBox, PullToRefresh } from '#shared/ui';
 	import { NotificationPermissionDialog } from '#widgets/notification-permission';
 	import {
 		APP_TITLE,
@@ -41,6 +41,8 @@
 		onOpenDrafts: () => void;
 		onResendDraft: (deviceReportId: string) => void;
 		onTabAccount: () => void;
+		/** tarik-untuk-segarkan: muat ulang Laporan Terakhir dan Draf Laporan (2026-12-02) */
+		onRefresh: () => unknown;
 		onTabReports: () => void;
 		onOpenReport: (reportNumber: string) => void;
 		onTabNotifications: () => void;
@@ -52,12 +54,15 @@
 		onOpenDrafts,
 		onResendDraft,
 		onTabAccount,
+		onRefresh,
 		onTabReports,
 		onOpenReport,
 		onTabNotifications,
 		onContinuePermission
 	}: Props = $props();
 </script>
+
+<PullToRefresh {onRefresh} disabled={homeDraftsView.sendingId !== null} />
 
 <main class="layar">
 	<AppBar title={APP_TITLE} logo />
