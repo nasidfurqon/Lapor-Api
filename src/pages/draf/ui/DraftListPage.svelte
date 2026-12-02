@@ -4,15 +4,11 @@
 	Pesan 5a dan 6b di kotak info; selama mengirim semua tombol Kirim ulang nonaktif.
 -->
 <script lang="ts">
+	import { DraftCard, EMPTY_DRAFTS_MESSAGE } from '#entities/draft';
+	import { OFFLINE_MESSAGE, SEND_FAILED_MESSAGE } from '#features/resend-draft';
 	import { AppBar, Icon, InfoBox } from '#shared/ui';
-	import {
-		DRAFT_LIST_TITLE,
-		EMPTY_DRAFTS_MESSAGE,
-		OFFLINE_MESSAGE,
-		SEND_FAILED_MESSAGE
-	} from '../config/messages';
+	import { DRAFT_LIST_TITLE } from '../config/messages';
 	import { draftListView } from '../model/draft-list-page.svelte';
-	import DraftCard from './DraftCard.svelte';
 
 	interface Props {
 		onResend: (deviceReportId: string) => void;

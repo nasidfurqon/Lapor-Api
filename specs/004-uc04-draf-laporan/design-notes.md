@@ -248,3 +248,94 @@ Dipakai ulang: `SecureStorage.clearSession()` (`AS -> SST`), `LoginPage.open()` 
   - [x] Stereotip lengkap.
   - [x] `class-model.puml` berisi 73 kelas tanpa duplikat.
   - [ ] Nama di kode, dicek saat implement dan converge.
+
+## 9. PERLU TINJAU ULANG · bagian Draf Laporan di Beranda (clarify 2026-12-02, setelah CDR) · DITERIMA CDR REVISI 2026-12-02
+
+> Sumber: `spec.md` FR-005b, FR-006a, FR-009, FR-010a (clarify 2026-12-02). Diagram robustness sudah disetujui peneliti (`robustness-notes.md` §6, `docs/02-review/PDR-UC-04.md`). `sequence-UC-04.puml`, `class-UC-04.puml`, dan `docs/model/class-model.puml` diperbarui dengan catatan status revisi; **diterima CDR revisi 2026-12-02** (`docs/02-review/CDR-UC-04.md`).
+
+### 9.1 Kelas yang berubah
+
+Tidak ada kelas baru. Yang berubah:
+
+| Kelas | Stereotip | Perubahan |
+|---|---|---|
+| `CitizenHomePage` | boundary (UC-02, diperluas UC-05) | bagian Draf Laporan: `showDrafts()`, `showSending()`, `showOffline()`, `showSendFailed()` |
+| `DraftResendService` | control | `loadHomeDrafts()`, `resendFromHome()` |
+| `DraftResendPages` | utility | field `citizenHomePage` |
+
+### 9.2 Operasi baru (dari pesan sequence)
+
+| Pesan sequence | Operasi | Kelas |
+|---|---|---|
+| `CH -> DRS : loadHomeDrafts()` | `loadHomeDrafts(): Promise<void>` | `DraftResendService` |
+| `DRS -> CH : showDrafts(drafts)` | `showDrafts(drafts: ReportDraft[]): void` | `CitizenHomePage` |
+| `CH -> DRS : resendFromHome(deviceReportId)` | `resendFromHome(deviceReportId: string): Promise<void>` | `DraftResendService` |
+| `DRS -> CH : showSending(deviceReportId)` | `showSending(deviceReportId: string): void` | `CitizenHomePage` |
+| `DRS -> CH : showOffline()` | `showOffline(): void` | `CitizenHomePage` |
+| `DRS -> CH : showSendFailed()` | `showSendFailed(): void` | `CitizenHomePage` |
+
+Pesan yang dipakai ulang tanpa operasi baru: `CH -> DRS : openDraftList()` (sekarang dari Lihat Semua / ketuk kartu), `DRS -> AS : currentUserId()`, `DRS -> DR : listDrafts(userId)`, serta langkah 5–7, 6a, \*a.
+
+### 9.3 Keputusan desain
+
+- **D-12 · Dua pintu kirim ulang, satu alur.**
+  - `resend()` (dari Daftar Draf) dan `resendFromHome()` (dari Beranda) memakai satu alur internal yang sama (langkah 5–7, 5a, 6a, 6b, \*a).
+  - Bedanya hanya layar asal yang menerima `showSending()`, `showOffline()`, dan `showSendFailed()`.
+  - Penanda `sending` tetap satu untuk seluruh layanan, sehingga hanya satu draf dikirim dalam satu waktu (FR-006a).
+  - Dipilih dua operasi bernama daripada satu operasi berparameter layar, agar pesan di sequence jelas asalnya.
+- **D-13 · Maks. 3 draf dipotong di control.**
+  - `loadHomeDrafts()` membaca semua draf milik Warga lewat `listDrafts()` (sudah terurut terbaru di atas), lalu mengirim 3 teratas ke `showDrafts()`.
+  - Daftar yang dikirim ke Beranda disimpan untuk mencari draf pada `resendFromHome()`. Ini pola yang sama dengan `lastDrafts` (CDR revisi I3).
+  - `DraftRepository` tidak berubah.
+- **D-14 · Kartu draf dipakai bersama.**
+  - Kartu draf sekarang dipakai di `pages/draf` (Daftar Draf) dan `pages/beranda-warga` (Beranda). Halaman tidak boleh mengimpor halaman lain (FSD), jadi `DraftCard.svelte` dipindah dari `pages/draf/ui` ke `entities/draft/ui` dan diekspor lewat `#entities/draft`.
+  - Polanya sama dengan `ReportCard` di `entities/report/ui`. Ini lokasi berkas, bukan kelas; dicatat di tabel pemetaan `plan.md`.
+- **D-15 · Tombol Draf dihapus.**
+  - Prop `onDrafts` di `CitizenHomePage` diganti `onOpenDrafts` (Lihat Semua / ketuk kartu → `openDraftList()`) dan `onResendDraft(deviceReportId)` (→ `resendFromHome()`).
+  - `loadHomeDrafts()` dipanggil rute Beranda setiap halaman dibuka, berdampingan dengan `loadRecentReports()` UC-05.
+- Bagian Draf Laporan tetap tampil walaupun bagian Laporan Terakhir tersembunyi (tidak ada laporan terkirim). Letaknya tetap urutan sesudah Laporan Terakhir.
+
+### 9.4 Tabel cek: langkah spec → pesan sequence → objek robustness → metode class
+
+| Langkah spec.md | Pesan di sequence | Objek di robustness | Metode di class |
+|---|---|---|---|
+| 4 Beranda dibuka (FR-005b) | `A -> CH`; `CH -> DRS : loadHomeDrafts()` | Warga → Layar Beranda Warga → *Tampilkan draf di beranda* | `DraftResendService.loadHomeDrafts()` |
+| 4 akun dan draf (FR-004a, FR-005b) | `DRS -> AS : currentUserId()`; `DRS -> DR : listDrafts(userId)` | *Tampilkan draf di beranda* → Warga, Draf Laporan | `AuthService.currentUserId()`, `DraftRepository.listDrafts()` |
+| 4 maks. 3 kartu / "Tidak ada draf laporan." | `DRS -> CH : showDrafts(drafts)` | *Tampilkan draf di beranda* → Layar Beranda Warga | `CitizenHomePage.showDrafts()` |
+| 4 Lihat Semua / ketuk kartu | `A -> CH`; `CH -> DRS : openDraftList()` | Layar Beranda Warga → *Tampilkan daftar draf* | `DraftResendService.openDraftList()` |
+| 4–5 Kirim ulang dari Beranda | `A -> CH`; `CH -> DRS : resendFromHome(deviceReportId)` | Layar Beranda Warga → *Kirim ulang draf* | `DraftResendService.resendFromHome()` |
+| 5 "Mengirim…", tombol nonaktif (FR-006a) | `DRS -> CH : showSending(deviceReportId)` | *Kirim ulang draf* → Layar Beranda Warga | `CitizenHomePage.showSending()` |
+| 5a di Beranda (FR-009) | `DRS -> CH : showOffline()` | *5a Tampilkan jaringan belum tersedia* → Layar Beranda Warga | `CitizenHomePage.showOffline()` |
+| 6b di Beranda (FR-010a) | `DRS -> CH : showSendFailed()` | *6b Tampilkan gagal mengirim* → Layar Beranda Warga | `CitizenHomePage.showSendFailed()` |
+| 6–7, 6a, \*a dari Beranda | sama dengan dari Daftar Draf (`remove`, `open(report)`) | *Hapus draf*, *Tampilkan laporan terkirim*, 6a, \*a | tanpa perubahan |
+| 7 kembali ke Beranda → dimuat ulang (US3-19) | `CH -> DRS : loadHomeDrafts()` (setiap Beranda dibuka) | *Kembali ke beranda* → Layar Beranda Warga → *Tampilkan draf di beranda* | `DraftResendService.loadHomeDrafts()` |
+
+### 9.5 Daftar cek (§3.4, §4.4)
+
+- [x] Semua langkah spec yang berubah (4, 5, 5a, 6b) ada sebagai pembatas `== … ==` atau di dalam blok yang ada.
+- [x] Alur Daftar Draf vs Beranda dibedakan dengan blok `alt`.
+- [x] Setiap pesan baru dapat dipetakan ke control robustness (*Tampilkan draf di beranda*, *Tampilkan daftar draf*, *Kirim ulang draf*, 5a, 6b).
+- [x] Tidak ada perilaku atau objek di luar spec dan robustness.
+- [x] Setiap metode baru punya pesan asal di sequence (tabel 9.2).
+- [x] Atribut dan parameter bertipe TypeScript; tidak ada kelas ganda di `class-model.puml` (anggota baru digabung ke `CitizenHomePage`, `DraftResendService`, `DraftResendPages` yang sudah ada).
+- [x] Hubungan entity tidak berubah.
+- [ ] Nama kelas dan metode di kode: dicek saat converge (kode belum diubah).
+
+### 9.6 Temuan
+
+Tidak ada temuan baru untuk `/speckit-clarify`.
+
+### 9.7 Dampak hilir
+
+- `plan.md`: tabel pemetaan (D-14 lokasi `DraftCard`, operasi baru).
+- `tasks.md`: tugas baru (lihat di bawah).
+- `quickstart.md`: skenario US3-15 sampai US3-20.
+- Kode:
+  - `features/resend-draft` (`DraftResendService`, `DraftResendPages`);
+  - `entities/draft/ui/DraftCard.svelte` (dipindah);
+  - `pages/beranda-warga` (bagian Draf Laporan, keadaan tampilan, metode boundary);
+  - `pages/draf` (impor kartu);
+  - `app/providers/draft.ts` dan rute `(warga)/beranda`.
+- `docs/design.md` §8 Beranda dan storyboard S3.
+
+**Status:** CDR revisi lolos, disetujui peneliti 2026-12-02. **Berikutnya:** `/speckit-tasks` → `/speckit-implement`.

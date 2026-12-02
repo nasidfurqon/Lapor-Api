@@ -1,6 +1,7 @@
 @startuml sequence-UC-04
 ' UC-04 · Menyimpan dan mengirim ulang draf laporan
-' STATUS: FIX (CDR-UC-04, 2026-11-30) — penyelarasan P-1 dan D-1 diterima peneliti (design-notes.md §7); revisi tombol Keluar (FR-004b) diterima CDR revisi 2026-12-01 (design-notes.md §8)
+' STATUS: FIX (CDR-UC-04, 2026-11-30) — penyelarasan P-1 dan D-1 diterima peneliti (design-notes.md §7); revisi tombol Keluar (FR-004b) diterima CDR revisi 2026-12-01 (design-notes.md §8);
+' revisi bagian Draf Laporan di Beranda (FR-005b, clarify 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §9)
 ' SUMBER: specs/004-uc04-draf-laporan/spec.md, robustness.puml (FIX, PDR-UC-04)
 !include ../../docs/model/gaya.puml
 title UC-04 · Menyimpan dan mengirim ulang draf laporan — Sequence Diagram
@@ -60,8 +61,12 @@ note left of A
      Riwayat; kartu: foto mini, waktu lapor, potongan
      keterangan, Kirim ulang; terbaru di atas; kosong:
      "Tidak ada draf laporan."; hanya kirim ulang manual)
+     (Beranda: bagian Draf Laporan di bawah Laporan
+     Terakhir, maks. 3 draf + Lihat Semua; ketuk kartu →
+     Daftar Draf; Kirim ulang juga dari Beranda)
   5. Aplikasi mengirim draf ke API dengan nomor unik yang
-     sama. ("Mengirim…", semua Kirim ulang nonaktif)
+     sama. ("Mengirim…", semua Kirim ulang di layar itu
+     nonaktif)
   6. API menyimpan laporan, atau mengembalikan laporan
      yang sudah pernah tersimpan dengan nomor unik tersebut.
   7. Aplikasi menghapus draf dari perangkat dan menampilkan
@@ -72,12 +77,14 @@ note left of A
       lagi."; tetap di Isi Laporan dengan isian utuh.
   5a. Jaringan masih belum tersedia: draf tetap tersimpan
       dan aplikasi menampilkan pesan. ("Jaringan belum
-      tersedia. Draf tetap tersimpan, coba kirim ulang nanti.")
+      tersedia. Draf tetap tersimpan, coba kirim ulang nanti."
+      di Daftar Draf / Beranda)
   6a. Hasilnya di luar wilayah atau laporan ganda: aplikasi
       mengikuti alternatif 8a atau 8b pada UC-03.
       (draf dihapus pada keduanya)
   6b. Galat validasi API / server / respons tak terduga:
-      "Gagal mengirim laporan, coba lagi"; draf tetap.
+      "Gagal mengirim laporan, coba lagi" di Daftar Draf /
+      Beranda; draf tetap.
   ~*a. 401 saat kirim ulang: alur ~*a UC-02; draf tetap.
   <b>Keluar akun</b> (clarify): tombol Keluar di Beranda → dialog
   "Keluar dari akun?" Ya → sesi dihapus, layar Masuk; draf tetap.
@@ -149,12 +156,29 @@ else tersimpan (bertahan setelah aplikasi ditutup / HP dinyalakan ulang, NFR-03)
   end
 end
 
+== 4. Beranda Warga dibuka: bagian Draf Laporan (FR-005b, clarify 2026-12-02) ==
+A -> CH : buka Beranda Warga
+CH -> DRS : loadHomeDrafts()
+note right of CH : setiap Beranda dibuka (termasuk kembali dari layar hasil / Daftar Draf)
+DRS -> AS : currentUserId()
+AS --> DRS : userId
+DRS -> DR : listDrafts(userId)
+ref over DR, ST, P, G, D : sama dengan langkah 4 di bawah (listByOwner, new Photo, new GeoLocation, new ReportDraft)
+DR --> DRS : ReportDraft[]
+DRS -> CH : showDrafts(drafts)
+note right of CH
+  bagian Draf Laporan di bawah Laporan Terakhir:
+  maks. 3 draf terbaru (kartu sama dengan Daftar Draf)
+  + Lihat Semua; kosong: "Tidak ada draf laporan."
+  Tidak ada tombol Draf terpisah.
+end note
+
 == 4. Warga membuka Daftar Draf dan menekan Kirim ulang ==
 alt dari layar Disimpan sebagai Draf
   A -> DSP : tekan "Lihat Daftar Draf"
   DSP -> DRS : openDraftList()
 else dari Beranda Warga
-  A -> CH : tekan tombol/kartu "Draf"
+  A -> CH : tekan "Lihat Semua" atau ketuk kartu draf (di luar Kirim ulang)
   CH -> DRS : openDraftList()
 else dari Riwayat Laporan (kartu berlencana "Draf", FR-012)
   A -> RH : ketuk kartu draf
@@ -179,14 +203,25 @@ note right of DL
   Kosong: "Tidak ada draf laporan."
   Tidak ada kirim otomatis (FR-005a).
 end note
-A -> DL : tekan "Kirim ulang" pada satu draf
-DL -> DRS : resend(deviceReportId)
+alt Kirim ulang dari Daftar Draf
+  A -> DL : tekan "Kirim ulang" pada satu draf
+  DL -> DRS : resend(deviceReportId)
+else Kirim ulang dari bagian Draf Laporan di Beranda (FR-005b)
+  A -> CH : tekan "Kirim ulang" pada satu kartu draf
+  CH -> DRS : resendFromHome(deviceReportId)
+end
 
 == 5. Aplikasi mengirim draf ke API dengan nomor unik yang sama ==
-DRS -> DL : showSending(deviceReportId)
-note right of DL
-  tombol draf itu "Mengirim…"; semua tombol
-  Kirim ulang nonaktif sampai hasil keluar (FR-006a)
+alt dari Daftar Draf
+  DRS -> DL : showSending(deviceReportId)
+else dari Beranda
+  DRS -> CH : showSending(deviceReportId)
+end
+note right of DRS
+  tombol draf itu "Mengirim…"; semua tombol Kirim ulang
+  di layar asal nonaktif sampai hasil keluar; satu draf
+  dalam satu waktu (FR-006a). Layar asal = layar tempat
+  Kirim ulang ditekan; berlaku juga untuk 5a dan 6b.
 end note
 DRS -> D : toReport()
 D -> R : Report.restore(deviceReportId, photo, location, description)
@@ -202,8 +237,12 @@ end note
 == 6. API menyimpan laporan atau mengembalikan laporan yang sudah pernah tersimpan ==
 alt 5a jaringan masih belum tersedia (tidak terhubung / gagal terhubung / batas waktu habis)
   SS --> DRS : SubmitOutcome(offline)
-  DRS -> DL : showOffline()
-  note right of DL
+  alt dari Daftar Draf
+    DRS -> DL : showOffline()
+  else dari Beranda
+    DRS -> CH : showOffline()
+  end
+  note right of DRS
     "Jaringan belum tersedia. Draf tetap tersimpan,
     coba kirim ulang nanti." Draf tidak diubah;
     tombol Kirim ulang aktif kembali.
@@ -228,8 +267,12 @@ else 6a laporan ganda (UC-03 8b)
   end note
 else 6b galat validasi API / galat server / respons tak terduga
   SS --> DRS : SubmitOutcome(failed)
-  DRS -> DL : showSendFailed()
-  note right of DL
+  alt dari Daftar Draf
+    DRS -> DL : showSendFailed()
+  else dari Beranda
+    DRS -> CH : showSendFailed()
+  end
+  note right of DRS
     "Gagal mengirim laporan, coba lagi"; draf tetap;
     tombol Kirim ulang aktif kembali. SubmitOutcome(invalid)
     (pengaman, tidak terjadi pada draf) ditangani sama (D-5).

@@ -12,6 +12,8 @@
 	// UC-05 FR-012c: Laporan Terakhir dimuat setiap Beranda dibuka, termasuk kembali dari detail (sesi 4)
 	onMount(() => {
 		void reportHistoryService.loadRecentReports();
+		// UC-04 FR-005b (clarify 2026-12-02): CH -> DRS : loadHomeDrafts() — setiap Beranda dibuka
+		void draftResendService.loadHomeDrafts();
 		// UC-07 (FR-009a, T-05): CH -> NPS : promptIfFirstTime() — sekali per perangkat
 		void notificationPermissionService.promptIfFirstTime();
 	});
@@ -24,7 +26,8 @@
 
 <CitizenHomePage
 	onReport={() => reportService.startReport()}
-	onDrafts={() => draftResendService.openDraftList()}
+	onOpenDrafts={() => draftResendService.openDraftList()}
+	onResendDraft={(deviceReportId) => draftResendService.resendFromHome(deviceReportId)}
 	onLogout={() => authService.logout()}
 	onTabReports={() => reportHistoryService.openHistory()}
 	onOpenReport={openReport}

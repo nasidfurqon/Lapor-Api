@@ -1,7 +1,9 @@
 <!--
 	CitizenHomePage «boundary» — class-UC-02/UC-03; layar storyboard S3 Beranda Warga.
 	UC-03 langkah 1: tombol LAPOR (design.md §7.9) → CH -> RS : startReport() lewat prop onReport.
-	UC-04 langkah 4: tombol Draf → CH -> DRS : openDraftList() lewat prop onDrafts (CDR P-9).
+	UC-04 langkah 4 (FR-005b, clarify 2026-12-02): bagian Draf Laporan di bawah Laporan Terakhir, maks. 3
+	kartu (homeDraftsView, diisi CH <- DRS : showDrafts()); Lihat Semua / ketuk kartu → onOpenDrafts
+	(CH -> DRS : openDraftList()); Kirim ulang → onResendDraft (CH -> DRS : resendFromHome(id)); 5a/6b di bagian ini.
 	UC-04 FR-004b: tombol Keluar → CH -> LD : open(); Ya → onLogout (LD -> AS : logout()).
 	Tampilan mengikuti Design System Mobile v0.7 (pola Beranda): bilah atas Utama, judul ajakan,
 	kalimat penjelas, dan tombol LAPOR bulat 184 berwarna brand/primer dengan ikon api.
@@ -13,28 +15,33 @@
 	(PD -> NPS : continueRequest()). Lonceng di bilah atas tidak dibuat (bukan perilaku spec).
 -->
 <script lang="ts">
+	import { DraftCard, EMPTY_DRAFTS_MESSAGE } from '#entities/draft';
 	import { ReportCard } from '#entities/report';
 	import { Call110Button } from '#features/call-110';
-	import { AppBar, BottomNav, Button, Icon } from '#shared/ui';
+	import { OFFLINE_MESSAGE, SEND_FAILED_MESSAGE } from '#features/resend-draft';
+	import { AppBar, BottomNav, Button, Icon, InfoBox } from '#shared/ui';
 	import { NotificationPermissionDialog } from '#widgets/notification-permission';
 	import {
 		APP_TITLE,
 		CALL_110_LABEL,
-		DRAFTS_LABEL,
+		DRAFTS_SECTION_LABEL,
 		HOME_HEADLINE,
 		HOME_HINT,
 		LOGOUT_LABEL,
 		RECENT_REPORTS_LABEL,
 		REPORT_BUTTON_LABEL,
-		REPORT_BUTTON_SUBLABEL
+		REPORT_BUTTON_SUBLABEL,
+		VIEW_ALL_DRAFTS_LABEL
 	} from '../config/messages';
+	import { homeDraftsView } from '../model/home-drafts.svelte';
 	import { logoutDialog } from '../model/logout-dialog.svelte';
 	import { recentReportsView } from '../model/recent-reports.svelte';
 	import LogoutDialog from './LogoutDialog.svelte';
 
 	interface Props {
 		onReport: () => void;
-		onDrafts: () => void;
+		onOpenDrafts: () => void;
+		onResendDraft: (deviceReportId: string) => void;
 		onLogout: () => void;
 		onTabReports: () => void;
 		onOpenReport: (reportNumber: string) => void;
@@ -44,7 +51,8 @@
 
 	let {
 		onReport,
-		onDrafts,
+		onOpenDrafts,
+		onResendDraft,
 		onLogout,
 		onTabReports,
 		onOpenReport,
@@ -69,7 +77,6 @@
 		</button>
 	</div>
 	<section class="aksi-lain">
-		<Button variant="garis" onclick={onDrafts}>{DRAFTS_LABEL}</Button>
 		<Button variant="garis" onclick={() => logoutDialog.open()}>{LOGOUT_LABEL}</Button>
 		<Call110Button label={CALL_110_LABEL} variant="garis" />
 	</section>
@@ -83,6 +90,36 @@
 			</ul>
 		</section>
 	{/if}
+	<section class="terakhir" aria-labelledby="judul-draf">
+		<div class="kepala-bagian">
+			<h2 class="judul-bagian" id="judul-draf">{DRAFTS_SECTION_LABEL}</h2>
+			<button class="lihat-semua" type="button" onclick={onOpenDrafts}>
+				{VIEW_ALL_DRAFTS_LABEL}
+			</button>
+		</div>
+		{#if homeDraftsView.message !== null}
+			<InfoBox kind={homeDraftsView.message === 'offline' ? 'peringatan' : 'galat'}>
+				<p>{homeDraftsView.message === 'offline' ? OFFLINE_MESSAGE : SEND_FAILED_MESSAGE}</p>
+			</InfoBox>
+		{/if}
+		{#if homeDraftsView.drafts.length === 0}
+			<p class="kosong-draf">{EMPTY_DRAFTS_MESSAGE}</p>
+		{:else}
+			<ul class="daftar">
+				{#each homeDraftsView.drafts as draft (draft.deviceReportId)}
+					<li>
+						<DraftCard
+							{draft}
+							sending={homeDraftsView.sendingId === draft.deviceReportId}
+							disabled={homeDraftsView.sendingId !== null}
+							onResend={() => onResendDraft(draft.deviceReportId)}
+							onOpen={onOpenDrafts}
+						/>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</section>
 </main>
 
 <BottomNav
@@ -119,6 +156,36 @@
 		font-weight: var(--overline-tebal);
 		letter-spacing: var(--overline-jarak);
 		text-transform: uppercase;
+	}
+
+	.kepala-bagian {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--ruang-3);
+	}
+
+	/* Tautan Lihat Semua (gaya tombol Teks, area sentuh ≥ 44 dp) */
+	.lihat-semua {
+		min-height: var(--tinggi-sentuh);
+		padding: 0 var(--ruang-2);
+		border: none;
+		background: none;
+		color: var(--brand-teks);
+		font-family: var(--huruf-isi);
+		font-size: var(--tombol-ukuran);
+		line-height: var(--tombol-tinggi);
+		font-weight: var(--tombol-tebal);
+		cursor: pointer;
+	}
+
+	.kosong-draf {
+		margin: 0;
+		color: var(--teks-sekunder);
+		font-family: var(--huruf-isi);
+		font-size: var(--isi-m-ukuran);
+		line-height: var(--isi-m-tinggi);
+		font-weight: var(--isi-m-tebal);
 	}
 
 	.daftar {

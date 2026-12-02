@@ -7,10 +7,4 @@ export const VIEW_DRAFTS_LABEL = 'Lihat Daftar Draf';
 export const BACK_HOME_LABEL = 'Kembali ke Beranda';
 
 export const DRAFT_LIST_TITLE = 'Daftar Draf';
-export const EMPTY_DRAFTS_MESSAGE = 'Tidak ada draf laporan.';
-export const RESEND_LABEL = 'Kirim ulang';
-export const SENDING_LABEL = 'Mengirim…';
-
-export const OFFLINE_MESSAGE =
-	'Jaringan belum tersedia. Draf tetap tersimpan, coba kirim ulang nanti.';
-export const SEND_FAILED_MESSAGE = 'Gagal mengirim laporan, coba lagi';
+// Teks kartu draf dan pesan 5a/6b dipindah ke entities/draft dan features/resend-draft (UC-04 D-14).

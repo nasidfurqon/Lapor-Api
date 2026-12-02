@@ -150,3 +150,32 @@ Semua temuan yang menyangkut perilaku sudah terjawab lewat `/speckit-clarify` pa
 - Objek baru di diagram: 1 boundary (`Dialog Keluar Akun`) dan 2 control. `Sesi` (domain model UC-02) dan `Layar Masuk` (S2) dipakai ulang; tidak ada usulan objek domain baru.
 
 **Status:** robustness direvisi (FIX tetap, dengan catatan revisi `PDR-UC-04.md`). Berikutnya: `/speckit-design` → cek diagram → CDR revisi → plan/tasks.
+
+## 6. PERLU TINJAU ULANG · bagian Draf Laporan di Beranda (clarify 2026-12-02, setelah CDR) · DIPUTUSKAN 2026-12-02
+
+> `robustness.puml` berstatus FIX (PDR-UC-04) dan **tidak diubah**. Clarify 2026-12-02 mengganti tombol Draf di Beranda Warga dengan bagian **Draf Laporan** (FR-005b, perubahan FR-006a, FR-009, FR-010a). Perubahan diagram di bawah ini diusulkan untuk diputuskan peneliti.
+
+**Usulan objek dan hubungan** (simbol dan matriks §2.1–§2.2):
+
+| Objek | Jenis | Hubungan |
+|---|---|---|
+| `Tampilkan draf di beranda` (C4b) | control baru | `BB → C4b` (Beranda dibuka); `C4b → EW` (akun yang masuk); `C4b → ED` (baca maks. 3 draf terbaru); `C4b → BB` (kartu atau "Tidak ada draf laporan.") |
+| `Tampilkan daftar draf` (C4) | control yang sudah ada | label `BB → C4` diganti "4 Lihat Semua / ketuk kartu" |
+| `Kirim ulang draf` (C5) | control yang sudah ada | tambahan `BB → C5` ("4 Kirim ulang dari Beranda") dan `C5 → BB` ("5 Mengirim…, Kirim ulang nonaktif") |
+| `5a Tampilkan jaringan belum tersedia` (C5a), `6b Tampilkan gagal mengirim` (C6b) | control yang sudah ada | tambahan `C5a → BB` dan `C6b → BB` (pesan di bagian Draf Laporan) |
+
+- Tidak ada entity atau boundary baru. Bagian Draf Laporan adalah bagian dari `Layar Beranda Warga` (S3).
+- Catatan teks UC di diagram (langkah 4–5) diperbarui agar menyebut Beranda.
+
+**Dampak hilir (spec-anchored loop; UC-04 sudah lewat CDR dan sudah diimplementasikan):**
+- `sequence-UC-04.puml`, `class-UC-04.puml`, `class-model.puml`:
+  - pesan pemuatan bagian draf saat Beranda dibuka (`CH -> DRS : ...`);
+  - kirim ulang dari Beranda;
+  - tampilan 5a/6b di Beranda;
+  - `onDrafts` (tombol Draf) diganti tautan Lihat Semua.
+- `plan.md`, `tasks.md`: tugas baru untuk bagian Draf Laporan di `pages/beranda-warga`, memakai ulang kartu draf (`pages/draf/ui/DraftCard.svelte` dipindah ke lapisan yang bisa dipakai Beranda) dan `DraftResendService`.
+- `quickstart.md`: skenario US3-15 sampai US3-20.
+- Kode: `CitizenHomePage.svelte`, rute `(warga)/beranda`, `features/resend-draft` (keadaan "Mengirim…" dan pesan per layar).
+- `docs/design.md` §8 Beranda dan storyboard S3: bagian Draf Laporan di bawah Laporan Terakhir.
+
+**Keputusan peneliti (2026-12-02):** usulan di atas disetujui dan diterapkan di `robustness.puml` (74 panah, tanpa pelanggaran matriks §2.2, semua objek terhubung). Catatan revisi di `docs/02-review/PDR-UC-04.md`. Berikutnya: `/speckit-design` (sequence dan class UC-04) → cek diagram → CDR revisi → `/speckit-tasks` → `/speckit-implement`.

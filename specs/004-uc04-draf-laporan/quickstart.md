@@ -65,9 +65,9 @@ Aturan mock: `contracts/post-reports-resend.md` dan `contracts/draft-storage.md`
 | 5 | US1-10, US1-11 | Mode pesawat, keterangan `#penuh …` → Kirim Laporan | Pesan 2a di Isi Laporan, isian utuh, S6 tidak tampil. Ubah keterangan (hapus `#penuh`) → Kirim Laporan → S6 |
 | 6 | US2-1, US2-2 | Buat draf → tutup paksa aplikasi → buka; lalu nyalakan ulang HP → buka | Draf tetap ada, isi sama |
 | 7 | US2-3 | Setelah no. 6, nyalakan jaringan → Kirim ulang; lihat `device_report_id` di log jaringan (Chrome *remote debugging*) | Sama dengan kiriman awal yang gagal (catat dari log kiriman pertama); `lat`, `lng`, `akurasi` juga sama (US1-4, clarify 2026-12-01) |
-| 8 | US2-5 – US2-7 | Akun A (`081200000101`) membuat draf → Beranda → Keluar → Ya → masuk akun B (`081200000105`) → Draf → Keluar → Ya → masuk akun A → Draf. **Jangan menghapus data aplikasi** (draf ikut terhapus) | Akun B: "Tidak ada draf laporan."; akun A: draf tampil lagi, isi sama |
+| 8 | US2-5 – US2-7 | Akun A (`081200000101`) membuat draf → Beranda → Keluar → Ya → masuk akun B (`081200000105`) → bagian Draf Laporan → Keluar → Ya → masuk akun A → bagian Draf Laporan. **Jangan menghapus data aplikasi** (draf ikut terhapus) | Akun B: "Tidak ada draf laporan."; akun A: draf tampil lagi, isi sama |
 | 8a | US2-8 – US2-10 | Beranda → Keluar → Tidak; lalu Keluar → Ya; tutup paksa aplikasi → buka | Dialog "Keluar dari akun?" dengan Ya/Tidak; Tidak → tetap di Beranda dan masih masuk; Ya → layar Masuk tanpa pesan; setelah dibuka ulang tetap layar Masuk |
-| 9 | US3-1 – US3-4 | Jaringan aktif → Beranda → Draf → Kirim ulang | "Mengirim…" lalu S5 "Laporan terkirim", `LA-xxxx`, Diterima. Kembali → S7 tanpa draf itu |
+| 9 | US3-1 – US3-4 | Jaringan aktif → Beranda → bagian Draf Laporan → Lihat Semua → Kirim ulang | "Mengirim…" lalu S5 "Laporan terkirim", `LA-xxxx`, Diterima. Kembali → S7 tanpa draf itu |
 | 10 | US3-5, US3-9, US3-10 | Dua draf → kirim ulang satu | Draf lain tetap, isi sama; keduanya bernomor unik berbeda (log jaringan) |
 | 11 | US3-11, US3-12 | Jaringan aktif, buka aplikasi tanpa menekan Kirim ulang; periksa kartu | Draf tidak terkirim; tidak ada tombol hapus/ubah |
 | 12 | US3-13, US3-14 | Dua draf, keterangan draf pertama `#lambat` → Kirim ulang | Tombol draf pertama "Mengirim…", kedua tombol nonaktif; setelah 60 dtk pesan 5a, tombol aktif kembali |
@@ -79,6 +79,11 @@ Aturan mock: `contracts/post-reports-resend.md` dan `contracts/draft-storage.md`
 | 18 | US6b-1 – US6b-3 | Draf berketerangan `#422 …` / `#500 …` → Kirim ulang. Lalu draf berketerangan `#gagal-sekali …` → Kirim ulang dua kali | `#422`/`#500`: "Gagal mengirim laporan, coba lagi", draf tetap. `#gagal-sekali`: pertama pesan 6b, kedua S5 dan draf hilang, dengan `device_report_id` sama |
 | 19 | US6b-4, US6b-5 | Draf berketerangan `#401 …` → Kirim ulang → masuk lagi akun yang sama | Layar Masuk dengan pesan sesi berakhir; setelah masuk, draf masih ada |
 | 20 | SC-003 | Ulangi no. 6 untuk dua draf | Jumlah draf tetap 2 |
+| 21 | US3-15 | Buat 5 draf (mode pesawat, Kirim Laporan 5×) → Kembali ke Beranda | Bagian Draf Laporan di bawah Laporan Terakhir: 3 kartu terbaru (terbaru di atas) + Lihat Semua; tidak ada tombol Draf |
+| 22 | US3-16 | Akun tanpa draf (`081200000105` baru) → Beranda | Bagian Draf Laporan tampil dengan "Tidak ada draf laporan." |
+| 23 | US3-17 | Ketuk kartu draf di Beranda (di luar Kirim ulang) | Daftar Draf (S7) terbuka |
+| 24 | US3-18, US3-19 | Dua draf, jaringan aktif → Kirim ulang di Beranda (keterangan `#lambat` untuk melihat "Mengirim…") → tunggu S5 → Kembali ke Beranda | "Mengirim…", tombol draf lain nonaktif; S5; Beranda dimuat ulang dan hanya menampilkan draf yang tersisa |
+| 25 | US3-20 | Mode pesawat → Kirim ulang di Beranda; lalu keterangan `#500` dengan jaringan aktif | Pesan 5a di bagian Draf Laporan, draf tetap; `#500` → "Gagal mengirim laporan, coba lagi" di bagian yang sama |
 
 ## Pemeriksaan kode manual (CDR / converge)
 

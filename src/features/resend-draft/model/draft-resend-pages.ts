@@ -14,6 +14,17 @@ export interface DraftListPageView {
 	showSendFailed(): void;
 }
 
+/**
+ * CitizenHomePage «boundary» (S3) — bagian Draf Laporan (FR-005b, clarify 2026-12-02; design D-12, D-15).
+ * Metode tampilan kirim ulang sama dengan Daftar Draf, karena layar asal menerima hasilnya.
+ */
+export interface CitizenHomePageView {
+	showDrafts(drafts: ReportDraft[]): void;
+	showSending(deviceReportId: string): void;
+	showOffline(): void;
+	showSendFailed(): void;
+}
+
 /** ReportSentPage (S5) dan DuplicateReportPage (S5c) «boundary» — dari UC-03. */
 export interface ReportResultPageView {
 	open(report: Report): void;
@@ -26,6 +37,7 @@ export interface OutOfAreaPageView {
 
 export interface DraftResendPages {
 	readonly draftListPage: DraftListPageView;
+	readonly citizenHomePage: CitizenHomePageView;
 	readonly reportSentPage: ReportResultPageView;
 	readonly outOfAreaPage: OutOfAreaPageView;
 	readonly duplicateReportPage: ReportResultPageView;

@@ -245,7 +245,7 @@ Tinggi 36, sudut penuh. Aktif: `latar/gelap` + teks putih; Default: permukaan + 
 
 | Pola | Layar | Susunan |
 |---|---|---|
-| **Beranda** | S3 Beranda Warga | Bilah Atas Utama → judul ajakan H2 + kalimat penjelas → Tombol LAPOR → tombol Garis (Draf, Keluar). Tombol 110 (UC-06), laporan terakhir dan navigasi bawah (UC-05) ditambah saat UC-nya dikerjakan |
+| **Beranda** | S3 Beranda Warga | Bilah Atas Utama → judul ajakan H2 + kalimat penjelas → Tombol LAPOR (berdenyut) → tombol Garis (Keluar, Hubungi 110) → bagian Laporan Terakhir (UC-05) → bagian **Draf Laporan** (UC-04 FR-005b): judul Overline + tautan Teks "Lihat Semua", maks. 3 Kartu Laporan varian Draf (seluruh kartu dapat diketuk, tombol Teks Kirim ulang), kosong: "Tidak ada draf laporan." Isi Sekunder, pesan 5a/6b sebagai Kotak Info di bagian itu → navigasi bawah |
 | **Formulir** | Masuk, Daftar, Isi Laporan | (Bilah Atas atau H1) → kelompok kolom → Kotak Info bila ada → tombol Primer → tombol Teks |
 | **Hasil** | Terkirim, Di Luar Wilayah, Laporan Ganda, Disimpan sebagai Draf | §7.10 |
 | **Daftar** | Daftar Draf, (Laporan Saya, Tugas, Notifikasi) | Bilah Atas → (chip filter) → Kotak Info bila ada → kartu → Status Kosong bila tidak ada data |

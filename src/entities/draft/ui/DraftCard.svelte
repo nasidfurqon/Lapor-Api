@@ -1,24 +1,27 @@
 <!--
-	Kartu draf di S7 (internal pages/draf; tidak diekspor). Clarify T-03: foto mini, waktu lapor,
-	potongan keterangan (bila ada), tombol Kirim ulang. Tanpa hapus/ubah (FR-005a).
+	DraftCard — kartu draf (UC-04 clarify T-03): foto mini, waktu lapor, potongan keterangan (bila ada),
+	tombol Kirim ulang. Tanpa hapus/ubah (FR-005a). Dipakai S7 Daftar Draf dan bagian Draf Laporan di
+	Beranda Warga (FR-005b; design D-14, dipindah dari pages/draf/ui).
+	onOpen (opsional, Beranda): ketukan kartu di luar tombol Kirim ulang membuka Daftar Draf.
 	Tampilan: Kartu Laporan varian Draf (DS Mobile v0.7): lencana Draf, garis putus-putus, aksi gaya Teks.
 	Waktu: format design.md §9 "17 Nov 2026 · 10.02 WIB" (research R-11).
 -->
 <script lang="ts">
-	import type { ReportDraft } from '#entities/draft';
+	import { StatusBadge } from '#entities/incident/@x/draft';
 	import { formatReportDateTime } from '#shared/lib';
-	import { StatusBadge } from '#entities/incident';
 	import { Button, Icon } from '#shared/ui';
 	import { RESEND_LABEL, SENDING_LABEL } from '../config/messages';
+	import type { ReportDraft } from '../model/report-draft';
 
 	interface Props {
 		draft: ReportDraft;
 		sending: boolean;
 		disabled: boolean;
 		onResend: () => void;
+		onOpen?: () => void;
 	}
 
-	let { draft, sending, disabled, onResend }: Props = $props();
+	let { draft, sending, disabled, onResend, onOpen }: Props = $props();
 
 	let photoUrl = $state('');
 	$effect(() => {
@@ -31,20 +34,28 @@
 	const formatReportedAt = formatReportDateTime;
 </script>
 
-<article class="kartu">
+{#snippet isiKartu()}
 	<StatusBadge status="draft" />
-	<div class="badan">
+	<span class="badan">
 		<img class="foto" src={photoUrl} alt="" />
-		<div class="isi">
+		<span class="isi">
 			{#if draft.description !== ''}
-				<p class="keterangan">{draft.description}</p>
+				<span class="keterangan">{draft.description}</span>
 			{/if}
-			<p class="waktu">
+			<span class="waktu">
 				<Icon name="riwayat" size="var(--ikon-ukuran-s)" />
 				{formatReportedAt(draft.photo.takenAt)}
-			</p>
-		</div>
-	</div>
+			</span>
+		</span>
+	</span>
+{/snippet}
+
+<article class="kartu">
+	{#if onOpen}
+		<button class="buka" type="button" onclick={onOpen}>{@render isiKartu()}</button>
+	{:else}
+		<div class="buka">{@render isiKartu()}</div>
+	{/if}
 	<div class="aksi">
 		<Button variant="teks" full={false} {disabled} loading={sending} onclick={onResend}>
 			{sending ? SENDING_LABEL : RESEND_LABEL}
@@ -63,6 +74,26 @@
 		border-radius: var(--sudut-l);
 		background: var(--latar-permukaan);
 		box-shadow: var(--elevasi-1);
+	}
+
+	/* Area ketuk Beranda (≥ 44 dp): lencana + badan; tombol Kirim ulang di luar area ini */
+	.buka {
+		align-self: stretch;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--ruang-3);
+		min-height: var(--tinggi-sentuh);
+		padding: 0;
+		border: none;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+	}
+
+	button.buka {
+		cursor: pointer;
 	}
 
 	.badan {
@@ -90,6 +121,7 @@
 	}
 
 	.keterangan {
+		display: block;
 		margin: 0;
 		overflow: hidden;
 		white-space: nowrap;

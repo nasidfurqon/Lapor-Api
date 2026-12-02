@@ -5,6 +5,7 @@
 import { DraftRepository } from '#entities/draft';
 import { DraftResendService } from '#features/resend-draft';
 import { DraftSaveService } from '#features/save-draft';
+import { citizenHomePage } from '#pages/beranda-warga';
 import { draftListPage, draftSavedPage } from '#pages/draf';
 import { reportFormPage } from '#pages/lapor';
 import { duplicateReportPage, outOfAreaPage, reportSentPage } from '#pages/lapor-hasil';
@@ -28,9 +29,12 @@ reportService.setOfflineHandler((report) => {
 	void draftSaveService.saveDraft(report);
 });
 
-/** UC-04 US3: Daftar Draf dan kirim ulang (DRS) memakai ReportSubmissionService UC-03. */
+/**
+ * UC-04 US3: Daftar Draf dan kirim ulang (DRS) memakai ReportSubmissionService UC-03.
+ * Revisi FR-005b (clarify 2026-12-02): citizenHomePage = bagian Draf Laporan di Beranda.
+ */
 export const draftResendService = new DraftResendService(
-	{ draftListPage, reportSentPage, outOfAreaPage, duplicateReportPage },
+	{ draftListPage, citizenHomePage, reportSentPage, outOfAreaPage, duplicateReportPage },
 	draftRepository,
 	reportSubmissionService,
 	ownerProvider

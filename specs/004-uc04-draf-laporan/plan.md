@@ -130,7 +130,7 @@ src/
 │   │   ├── model/draft-list-page.svelte.ts    DraftListPage.show/showSending/showOffline/showSendFailed + $state
 │   │   ├── ui/DraftSavedPage.svelte
 │   │   ├── ui/DraftListPage.svelte
-│   │   └── ui/DraftCard.svelte                kartu draf (internal page, tidak diekspor)
+│   │   (ui/DraftCard.svelte dipindah ke entities/draft/ui — revisi FR-005b, D-14)
 │   ├── lapor/                                 UBAH
 │   │   ├── config/messages.ts                 + pesan 2a
 │   │   ├── model/report-form-page.svelte.ts   + showDraftSaveFailed(), field draftSaveFailed
@@ -139,7 +139,8 @@ src/
 │       ├── config/messages.ts                 + label "Draf"; teks Keluar dan dialog
 │       ├── model/logout-dialog.svelte.ts      BARU  LogoutDialog.open()/close() + $state
 │       ├── ui/LogoutDialog.svelte             BARU  dialog S3c (pola Dialog §7.12)
-│       └── ui/CitizenHomePage.svelte          + tombol/kartu Draf (prop onDrafts); tombol Keluar + dialog (prop onLogout)
+│       ├── model/home-drafts.svelte.ts        BARU (revisi FR-005b) $state bagian Draf Laporan
+│       └── ui/CitizenHomePage.svelte          + bagian Draf Laporan (prop onOpenDrafts, onResendDraft; revisi FR-005b); tombol Keluar + dialog (prop onLogout)
 ├── features/
 │   ├── save-draft/                            BARU
 │   │   ├── index.ts
@@ -215,8 +216,14 @@ Kolom "Status": **baru**, **perluasan** (anggota baru pada kelas yang ada), **ul
 | `ReportFormPage` «boundary» | `showDraftSaveFailed()` | pages/lapor | model, ui | `model/report-form-page.svelte.ts`, `ui/ReportFormPage.svelte` | perluasan | `DSS -> RF : showDraftSaveFailed()` |
 | `DraftSavedPage` «boundary» | `open()` | pages/draf | model, ui | `model/draft-saved-page.ts`, `ui/DraftSavedPage.svelte` | baru | `DSS -> DSP : open()` |
 | `CitizenHomePage` «boundary» | `open()` | pages/beranda-warga | model | `model/navigation.ts` | ulang | `DSP -> CH : open()` |
-| `CitizenHomePage` «boundary» | (tombol/kartu Draf → `onDrafts`) | pages/beranda-warga | ui | `ui/CitizenHomePage.svelte` | perluasan UI | `CH -> DRS : openDraftList()` |
-| `DraftListPage` «boundary» | `show(drafts)` | pages/draf | model, ui | `model/draft-list-page.svelte.ts`, `ui/DraftListPage.svelte`, `ui/DraftCard.svelte` | baru | `DRS -> DL : show(drafts)` |
+| `CitizenHomePage` «boundary» | (Lihat Semua / ketuk kartu → `onOpenDrafts`) | pages/beranda-warga | ui | `ui/CitizenHomePage.svelte` | perluasan UI (revisi FR-005b) | `CH -> DRS : openDraftList()` |
+| `CitizenHomePage` «boundary» | `showDrafts(drafts)` | pages/beranda-warga | model, ui | `model/recent-reports.svelte.ts` (objek `citizenHomePage`), `model/home-drafts.svelte.ts`, `ui/CitizenHomePage.svelte` | perluasan (revisi FR-005b) | `DRS -> CH : showDrafts(drafts)` |
+| `CitizenHomePage` | `showSending(deviceReportId)`, `showOffline()`, `showSendFailed()` | pages/beranda-warga | model | 〃 | perluasan (revisi FR-005b) | `DRS -> CH : showSending()/showOffline()/showSendFailed()` |
+| `CitizenHomePage` | (Kirim ulang → `onResendDraft`) | pages/beranda-warga | ui | `ui/CitizenHomePage.svelte` | perluasan UI (revisi FR-005b) | `CH -> DRS : resendFromHome(deviceReportId)` |
+| `DraftResendService` «control» | `loadHomeDrafts()`, `resendFromHome(deviceReportId)` | features/resend-draft | model | `model/draft-resend-service.ts` | perluasan (revisi FR-005b) | `CH -> DRS : loadHomeDrafts()`, `CH -> DRS : resendFromHome()` |
+| `DraftResendPages` «utility» | `citizenHomePage` | features/resend-draft | model | `model/draft-resend-pages.ts` (`CitizenHomePageView`) | perluasan (revisi FR-005b) | — |
+| (komponen UI, bukan kelas) | `DraftCard` | entities/draft | ui | `ui/DraftCard.svelte` (dipindah dari pages/draf, D-14; prop `onOpen` baru) | dipindah (revisi FR-005b) | — |
+| `DraftListPage` «boundary» | `show(drafts)` | pages/draf | model, ui | `model/draft-list-page.svelte.ts`, `ui/DraftListPage.svelte` (kartu dari `#entities/draft`) | baru | `DRS -> DL : show(drafts)` |
 | `DraftListPage` | `showSending(deviceReportId)` | pages/draf | model | `model/draft-list-page.svelte.ts` | baru | `DRS -> DL : showSending(deviceReportId)` |
 | `DraftListPage` | `showOffline()` | pages/draf | model | 〃 | baru | `DRS -> DL : showOffline()` |
 | `DraftListPage` | `showSendFailed()` | pages/draf | model | 〃 | baru | `DRS -> DL : showSendFailed()` |

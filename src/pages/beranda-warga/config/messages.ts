@@ -7,8 +7,9 @@ export const REPORT_BUTTON_LABEL = 'LAPOR';
 export const REPORT_BUTTON_SUBLABEL = 'Kebakaran';
 /** Judul bilah atas Beranda (Design System Mobile v0.7, pola Beranda). */
 export const APP_TITLE = 'Lapor Api';
-/** UC-04: kartu Draf (CDR P-9, tanpa angka jumlah draf). */
-export const DRAFTS_LABEL = 'Draf';
+/** UC-04 FR-005b (clarify 2026-12-02): bagian Draf Laporan di bawah Laporan Terakhir. */
+export const DRAFTS_SECTION_LABEL = 'Draf Laporan';
+export const VIEW_ALL_DRAFTS_LABEL = 'Lihat Semua';
 
 /** UC-04 FR-004b: tombol Keluar dan dialog S3c Keluar dari Akun. */
 export const LOGOUT_LABEL = 'Keluar';

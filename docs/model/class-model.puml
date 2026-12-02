@@ -161,6 +161,11 @@ class CitizenHomePage <<boundary>> {
   ' --- UC-05 ---
   + showRecentReports(reports: Report[]): void
   + hideRecentReports(): void
+  ' --- UC-04 revisi FR-005b (clarify 2026-12-02; CDR revisi 2026-12-02) ---
+  + showDrafts(drafts: ReportDraft[]): void
+  + showSending(deviceReportId: string): void
+  + showOffline(): void
+  + showSendFailed(): void
 }
 
 class TaskListPage <<boundary>> {
@@ -626,7 +631,9 @@ class DraftResendService <<control>> {
   - sending: boolean
   + DraftResendService(pages: DraftResendPages, repository: DraftRepository, submission: ReportSubmissionService, ownerProvider: () => string | null)
   + openDraftList(): Promise<void>
+  + loadHomeDrafts(): Promise<void>
   + resend(deviceReportId: string): Promise<void>
+  + resendFromHome(deviceReportId: string): Promise<void>
 }
 
 ' ---------- Entity ----------
@@ -649,6 +656,7 @@ interface DraftSavePages <<utility>> {
 
 interface DraftResendPages <<utility>> {
   + {readOnly} draftListPage: DraftListPage
+  + {readOnly} citizenHomePage: CitizenHomePage
   + {readOnly} reportSentPage: ReportSentPage
   + {readOnly} outOfAreaPage: OutOfAreaPage
   + {readOnly} duplicateReportPage: DuplicateReportPage
@@ -712,6 +720,7 @@ CitizenHomePage ..> LogoutDialog : membuka >
 LogoutDialog ..> AuthService : memakai >
 DraftSavePages --> DraftSavedPage
 DraftResendPages --> DraftListPage
+DraftResendPages --> CitizenHomePage
 
 ' ===== UC-05 Memantau status dan riwayat laporan =====
 ' (CitizenHomePage, ReportHistoryPage, ApiClient, Report, Incident diperluas di atas;

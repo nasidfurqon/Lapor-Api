@@ -1,6 +1,7 @@
 @startuml robustness-UC-04
 ' UC-04 · Menyimpan dan mengirim ulang draf laporan
-' STATUS: FIX (PDR-UC-04, 2026-11-30) — revisi tombol Keluar (FR-004b) disetujui peneliti 2026-12-01
+' STATUS: FIX (PDR-UC-04, 2026-11-30) — revisi tombol Keluar (FR-004b) disetujui peneliti 2026-12-01;
+' revisi bagian Draf Laporan di Beranda (FR-005b, clarify 2026-12-02) disetujui peneliti 2026-12-02
 ' SUMBER: specs/004-uc04-draf-laporan/spec.md
 !include ../../docs/model/gaya.puml
 left to right direction
@@ -22,13 +23,17 @@ note as UCT
      saat jaringan tersedia." + Lihat Daftar Draf / Kembali ke Beranda)
   4. Saat jaringan tersedia, warga membuka Daftar Draf
      dan menekan Kirim ulang.
-     (dibuka dari Lihat Daftar Draf, tombol/kartu Draf di Beranda,
+     (dibuka dari Lihat Daftar Draf, bagian Draf Laporan di Beranda,
      atau kartu Draf di Riwayat Laporan; hanya draf milik Warga yang
      sedang masuk; kartu: foto mini, waktu lapor, potongan keterangan,
      Kirim ulang; terbaru di atas; kosong: "Tidak ada draf laporan.";
      hanya kirim ulang manual, tanpa kirim otomatis/hapus/ubah)
+     (Beranda: bagian Draf Laporan di bawah Laporan Terakhir, maks. 3
+     draf terbaru + Lihat Semua; ketuk kartu → Daftar Draf; kosong:
+     "Tidak ada draf laporan."; Kirim ulang juga dari Beranda)
   5. Aplikasi mengirim draf ke API dengan nomor unik yang sama.
-     (tombol "Mengirim…", semua Kirim ulang nonaktif sampai hasil keluar)
+     (tombol "Mengirim…", semua Kirim ulang di layar itu nonaktif
+     sampai hasil keluar)
   6. API menyimpan laporan, atau mengembalikan laporan yang sudah
      pernah tersimpan dengan nomor unik tersebut.
   7. Aplikasi menghapus draf dari perangkat dan menampilkan hasil
@@ -40,12 +45,13 @@ note as UCT
   5a. Jaringan masih belum tersedia: draf tetap tersimpan
       dan aplikasi menampilkan pesan.
       (definisi 7a UC-03; "Jaringan belum tersedia. Draf tetap
-      tersimpan, coba kirim ulang nanti." di Daftar Draf)
+      tersimpan, coba kirim ulang nanti." di Daftar Draf / Beranda)
   6a. Hasilnya di luar wilayah atau laporan ganda: aplikasi
       mengikuti alternatif 8a atau 8b pada UC-03.
       (draf dihapus pada 8a maupun 8b)
   6b. Galat validasi API / galat server / respons tak terduga:
-      "Gagal mengirim laporan, coba lagi" di Daftar Draf; draf tetap.
+      "Gagal mengirim laporan, coba lagi" di Daftar Draf / Beranda;
+      draf tetap.
   ~*a. 401 saat kirim ulang: alur ~*a UC-02 (sesi berakhir);
       draf tetap tersimpan di perangkat.
   <b>Keluar akun</b> (clarify): tombol Keluar di Beranda → dialog
@@ -75,6 +81,7 @@ control "Deteksi jaringan tidak tersedia" as C1
 control "Simpan draf" as C2
 control "Tampilkan disimpan sebagai draf" as C3
 control "Tampilkan daftar draf" as C4
+control "Tampilkan draf di beranda" as C4b
 control "Tampilkan draf di riwayat" as CR
 control "Kirim ulang draf" as C5
 control "Hapus draf" as C7
@@ -125,14 +132,21 @@ BS --> A : "3"
 BS --> C4 : "3 Lihat Daftar Draf"
 BS --> CB : "3 Kembali ke Beranda"
 
-' 4. Daftar Draf dibuka (dari S6 atau tombol/kartu Draf di Beranda); Kirim ulang
+' 4. Beranda dibuka: bagian Draf Laporan (FR-005b, clarify 2026-12-02)
 A --> BB : "4"
-BB --> C4 : "4 Draf"
+BB --> C4b : "4 Beranda dibuka"
+C4b --> EW : "4 akun yang masuk"
+C4b --> ED : "4 baca maks. 3 draf terbaru"
+C4b --> BB : "4 kartu / Tidak ada draf laporan."
+
+' 4. Daftar Draf dibuka (dari S6 atau bagian Draf Laporan di Beranda); Kirim ulang
+BB --> C4 : "4 Lihat Semua / ketuk kartu"
 C4 --> EW : "4 akun yang masuk"
 C4 --> ED : "4 baca draf milik Warga"
 C4 --> BD : "4"
 A --> BD : "4"
 BD --> C5 : "4 Kirim ulang"
+BB --> C5 : "4 Kirim ulang dari Beranda"
 
 ' Kriteria penerimaan (FR-012): draf tampil di Riwayat Laporan (S8, UC-05)
 A --> BR : "FR-012"
@@ -144,6 +158,7 @@ BR --> C4 : "FR-012 kartu Draf"
 ' 5. Draf dikirim ke API dengan nomor unik yang sama
 C5 --> ED : "5 baca"
 C5 --> BD : "5 Mengirim…, Kirim ulang nonaktif"
+C5 --> BB : "5 Mengirim…, Kirim ulang nonaktif"
 C5 --> API : "5, 6"
 
 ' 6–7. Tersimpan / laporan lama dikembalikan: draf dihapus, hasil seperti UC-03 langkah 9
@@ -157,9 +172,10 @@ C9 --> BT : "7"
 BT --> A : "7"
 BT --> CB : "7 Kembali ke Beranda"
 
-' 5a. Jaringan masih belum tersedia: draf tetap, pesan di Daftar Draf
+' 5a. Jaringan masih belum tersedia: draf tetap, pesan di layar tempat Kirim ulang ditekan
 C5 --> C5a : "5a"
 C5a --> BD : "5a"
+C5a --> BB : "5a"
 
 ' 6a. Di luar wilayah (UC-03 8a) atau laporan ganda (UC-03 8b): draf dihapus lebih dulu
 C7 --> C6a1 : "6a (8a)"
@@ -178,6 +194,7 @@ BG --> CB : "6a Kembali ke Beranda"
 ' 6b. Galat validasi API / server / respons tak terduga: draf tetap
 C5 --> C6b : "6b"
 C6b --> BD : "6b"
+C6b --> BB : "6b"
 
 ' *a. 401: sesi berakhir (UC-02); draf tetap
 C5 --> CXa : "*a"

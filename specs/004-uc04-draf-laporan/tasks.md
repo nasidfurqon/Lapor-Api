@@ -479,3 +479,116 @@ T027 DraftSavedPage.open           (src/pages/draf/model/draft-saved-page.ts)
 
 - **T056 (2026-12-01):** diganti atas keputusan peneliti. Proyek memakai **bun**: `bun.lock` ada sejak `init sveltekit` dan menjadi lockfile resmi, sedangkan `package-lock.json` hanya sisa satu kali `npm install` di UC-03. `package-lock.json` **dihapus** agar tidak ada lockfile usang. Gerbang constitution dijalankan sebagai `bun run check` / `bun run build` (skrip yang sama).
 - **T050, T051, T057 (2026-12-01):** diuji peneliti di perangkat Android fisik (mode mock) dan **lolos semua**: tampilan (area sentuh, teks, token, tombol kembali), quickstart skenario 1–20 dan 8a termasuk regresi 3a UC-01/UC-02 dan 7a UC-03, serta `lat`/`lng`/`akurasi` kiriman ulang sama dengan kiriman awal (log jaringan skenario 7).
+
+## Phase 12: Revisi FR-005b · bagian Draf Laporan di Beranda (clarify 2026-12-02, CDR revisi 2026-12-02)
+
+**Goal:**
+- Tombol Draf di Beranda Warga diganti bagian **Draf Laporan** tepat di bawah Laporan Terakhir.
+- Isinya maks. 3 kartu draf terbaru dan tautan Lihat Semua. Bila kosong: "Tidak ada draf laporan."
+- Mengetuk kartu membuka Daftar Draf. Kirim ulang dari Beranda mengikuti alur yang sama (FR-005b, FR-006a, FR-009, FR-010a).
+
+**Sumber:**
+- `spec.md` US3 skenario 15–20;
+- `sequence-UC-04.puml` langkah 4–6;
+- `class-UC-04.puml`;
+- `design-notes.md` §9 (D-12 s.d. D-15).
+
+**Independent Test:**
+- Masuk sebagai Warga mock `081200000101` dan buat 5 draf (mode pesawat, kirim laporan 5×). Beranda menampilkan 3 kartu terbaru, Lihat Semua, dan tanpa tombol Draf.
+- Kirim ulang salah satu dari Beranda (jaringan aktif) → Laporan Terkirim → Kembali ke Beranda → tersisa 4 draf, Beranda menampilkan 3.
+- Dengan mode pesawat, Kirim ulang di Beranda → pesan 5a di bagian Draf Laporan.
+
+### Pemindahan kartu draf (D-14)
+
+- [X] T058 [US3] Pindahkan kartu draf ke lapisan entity agar dapat dipakai Beranda dan Daftar Draf.
+  - Pindahkan `src/pages/draf/ui/DraftCard.svelte` ke `src/entities/draft/ui/DraftCard.svelte` (isi dan props `draft`, `sending`, `disabled`, `onResend` tidak berubah).
+  - Tambahkan prop opsional `onOpen?: () => void` untuk ketukan kartu di luar tombol Kirim ulang. Area ketuk ≥ 44 dp. Ketukan tombol Kirim ulang tidak ikut memicu `onOpen` (FR-005b).
+  - Pindahkan `RESEND_LABEL`, `SENDING_LABEL`, `EMPTY_DRAFTS_MESSAGE` ("Tidak ada draf laporan.") dari `src/pages/draf/config/messages.ts` ke `src/entities/draft/config/messages.ts`.
+  - Ekspor `DraftCard` dan `EMPTY_DRAFTS_MESSAGE` lewat `src/entities/draft/index.ts`, tanpa `export *`.
+- [X] T059 [P] [US3] Pindahkan pesan kirim ulang ke feature agar dipakai kedua layar.
+  - Pindahkan `OFFLINE_MESSAGE` ("Jaringan belum tersedia. Draf tetap tersimpan, coba kirim ulang nanti.") dan `SEND_FAILED_MESSAGE` ("Gagal mengirim laporan, coba lagi") dari `src/pages/draf/config/messages.ts` ke `src/features/resend-draft/config/messages.ts`.
+  - Ekspor keduanya lewat `src/features/resend-draft/index.ts`.
+- [X] T060 [US3] Ubah `src/pages/draf/ui/DraftListPage.svelte` agar mengimpor `DraftCard` dan `EMPTY_DRAFTS_MESSAGE` dari `#entities/draft`, serta `OFFLINE_MESSAGE` dan `SEND_FAILED_MESSAGE` dari `#features/resend-draft`.
+  - Kartu di S7 tidak memakai `onOpen`.
+  - Perilaku S7 tidak berubah (regresi US3-2 s.d. US3-14).
+  - Bergantung pada T058 dan T059.
+
+### Control (D-12, D-13)
+
+- [X] T061 [US3] Perluas `src/features/resend-draft/model/draft-resend-pages.ts`.
+  - Tambahkan interface `CitizenHomePageView` dengan metode `showDrafts(drafts: ReportDraft[]): void`, `showSending(deviceReportId: string): void`, `showOffline(): void`, dan `showSendFailed(): void` (class-UC-04 `CitizenHomePage`).
+  - Tambahkan field `readonly citizenHomePage: CitizenHomePageView` di `DraftResendPages`.
+- [X] T062 [US3] Tambahkan `loadHomeDrafts(): Promise<void>` di `src/features/resend-draft/model/draft-resend-service.ts`.
+  - Urutan: `DRS -> AS : currentUserId()` (lewat `ownerProvider`; tanpa sesi → daftar kosong), lalu `DRS -> DR : listDrafts(userId)`, lalu `DRS -> CH : showDrafts(drafts.slice(0, 3))`. `listDrafts` sudah terurut terbaru di atas (D-13).
+  - Simpan daftar yang dikirim ke Beranda di field privat `homeDrafts` untuk dipakai `resendFromHome()`. Pola sama dengan `lastDrafts`, CDR revisi I3.
+  - Bergantung pada T061.
+- [X] T063 [US3] Tambahkan `resendFromHome(deviceReportId: string): Promise<void>` di `src/features/resend-draft/model/draft-resend-service.ts` (D-12).
+  - Pecah isi `resend()` menjadi satu metode privat yang menerima layar asal (`DraftListPageView | CitizenHomePageView`) dan daftar pencarian (`lastDrafts` / `homeDrafts`).
+  - `resend()` memakai `pages.draftListPage` + `lastDrafts`; `resendFromHome()` memakai `pages.citizenHomePage` + `homeDrafts`.
+  - `showSending()`, `showOffline()`, dan `showSendFailed()` dipanggil ke layar asal. Cabang sent/duplicate/outOfArea/sessionExpired tidak berubah.
+  - Penanda `sending` tetap satu untuk kedua pintu (FR-006a).
+  - Bergantung pada T062.
+
+### Boundary Beranda (D-15)
+
+- [X] T064 [US3] Buat keadaan tampilan bagian Draf Laporan di `src/pages/beranda-warga/model/home-drafts.svelte.ts`.
+  - `homeDraftsView = $state<{ drafts: ReportDraft[]; sendingId: string | null; message: 'offline' | 'sendFailed' | null }>`.
+  - Tambahkan `showDrafts`, `showSending`, `showOffline`, dan `showSendFailed` pada objek `citizenHomePage` di `src/pages/beranda-warga/model/recent-reports.svelte.ts`. Objek yang sama dengan metode UC-05, agar satu boundary `CitizenHomePage`.
+  - Aturan setiap metode:
+    - `showDrafts` mengganti daftar dan mengosongkan `sendingId` dan `message`;
+    - `showSending` mengisi `sendingId` dan mengosongkan pesan;
+    - `showOffline` dan `showSendFailed` mengosongkan `sendingId` dan mengisi pesan.
+- [X] T065 [US3] Tambahkan bagian Draf Laporan di `src/pages/beranda-warga/ui/CitizenHomePage.svelte`, tepat sesudah bagian Laporan Terakhir.
+  - Bagian tetap tampil walaupun Laporan Terakhir tersembunyi.
+  - Judul `DRAFTS_SECTION_LABEL` ("Draf Laporan") dengan tautan `VIEW_ALL_DRAFTS_LABEL` ("Lihat Semua"); konstanta baru di `src/pages/beranda-warga/config/messages.ts`.
+  - Isi bagian:
+    - maks. 3 `DraftCard` dari `homeDraftsView.drafts`;
+    - `sending` = id draf sama dengan `homeDraftsView.sendingId`;
+    - `disabled` = `homeDraftsView.sendingId !== null`;
+    - `onResend` → prop baru `onResendDraft(deviceReportId)`, `onOpen` → prop baru `onOpenDrafts()`.
+  - Kosong: `EMPTY_DRAFTS_MESSAGE`.
+  - Pesan 5a/6b: `InfoBox kind="galat"` berisi `OFFLINE_MESSAGE` / `SEND_FAILED_MESSAGE`.
+  - **Hapus** tombol Draf (`DRAFTS_LABEL`, prop `onDrafts`). Gaya judul bagian sama dengan bagian Laporan Terakhir; hanya token CSS.
+  - Bergantung pada T058, T059, T064.
+
+### Perangkaian app
+
+- [X] T066 [US3] Rangkai `citizenHomePage` ke `DraftResendService` di `src/app/providers/draft.ts` (`{ draftListPage, citizenHomePage, reportSentPage, outOfAreaPage, duplicateReportPage }`, impor dari `#pages/beranda-warga`).
+  - Pastikan `src/pages/beranda-warga/index.ts` mengekspor `citizenHomePage` beserta metode barunya.
+  - Bergantung pada T061, T064.
+- [X] T067 [US3] Perbarui rute `src/app/routes/(warga)/beranda/+page.svelte`.
+  - Di `onMount` tambahkan `void draftResendService.loadHomeDrafts()`, di samping `loadRecentReports()`. Ini memuat ulang setiap Beranda dibuka (FR-005b, US3-19).
+  - Ganti prop `onDrafts` dengan `onOpenDrafts={() => draftResendService.openDraftList()}` dan `onResendDraft={(id) => draftResendService.resendFromHome(id)}`.
+  - Bergantung pada T063, T065, T066.
+
+### Dokumen dan pemeriksaan
+
+- [X] T068 [P] [US3] Perbarui dokumen pendukung.
+  - `specs/004-uc04-draf-laporan/plan.md`: tabel pemetaan kelas → berkas. `DraftCard` → `src/entities/draft/ui/DraftCard.svelte` (D-14); `CitizenHomePage` metode UC-04 → `src/pages/beranda-warga/model/recent-reports.svelte.ts` + `home-drafts.svelte.ts`; `DraftResendService.loadHomeDrafts()` / `resendFromHome()`.
+  - `specs/004-uc04-draf-laporan/quickstart.md`: skenario US3-15 s.d. US3-20.
+  - `docs/design.md` §8 Beranda: bagian Draf Laporan di bawah Laporan Terakhir, maks. 3 kartu varian Draf, Lihat Semua, keadaan kosong.
+- [X] T069 Jalankan gerbang constitution.
+  - `bun run check` (0 galat) dan `bun run build` (lolos).
+  - `bunx eslint src/entities/draft src/features/resend-draft src/pages/beranda-warga src/pages/draf src/app` tanpa galat.
+  - `grep -rn "DRAFTS_LABEL\|onDrafts" src` tidak menemukan sisa.
+  - `grep -rn "pages/draf" src/pages/beranda-warga` kosong (tanpa impor antar-halaman).
+  - Bergantung pada T058–T068.
+- [ ] T070 Uji asap di perangkat Android fisik (mode mock) oleh peneliti: US3-15 s.d. US3-20, plus regresi US3-1 s.d. US3-14 di Daftar Draf, kartu draf di Riwayat Laporan (FR-012), dan Laporan Terakhir UC-05.
+
+**Ketergantungan Phase 12:**
+- T058 dan T059 paralel → T060.
+- T061 → T062 → T063.
+- T064 → T065.
+- T066 → T067.
+- T068 paralel kapan saja.
+- T069 → T070.
+
+**Contoh paralel:** T059 dan T068 dapat dikerjakan bersamaan dengan T058; T061–T063 (feature) dapat berjalan bersamaan dengan T064–T065 (halaman) setelah T058/T059.
+
+### Catatan implementasi Phase 12 (`/speckit-implement`, 2026-12-02)
+
+- **T058:** `DraftCard` dipindah dengan `git mv`; lencana memakai `#entities/incident/@x/draft` (berkas baru, notasi `@x` seperti `ReportCard`). Area ketuk `onOpen` dibuat sebagai `<button>` terpisah dari tombol Kirim ulang (tanpa tombol bersarang); tanpa `onOpen` (S7) dirender `<div>`. Isi kartu memakai *snippet* agar tidak ganda.
+- **T063:** `resend()` dan `resendFromHome()` mendelegasikan ke metode privat `resendFrom(origin, drafts, id)`; penanda `sending` satu untuk keduanya.
+- **T065:** bagian Draf Laporan selalu tampil (juga saat Laporan Terakhir tersembunyi); tautan Lihat Semua bergaya tombol Teks dengan area sentuh `--tinggi-sentuh`.
+- **T069:** `bun run check` 0 galat 0 peringatan; `bun run build` lolos; ESLint berkas terkait tanpa galat; Prettier lolos dengan `--end-of-line auto` (peringatan tanpa opsi itu hanya CRLF, masalah lama repo, lihat T046); `grep -rnw "DRAFTS_LABEL\|onDrafts" src` kosong; `grep -rn "pages/draf" src/pages/beranda-warga` kosong.
+- **T070:** menunggu uji peneliti di perangkat Android fisik (quickstart skenario 21–25 + regresi 1–20).
