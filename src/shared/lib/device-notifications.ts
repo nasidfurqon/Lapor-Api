@@ -10,7 +10,7 @@
  */
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
-import { NOTIFICATION_EVENT_VALUES, type NotificationData } from '../api';
+import { NotificationEventType, type NotificationData } from '../api';
 import { REQUEST_TIMEOUT_MS } from '../config';
 import { PermissionState } from './device-permissions';
 
@@ -27,7 +27,10 @@ function text(value: unknown): string {
 }
 
 /**
- * Notifikasi yang diketuk → NotificationData (contracts/push-payload.md).
+ * Notifikasi yang diketuk → NotificationData. Data FCM API web (PushService.buildMessage,
+ * docs/03-api/kesesuaian-api-web.md B.7): `id`, `reportId`, `recipientId`, `createdAt`, semuanya string.
+ * API web tidak mengirim jenis peristiwa; tujuan ditentukan `reportId` seperti daftar notifikasi
+ * (Warga → Detail Laporan; Petugas → Detail Kejadian, P2t dari data detail).
  * Data tidak valid → null; aplikasi terbuka tanpa berpindah layar (plan P-6).
  */
 function toNotificationData(
@@ -37,23 +40,19 @@ function toNotificationData(
 ): NotificationData | null {
 	const raw = data ?? {};
 	const id = text(raw.id);
-	const kind = text(raw.jenis);
-	const eventType = Object.hasOwn(NOTIFICATION_EVENT_VALUES, kind)
-		? NOTIFICATION_EVENT_VALUES[kind]
-		: null;
-	const incidentId = text(raw.incident_id);
-	const recipientId = text(raw.recipient_id);
-	const sentAt = new Date(text(raw.waktu));
-	if (id === '' || eventType === null || incidentId === '' || recipientId === '') return null;
+	const reportId = text(raw.reportId);
+	const recipientId = text(raw.recipientId);
+	const sentAt = new Date(text(raw.createdAt));
+	if (id === '' || reportId === '' || recipientId === '') return null;
 
 	return {
 		id,
 		title: text(title),
 		body: text(body),
 		sentAt: Number.isNaN(sentAt.getTime()) ? new Date() : sentAt,
-		eventType,
-		incidentId,
-		reportNumber: text(raw.report_no) || null,
+		eventType: NotificationEventType.statusChanged,
+		incidentId: reportId,
+		reportNumber: reportId,
 		recipientId
 	};
 }

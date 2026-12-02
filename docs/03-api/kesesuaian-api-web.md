@@ -240,3 +240,7 @@ Keputusan peneliti untuk ketiganya: **mobile tidak mengubah perilaku; diminta ke
 ### Catatan untuk tim web (tidak menghalangi mobile)
 - Notifikasi Warga dikirim **per laporan**, bukan satu per Warga per perubahan (spec mobile T-10). Warga yang punya dua laporan dalam satu kejadian akan menerima dua notifikasi.
 - `assignedAt` memakai waktu penugasan dulu, baru waktu disposisi (`assignedAt ?? dispatchedAt`), bukan yang paling awal dari keduanya (T-13).
+
+### Pembaruan 2 Desember 2026 (repo web `46b6079`)
+
+C1, C2, C3 serta catatan notifikasi per Warga dan `assignedAt` sudah dipenuhi tim web. Rincian dan syarat FCM ada di `permintaan-ke-tim-web.md` bagian "Status pemenuhan". Satu-satunya penyesuaian mobile: pembacaan `data` push di `src/shared/lib/device-notifications.ts` (`reportId` → tujuan ketukan, `recipientId` → cek 3a, `createdAt` → waktu).

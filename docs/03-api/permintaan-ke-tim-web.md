@@ -109,3 +109,20 @@ Hal-hal berikut **tidak perlu diubah** oleh tim web:
 - Satu foto per laporan.
 
 Rincian pemetaan lengkap ada di `docs/03-api/kesesuaian-api-web.md` repo mobile.
+
+## Status pemenuhan (dicek 2 Desember 2026, repo web commit `46b6079`)
+
+| No | Permintaan | Status di API web | Penyesuaian di mobile |
+|---|---|---|---|
+| 1 | `POST /api/devices` + push FCM | **Dipenuhi.** `routes/devices.ts`, `DeviceService` (satu token = akun terakhir masuk, idempoten), `PushService` (FCM HTTP v1; `data`: `id`, `reportId`, `recipientId`, `createdAt`) | `device-notifications.ts` membaca `data` versi web. `registerDevice()` sudah sesuai. |
+| 2 | `gpsAccuracy` pada detail Warga | **Dipenuhi** (`citizen-view.ts`) | tidak perlu; `client.ts` sudah membacanya |
+| 3 | Batas 300 per *code point* | **Dipenuhi** (`[...description].length`) | tidak perlu |
+| 4 | Satu notifikasi per Warga per perubahan | **Dipenuhi** (`NotificationService.latestPerCitizen`) | tidak perlu |
+| 5 | `assignedAt` paling awal | **Dipenuhi** (`LEAST(a.assigned_at, dp.dispatched_at)`) | tidak perlu |
+| 6 | Penerima penugasan/penarikan personel Polsek | **Sesuai**: penugasan dan penarikan hanya ke personel yang ditugaskan; disposisi ke seluruh Petugas Instansi termasuk personel Polsek | tidak perlu |
+
+**Syarat agar push benar-benar sampai:**
+- Server API harus diberi `FCM_SERVICE_ACCOUNT_FILE` atau `FCM_SERVICE_ACCOUNT_JSON`. Tanpa itu, push dilewati diam-diam.
+- Service account tersebut harus dari **proyek Firebase yang sama** dengan `android/app/google-services.json` aplikasi mobile.
+- Teks catatan tutup otomatis tetap "Ditutup otomatis setelah 3 hari tanpa konfirmasi Warga" (sesuai permintaan).
+
