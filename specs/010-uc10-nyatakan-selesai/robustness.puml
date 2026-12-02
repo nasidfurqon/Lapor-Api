@@ -1,0 +1,179 @@
+@startuml robustness-UC-10
+' UC-10 · Menyatakan pemadaman selesai
+' STATUS: FIX (PDR-UC-10, 2026-12-02; revisi DT-1 2026-12-02)
+' Disinkronkan dengan clarify 2026-12-02: T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-08;
+'   usulan atribut cara penutupan ditolak (penutupan otomatis = Ditutup tanpa Konfirmasi Selesai)
+' SUMBER: specs/010-uc10-nyatakan-selesai/spec.md
+!include ../../docs/model/gaya.puml
+left to right direction
+title UC-10 · Menyatakan pemadaman selesai — Robustness Diagram
+
+note as UCT
+  <b>UC-10 Menyatakan pemadaman selesai</b>
+  Aktor: Warga
+  Prasyarat: Kejadian milik warga berstatus
+  Pemadaman Selesai (resolved).
+  (detail = layar Detail Laporan UC-05, alternatif 5c;
+  S15/S15c/S15t = keadaan layar itu [T-04, T-05])
+  <b>Alur utama</b>
+  1. Warga membuka detail laporan berstatus
+     Pemadaman Selesai.
+  2. Aplikasi menampilkan permintaan konfirmasi dan
+     batas waktunya (3 hari sejak Pemadaman Selesai).
+     (Kotak Info; batas = waktu Pemadaman Selesai
+     + 72 jam [T-01]; tombol hanya bagi pelapor
+     laporan utama; laporan ganda: "Menunggu
+     konfirmasi pelapor utama ..." [T-07])
+  3. Warga menekan Nyatakan pemadaman selesai.
+  4. Aplikasi menampilkan dialog konfirmasi bahwa laporan
+     akan ditutup dan tidak dapat dibuka kembali.
+  5. Warga menekan Ya, api sudah padam.
+  6. Aplikasi mengirim perubahan status closed ke API.
+     (dialog terbuka, Ya nonaktif + indikator memuat [T-03])
+  7. Aplikasi menampilkan status Ditutup.
+     (tetap di detail; seluruh detail dimuat ulang;
+     Kotak Info Sukses "Laporan ditutup. ..." hilang
+     setelah 4 detik [T-04, jawaban ke-8]; muat ulang
+     gagal = 4a UC-05, tanpa Kotak Info Sukses [DT-1])
+  <b>Alur alternatif</b>
+  5a. Warga menekan Batal: dialog ditutup, status
+      tidak berubah.
+  ~*a. Tidak ada konfirmasi dalam 3 hari: API menutup
+      laporan secara otomatis; aplikasi menampilkan
+      status Ditutup dengan keterangan otomatis.
+      (dikenali dari tidak adanya Konfirmasi Selesai
+      pada data API;
+      Kotak Info "Laporan ditutup otomatis ..." [T-05])
+  6a. Laporan sudah ditutup (409): aplikasi menampilkan
+      status terbaru.
+      (Kotak Info Peringatan "Laporan ini sudah ditutup. ...";
+      seluruh detail dimuat ulang; gagal = 4a UC-05 [T-06])
+  6b. (clarify) Gagal terkirim (jaringan, batas waktu, 5xx):
+      Kotak Info Galat "Laporan belum ditutup. ..."; status
+      dan tombol tetap; kirim ulang manual [T-02]
+  6c. (clarify) Tidak berwenang (403): Kotak Info Galat
+      "Anda tidak berwenang ..."; tombol disembunyikan
+      selama layar terbuka; tanpa muat ulang [T-07]
+  ~*b. Api menyala lagi setelah ditutup: warga membuat
+      laporan baru (UC-03).
+      (tanpa ajakan di layar Ditutup; lewat LAPOR [T-08])
+  (rujukan UC-02) API menjawab 401: sesi berakhir.
+  <b>Pascakondisi:</b> Kejadian berstatus Ditutup
+  (status akhir).
+  <i>Tidak ada temuan terbuka (robustness-notes.md §3)</i>
+end note
+
+actor "Warga" as AW
+
+boundary "Layar Detail Pemadaman Selesai" as BS15
+boundary "Dialog Konfirmasi Selesai" as BS15d
+boundary "Layar Laporan Ditutup" as BS15c
+boundary "Layar Ditutup Otomatis" as BS15t
+boundary "Layar Beranda Warga" as BBW
+boundary "API Lapor Api" as BAPI
+
+control "Ambil detail laporan" as C1
+control "Periksa tombol sesuai status dan laporan utama" as C0
+control "Tampilkan permintaan konfirmasi dan batas waktu" as C2
+control "Tampilkan dialog konfirmasi" as C3
+control "5a Tutup dialog tanpa mengubah status" as C5a
+control "Kirim penutupan laporan" as C6
+control "Nonaktifkan tombol selama mengirim" as C6s
+control "Tampilkan Ditutup berhasil" as C7s
+control "Tampilkan status Ditutup" as C7
+control "~*a Tampilkan Ditutup otomatis" as CXa
+control "6a Tampilkan laporan sudah ditutup" as C6a
+control "6a/7 Tampilkan gagal memuat detail" as C6af
+control "6b Tampilkan laporan belum ditutup" as C6b
+control "6c Tampilkan tidak berwenang dan sembunyikan tombol" as C6c
+control "~*b Lanjut ke kirim laporan UC-03" as CXb
+control "Lanjut ke sesi berakhir UC-02" as CS
+
+entity "Sesi" as ESe
+entity "Laporan" as EL
+entity "Kejadian" as EK
+entity "Status Penanganan" as ES
+entity "Riwayat Status" as ER
+entity "Konfirmasi Selesai" as EKS
+
+' Langkah 1: detail dibuka (UC-05 5c / UC-07); data dari API
+AW --> BS15 : "1 buka detail"
+BS15 --> C1 : "1"
+C1 --> ESe : "1"
+C1 --> BAPI : "1"
+C1 --> EL : "1"
+C1 --> EK : "1"
+C1 --> C0 : "1"
+
+' Langkah 2: Kotak Info + batas (T-01); tombol hanya resolved + laporan utama (FR-23, T-07)
+C0 --> ES : "status"
+C0 --> EL : "laporan utama / ganda (T-07)"
+C0 --> EK : "nomor laporan utama"
+C0 --> EKS : "ada / tidak"
+C0 --> C2 : "2 resolved"
+C2 --> ER : "2 waktu resolved + 72 jam"
+C2 --> BS15 : "2 Kotak Info + batas; tombol bila utama"
+BS15 --> AW : "2"
+
+' Langkah 3-4: dialog konfirmasi
+AW --> BS15 : "3 Nyatakan pemadaman selesai"
+BS15 --> C3 : "3"
+C3 --> BS15d : "4"
+BS15d --> AW : "4"
+AW --> BS15d : "5 Ya, api sudah padam / 5a Batal"
+
+' 5a: Batal
+BS15d --> C5a : "5a Batal"
+C5a --> BS15 : "5a status tidak berubah"
+
+' Langkah 5-6: kirim penutupan (closed); Ya nonaktif selama mengirim (T-03)
+BS15d --> C6 : "5 Ya, api sudah padam"
+C6 --> C6s : "6"
+C6s --> BS15d : "6 indikator memuat"
+C6 --> ESe : "6"
+C6 --> EK : "6"
+C6 --> EKS : "6"
+C6 --> BAPI : "6 closed"
+
+' Langkah 7: tetap di detail, muat ulang seluruh detail, Kotak Info Sukses (T-04)
+C6 --> C7s : "7"
+C7s --> C1 : "7 muat ulang detail"
+C7s --> BS15c : "7 Kotak Info Sukses (4 detik)"
+C0 --> C7 : "closed oleh warga"
+C7 --> ES : "Ditutup"
+C7 --> ER : "linimasa"
+C7 --> BS15c : "7 tanpa tombol"
+BS15c --> AW : "7"
+
+' *a: ditutup otomatis oleh API (BR-16); dikenali dari tidak adanya Konfirmasi Selesai (T-05)
+C0 --> CXa : "<U+002A>a closed otomatis"
+CXa --> EKS : "<U+002A>a tidak ada"
+CXa --> ES : "<U+002A>a Ditutup"
+CXa --> ER : "<U+002A>a linimasa"
+CXa --> BS15t : "<U+002A>a Kotak Info otomatis"
+BS15t --> AW : "<U+002A>a"
+
+' 6a: 409 -> Kotak Info Peringatan, muat ulang seluruh detail; gagal = 4a UC-05 (T-06)
+C6 --> C6a : "6a 409"
+C6a --> C1 : "6a muat ulang detail"
+C6a --> BS15c : "6a Kotak Info Peringatan"
+C1 --> C6af : "6a/7 gagal memuat"
+C6af --> BS15 : "6a/7 pesan 4a UC-05 + Coba Lagi"
+BS15 --> C1 : "Coba Lagi"
+
+' 6b: gagal terkirim; status dan tombol tetap; kirim ulang manual (T-02)
+C6 --> C6b : "6b"
+C6b --> BS15 : "6b Kotak Info Galat"
+
+' 6c: 403; tombol + Kotak Info permintaan disembunyikan selama layar terbuka (T-07)
+C6 --> C6c : "6c 403"
+C6c --> BS15 : "6c Kotak Info Galat"
+
+' *b: api menyala lagi -> laporan baru UC-03 lewat LAPOR (BR-17; T-08)
+AW --> BBW : "<U+002A>b LAPOR"
+BBW --> CXb : "<U+002A>b"
+
+' Rujukan UC-02: 401
+C1 --> CS : "401"
+C6 --> CS : "401"
+@enduml

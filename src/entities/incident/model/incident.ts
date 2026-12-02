@@ -7,6 +7,7 @@ import {
 } from '#shared/api';
 import { Report } from '#entities/report/@x/incident';
 import type { PoliceOfficer } from '#entities/user/@x/incident';
+import type { CloseConfirmation } from './close-confirmation';
 import { StatusHistory } from './status-history';
 import { TimelineStep, TimelineStepState } from './timeline-step';
 
@@ -30,6 +31,12 @@ const OFFICER_NEXT_STATUS: Readonly<Partial<Record<IncidentStatus, IncidentStatu
 const FINAL_STATUSES: readonly IncidentStatus[] = [IncidentStatus.closed, IncidentStatus.rejected];
 
 /**
+ * Jendela konfirmasi 72 jam sejak Pemadaman Selesai (UC-10 clarify T-01). Hanya untuk menampilkan batas;
+ * penutupan otomatis dilakukan API (FR-009, BR-16).
+ */
+const CONFIRMATION_WINDOW_MS = 72 * 60 * 60 * 1000;
+
+/**
  * Incident «entity» — class-UC-03, dipindah ke entities/incident dan diperluas UC-05 (P-1, design D-5).
  * Domain: Kejadian. Status, alasan penolakan, catatan admin, petugas, dan riwayat melekat pada kejadian (BR-09).
  * Laporan baru: mainReportNumber = nomor laporan itu sendiri; laporan ganda: nomor laporan utama.
@@ -38,6 +45,8 @@ const FINAL_STATUSES: readonly IncidentStatus[] = [IncidentStatus.closed, Incide
  * (null = belum ditetapkan → lencana tidak tampil, FR-003b), `mainReport` (laporan utama, T-09) — serta
  * fromTask() dan fromDetail(). Pemanggilan UC-03/UC-05 tetap sah.
  * UC-09 (class-UC-09, design D-6; CDR-UC-09): nextOfficerStatus() — tahap yang diubah Petugas Polres.
+ * UC-10 (class-UC-10, design D-3, D-7; CDR-UC-10): parameter ke-10 `closeConfirmation` (null = tanpa
+ * Konfirmasi Selesai), confirmationDeadline(), dan isAutoClosed(). Pemanggilan sebelumnya tetap sah.
  */
 export class Incident {
 	/** SR -> I : new Incident(status, mainReportNumber, rejectionReason, adminNote, policeOfficer, statusHistory) */
@@ -50,7 +59,8 @@ export class Incident {
 		readonly statusHistory: StatusHistory[] = [],
 		readonly id: string = '',
 		readonly priority: Priority | null = null,
-		readonly mainReport: Report | null = null
+		readonly mainReport: Report | null = null,
+		readonly closeConfirmation: CloseConfirmation | null = null
 	) {}
 
 	/** TI -> I : Incident.fromTask(data) — UC-08 langkah 2 (satu entri Daftar Tugas). */
@@ -122,5 +132,21 @@ export class Incident {
 	 */
 	nextOfficerStatus(): IncidentStatus | null {
 		return OFFICER_NEXT_STATUS[this.status] ?? null;
+	}
+
+	/**
+	 * RHS -> I : confirmationDeadline() — UC-10 langkah 2 (design D-3; clarify T-01).
+	 * Waktu entri riwayat `resolved` terakhir + 72 jam; tanpa entri → null (FR-014).
+	 */
+	confirmationDeadline(): Date | null {
+		const resolved = this.statusHistory.findLast(
+			(entry) => entry.status === IncidentStatus.resolved
+		);
+		return resolved ? new Date(resolved.changedAt.getTime() + CONFIRMATION_WINDOW_MS) : null;
+	}
+
+	/** RHS -> I : isAutoClosed() — UC-10 *a: Ditutup tanpa Konfirmasi Selesai (FR-007, design D-7). */
+	isAutoClosed(): boolean {
+		return this.status === IncidentStatus.closed && this.closeConfirmation === null;
 	}
 }

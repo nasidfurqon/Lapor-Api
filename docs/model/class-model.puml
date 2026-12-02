@@ -1,7 +1,7 @@
 @startuml class-model
 ' Model kelas bersama Lapor Api Mobile — gabungan class-UC-xx.puml
 ' STATUS: DRAF (diisi bertahap mulai UC-01)
-' ISI: UC-01 (FIX, CDR-UC-01, 2026-11-30; termasuk revisi P-1); UC-02 (FIX, CDR-UC-02, 2026-11-30; termasuk revisi P-1); UC-03 (FIX, CDR-UC-03, 2026-11-30; termasuk penyelarasan P-1); UC-04 (FIX, CDR-UC-04, 2026-11-30; termasuk penyelarasan P-1 dan revisi userId UC-02; revisi tombol Keluar FIX, CDR revisi 2026-12-01); UC-05 (FIX, CDR-UC-05, 2026-12-01; termasuk revisi Report/Incident UC-03); UC-06 (FIX, CDR-UC-06, 2026-12-01); UC-07 (FIX (CDR-UC-07, 2026-12-01); termasuk revisi plan P-2/P-3/P-4); UC-08 (FIX (CDR-UC-08, 2026-12-02); termasuk revisi plan P-1); UC-09 (FIX (CDR-UC-09, 2026-12-02))
+' ISI: UC-01 (FIX, CDR-UC-01, 2026-11-30; termasuk revisi P-1); UC-02 (FIX, CDR-UC-02, 2026-11-30; termasuk revisi P-1); UC-03 (FIX, CDR-UC-03, 2026-11-30; termasuk penyelarasan P-1); UC-04 (FIX, CDR-UC-04, 2026-11-30; termasuk penyelarasan P-1 dan revisi userId UC-02; revisi tombol Keluar FIX, CDR revisi 2026-12-01); UC-05 (FIX, CDR-UC-05, 2026-12-01; termasuk revisi Report/Incident UC-03); UC-06 (FIX, CDR-UC-06, 2026-12-01); UC-07 (FIX (CDR-UC-07, 2026-12-01); termasuk revisi plan P-2/P-3/P-4); UC-08 (FIX (CDR-UC-08, 2026-12-02); termasuk revisi plan P-1); UC-09 (FIX (CDR-UC-09, 2026-12-02)); UC-10 (FIX (CDR-UC-10, 2026-12-02); termasuk revisi plan P-1)
 !include gaya.puml
 title Lapor Api Mobile — Class Model Bersama
 
@@ -63,6 +63,8 @@ class ApiClient <<boundary>> {
   + getIncidentDetail(incidentId: string): Promise<IncidentDetailData>
   ' --- UC-09 ---
   + patchIncidentStatus(incidentId: string, status: IncidentStatus): Promise<IncidentDetailData>
+  ' --- UC-10 ---
+  + postIncidentClose(incidentId: string): Promise<void>
 }
 
 ' ---------- Control ----------
@@ -423,7 +425,7 @@ class Incident <<entity>> {
   + {readOnly} adminNote: string | null
   + {readOnly} policeOfficer: PoliceOfficer | null
   + {readOnly} statusHistory: StatusHistory[]
-  + Incident(status: IncidentStatus, mainReportNumber: string, rejectionReason?: RejectionReason | null, adminNote?: string | null, policeOfficer?: PoliceOfficer | null, statusHistory?: StatusHistory[], id?: string, priority?: Priority | null, mainReport?: Report | null)
+  + Incident(status: IncidentStatus, mainReportNumber: string, rejectionReason?: RejectionReason | null, adminNote?: string | null, policeOfficer?: PoliceOfficer | null, statusHistory?: StatusHistory[], id?: string, priority?: Priority | null, mainReport?: Report | null, closeConfirmation?: CloseConfirmation | null)
   + timeline(): TimelineStep[]
   ' --- UC-08 (tiga parameter konstruktor opsional ditambah di akhir; pemanggilan UC-03/UC-05 tetap sah) ---
   + {readOnly} id: string
@@ -433,6 +435,10 @@ class Incident <<entity>> {
   + {static} fromDetail(data: IncidentDetailData): Incident
   ' --- UC-09 ---
   + nextOfficerStatus(): IncidentStatus | null
+  ' --- UC-10 (parameter konstruktor opsional closeConfirmation ditambah di akhir; pemanggilan UC-03/UC-05/UC-08 tetap sah) ---
+  + {readOnly} closeConfirmation: CloseConfirmation | null
+  + confirmationDeadline(): Date | null
+  + isAutoClosed(): boolean
 }
 
 ' ---------- Utility ----------
@@ -721,6 +727,14 @@ class ReportDetailPage <<boundary>> {
   + showMapUnavailable(): void
   + showRejection(reason: RejectionReason, adminNote: string | null): void
   + showMainReport(mainReportNumber: string): void
+  ' --- UC-10 ---
+  + showConfirmationRequest(deadline: Date | null, canClose: boolean): void
+  + showAutoClosed(): void
+  + showClosed(): void
+  + hideClosedNotice(): void
+  + showAlreadyClosed(): void
+  + showNotAuthorized(): void
+  + showCloseFailed(): void
 }
 
 class ReportMap <<boundary>> {
@@ -732,7 +746,7 @@ class ReportHistoryService <<control>> {
   - reports: Report[]
   - drafts: ReportDraft[]
   - filter: HistoryFilter
-  + ReportHistoryService(pages: ReportHistoryPages, api: ApiClient, drafts: DraftRepository, ownerProvider: () => string | null)
+  + ReportHistoryService(pages: ReportHistoryPages, api: ApiClient, drafts: DraftRepository, ownerProvider: () => string | null, closeDialog: CloseConfirmationDialog)
   + openHistory(): Promise<void>
   + refresh(): Promise<void>
   + applyFilter(filter: HistoryFilter): void
@@ -741,6 +755,14 @@ class ReportHistoryService <<control>> {
   - loadHistory(): Promise<void>
   - render(): void
   - sortNewestFirst(items: HistoryItem[]): HistoryItem[]
+  ' --- UC-10 (konstruktor diperluas dengan CloseConfirmationDialog) ---
+  - currentReport: Report | null
+  - closing: boolean
+  + requestClose(): void
+  + confirmClose(): Promise<void>
+  - presentDetail(report: Report): void
+  - presentClosure(report: Report): void
+  - reloadDetail(): Promise<boolean>
 }
 
 ' ---------- Entity ----------
@@ -829,6 +851,9 @@ interface ReportDetailData <<utility>> {
   + {readOnly} adminNote: string | null
   + {readOnly} policeOfficerName: string | null
   + {readOnly} statusHistory: StatusHistoryData[]
+  ' --- UC-10 ---
+  + {readOnly} incidentId: string
+  + {readOnly} hasCloseConfirmation: boolean
 }
 
 interface StatusHistoryData <<utility>> {
@@ -1179,4 +1204,28 @@ IncidentDetailPage ..> IncidentDetailService : requestStatusChange >
 StatusChangeDialog ..> IncidentDetailService : confirmStatusChange >
 StatusChangeDialog ..> IncidentStatus
 IncidentDetailService ..> StatusChangeDialog : membuka >
+
+' ===== UC-10 Menyatakan pemadaman selesai =====
+' (ReportDetailPage, ReportHistoryService, ApiClient, Incident, ReportDetailData diperluas di atas —
+'  ReportDetailPage ..> ReportHistoryService sudah ada dari UC-05;
+'  CitizenHomePage, ReportService, AuthService, Report, StatusHistory, IncidentStatus,
+'  ReportHistoryPages, ApiError, NetworkError dipakai ulang)
+
+' ---------- Boundary ----------
+class CloseConfirmationDialog <<boundary>> {
+  + open(): void
+  + close(): void
+  + showSubmitting(): void
+}
+
+' ---------- Entity ----------
+class CloseConfirmation <<entity>> {
+  + CloseConfirmation()
+}
+
+' ---------- Hubungan UC-10 ----------
+Incident "1" *-- "0..1" CloseConfirmation : ditutup dengan >
+CloseConfirmationDialog ..> ReportHistoryService : confirmClose >
+ReportHistoryService ..> CloseConfirmationDialog : membuka >
+ReportHistoryService ..> Incident : confirmationDeadline / isAutoClosed >
 @enduml

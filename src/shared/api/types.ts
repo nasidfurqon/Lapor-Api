@@ -166,6 +166,11 @@ export interface ReportDetailData {
 	/** hanya nama; tanpa posisi atau kontak (BR-14) */
 	readonly policeOfficerName: string | null;
 	readonly statusHistory: StatusHistoryData[];
+	// UC-10 (specs/010-uc10-nyatakan-selesai/contracts/get-report-detail-uc10.md)
+	/** id kejadian untuk POST /incidents/{id}/close; tidak ada → '' (FR-014) */
+	readonly incidentId: string;
+	/** = konfirmasi_selesai !== false; hanya false eksplisit = ditutup otomatis (FR-007, FR-014) */
+	readonly hasCloseConfirmation: boolean;
 }
 
 /**

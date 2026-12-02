@@ -20,7 +20,9 @@ export interface ReportHistoryPageView {
 	showDraftCards(drafts: ReportDraft[]): void;
 }
 
-/** ReportDetailPage «boundary» (S9; keadaan S9b, S9c, S15). */
+/**
+ * ReportDetailPage «boundary» (S9; keadaan S9b, S9c; UC-10: S15, S15c, S15t — class-UC-10, design D-2).
+ */
 export interface ReportDetailPageView {
 	open(): void;
 	showLoading(): void;
@@ -28,6 +30,24 @@ export interface ReportDetailPageView {
 	showDetail(report: Report): void;
 	showRejection(reason: RejectionReason, adminNote: string | null): void;
 	showMainReport(mainReportNumber: string): void;
+	// UC-10
+	showConfirmationRequest(deadline: Date | null, canClose: boolean): void;
+	showAutoClosed(): void;
+	showClosed(): void;
+	hideClosedNotice(): void;
+	showAlreadyClosed(): void;
+	showNotAuthorized(): void;
+	showCloseFailed(): void;
+}
+
+/**
+ * CloseConfirmationDialog «boundary» — class-UC-10 (S15d). Diwujudkan `closeConfirmationDialog` di
+ * features/close-report dan disuntik lapisan app, karena features tidak saling mengimpor (research R-01, plan P-5).
+ */
+export interface CloseConfirmationDialog {
+	open(): void;
+	close(): void;
+	showSubmitting(): void;
 }
 
 /** CitizenHomePage «boundary» (S3) — bagian Laporan Terakhir. */

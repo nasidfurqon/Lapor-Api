@@ -101,6 +101,9 @@ interface ReportDetailBody extends ReportSummaryBody {
 	catatan_admin?: unknown;
 	petugas_polres?: unknown;
 	riwayat?: unknown;
+	/** UC-10 (contracts/get-report-detail-uc10.md) */
+	incident_id?: unknown;
+	konfirmasi_selesai?: unknown;
 }
 
 /** Item GET /notifications (contracts/get-notifications.md). */
@@ -316,7 +319,10 @@ export class ApiClient {
 			rejectionReason,
 			adminNote: toText(raw.catatan_admin) || null,
 			policeOfficerName: toText(officer?.nama) || null,
-			statusHistory
+			statusHistory,
+			// UC-10: longgar — data tidak lengkap tidak melempar ApiError (FR-014, research R-04)
+			incidentId: toText(raw.incident_id),
+			hasCloseConfirmation: raw.konfirmasi_selesai !== false
 		};
 	}
 
@@ -441,6 +447,17 @@ export class ApiClient {
 			{ status }
 		);
 		return toIncidentDetailData(response.status, response.body);
+	}
+
+	/**
+	 * UC-10 langkah 6: POST /incidents/{id}/close (specs/010-uc10-nyatakan-selesai/contracts/
+	 * post-incident-close.md). Isi balikan diabaikan; detail dimuat ulang sesudahnya (design D-5).
+	 * Galat lewat request(): 401 → handler *a, non-2xx → ApiError (403, 409, …), gagal terhubung /
+	 * batas waktu → NetworkError. Kewenangan dan status kejadian divalidasi API (NFR-02).
+	 * RHS -> API : postIncidentClose(incident.id)
+	 */
+	async postIncidentClose(incidentId: string): Promise<void> {
+		await this.request('POST', `${INCIDENTS_PATH}/${encodeURIComponent(incidentId)}/close`);
 	}
 
 	private async request(

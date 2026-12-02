@@ -1,0 +1,146 @@
+@startuml class-UC-10
+' UC-10 · Menyatakan pemadaman selesai
+' STATUS: FIX (CDR-UC-10, 2026-12-02)
+' SUMBER: specs/010-uc10-nyatakan-selesai/sequence-UC-10.puml, robustness.puml (FIX, PDR-UC-10),
+'         docs/01-requirements/domain-model.puml (tanpa perubahan)
+!include ../../docs/model/gaya.puml
+title UC-10 · Menyatakan pemadaman selesai — Class Diagram
+' Kelas dari UC-02/UC-03/UC-05/UC-08 sudah ada di model bersama; hanya anggota yang dipakai
+' atau ditambah UC-10 yang ditampilkan ("--- UC-10 ---").
+
+' ---------- Boundary (baru) ----------
+class CloseConfirmationDialog <<boundary>> {
+  + open(): void
+  + close(): void
+  + showSubmitting(): void
+}
+
+' ---------- Boundary (diperluas) ----------
+class ReportDetailPage <<boundary>> {
+  + showDetail(report: Report): void
+  + showLoadFailed(): void
+  ' --- UC-10 ---
+  + showConfirmationRequest(deadline: Date | null, canClose: boolean): void
+  + showAutoClosed(): void
+  + showClosed(): void
+  + hideClosedNotice(): void
+  + showAlreadyClosed(): void
+  + showNotAuthorized(): void
+  + showCloseFailed(): void
+}
+
+class ApiClient <<boundary>> {
+  + getReportDetail(reportNumber: string): Promise<ReportDetailData>
+  ' --- UC-10 ---
+  + postIncidentClose(incidentId: string): Promise<void>
+}
+
+' ---------- Boundary (dipakai ulang) ----------
+class CitizenHomePage <<boundary>>
+
+' ---------- Control (diperluas) ----------
+class ReportHistoryService <<control>> {
+  + openDetail(reportNumber: string): Promise<void>
+  ' --- UC-10 ---
+  - currentReport: Report | null
+  - closing: boolean
+  + ReportHistoryService(pages: ReportHistoryPages, api: ApiClient, drafts: DraftRepository, ownerProvider: () => string | null, closeDialog: CloseConfirmationDialog)
+  + requestClose(): void
+  + confirmClose(): Promise<void>
+  - presentDetail(report: Report): void
+  - presentClosure(report: Report): void
+  - reloadDetail(): Promise<boolean>
+}
+
+' ---------- Control (dipakai ulang) ----------
+class ReportService <<control>> {
+  + startReport(): Promise<void>
+}
+
+class AuthService <<control>> {
+  + handleSessionExpired(): Promise<void>
+}
+
+' ---------- Entity (diperluas) ----------
+class Report <<entity>> {
+  + {static} fromDetail(data: ReportDetailData): Report
+  + status(): IncidentStatus
+  + isDuplicate(): boolean
+}
+
+class Incident <<entity>> {
+  + {readOnly} id: string
+  + {readOnly} status: IncidentStatus
+  + {readOnly} mainReportNumber: string
+  + {readOnly} statusHistory: StatusHistory[]
+  ' --- UC-10 (parameter konstruktor opsional ditambah di akhir; pemanggilan UC-03/UC-05/UC-08 tetap sah) ---
+  + {readOnly} closeConfirmation: CloseConfirmation | null
+  + Incident(status: IncidentStatus, mainReportNumber: string, rejectionReason?: RejectionReason | null, adminNote?: string | null, policeOfficer?: PoliceOfficer | null, statusHistory?: StatusHistory[], id?: string, priority?: Priority | null, mainReport?: Report | null, closeConfirmation?: CloseConfirmation | null)
+  + confirmationDeadline(): Date | null
+  + isAutoClosed(): boolean
+}
+
+' ---------- Entity (baru) ----------
+class CloseConfirmation <<entity>> {
+  + CloseConfirmation()
+}
+
+' ---------- Entity (dipakai ulang) ----------
+class StatusHistory <<entity>> {
+  + {readOnly} status: IncidentStatus
+  + {readOnly} changedAt: Date
+  + StatusHistory(status: IncidentStatus, changedAt: Date)
+}
+
+enum IncidentStatus {
+  received
+  verified
+  assigned
+  in_progress
+  resolved
+  closed
+  rejected
+}
+
+' ---------- Utility (diperluas) ----------
+interface ReportDetailData <<utility>> {
+  + {readOnly} reportNumber: string
+  + {readOnly} status: IncidentStatus
+  + {readOnly} mainReportNumber: string
+  + {readOnly} statusHistory: StatusHistoryData[]
+  ' --- UC-10 ---
+  + {readOnly} incidentId: string
+  + {readOnly} hasCloseConfirmation: boolean
+}
+
+' ---------- Utility (dipakai ulang) ----------
+interface ReportHistoryPages <<utility>> {
+  + {readOnly} reportDetailPage: ReportDetailPage
+}
+class ApiError <<utility>> {
+  + {readOnly} status: number
+}
+class NetworkError <<utility>>
+
+' ---------- Hubungan ----------
+Report "0..*" --> "0..1" Incident : dikelompokkan dalam >
+Incident "1" *-- "0..*" StatusHistory
+Incident "1" *-- "0..1" CloseConfirmation : ditutup dengan >
+Incident --> IncidentStatus
+StatusHistory --> IncidentStatus
+Report ..> ReportDetailData : dibuat dari >
+
+ReportDetailPage ..> ReportHistoryService : requestClose >
+CloseConfirmationDialog ..> ReportHistoryService : confirmClose >
+CitizenHomePage ..> ReportService : startReport >
+ReportHistoryService ..> ReportHistoryPages : memakai >
+ReportHistoryService ..> CloseConfirmationDialog : membuka >
+ReportHistoryService ..> ApiClient : memakai >
+ReportHistoryService ..> Report : membuat / membaca >
+ReportHistoryService ..> Incident : confirmationDeadline / isAutoClosed >
+ReportHistoryPages --> ReportDetailPage
+ApiClient ..> ReportDetailData : menghasilkan >
+ApiClient ..> ApiError : melempar >
+ApiClient ..> NetworkError : melempar >
+ApiClient ..> AuthService : handleSessionExpired (401) >
+@enduml

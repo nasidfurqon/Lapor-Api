@@ -22,3 +22,6 @@ export const NO_ADMIN_NOTE = 'Tidak ada catatan dari admin.';
 export const DUPLICATE_MESSAGE =
 	'Kejadian ini sudah dilaporkan. Laporan Anda digabungkan dengan laporan utama.';
 export const MAIN_REPORT_LABEL = 'Laporan utama';
+
+/** UC-10 langkah 7: Kotak Info Sukses hilang 4 detik setelah tampil (durasi Toast design.md §7.14; clarify jawaban ke-8) */
+export const CLOSED_NOTICE_MS = 4000;

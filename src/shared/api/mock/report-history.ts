@@ -7,6 +7,13 @@
  *   normal (bawaan) | kosong | gagal | lambat | 401 | detail-gagal |
  *   tujuh-status | dua-tolak | tiga | empat | satu   (data batas, analyze C1)
  * Data hanya di memori; tanpa log. Nama petugas tanpa posisi (BR-14); riwayat tanpa nama pengubah (T-07).
+ *
+ * UC-10 (specs/010-uc10-nyatakan-selesai/research.md R-12; contracts/post-incident-close.md,
+ * get-report-detail-uc10.md "Aturan mock"): `incident_id` = "K-" + (main_report_no ?? report_no),
+ * `konfirmasi_selesai` pada data Ditutup, data contoh LA-0115 – LA-0123, peniru POST /incidents/{id}/close.
+ * Skenario penutupan lewat localStorage["mock-selesai"]:
+ *   normal (bawaan) | 409 | 409-gagal | muat-ulang-gagal | 403 | gagal | batas-waktu | lambat | 401
+ * Jumlah permintaan penutupan: localStorage["mock-selesai-hitung"] (hanya angka).
  */
 import { listSessionReports } from './report';
 import type { MockResponse } from './types';
@@ -52,6 +59,14 @@ interface Fixture {
 	readonly description: string;
 	readonly reason?: string;
 	readonly note?: string;
+	/** UC-10: Ditutup tanpa Konfirmasi Selesai (konfirmasi_selesai: false) */
+	readonly autoClosed?: boolean;
+	/** UC-10: waktu entri `resolved` — jam lalu (angka) atau ISO tetap; tahap lain dihitung darinya */
+	readonly resolvedAt?: number | string;
+	/** UC-10: tanpa `incident_id` (FR-014) */
+	readonly noIncidentId?: boolean;
+	/** UC-10: Ditutup tanpa `konfirmasi_selesai` (FR-014) */
+	readonly noCloseConfirmation?: boolean;
 }
 
 const LONG_DESCRIPTION = (
@@ -162,6 +177,80 @@ const FIXTURES: readonly Fixture[] = [
 		daysAgo: 14,
 		photos: 1,
 		description: 'Lahan terbakar di pinggir kampung.'
+	},
+	// UC-10 (research R-12; quickstart.md tabel pemetaan nomor)
+	{
+		no: 'LA-0115',
+		status: 'resolved',
+		daysAgo: 0,
+		resolvedAt: 2,
+		photos: 1,
+		description: 'Api di kebun karet dekat sekolah.'
+	},
+	{
+		no: 'LA-0116',
+		status: 'resolved',
+		main: 'LA-0115',
+		daysAgo: 0,
+		resolvedAt: 2,
+		photos: 1,
+		description: 'Api di kebun karet yang sama.'
+	},
+	{
+		no: 'LA-0117',
+		status: 'closed',
+		daysAgo: 15,
+		photos: 1,
+		description: 'Api di lahan gambut sudah padam.'
+	},
+	{
+		no: 'LA-0118',
+		status: 'closed',
+		daysAgo: 16,
+		autoClosed: true,
+		photos: 1,
+		description: 'Kebakaran ilalang di tepi ladang.'
+	},
+	{
+		no: 'LA-0119',
+		status: 'resolved',
+		daysAgo: 0,
+		resolvedAt: '2026-11-30T23:30:00+07:00',
+		photos: 1,
+		description: 'Api di semak dekat jalan desa.'
+	},
+	{
+		no: 'LA-0120',
+		status: 'resolved',
+		daysAgo: 0,
+		resolvedAt: 73,
+		photos: 1,
+		description: 'Api di bekas tebangan.'
+	},
+	{
+		no: 'LA-0121',
+		status: 'resolved',
+		daysAgo: 0,
+		resolvedAt: 71,
+		photos: 1,
+		description: 'Api di pinggir hutan desa.'
+	},
+	{
+		no: 'LA-0122',
+		status: 'resolved',
+		daysAgo: 0,
+		resolvedAt: 5,
+		noIncidentId: true,
+		photos: 1,
+		description: 'Asap dari ladang berpindah.'
+	},
+	{
+		no: 'LA-0123',
+		status: 'closed',
+		daysAgo: 17,
+		noCloseConfirmation: true,
+		photos: 1,
+		description: 'Api kecil di kebun sawit.'
 	}
 ];
 
@@ -179,6 +268,55 @@ const baseTime = Date.now();
 const failedDetailOnce = new Set<string>();
 /** URL objek foto laporan sesi, dibuat sekali per nomor. */
 const sessionPhotoUrls = new Map<string, string>();
+/** UC-10: kejadian yang ditutup lewat mock (per incident_id); berlaku untuk daftar dan detail (BR-09). */
+const closedIncidents = new Map<string, { closedAt: number; confirmed: boolean }>();
+/** UC-10: skenario muat-ulang-gagal / 409-gagal — GET detail berikutnya gagal sekali. */
+let failNextDetail = false;
+
+type CloseScenario =
+	| 'normal'
+	| '409'
+	| '409-gagal'
+	| 'muat-ulang-gagal'
+	| '403'
+	| 'gagal'
+	| 'batas-waktu'
+	| 'lambat'
+	| '401';
+
+const CLOSE_SCENARIOS: readonly CloseScenario[] = [
+	'normal',
+	'409',
+	'409-gagal',
+	'muat-ulang-gagal',
+	'403',
+	'gagal',
+	'batas-waktu',
+	'lambat',
+	'401'
+];
+const CLOSE_COUNT_KEY = 'mock-selesai-hitung';
+const AUTO_CLOSE_MS = 72 * HOUR_MS;
+const SLOW_CLOSE_MS = 5000;
+
+function closeScenario(): CloseScenario {
+	try {
+		const value = localStorage.getItem('mock-selesai');
+		return CLOSE_SCENARIOS.find((s) => s === value) ?? 'normal';
+	} catch {
+		return 'normal';
+	}
+}
+
+/** Tambah penghitung permintaan penutupan (angka saja; quickstart SC-004). */
+function countCloseRequest(): void {
+	try {
+		const count = Number(localStorage.getItem(CLOSE_COUNT_KEY)) || 0;
+		localStorage.setItem(CLOSE_COUNT_KEY, String(count + 1));
+	} catch {
+		// penyimpanan tidak tersedia: penghitung dilewati
+	}
+}
 
 function scenario(): Scenario {
 	try {
@@ -236,18 +374,58 @@ interface MockDetail {
 	readonly catatan_admin: string | null;
 	readonly petugas_polres: { nama: string } | null;
 	readonly riwayat: { status: string; waktu: string }[];
+	/** UC-10 */
+	readonly incident_id?: string;
+	readonly konfirmasi_selesai?: boolean;
 }
 
-function history(status: string, reportedMs: number): { status: string; waktu: string }[] {
-	const path: string[] =
-		status === 'rejected'
-			? ['received', 'rejected']
-			: [...STEPS.slice(0, STEPS.indexOf(status as never) + 1)];
-	return path.map((step, i) => ({ status: step, waktu: iso(reportedMs + i * 2 * HOUR_MS) }));
+function statusPath(status: string): string[] {
+	return status === 'rejected'
+		? ['received', 'rejected']
+		: [...STEPS.slice(0, STEPS.indexOf(status as never) + 1)];
+}
+
+/** Waktu entri `resolved` data contoh UC-10, atau null. */
+function resolvedMsOf(f: Fixture): number | null {
+	if (f.resolvedAt === undefined) return null;
+	return typeof f.resolvedAt === 'number'
+		? baseTime - f.resolvedAt * HOUR_MS
+		: Date.parse(f.resolvedAt);
+}
+
+/**
+ * Riwayat tahap berjarak 2 jam dari waktu lapor. UC-10: bila `resolvedMs` diisi, tahap dihitung dari
+ * waktu `resolved`; ditutup otomatis → entri `closed` = `resolved` + 72 jam.
+ */
+function history(
+	status: string,
+	reportedMs: number,
+	resolvedMs: number | null = null,
+	autoClosed = false
+): { status: string; waktu: string }[] {
+	const path = statusPath(status);
+	const resolvedIndex = path.indexOf('resolved');
+	const at = (i: number): number =>
+		resolvedMs !== null && resolvedIndex >= 0
+			? resolvedMs + (i - resolvedIndex) * 2 * HOUR_MS
+			: reportedMs + i * 2 * HOUR_MS;
+	return path.map((step, i) => ({
+		status: step,
+		waktu: iso(
+			step === 'closed' && autoClosed && resolvedIndex >= 0
+				? at(resolvedIndex) + AUTO_CLOSE_MS
+				: at(i)
+		)
+	}));
 }
 
 function fixtureDetail(f: Fixture, index: number): MockDetail {
-	const reportedMs = baseTime - f.daysAgo * DAY_MS;
+	const resolvedMs = resolvedMsOf(f);
+	const resolvedIndex = statusPath(f.status).indexOf('resolved');
+	const reportedMs =
+		resolvedMs !== null && resolvedIndex >= 0
+			? resolvedMs - resolvedIndex * 2 * HOUR_MS
+			: baseTime - f.daysAgo * DAY_MS - (f.autoClosed ? AUTO_CLOSE_MS : 0);
 	return {
 		report_no: f.no,
 		foto_urls: Array.from({ length: f.photos }, (_, i) => samplePhoto(f.no, i)),
@@ -261,7 +439,11 @@ function fixtureDetail(f: Fixture, index: number): MockDetail {
 		alasan_tolak: f.reason ?? null,
 		catatan_admin: f.note ?? null,
 		petugas_polres: WITH_OFFICER.has(f.status) ? { nama: 'Bripka Andi' } : null,
-		riwayat: history(f.status, reportedMs)
+		riwayat: history(f.status, reportedMs, resolvedMs, f.autoClosed ?? false),
+		...(f.noIncidentId ? {} : { incident_id: `K-${f.main ?? f.no}` }),
+		...(f.status === 'closed' && !f.noCloseConfirmation
+			? { konfirmasi_selesai: !f.autoClosed }
+			: {})
 	};
 }
 
@@ -286,19 +468,35 @@ function sessionDetails(): MockDetail[] {
 			alasan_tolak: null,
 			catatan_admin: null,
 			petugas_polres: null,
-			riwayat: [{ status: 'received', waktu: iso(reportedMs) }]
+			riwayat: [{ status: 'received', waktu: iso(reportedMs) }],
+			incident_id: `K-${r.mainReportNumber}`
 		};
 	});
 }
 
+/** UC-10: kejadian yang sudah ditutup lewat mock → status Ditutup untuk semua laporannya (BR-09). */
+function withClosure(detail: MockDetail): MockDetail {
+	const closed = detail.incident_id ? closedIncidents.get(detail.incident_id) : undefined;
+	if (!closed || detail.status === 'closed') return detail;
+	return {
+		...detail,
+		status: 'closed',
+		riwayat: [...detail.riwayat, { status: 'closed', waktu: iso(closed.closedAt) }],
+		konfirmasi_selesai: closed.confirmed
+	};
+}
+
 function allDetails(): MockDetail[] {
-	return [...sessionDetails(), ...FIXTURES.map(fixtureDetail)];
+	return [...sessionDetails(), ...FIXTURES.map(fixtureDetail)].map(withClosure);
 }
 
 function detailsFor(current: Scenario): MockDetail[] {
 	if (current === 'kosong') return [];
 	const subset = SUBSETS[current];
-	if (subset) return FIXTURES.map(fixtureDetail).filter((d) => subset.includes(d.report_no));
+	if (subset)
+		return FIXTURES.map(fixtureDetail)
+			.filter((d) => subset.includes(d.report_no))
+			.map(withClosure);
 	return allDetails();
 }
 
@@ -325,6 +523,12 @@ export async function mockMyReports(signal: AbortSignal): Promise<MockResponse> 
 
 /** GET /reports/{no} (contracts/get-report-detail.md "Aturan mock"). */
 export async function mockReportDetail(no: string, signal: AbortSignal): Promise<MockResponse> {
+	// UC-10: muat ulang sesudah penutupan gagal sekali (muat-ulang-gagal, 409-gagal)
+	if (failNextDetail) {
+		failNextDetail = false;
+		await delay(500, signal);
+		return { status: 500, body: {} };
+	}
 	const current = scenario();
 	if (current === 'lambat') return never(signal);
 	await delay(500, signal);
@@ -337,4 +541,38 @@ export async function mockReportDetail(no: string, signal: AbortSignal): Promise
 	return detail
 		? { status: 200, body: detail }
 		: { status: 404, body: { message: 'Tidak ditemukan' } };
+}
+
+/**
+ * POST /incidents/{id}/close (specs/010-uc10-nyatakan-selesai/contracts/post-incident-close.md "Aturan mock").
+ * Kejadian berstatus Pemadaman Selesai → Ditutup dengan Konfirmasi Selesai, 200; sudah Ditutup → 409;
+ * id tak dikenal → 404. Skenario `mock-selesai` mengganti jawaban (research R-12). Tanpa log.
+ */
+export async function mockIncidentClose(id: string, signal: AbortSignal): Promise<MockResponse> {
+	countCloseRequest();
+	const current = closeScenario();
+	if (current === 'batas-waktu') return never(signal);
+	await delay(current === 'lambat' ? SLOW_CLOSE_MS : 500, signal);
+	if (current === '401') return { status: 401, body: {} };
+	if (current === '403') return { status: 403, body: { message: 'Tidak berwenang' } };
+	if (current === 'gagal') return { status: 500, body: {} };
+
+	const detail = allDetails().find((d) => d.incident_id === id);
+	if (!detail) return { status: 404, body: { message: 'Tidak ditemukan' } };
+
+	if (current === '409' || current === '409-gagal') {
+		// 6a: kejadian sudah ditutup otomatis oleh API sebelum permintaan tiba
+		if (!closedIncidents.has(id)) {
+			closedIncidents.set(id, { closedAt: Date.now(), confirmed: false });
+		}
+		if (current === '409-gagal') failNextDetail = true;
+		return { status: 409, body: { message: 'Kejadian sudah ditutup' } };
+	}
+	if (detail.status !== 'resolved') {
+		return { status: 409, body: { message: 'Kejadian sudah ditutup' } };
+	}
+
+	closedIncidents.set(id, { closedAt: Date.now(), confirmed: true });
+	if (current === 'muat-ulang-gagal') failNextDetail = true;
+	return { status: 200, body: {} };
 }
