@@ -13,6 +13,7 @@
  *   get-notifications.md); token perangkat tidak pernah masuk log atau pesan galat (FR-012)
  * - UC-08: GET /assignments dan GET /incidents/{id} (specs/008-uc08-tugas-petugas/contracts/
  *   get-assignments.md, get-incident-detail.md); nomor HP pelapor tidak pernah dibaca (NFR-09)
+ * - UC-09: PATCH /incidents/{id}/status (specs/009-uc09-ubah-status/contracts/patch-incident-status.md)
  * Tidak ada log isi permintaan/respons (FR-010, constitution VI).
  */
 import { API_BASE_URL, API_MODE, REPORT_UPLOAD_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../config';
@@ -420,40 +421,26 @@ export class ApiClient {
 			'GET',
 			`${INCIDENTS_PATH}/${encodeURIComponent(incidentId)}`
 		);
-		const raw = (body ?? {}) as IncidentDetailBody;
-		const id = toText(raw.incident_id);
-		const incidentStatus = toIncidentStatus(raw.status);
-		const reportedAt = toDate(raw.waktu);
-		const photoUrls = Array.isArray(raw.foto_urls)
-			? raw.foto_urls.filter((url): url is string => typeof url === 'string' && url !== '')
-			: [];
-		const statusHistory = toStatusHistory(raw.riwayat);
-		if (
-			id === '' ||
-			incidentStatus === null ||
-			reportedAt === null ||
-			typeof raw.lat !== 'number' ||
-			typeof raw.lng !== 'number' ||
-			photoUrls.length === 0 ||
-			statusHistory.length === 0
-		) {
-			throw new ApiError(status);
-		}
+		return toIncidentDetailData(status, body);
+	}
 
-		return {
-			id,
-			mainReportNumber: toText(raw.main_report_no),
-			status: incidentStatus,
-			priority: toPriority(raw.prioritas),
-			photoUrls,
-			reportedAt,
-			latitude: raw.lat,
-			longitude: raw.lng,
-			accuracyM: typeof raw.akurasi === 'number' ? raw.akurasi : 0,
-			description: toText(raw.keterangan),
-			statusHistory,
-			assignmentWithdrawn: raw.penugasan_ditarik === true
-		};
+	/**
+	 * UC-09 langkah 2 dan 5: PATCH /incidents/{id}/status (specs/009-uc09-ubah-status/contracts/
+	 * patch-incident-status.md). Balikan 200 = IncidentDetail sesudah perubahan (research R-01), diurai
+	 * sama dengan GET detail. Galat lewat request(): 401 → handler *a, non-2xx → ApiError, gagal
+	 * terhubung / batas waktu → NetworkError. Validasi transisi dan kewenangan di API (NFR-02).
+	 * IDS -> API : patchIncidentStatus(incident.id, in_progress | resolved) — PATCH /incidents/{id}/status
+	 */
+	async patchIncidentStatus(
+		incidentId: string,
+		status: IncidentStatus
+	): Promise<IncidentDetailData> {
+		const response = await this.request(
+			'PATCH',
+			`${INCIDENTS_PATH}/${encodeURIComponent(incidentId)}/status`,
+			{ status }
+		);
+		return toIncidentDetailData(response.status, response.body);
 	}
 
 	private async request(
@@ -546,6 +533,48 @@ function toIsoWithOffset(date: Date): string {
 		`T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}` +
 		`${sign}${pad(offset / 60)}:${pad(offset % 60)}`
 	);
+}
+
+/**
+ * Balikan IncidentDetail (contracts UC-08 get-incident-detail.md) → IncidentDetailData; dipakai
+ * getIncidentDetail() dan patchIncidentStatus() (UC-09 research R-01). Tidak memenuhi kontrak →
+ * ApiError(status). Data laporan utama saja (T-09); nomor HP pelapor tidak dibaca (NFR-09).
+ */
+function toIncidentDetailData(status: number, body: unknown): IncidentDetailData {
+	const raw = (body ?? {}) as IncidentDetailBody;
+	const id = toText(raw.incident_id);
+	const incidentStatus = toIncidentStatus(raw.status);
+	const reportedAt = toDate(raw.waktu);
+	const photoUrls = Array.isArray(raw.foto_urls)
+		? raw.foto_urls.filter((url): url is string => typeof url === 'string' && url !== '')
+		: [];
+	const statusHistory = toStatusHistory(raw.riwayat);
+	if (
+		id === '' ||
+		incidentStatus === null ||
+		reportedAt === null ||
+		typeof raw.lat !== 'number' ||
+		typeof raw.lng !== 'number' ||
+		photoUrls.length === 0 ||
+		statusHistory.length === 0
+	) {
+		throw new ApiError(status);
+	}
+
+	return {
+		id,
+		mainReportNumber: toText(raw.main_report_no),
+		status: incidentStatus,
+		priority: toPriority(raw.prioritas),
+		photoUrls,
+		reportedAt,
+		latitude: raw.lat,
+		longitude: raw.lng,
+		accuracyM: typeof raw.akurasi === 'number' ? raw.akurasi : 0,
+		description: toText(raw.keterangan),
+		statusHistory,
+		assignmentWithdrawn: raw.penugasan_ditarik === true
+	};
 }
 
 /** Teks dari nilai mentah; selain string → ''. */

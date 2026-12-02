@@ -20,6 +20,12 @@ const STEP_ORDER: readonly IncidentStatus[] = [
 	IncidentStatus.closed
 ];
 
+/** Tahap berikutnya yang diubah Petugas Polres (BR-05, BR-06; UC-09 data-model §1). */
+const OFFICER_NEXT_STATUS: Readonly<Partial<Record<IncidentStatus, IncidentStatus>>> = {
+	[IncidentStatus.assigned]: IncidentStatus.in_progress,
+	[IncidentStatus.in_progress]: IncidentStatus.resolved
+};
+
 /** Status akhir: tanpa tahap menunggu (BR-07, FR-008). */
 const FINAL_STATUSES: readonly IncidentStatus[] = [IncidentStatus.closed, IncidentStatus.rejected];
 
@@ -31,6 +37,7 @@ const FINAL_STATUSES: readonly IncidentStatus[] = [IncidentStatus.closed, Incide
  * UC-08 (class-UC-08, design D-5; CDR-UC-08): tiga parameter opsional lagi di akhir — `id`, `priority`
  * (null = belum ditetapkan → lencana tidak tampil, FR-003b), `mainReport` (laporan utama, T-09) — serta
  * fromTask() dan fromDetail(). Pemanggilan UC-03/UC-05 tetap sah.
+ * UC-09 (class-UC-09, design D-6; CDR-UC-09): nextOfficerStatus() — tahap yang diubah Petugas Polres.
  */
 export class Incident {
 	/** SR -> I : new Incident(status, mainReportNumber, rejectionReason, adminNote, policeOfficer, statusHistory) */
@@ -107,5 +114,13 @@ export class Incident {
 				steps.push(new TimelineStep(status, null, TimelineStepState.pending));
 		}
 		return steps;
+	}
+
+	/**
+	 * IDS -> I : nextOfficerStatus() — UC-09; pemetaan tampilan, bukan validasi transisi (NFR-02).
+	 * assigned → in_progress, in_progress → resolved, status lain → null (tanpa tombol, FR-002).
+	 */
+	nextOfficerStatus(): IncidentStatus | null {
+		return OFFICER_NEXT_STATUS[this.status] ?? null;
 	}
 }

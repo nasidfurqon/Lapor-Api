@@ -7,6 +7,12 @@
  * notifikasi tiruan UC-07, sehingga ketukan notifikasi membuka detail yang benar (FR-011).
  * Skenario lewat localStorage["mock-tugas"]: normal (bawaan) | kosong | gagal | detail-gagal | 401.
  * Data hanya di memori; tanpa log. Tanpa nomor HP pelapor (NFR-09); riwayat tanpa nama pengubah (T-11).
+ *
+ * UC-09 (specs/009-uc09-ubah-status/contracts/patch-incident-status.md "Aturan mock"; research R-08):
+ * PATCH /incidents/{id}/status menyimpan status baru dan entri riwayat di `statusOverride` (memori saja,
+ * hilang saat aplikasi dimuat ulang), sehingga Daftar Tugas dan detail berikutnya ikut berubah.
+ * Skenario lewat localStorage["mock-ubah-status"]:
+ * normal (bawaan) | 409 | 409-gagal | 403 | gagal | batas-waktu | lambat | 401.
  */
 import type { MockResponse } from './types';
 
@@ -173,6 +179,52 @@ const BY_PHONE: Readonly<Record<string, readonly Fixture[]>> = {
 /** Id yang sudah sekali gagal pada skenario detail-gagal (4d → Coba Lagi berhasil). */
 const failedOnce = new Set<string>();
 
+type StatusScenario =
+	'normal' | '409' | '409-gagal' | '403' | 'gagal' | 'batas-waktu' | 'lambat' | '401';
+const STATUS_SCENARIOS: readonly StatusScenario[] = [
+	'normal',
+	'409',
+	'409-gagal',
+	'403',
+	'gagal',
+	'batas-waktu',
+	'lambat',
+	'401'
+];
+
+/** Akun tiruan Petugas Polres (mock/login.ts); hanya akun ini yang boleh mengubah status (BR-06). */
+const POLICE_PHONE = '081200000102';
+
+/** Tahap yang diubah Petugas Polres (BR-05, BR-06); selain ini → 409. */
+const OFFICER_NEXT: Readonly<Partial<Record<Status, Status>>> = {
+	assigned: 'in_progress',
+	in_progress: 'resolved'
+};
+
+/** UC-09: status dan riwayat tambahan per incident_id sesudah PATCH (data-model §4). */
+const statusOverride = new Map<
+	string,
+	{ status: Status; history: { status: Status; waktu: string }[] }
+>();
+
+/** UC-09 skenario 409-gagal: GET /incidents/{id} berikutnya 500 sekali. */
+const failNextDetail = new Set<string>();
+
+/** Status kejadian sesudah perubahan tiruan UC-09. */
+function effective(fixture: Fixture): Fixture {
+	const override = statusOverride.get(fixture.id);
+	return override ? { ...fixture, status: override.status } : fixture;
+}
+
+/** Simpan perubahan status beserta entri riwayat bertanggal sekarang. */
+function advance(id: string, next: Status): void {
+	const history = statusOverride.get(id)?.history ?? [];
+	statusOverride.set(id, {
+		status: next,
+		history: [...history, { status: next, waktu: isoWib(new Date()) }]
+	});
+}
+
 /** GET /assignments sesuai akun tiruan dan skenario mock-tugas. */
 export async function mockAssignments(
 	token: string | null,
@@ -187,13 +239,15 @@ export async function mockAssignments(
 	return {
 		status: 200,
 		body: {
-			data: fixturesFor(token).map((f) => ({
-				incident_id: f.id,
-				main_report_no: f.mainReportNo,
-				status: f.status,
-				prioritas: f.priority,
-				waktu_ditugaskan: f.assignedAt
-			}))
+			data: fixturesFor(token)
+				.map(effective)
+				.map((f) => ({
+					incident_id: f.id,
+					main_report_no: f.mainReportNo,
+					status: f.status,
+					prioritas: f.priority,
+					waktu_ditugaskan: f.assignedAt
+				}))
 		}
 	};
 }
@@ -211,26 +265,70 @@ export async function mockIncidentDetail(
 		failedOnce.add(incidentId);
 		return { status: 500, body: {} };
 	}
+	if (failNextDetail.delete(incidentId)) return { status: 500, body: {} };
 
-	const fixture = fixturesFor(token).find((f) => f.id === incidentId);
-	if (!fixture) return { status: 404, body: { message: 'Tidak ditemukan' } };
+	const found = fixturesFor(token).find((f) => f.id === incidentId);
+	if (!found) return { status: 404, body: { message: 'Tidak ditemukan' } };
+	return { status: 200, body: detailBody(found) };
+}
 
+/**
+ * UC-09: PATCH /incidents/{id}/status (contracts/patch-incident-status.md "Aturan mock").
+ * Hanya Petugas Polres pada kejadian miliknya (selain itu 403); body.status harus tahap berikutnya
+ * (selain itu 409). Berhasil → 200 IncidentDetail dengan status baru dan entri riwayat baru.
+ */
+export async function mockPatchIncidentStatus(
+	incidentId: string,
+	body: unknown,
+	token: string | null,
+	signal: AbortSignal
+): Promise<MockResponse> {
+	const scenario = currentStatusScenario();
+	if (scenario === 'batas-waktu') return neverAnswer(signal);
+	await delay(scenario === 'lambat' ? 5000 : 500, signal);
+	if (scenario === '401') return { status: 401, body: {} };
+	if (scenario === '403') return { status: 403, body: {} };
+	if (scenario === 'gagal') return { status: 500, body: {} };
+
+	const phone = (token ?? '').replace('mock-token-', '');
+	const found = phone === POLICE_PHONE ? POLICE.find((f) => f.id === incidentId) : undefined;
+	if (!found) return { status: 403, body: {} };
+	const fixture = effective(found);
+
+	if (scenario === '409' || scenario === '409-gagal') {
+		// seolah diubah pihak lain lebih dulu: status dimajukan satu tahap urutan tetap
+		const index = FLOW.indexOf(fixture.status);
+		if (index >= 0 && index < FLOW.length - 1) advance(fixture.id, FLOW[index + 1]);
+		if (scenario === '409-gagal') failNextDetail.add(fixture.id);
+		return { status: 409, body: {} };
+	}
+
+	const requested = (body as { status?: unknown } | null)?.status;
+	const next = OFFICER_NEXT[fixture.status];
+	if (next === undefined || requested !== next) return { status: 409, body: {} };
+
+	advance(fixture.id, next);
+	return { status: 200, body: detailBody(found) };
+}
+
+/**
+ * Bentuk IncidentDetail (contracts UC-08 get-incident-detail.md) dari fixture asli; status dan riwayat
+ * tambahan dari statusOverride (UC-09).
+ */
+function detailBody(fixture: Fixture): Record<string, unknown> {
 	return {
-		status: 200,
-		body: {
-			incident_id: fixture.id,
-			main_report_no: fixture.mainReportNo,
-			status: fixture.status,
-			prioritas: fixture.priority,
-			foto_urls: Array.from({ length: fixture.photos }, (_, i) => photoUrl(fixture.id, i)),
-			waktu: fixture.reportedAt,
-			lat: fixture.lat,
-			lng: fixture.lng,
-			akurasi: fixture.accuracy,
-			keterangan: fixture.description,
-			riwayat: historyFor(fixture),
-			penugasan_ditarik: fixture.withdrawn
-		}
+		incident_id: fixture.id,
+		main_report_no: fixture.mainReportNo,
+		status: effective(fixture).status,
+		prioritas: fixture.priority,
+		foto_urls: Array.from({ length: fixture.photos }, (_, i) => photoUrl(fixture.id, i)),
+		waktu: fixture.reportedAt,
+		lat: fixture.lat,
+		lng: fixture.lng,
+		akurasi: fixture.accuracy,
+		keterangan: fixture.description,
+		riwayat: historyFor(fixture),
+		penugasan_ditarik: fixture.withdrawn
 	};
 }
 
@@ -246,10 +344,11 @@ function historyFor(fixture: Fixture): { status: Status; waktu: string }[] {
 		fixture.status === 'rejected'
 			? ['received', 'rejected']
 			: FLOW.slice(0, FLOW.indexOf(fixture.status) + 1);
-	return steps.map((status, index) => ({
+	const base = steps.map((status, index) => ({
 		status,
 		waktu: isoWib(new Date(start + index * 40 * MINUTE_MS))
 	}));
+	return [...base, ...(statusOverride.get(fixture.id)?.history ?? [])];
 }
 
 /** Gambar contoh berwarna polos (data URL SVG), tanpa jaringan. */
@@ -260,6 +359,23 @@ function photoUrl(id: string, index: number): string {
 		`<rect width="640" height="400" fill="${shades[index % shades.length]}"/>` +
 		`<text x="24" y="56" font-size="36" fill="#ffffff">${id} · foto ${index + 1}</text></svg>`;
 	return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+/** UC-09 batas-waktu: tidak menjawab sampai dibatalkan klien (→ NetworkError). */
+function neverAnswer(signal: AbortSignal): Promise<MockResponse> {
+	return new Promise((_, reject) => {
+		signal.addEventListener('abort', () => reject(signal.reason));
+	});
+}
+
+function currentStatusScenario(): StatusScenario {
+	let value: string | null = null;
+	try {
+		value = localStorage.getItem('mock-ubah-status');
+	} catch {
+		value = null;
+	}
+	return STATUS_SCENARIOS.find((s) => s === value) ?? 'normal';
 }
 
 function currentScenario(): Scenario {
