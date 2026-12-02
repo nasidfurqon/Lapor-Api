@@ -90,7 +90,7 @@
 	onpointermove={onPointerMove}
 	onpointerup={onPointerUp}
 >
-	<AppBar title={TITLE} />
+	<AppBar title={TITLE} logo />
 
 	{#if taskListView.mode === 'loading'}
 		<div class="kerangka" aria-busy="true" aria-label={LOADING_LABEL}>

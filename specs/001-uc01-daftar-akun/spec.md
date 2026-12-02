@@ -64,6 +64,10 @@ Akun warga tersimpan di API; tidak ada OTP.
 - Q: Apa teks pesan galat per isian untuk 4a, dan di layar mana pesan "akun berhasil dibuat" tampil beserta teksnya? (T-01, T-03) → A: 4a memakai satu pesan sama "Isian ini wajib diisi" di setiap isian kosong; kata sandi pendek "Kata sandi minimal 8 karakter". Langkah 7: layar Masuk langsung terbuka dan menampilkan "Akun berhasil dibuat. Silakan masuk."
 - Q: Bila API menjawab 422 tanpa menyebut isian yang dikenal dan tanpa pesan, apa yang ditampilkan? (temuan converge 6b) → A: Pesan umum gagal "Pendaftaran gagal, coba lagi"; isian tetap di layar.
 
+### Session 2026-12-02
+
+- Q: Bagaimana Warga yang sudah punya akun kembali ke layar Masuk dari layar Daftar Akun tanpa mendaftar? → A: Layar Daftar Akun memuat teks "Sudah punya akun?" dengan tombol Teks **Masuk** di bawah tombol Daftar. Menekannya membuka layar Masuk tanpa mengirim data; isian yang sudah diketik tidak disimpan. (keputusan peneliti)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Warga mendaftar dengan data yang benar (Priority: P1)
@@ -139,6 +143,17 @@ Jika jaringan tidak tersedia saat data pendaftaran dikirim, aplikasi menampilkan
 
 ---
 
+### User Story 5 - Kembali ke layar Masuk dari Daftar Akun (Priority: P3)
+
+Warga yang ternyata sudah punya akun kembali ke layar Masuk tanpa mendaftar. *(clarify 2026-12-02)*
+
+**Acceptance Scenarios**:
+
+1. **Given** layar Daftar Akun terbuka, **When** Warga menekan "Masuk" pada teks "Sudah punya akun?", **Then** layar Masuk terbuka dan tidak ada data yang dikirim ke API. *(clarify 2026-12-02)*
+2. **Given** sebagian isian Daftar Akun sudah terisi, **When** Warga menekan "Masuk", **Then** layar Masuk terbuka tanpa pesan apa pun. *(clarify 2026-12-02)*
+
+---
+
 ### Edge Cases
 
 - **Batas panjang kata sandi:** 7 karakter ditolak (4a); 8 dan 9 karakter diterima.
@@ -170,6 +185,7 @@ Jika jaringan tidak tersedia saat data pendaftaran dikirim, aplikasi menampilkan
 - **FR-009**: Pendaftaran MUST NOT meminta OTP. *(pascakondisi; BR-12)*
 - **FR-010**: Kata sandi MUST NOT disimpan di perangkat, dan nomor HP MUST NOT ditulis ke log. *(NFR-06; constitution prinsip VI. Ini batasan, bukan perilaku baru.)*
 - **FR-011**: Teks antarmuka MUST berbahasa Indonesia. *(NFR-08)*
+- **FR-012**: Layar Daftar Akun MUST memuat "Sudah punya akun?" dengan tombol Masuk yang membuka layar Masuk tanpa mengirim data dan tanpa pesan. *(clarify 2026-12-02)*
 
 ### Key Entities *(include if feature involves data)*
 

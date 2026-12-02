@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { RegisterPage } from '#pages/daftar';
-	import { openAfterRegistration } from '#pages/masuk';
+	import { open as openLogin, openAfterRegistration } from '#pages/masuk';
 </script>
 
-<RegisterPage onRegistered={openAfterRegistration} />
+<RegisterPage onRegistered={openAfterRegistration} onOpenLogin={openLogin} />

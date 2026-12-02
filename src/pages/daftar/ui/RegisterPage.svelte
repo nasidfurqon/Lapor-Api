@@ -6,7 +6,7 @@
 	import { Citizen } from '#entities/user';
 	import { RegistrationOutcomeKind, registrationService } from '#features/register';
 	import { RegistrationField, type FieldError } from '#shared/api';
-	import { AppBar, Button, InfoBox, TextField } from '#shared/ui';
+	import { AppBar, Button, InfoBox, LogoSymbol, TextField } from '#shared/ui';
 	import {
 		NETWORK_ERROR_MESSAGE,
 		PHONE_REGISTERED_MESSAGE,
@@ -16,9 +16,11 @@
 	interface Props {
 		/** Dirangkai rute ke LoginPage.openAfterRegistration() (research R-05). */
 		onRegistered: () => void;
+		/** UC-01 clarify 2026-12-02: "Sudah punya akun? Masuk" kembali ke layar Masuk tanpa mendaftar. */
+		onOpenLogin: () => void;
 	}
 
-	let { onRegistered }: Props = $props();
+	let { onRegistered, onOpenLogin }: Props = $props();
 
 	let name = $state('');
 	let phoneNumber = $state('');
@@ -108,6 +110,7 @@
 
 <main class="layar">
 	<AppBar title="Daftar Akun" />
+	<div class="logo"><LogoSymbol size="var(--logo-autentikasi)" label="Lapor Api" /></div>
 
 	<form class="formulir" novalidate onsubmit={handleSubmit}>
 		<div class="kelompok">
@@ -149,9 +152,35 @@
 
 		<Button type="submit">Daftar</Button>
 	</form>
+
+	<p class="sudah-punya">
+		Sudah punya akun?
+		<Button variant="teks" full={false} onclick={onOpenLogin}>Masuk</Button>
+	</p>
 </main>
 
 <style>
+	/* Tautan kembali ke layar Masuk (UC-01 clarify 2026-12-02) */
+	.sudah-punya {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--ruang-1);
+		margin: 0;
+		color: var(--teks-sekunder);
+		font-family: var(--huruf-isi);
+		font-size: var(--isi-m-ukuran);
+		line-height: var(--isi-m-tinggi);
+	}
+
+	/* Logo/Simbol Merah di bawah bilah atas (design.md §1a, §8 Autentikasi) */
+	.logo {
+		display: flex;
+		justify-content: center;
+		padding-top: var(--ruang-4);
+		color: var(--brand-primer);
+	}
+
 	.layar {
 		display: flex;
 		flex-direction: column;

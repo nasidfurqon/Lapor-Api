@@ -60,7 +60,7 @@
 </script>
 
 <main class="layar">
-	<AppBar title={APP_TITLE} />
+	<AppBar title={APP_TITLE} logo />
 	<section class="ajakan">
 		<h1 class="judul">{HOME_HEADLINE}</h1>
 		<p class="petunjuk">{HOME_HINT}</p>

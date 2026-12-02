@@ -7,7 +7,7 @@
 	import { page } from '$app/state';
 	import { LoginCredentials, LoginOutcomeKind, type LoginOutcome } from '#features/login';
 	import { RegistrationField, type FieldError } from '#shared/api';
-	import { Button, InfoBox, TextField } from '#shared/ui';
+	import { Button, InfoBox, LogoSymbol, TextField } from '#shared/ui';
 	import {
 		ACCOUNT_DISABLED_MESSAGE,
 		ADMIN_REJECTED_MESSAGE,
@@ -135,6 +135,10 @@
 </script>
 
 <main class="layar">
+	<div class="merek">
+		<LogoSymbol size="var(--logo-autentikasi)" />
+		<p class="nama-aplikasi">Lapor Api</p>
+	</div>
 	<h1 class="judul">Masuk</h1>
 
 	{#if successMessage}
@@ -179,6 +183,26 @@
 		flex-direction: column;
 		gap: var(--ruang-4);
 		padding: 0 var(--layar-padding) var(--layar-padding);
+	}
+
+	/* Logo/Simbol Merah + nama aplikasi di atas judul (design.md §1a, §8 Autentikasi) */
+	.merek {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--ruang-2);
+		padding-top: var(--ruang-8);
+		color: var(--brand-primer);
+	}
+
+	.nama-aplikasi {
+		margin: 0;
+		color: var(--teks-utama);
+		font-family: var(--huruf-judul);
+		font-size: var(--display-l-ukuran);
+		line-height: var(--display-l-tinggi);
+		font-weight: var(--display-l-tebal);
+		letter-spacing: var(--display-l-jarak);
 	}
 
 	.judul {

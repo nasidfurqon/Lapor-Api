@@ -81,3 +81,13 @@ Tidak ada temuan terbuka. Temuan T-01 sampai T-06 sudah terjawab lewat `/speckit
   `6b. API menolak karena validasi (422): pesan dari API pada isian yang disebut API, atau pesan umum di layar. Isian tetap.`
   menjadi
   `6b. API menolak karena validasi (422): pesan dari API pada isian yang disebut API, atau pesan umum di layar; tanpa isian dan tanpa pesan → "Pendaftaran gagal, coba lagi". Isian tetap.`
+
+## 6. PERLU TINJAU ULANG · tombol "Sudah punya akun? Masuk" (clarify 2026-12-02, setelah CDR)
+
+> `robustness.puml` berstatus FIX dan **tidak diubah**. Clarify 2026-12-02 menambah FR-012 (US5). Usulan untuk diputuskan peneliti:
+
+| Objek | Jenis | Hubungan |
+|---|---|---|
+| `Kembali ke layar masuk` | control baru | `Layar Daftar Akun → Kembali ke layar masuk → Layar Masuk` (tanpa panah ke API maupun entity) |
+
+**Dampak hilir:** `sequence-UC-01.puml` (pesan `A -> RP : tekan "Masuk"`, `RP -> LP : open()`), `class-UC-01.puml` (tanpa metode baru, `LoginPage.open()` dipakai ulang dari UC-02). Kode **sudah dibuat atas permintaan peneliti (2026-12-02)**: `src/pages/daftar/ui/RegisterPage.svelte` (prop `onOpenLogin`) dan `src/app/routes/daftar/+page.svelte` (`open` dari `#pages/masuk`). Diagram menyusul setelah keputusan peneliti.

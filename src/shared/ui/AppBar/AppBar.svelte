@@ -1,17 +1,20 @@
 <!--
 	AppBar — design.md §7.1 (Design System Mobile v0.7, "DS Mobile/Bilah Atas").
-	Jenis Utama (tanpa onBack): judul saja. Jenis Kembali (dengan onBack): ikon kembali 24 lalu judul.
+	Jenis Utama (tanpa onBack): judul saja; dengan logo=true, Logo/Simbol Merah (design.md §1a) di kiri judul. Jenis Kembali (dengan onBack): ikon kembali 24 lalu judul.
 	Bilah selebar layar: menembus padding samping .layar dan menempel di atas saat digulir.
 -->
 <script lang="ts">
 	import Icon from '../Icon/Icon.svelte';
+	import LogoSymbol from '../LogoSymbol/LogoSymbol.svelte';
 
 	interface Props {
 		title: string;
 		onBack?: () => void;
+		/** Tampilkan Logo/Simbol Merah di kiri judul (bilah atas Utama di beranda). */
+		logo?: boolean;
 	}
 
-	let { title, onBack }: Props = $props();
+	let { title, onBack, logo = false }: Props = $props();
 </script>
 
 <header class="bilah-atas">
@@ -19,6 +22,9 @@
 		<button class="kembali" type="button" aria-label="Kembali" onclick={onBack}>
 			<Icon name="kembali" />
 		</button>
+	{/if}
+	{#if logo}
+		<span class="logo"><LogoSymbol size="var(--logo-bilah)" /></span>
 	{/if}
 	<h2 class="judul">{title}</h2>
 </header>
@@ -52,6 +58,12 @@
 		background: transparent;
 		color: var(--teks-utama);
 		cursor: pointer;
+	}
+
+	.logo {
+		display: inline-flex;
+		margin-right: var(--ruang-1);
+		color: var(--brand-primer);
 	}
 
 	.kembali:active {

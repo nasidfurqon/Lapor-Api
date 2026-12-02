@@ -20,7 +20,12 @@ Agen dan pengembang **wajib memakai token di sini** (lewat `src/app/styles/token
 
 ## 1a. Logo
 
-Tetap dari DS 2.0 ("Pohon A"). `LogoSymbol.svelte` tersedia untuk layar pembuka atau ikon aplikasi, tetapi **tidak lagi dipakai di tombol LAPOR** (diganti ikon api).
+Tetap dari DS 2.0 ("Pohon A"). `LogoSymbol.svelte` dipakai untuk layar autentikasi, bilah atas beranda, splash, dan ikon aplikasi, tetapi **tidak lagi dipakai di tombol LAPOR** (diganti ikon api).
+
+**Pemakaian Logo/Simbol Merah** (`LogoSymbol`, warna `brand/primer`; 2026-12-02):
+- di tengah atas layar Masuk (S2), ukuran 64 (`--logo-autentikasi`), diikuti nama aplikasi "Lapor Api" (Bricolage, Display/L, `teks/utama`); di layar Daftar Akun (S1) simbol saja di bawah bilah atas;
+- ikon aplikasi Android (simbol merah di latar putih; ikon adaptif dengan latar `#FFFFFF`) dan layar splash (simbol merah 28% di tengah latar `latar/kanvas`), dibuat dari path `LogoSymbol` yang sama;
+- di bilah atas Utama Beranda Warga (S3) dan Daftar Tugas (P1), ukuran 28 di kiri judul (`AppBar` prop `logo`, `--logo-bilah`).
 
 ---
 

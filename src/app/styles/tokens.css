@@ -126,6 +126,9 @@
 	--ikon-ukuran-s: 18px;
 	--ikon-goresan: 1.8;
 	--logo-simbol-min: 24px;
+	/* Logo/Simbol Merah (design.md §1a): bilah atas Beranda/Daftar Tugas dan layar Masuk/Daftar */
+	--logo-bilah: 28px;
+	--logo-autentikasi: 64px;
 
 	/* Design System Mobile · v0.7 (Figma page "Design System Mobile · v0.7", node 4242:365) — design.md */
 	/* umpan balik dan keadaan nonaktif */
