@@ -8,6 +8,7 @@
 	import { authService } from '../../providers/auth';
 	import { reportHistoryService } from '../../providers/history';
 	import { notificationListService, pushNotificationService } from '../../providers/notification';
+	import { profileService } from '../../providers/profile';
 
 	// Satu rute untuk S11 (Warga) dan P0 (Petugas); navigasi bawah menurut peran (D-2, T-12)
 	const role = authService.currentRole() === UserRole.citizen ? 'citizen' : 'officer';
@@ -28,4 +29,5 @@
 	onHome={openCitizenHome}
 	onReports={() => reportHistoryService.openHistory()}
 	onTasks={openTaskList}
+	onAccount={() => profileService.openAccount()}
 />

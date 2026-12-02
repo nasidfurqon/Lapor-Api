@@ -11,11 +11,7 @@ export const APP_TITLE = 'Lapor Api';
 export const DRAFTS_SECTION_LABEL = 'Draf Laporan';
 export const VIEW_ALL_DRAFTS_LABEL = 'Lihat Semua';
 
-/** UC-04 FR-004b: tombol Keluar dan dialog S3c Keluar dari Akun. */
-export const LOGOUT_LABEL = 'Keluar';
-export const LOGOUT_TITLE = 'Keluar dari akun?';
-export const YES_LABEL = 'Ya';
-export const NO_LABEL = 'Tidak';
+// Tombol Keluar dan dialog S3c dipindah ke pages/akun (UC-02 FR-014, clarify 2026-12-02).
 
 /** UC-05 (clarify T-15): bagian Laporan Terakhir (label Overline sesuai Figma Beranda Warga). */
 export const RECENT_REPORTS_LABEL = 'Laporan Terakhir';

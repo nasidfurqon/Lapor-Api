@@ -100,3 +100,47 @@ Spec menambah FR-009b (sesi tersimpan tanpa identitas akun → dianggap tidak ad
 - FR-003b → `Kirim data masuk` → `4d Tampilkan gagal masuk`.
 
 Tidak ada usulan objek baru.
+
+## 6. PERLU TINJAU ULANG · halaman Akun dan keluar akun (clarify 2026-12-02, setelah CDR) · DIPUTUSKAN 2026-12-02
+
+> `robustness.puml` berstatus FIX (PDR-UC-02) dan **tidak diubah**. Clarify 2026-12-02 menambah FR-012, FR-013, FR-013a, dan FR-014: tab Akun untuk Warga dan Petugas, halaman Akun (profil dari API), serta tombol Keluar yang dipindah dari Beranda Warga (UC-04 FR-004b). Perubahan diagram di bawah ini diusulkan untuk diputuskan peneliti.
+
+**Usulan objek dan hubungan** (simbol dan matriks §2.1–§2.2):
+
+| Objek | Jenis | Hubungan |
+|---|---|---|
+| `Layar Akun` (BA) | boundary baru (usulan storyboard **S12 Akun**, dipakai Warga dan Petugas) | `AW → BA`, `AP → BA` (ketuk tab Akun dari `BW` / `BT`) |
+| `Dialog Keluar Akun` (BKA) | boundary yang sudah ada di UC-04 (S3c) | `AW → BKA`, `AP → BKA` |
+| `Tampilkan profil` (CPr) | control baru | `BW → CPr`, `BT → CPr` (tab Akun); `BA → CPr` (Coba Lagi); `CPr → ES` (sesi untuk permintaan); `CPr → API` (minta profil); `CPr → EP` (data Pengguna); `CPr → BA` |
+| `Tampilkan profil gagal dimuat` (CPrF) | control baru | `CPr → CPrF → BA` (pesan + Coba Lagi; Keluar tetap) |
+| `Tampilkan konfirmasi keluar` (CK1) | control (pola UC-04) | `BA → CK1 → BKA`; Tidak: `BKA → CK1 → BA` |
+| `Keluar akun` (CK2) | control (pola UC-04) | `BKA → CK2 → ES` (hapus sesi); `CK2 → BM` |
+| 401 saat minta profil | dipakai ulang | `CPr → CXa` (alur \*a yang sudah ada) |
+
+- `Pengguna` dan `Sesi` sudah ada di diagram. `Draf Laporan` sengaja **tidak** dihubungkan ke `Keluar akun` (UC-04 FR-004a).
+- Data profil tidak disimpan: tidak ada panah dari `Tampilkan profil` ke penyimpanan selain membaca `Sesi`.
+- Catatan teks UC di diagram ditambah ringkasan "Halaman Akun (clarify 2026-12-02)".
+
+**Usulan objek baru untuk *domain model*:** tidak ada. Atribut profil (nama, nomor HP, alamat, instansi/Polsek) adalah atribut `Pengguna` / `Warga` / `Petugas Instansi` yang sudah ada.
+
+**Dampak lintas UC:**
+- UC-04 `robustness.puml` (FIX): `BB → CK1` ("Keluar" dari Beranda) diganti asal dari `Layar Akun`. Usulan: hubungan keluar akun dipindah ke UC-02, dan UC-04 cukup merujuk. Dicatat di `specs/004-uc04-draf-laporan/robustness-notes.md` saat peneliti menyetujui.
+- UC-05/UC-07: navigasi bawah bertambah tab Akun (tanpa perubahan perilaku UC itu).
+
+**Dampak hilir (spec-anchored loop; UC-02 sudah lewat CDR dan diimplementasikan):**
+- `sequence-UC-02.puml`, `class-UC-02.puml`, `class-model.puml`:
+  - `AccountPage` «boundary»;
+  - `AuthService` / layanan profil (`loadProfile()`);
+  - `ApiClient.getCurrentUser()` (`GET /api/auth/me`);
+  - `LogoutDialog` dan `AuthService.logout()` dipakai ulang dari UC-04.
+- UC-04 `sequence-UC-04.puml` bagian "Keluar akun": asal dari `AccountPage`, bukan `CitizenHomePage`.
+- `plan.md`, `tasks.md`, `quickstart.md` UC-02 (dan catatan UC-04).
+- Kode:
+  - `shared/ui/BottomNav` (tab Akun Warga dan Petugas);
+  - halaman Akun baru;
+  - `CitizenHomePage` (hapus tombol Keluar);
+  - rute baru;
+  - `ApiClient` dan mock `GET /api/auth/me`.
+- `docs/design.md` §7.8 dan §8; storyboard (layar Akun baru).
+
+**Keputusan peneliti (2026-12-02):** usulan disetujui dan diterapkan di `robustness.puml` (65 panah, tanpa pelanggaran matriks §2.2, semua objek terhubung). Objek keluar akun di `specs/004-uc04-draf-laporan/robustness.puml` dihapus dan diganti rujukan ke UC-02 (66 panah). Berikutnya: `/speckit-design` UC-02 (dan bagian "Keluar akun" sequence UC-04) → CDR revisi → `/speckit-tasks` → `/speckit-implement`.

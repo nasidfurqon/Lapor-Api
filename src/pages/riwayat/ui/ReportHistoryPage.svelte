@@ -31,6 +31,8 @@
 		onHome: () => void;
 		/** UC-07: tab Notifikasi (T-12) */
 		onNotifications: () => void;
+		/** UC-02 FR-012: tab Akun (clarify 2026-12-02) */
+		onAccount: () => void;
 	}
 
 	let {
@@ -40,7 +42,8 @@
 		onOpenDrafts,
 		onCreateReport,
 		onHome,
-		onNotifications
+		onNotifications,
+		onAccount
 	}: Props = $props();
 
 	/** tiga kerangka kartu selama memuat (design D-4) */
@@ -143,7 +146,7 @@
 	{/if}
 </main>
 
-<BottomNav active="reports" {onHome} onReports={() => {}} {onNotifications} />
+<BottomNav active="reports" {onHome} onReports={() => {}} {onNotifications} {onAccount} />
 
 <style>
 	.layar {

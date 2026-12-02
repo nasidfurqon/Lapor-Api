@@ -1,7 +1,8 @@
 @startuml robustness-UC-04
 ' UC-04 · Menyimpan dan mengirim ulang draf laporan
 ' STATUS: FIX (PDR-UC-04, 2026-11-30) — revisi tombol Keluar (FR-004b) disetujui peneliti 2026-12-01;
-' revisi bagian Draf Laporan di Beranda (FR-005b, clarify 2026-12-02) disetujui peneliti 2026-12-02
+' revisi bagian Draf Laporan di Beranda (FR-005b, clarify 2026-12-02) disetujui peneliti 2026-12-02;
+' keluar akun dipindah ke halaman Akun UC-02 (FR-014, clarify UC-02 2026-12-02) disetujui peneliti 2026-12-02
 ' SUMBER: specs/004-uc04-draf-laporan/spec.md
 !include ../../docs/model/gaya.puml
 left to right direction
@@ -54,9 +55,8 @@ note as UCT
       draf tetap.
   ~*a. 401 saat kirim ulang: alur ~*a UC-02 (sesi berakhir);
       draf tetap tersimpan di perangkat.
-  <b>Keluar akun</b> (clarify): tombol Keluar di Beranda → dialog
-  "Keluar dari akun?" Ya → sesi dihapus, layar Masuk; draf tetap.
-  Tidak → kembali ke Beranda.
+  <b>Keluar akun</b>: dipindah ke halaman Akun (UC-02 FR-014,
+  clarify 2026-12-02; lihat robustness UC-02). Draf tidak dihapus.
   <b>Kriteria penerimaan:</b> draf dibedakan dari laporan terkirim
   di Riwayat Laporan (lencana "Draf", tanpa nomor dan status; UC-05).
   <b>Pascakondisi:</b> draf terkirim tanpa tersimpan dua kali di API.
@@ -72,8 +72,6 @@ boundary "Layar Riwayat Laporan" as BR
 boundary "Layar Laporan Terkirim" as BT
 boundary "Layar Di Luar Wilayah" as BW
 boundary "Layar Laporan Ganda" as BG
-boundary "Dialog Keluar Akun" as BKA
-boundary "Layar Masuk" as BM
 boundary "API Lapor Api" as API
 
 control "Kirim laporan (UC-03)" as C0
@@ -93,8 +91,6 @@ control "6a Tampilkan di luar wilayah" as C6a1
 control "6a Tampilkan laporan ganda" as C6a2
 control "6b Tampilkan gagal mengirim" as C6b
 control "~*a Lanjut ke sesi berakhir UC-02" as CXa
-control "Tampilkan konfirmasi keluar" as CK1
-control "Keluar akun" as CK2
 
 entity "Warga" as EW
 entity "Laporan" as EL
@@ -103,7 +99,6 @@ entity "Foto" as EF
 entity "Lokasi" as ELo
 entity "Kejadian" as EK
 entity "Status Penanganan" as ES
-entity "Sesi" as ESe
 
 ' Titik perluasan: UC-03 langkah 5–7 (Kirim Laporan) gagal di 7a
 A --> BL : "UC-03 5"
@@ -202,13 +197,5 @@ C5 --> CXa : "*a"
 ' Kembali ke beranda
 CB --> BB
 
-' Keluar akun (FR-004b, clarify): draf tidak dihapus (tidak ada panah ke Draf Laporan)
-BB --> CK1 : "Keluar"
-CK1 --> BKA : "Keluar"
-A --> BKA : "Keluar"
-BKA --> CK2 : "Ya"
-CK2 --> ESe : "hapus sesi"
-CK2 --> BM : "Ya"
-BKA --> CK1 : "Tidak"
-CK1 --> BB : "Tidak"
+' Keluar akun dipindah ke halaman Akun UC-02 (FR-014, clarify 2026-12-02): draf tidak dihapus (FR-004a)
 @enduml

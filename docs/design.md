@@ -206,7 +206,7 @@ Tinggi 24, sudut 8, teks `Overline`. Darurat: latar `prioritas/darurat-latar` + 
 - Pemakaian UC-01–04: galat umum Masuk/Daftar (Galat), "Akun berhasil dibuat" (Sukses), foto belum ada dan gagal kirim/simpan draf (Galat), izin ditolak (Peringatan), jaringan belum tersedia di Daftar Draf (Peringatan).
 
 ### 7.8 Navigasi Bawah (`DS Mobile/Navigasi Bawah`)
-Tinggi 64, `Shadow/Navbar`. Warga 4 tab (Beranda, Laporan, Notifikasi, Akun); Petugas 3 tab (Tugas, Notifikasi, Akun). Tab aktif: ikon dalam pil `brand/lembut`, ikon dan label `brand/teks`. **Dibuat saat UC-05.**
+Tinggi 64, `Shadow/Navbar`. Warga 4 tab (Beranda, Laporan, Notifikasi, Akun); Petugas 3 tab (Tugas, Notifikasi, Akun). Tab aktif: ikon dalam pil `brand/lembut`, ikon dan label `brand/teks`. **Dibuat saat UC-05; tab Akun ditambah UC-02 FR-012 (clarify 2026-12-02).**
 
 ### 7.9 Tombol LAPOR (`DS Mobile/Tombol LAPOR`)
 - Lingkaran **184**, latar `brand/primer` pejal, bayangan `--bayangan-lapor`, di tengah dengan jarak atas-bawah 24.
@@ -245,7 +245,8 @@ Tinggi 36, sudut penuh. Aktif: `latar/gelap` + teks putih; Default: permukaan + 
 
 | Pola | Layar | Susunan |
 |---|---|---|
-| **Beranda** | S3 Beranda Warga | Bilah Atas Utama → judul ajakan H2 + kalimat penjelas → Tombol LAPOR (berdenyut) → tombol Garis (Keluar, Hubungi 110) → bagian Laporan Terakhir (UC-05) → bagian **Draf Laporan** (UC-04 FR-005b): judul Overline + tautan Teks "Lihat Semua", maks. 3 Kartu Laporan varian Draf (seluruh kartu dapat diketuk, tombol Teks Kirim ulang), kosong: "Tidak ada draf laporan." Isi Sekunder, pesan 5a/6b sebagai Kotak Info di bagian itu → navigasi bawah |
+| **Beranda** | S3 Beranda Warga | Bilah Atas Utama → judul ajakan H2 + kalimat penjelas → Tombol LAPOR (berdenyut) → tombol Garis Hubungi 110 (Keluar dipindah ke halaman Akun, UC-02 FR-014) → bagian Laporan Terakhir (UC-05) → bagian **Draf Laporan** (UC-04 FR-005b): judul Overline + tautan Teks "Lihat Semua", maks. 3 Kartu Laporan varian Draf (seluruh kartu dapat diketuk, tombol Teks Kirim ulang), kosong: "Tidak ada draf laporan." Isi Sekunder, pesan 5a/6b sebagai Kotak Info di bagian itu → navigasi bawah |
+| **Akun** | S12 Akun (usulan; UC-02 FR-012–FR-014) | Bilah Atas Utama "Akun" → kartu profil bergaris (baris Label/S sekunder + Isi/M Tebal: Nama, Nomor HP Mono, Peran; Alamat untuk Warga; Instansi / Polsek untuk Petugas Instansi) → tombol Garis Keluar (selalu tampil) → navigasi bawah tab Akun aktif. Memuat: Kerangka Kartu. Gagal: Kotak Info Galat + tombol Garis Coba Lagi. Dialog S3c "Keluar dari akun?" |
 | **Formulir** | Masuk, Daftar, Isi Laporan | (Bilah Atas atau H1) → kelompok kolom → Kotak Info bila ada → tombol Primer → tombol Teks |
 | **Hasil** | Terkirim, Di Luar Wilayah, Laporan Ganda, Disimpan sebagai Draf | §7.10 |
 | **Daftar** | Daftar Draf, (Laporan Saya, Tugas, Notifikasi) | Bilah Atas → (chip filter) → Kotak Info bila ada → kartu → Status Kosong bila tidak ada data |

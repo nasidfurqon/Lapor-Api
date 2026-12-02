@@ -1,7 +1,8 @@
 @startuml class-UC-04
 ' UC-04 · Menyimpan dan mengirim ulang draf laporan
 ' STATUS: FIX (CDR-UC-04, 2026-11-30) — penyelarasan P-1 dan D-1 diterima peneliti (design-notes.md §7); revisi tombol Keluar (FR-004b) diterima CDR revisi 2026-12-01 (design-notes.md §8);
-' revisi bagian Draf Laporan di Beranda (FR-005b, clarify 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §9)
+' revisi bagian Draf Laporan di Beranda (FR-005b, clarify 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §9);
+' keluar akun dipindah ke AccountPage UC-02 (clarify UC-02 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §10)
 ' SUMBER: specs/004-uc04-draf-laporan/sequence-UC-04.puml, robustness.puml (FIX, PDR-UC-04)
 !include ../../docs/model/gaya.puml
 title UC-04 · Menyimpan dan mengirim ulang draf laporan — Class Diagram
@@ -251,7 +252,7 @@ ReportSubmissionService ..> ApiClient : memakai >
 ReportSubmissionService ..> SubmitOutcome : menghasilkan >
 SubmitOutcome --> SubmitOutcomeKind
 AuthService ..> Session : membaca >
-CitizenHomePage ..> LogoutDialog : membuka >
+' keluar akun: AccountPage ..> LogoutDialog (UC-02 revisi FR-014, clarify 2026-12-02)
 LogoutDialog ..> AuthService : memakai >
 AuthService ..> SecureStorage : memakai >
 AuthService ..> LoginPage : membuka >

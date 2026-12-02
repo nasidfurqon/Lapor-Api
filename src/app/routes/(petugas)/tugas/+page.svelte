@@ -5,6 +5,7 @@
 	import { TaskListPage } from '#pages/tugas';
 	import { incidentDetailService, taskListService } from '../../../providers/assignment';
 	import { notificationPermissionService } from '../../../providers/notification';
+	import { profileService } from '../../../providers/profile';
 
 	// UC-08 langkah 1 (FR-009c, research R-04): TL -> TLS : openList() setiap Daftar Tugas dibuka
 	// (tab Tugas, setelah masuk, notifikasi), kecuali kembali dari detail (popstate) — kartu dan
@@ -23,5 +24,6 @@
 	onOpenTask={(task) => incidentDetailService.openDetail(task.incident.id)}
 	onRefresh={() => taskListService.refresh()}
 	onTabNotifications={() => notificationListPage.open()}
+	onTabAccount={() => profileService.openAccount()}
 	onContinuePermission={() => notificationPermissionService.continueRequest()}
 />

@@ -45,6 +45,8 @@ class RegisterPage <<boundary>> {
 }
 
 class ApiClient <<boundary>> {
+  ' --- UC-02 revisi halaman Akun (clarify 2026-12-02) ---
+  + getCurrentUser(): Promise<UserProfileData>
   + postRegistration(citizen: CitizenRegistrationData): Promise<void>
   ' --- UC-02 ---
   + postLogin(credentials: LoginRequestData): Promise<LoginResult>
@@ -716,7 +718,7 @@ DraftRepository ..> Photo : membuat >
 DraftRepository ..> GeoLocation : membuat >
 DraftStore ..> ReportDraftData : menyimpan >
 DraftStore ..> DraftStorageError : melempar >
-CitizenHomePage ..> LogoutDialog : membuka >
+' (keluar akun dipindah ke AccountPage, UC-02 revisi FR-014, clarify 2026-12-02)
 LogoutDialog ..> AuthService : memakai >
 DraftSavePages --> DraftSavedPage
 DraftResendPages --> DraftListPage
@@ -1237,4 +1239,52 @@ Incident "1" *-- "0..1" CloseConfirmation : ditutup dengan >
 CloseConfirmationDialog ..> ReportHistoryService : confirmClose >
 ReportHistoryService ..> CloseConfirmationDialog : membuka >
 ReportHistoryService ..> Incident : confirmationDeadline / isAutoClosed >
+' ===== UC-02 revisi · halaman Akun dan keluar akun (FR-012–FR-014, clarify 2026-12-02; CDR revisi 2026-12-02) =====
+' (LogoutDialog, AuthService.logout(), SecureStorage.clearSession(), LoginPage.open() dipakai ulang dari UC-04)
+
+class AccountPage <<boundary>> {
+  + open(): void
+  + showLoading(): void
+  + showProfile(profile: UserProfile): void
+  + showLoadFailed(): void
+}
+
+class ProfileService <<control>> {
+  + ProfileService(pages: ProfilePages, api: ApiClient)
+  + openAccount(): Promise<void>
+  + loadProfile(): Promise<void>
+}
+
+class UserProfile <<entity>> {
+  + {readOnly} name: string
+  + {readOnly} phoneNumber: string
+  + {readOnly} role: UserRole
+  + {readOnly} address: string | null
+  + {readOnly} unitName: string | null
+  + {static} fromData(data: UserProfileData): UserProfile
+}
+
+interface UserProfileData <<utility>> {
+  + {readOnly} name: string
+  + {readOnly} phoneNumber: string
+  + {readOnly} role: UserRole
+  + {readOnly} address: string | null
+  + {readOnly} unitName: string | null
+}
+
+interface ProfilePages <<utility>> {
+  + {readOnly} accountPage: AccountPage
+}
+
+CitizenHomePage ..> ProfileService : tab Akun >
+TaskListPage ..> ProfileService : tab Akun >
+AccountPage ..> ProfileService : Coba Lagi >
+AccountPage ..> LogoutDialog : membuka >
+ProfileService ..> ProfilePages : memakai >
+ProfileService ..> ApiClient : memakai >
+ProfileService ..> UserProfile : membuat >
+ProfilePages --> AccountPage
+UserProfile --> UserRole
+UserProfile ..> UserProfileData : dari >
+ApiClient ..> UserProfileData : menghasilkan >
 @enduml

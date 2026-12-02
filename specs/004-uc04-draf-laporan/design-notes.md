@@ -339,3 +339,10 @@ Tidak ada temuan baru untuk `/speckit-clarify`.
 - `docs/design.md` §8 Beranda dan storyboard S3.
 
 **Status:** CDR revisi lolos, disetujui peneliti 2026-12-02. **Berikutnya:** `/speckit-tasks` → `/speckit-implement`.
+
+
+## 10. PERLU TINJAU ULANG · keluar akun dipindah ke UC-02 (clarify UC-02 2026-12-02) · DITERIMA CDR REVISI 2026-12-02
+
+- `sequence-UC-04.puml`: bagian "Keluar akun (FR-004b)" (`CH -> LD : open()`, Ya/Tidak) diganti `ref` ke sequence UC-02 "Keluar akun dari halaman Akun". Catatan: `DraftStore` tidak dipanggil, jadi draf tidak dihapus (FR-004a). Peserta `LogoutDialog` dihapus dari sequence UC-04.
+- `class-UC-04.puml` dan `class-model.puml`: hubungan `CitizenHomePage ..> LogoutDialog` dihapus, diganti `AccountPage ..> LogoutDialog` (UC-02). `LogoutDialog` dan `AuthService.logout()` tidak berubah.
+- Desain lengkap: `specs/002-uc02-masuk/design-notes.md` §9 (D-13: berkas `LogoutDialog` dipindah ke `pages/akun`).

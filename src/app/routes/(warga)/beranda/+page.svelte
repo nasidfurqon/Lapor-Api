@@ -3,10 +3,10 @@
 	import { CitizenHomePage } from '#pages/beranda-warga';
 	import { notificationListPage } from '#pages/notifikasi';
 	import { rememberReportNumber } from '#pages/laporan-detail';
-	import { authService } from '../../../providers/auth';
 	import { draftResendService } from '../../../providers/draft';
 	import { reportHistoryService } from '../../../providers/history';
 	import { notificationPermissionService } from '../../../providers/notification';
+	import { profileService } from '../../../providers/profile';
 	import { reportService } from '../../../providers/report';
 
 	// UC-05 FR-012c: Laporan Terakhir dimuat setiap Beranda dibuka, termasuk kembali dari detail (sesi 4)
@@ -28,7 +28,7 @@
 	onReport={() => reportService.startReport()}
 	onOpenDrafts={() => draftResendService.openDraftList()}
 	onResendDraft={(deviceReportId) => draftResendService.resendFromHome(deviceReportId)}
-	onLogout={() => authService.logout()}
+	onTabAccount={() => profileService.openAccount()}
 	onTabReports={() => reportHistoryService.openHistory()}
 	onOpenReport={openReport}
 	onTabNotifications={() => notificationListPage.open()}

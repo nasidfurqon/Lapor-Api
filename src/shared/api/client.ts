@@ -40,7 +40,9 @@ import {
 	type ReportSubmissionData,
 	type ReportSummaryData,
 	type StatusHistoryData,
-	type TaskData
+	type TaskData,
+	type UserProfileData,
+	UserRole
 } from './types';
 
 const LOGIN_PATH = '/api/auth/login';
@@ -52,6 +54,8 @@ const REPORTS_MINE_PATH = '/api/reports/mine';
 const DEVICES_PATH = '/api/devices';
 const NOTIFICATIONS_PATH = '/api/notifications';
 const ASSIGNMENTS_PATH = '/api/assignments';
+/** UC-02 revisi (clarify 2026-12-02): profil pengguna yang sedang masuk. */
+const ME_PATH = '/api/auth/me';
 
 /** Kanal masuk aplikasi Android (API web UC-02 3c). */
 const LOGIN_CHANNEL = 'android';
@@ -120,6 +124,29 @@ export class ApiClient {
 		return new LoginResult(token, token === '' || userId === '' ? null : role, userId);
 	}
 
+	/**
+	 * UC-02 halaman Akun (FR-013, clarify 2026-12-02; design D-12): GET /api/auth/me.
+	 * PS -> API : getCurrentUser(). Tanpa user, nama kosong, atau peran bukan Warga/Petugas →
+	 * ApiError (respons tak terduga, FR-013a). Nomor HP tidak ditulis ke log (FR-010).
+	 */
+	async getCurrentUser(): Promise<UserProfileData> {
+		const { status, body } = await this.request('GET', ME_PATH);
+		const user = toRaw(toRaw(body).user);
+		const name = toText(user.name);
+		const rawRole = toText(user.role);
+		const role = Object.hasOwn(LOGIN_ROLE_VALUES, rawRole) ? LOGIN_ROLE_VALUES[rawRole] : null;
+		if (name === '' || role === null || role === UserRole.admin) throw new ApiError(status);
+		const unitName =
+			toText(toRaw(user.agency).name) || toText(toRaw(user.policeSector).name) || null;
+		return {
+			name,
+			phoneNumber: toText(user.phoneNumber),
+			role,
+			address: toText(user.address) || null,
+			unitName
+		};
+	}
+
 	/** UC-01 langkah 5–6: POST /api/auth/register (kesesuaian B.1). Balikan 201 tidak dibaca. */
 	postRegistration(citizen: CitizenRegistrationData): Promise<void> {
 		return this.request('POST', REGISTER_PATH, {
@@ -145,7 +172,12 @@ export class ApiClient {
 		form.append('description', data.description);
 		form.append('clientId', data.deviceReportId);
 
-		const { status, body } = await this.request('POST', REPORTS_PATH, form, REPORT_UPLOAD_TIMEOUT_MS);
+		const { status, body } = await this.request(
+			'POST',
+			REPORTS_PATH,
+			form,
+			REPORT_UPLOAD_TIMEOUT_MS
+		);
 		const report = toRaw(toRaw(body).report);
 		const reportNumber = toText(report.reportNumber);
 		const incidentStatus = toIncidentStatus(report.status);
@@ -310,7 +342,12 @@ export class ApiClient {
 			const mainReportNumber = toText(raw.reportNumber);
 			const incidentStatus = toIncidentStatus(raw.status);
 			const assignedAt = toDate(raw.assignedAt);
-			if (reportId === '' || mainReportNumber === '' || incidentStatus === null || assignedAt === null) {
+			if (
+				reportId === '' ||
+				mainReportNumber === '' ||
+				incidentStatus === null ||
+				assignedAt === null
+			) {
 				continue;
 			}
 			const key = toId(raw.incidentId) || reportId;
@@ -347,7 +384,10 @@ export class ApiClient {
 	 * IDS -> API : patchIncidentStatus(incident.id, in_progress | resolved). Balikan 200 API web hanya
 	 * status baru, jadi detail dimuat ulang untuk riwayat bertanggal (research R-01).
 	 */
-	async patchIncidentStatus(incidentId: string, status: IncidentStatus): Promise<IncidentDetailData> {
+	async patchIncidentStatus(
+		incidentId: string,
+		status: IncidentStatus
+	): Promise<IncidentDetailData> {
 		await this.request('POST', `${REPORTS_PATH}/${encodeURIComponent(incidentId)}/status`, {
 			nextStatus: INCIDENT_STATUS_API_VALUES[status]
 		});
@@ -417,7 +457,9 @@ export class ApiClient {
 		const photoUrl = toText(raw.photoUrl);
 		// hanya perubahan status; kegiatan internal dan nama pengubah tidak dibaca (T-11)
 		const history = Array.isArray(raw.history)
-			? raw.history.map(toRaw).filter((entry) => entry.type === undefined || entry.type === 'STATUS')
+			? raw.history
+					.map(toRaw)
+					.filter((entry) => entry.type === undefined || entry.type === 'STATUS')
 			: [];
 		const statusHistory = toStatusHistory(history);
 		if (
@@ -586,7 +628,8 @@ function toStatusHistory(entries: Raw[]): StatusHistoryData[] {
 	for (const entry of entries) {
 		const entryStatus = toIncidentStatus(entry.status);
 		const changedAt = toDate(entry.createdAt);
-		if (entryStatus !== null && changedAt !== null) history.push({ status: entryStatus, changedAt });
+		if (entryStatus !== null && changedAt !== null)
+			history.push({ status: entryStatus, changedAt });
 	}
 	return history;
 }

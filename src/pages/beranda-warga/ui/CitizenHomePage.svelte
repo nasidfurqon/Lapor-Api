@@ -4,7 +4,8 @@
 	UC-04 langkah 4 (FR-005b, clarify 2026-12-02): bagian Draf Laporan di bawah Laporan Terakhir, maks. 3
 	kartu (homeDraftsView, diisi CH <- DRS : showDrafts()); Lihat Semua / ketuk kartu → onOpenDrafts
 	(CH -> DRS : openDraftList()); Kirim ulang → onResendDraft (CH -> DRS : resendFromHome(id)); 5a/6b di bagian ini.
-	UC-04 FR-004b: tombol Keluar → CH -> LD : open(); Ya → onLogout (LD -> AS : logout()).
+	UC-02 FR-012/FR-014 (clarify 2026-12-02): tab Akun → onTabAccount (CH -> PS : openAccount());
+	tombol Keluar dipindah ke halaman Akun.
 	Tampilan mengikuti Design System Mobile v0.7 (pola Beranda): bilah atas Utama, judul ajakan,
 	kalimat penjelas, dan tombol LAPOR bulat 184 berwarna brand/primer dengan ikon api.
 	UC-05: navigasi bawah [Beranda, Laporan] (FR-001, T-01) → onTabReports (CH -> RHS : openHistory());
@@ -19,7 +20,7 @@
 	import { ReportCard } from '#entities/report';
 	import { Call110Button } from '#features/call-110';
 	import { OFFLINE_MESSAGE, SEND_FAILED_MESSAGE } from '#features/resend-draft';
-	import { AppBar, BottomNav, Button, EmptyState, Icon, InfoBox } from '#shared/ui';
+	import { AppBar, BottomNav, EmptyState, Icon, InfoBox } from '#shared/ui';
 	import { NotificationPermissionDialog } from '#widgets/notification-permission';
 	import {
 		APP_TITLE,
@@ -27,22 +28,19 @@
 		DRAFTS_SECTION_LABEL,
 		HOME_HEADLINE,
 		HOME_HINT,
-		LOGOUT_LABEL,
 		RECENT_REPORTS_LABEL,
 		REPORT_BUTTON_LABEL,
 		REPORT_BUTTON_SUBLABEL,
 		VIEW_ALL_DRAFTS_LABEL
 	} from '../config/messages';
 	import { homeDraftsView } from '../model/home-drafts.svelte';
-	import { logoutDialog } from '../model/logout-dialog.svelte';
 	import { recentReportsView } from '../model/recent-reports.svelte';
-	import LogoutDialog from './LogoutDialog.svelte';
 
 	interface Props {
 		onReport: () => void;
 		onOpenDrafts: () => void;
 		onResendDraft: (deviceReportId: string) => void;
-		onLogout: () => void;
+		onTabAccount: () => void;
 		onTabReports: () => void;
 		onOpenReport: (reportNumber: string) => void;
 		onTabNotifications: () => void;
@@ -53,7 +51,7 @@
 		onReport,
 		onOpenDrafts,
 		onResendDraft,
-		onLogout,
+		onTabAccount,
 		onTabReports,
 		onOpenReport,
 		onTabNotifications,
@@ -77,7 +75,6 @@
 		</button>
 	</div>
 	<section class="aksi-lain">
-		<Button variant="garis" onclick={() => logoutDialog.open()}>{LOGOUT_LABEL}</Button>
 		<Call110Button label={CALL_110_LABEL} variant="garis" />
 	</section>
 	{#if recentReportsView.visible}
@@ -127,9 +124,8 @@
 	onHome={() => {}}
 	onReports={onTabReports}
 	onNotifications={onTabNotifications}
+	onAccount={onTabAccount}
 />
-
-<LogoutDialog onConfirm={onLogout} />
 
 <NotificationPermissionDialog onContinue={onContinuePermission} />
 
@@ -178,7 +174,6 @@
 		font-weight: var(--tombol-tebal);
 		cursor: pointer;
 	}
-
 
 	.daftar {
 		display: flex;

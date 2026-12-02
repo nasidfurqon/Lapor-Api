@@ -5,6 +5,7 @@
 	import { ReportHistoryPage } from '#pages/riwayat';
 	import { draftResendService } from '../../../providers/draft';
 	import { reportHistoryService } from '../../../providers/history';
+	import { profileService } from '../../../providers/profile';
 	import { reportService } from '../../../providers/report';
 
 	// Tanpa onMount load: kembali dari detail tidak memuat ulang (FR-002a, research R-09)
@@ -22,4 +23,5 @@
 	onCreateReport={() => reportService.startReport()}
 	onHome={openCitizenHome}
 	onNotifications={() => notificationListPage.open()}
+	onAccount={() => profileService.openAccount()}
 />

@@ -3,7 +3,7 @@ export const logoutDialogView = $state<{ open: boolean }>({ open: false });
 
 /** LogoutDialog «boundary» — class-UC-04 (S3c Keluar dari Akun). */
 export const logoutDialog = {
-	/** CH -> LD : open() */
+	/** AP -> LD : open() — dari halaman Akun (UC-02 FR-014) */
 	open(): void {
 		logoutDialogView.open = true;
 	},

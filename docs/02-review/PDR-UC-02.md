@@ -102,3 +102,10 @@ Hubungan terlarang (boundary–boundary, boundary–entity, entity–entity, act
   3. Sampaikan butir kontrak `POST /auth/login` ke tim web (E-3b).
   4. Pertimbangkan pencatatan layar pembuka dan keadaan pesan S2b di storyboard (C-2).
 - **Langkah berikutnya:** komit (`model: tambah Sesi (UC-02)` lalu komit PDR), tag `PDR-UC-02`, kemudian `/speckit-design` untuk UC-02.
+
+
+## Catatan revisi setelah PDR
+
+| Tanggal | Asal | Perubahan | Keputusan |
+|---|---|---|---|
+| 2026-12-02 | clarify UC-02 (FR-012–FR-014, halaman Akun) | `robustness.puml` ditambah boundary `Layar Akun` (usulan storyboard **S12 Akun**) dan `Dialog Keluar Akun` (dari UC-04), control `Tampilkan profil`, `Tampilkan profil gagal dimuat`, `Tampilkan konfirmasi keluar`, `Keluar akun`. Profil: `BW/BT → CPr → ES/API/EP → BA`; gagal `CPr → CPrF → BA`; 401 `CPr → CXa`. Keluar: `BA → CK1 → BKA → CK2 → ES/BM`; Tidak `BKA → CK1 → BA`. Matriks §2.2: 65/65 panah sesuai; tanpa entity baru. | Disetujui peneliti |

@@ -28,9 +28,12 @@
 		onHome: () => void;
 		onReports: () => void;
 		onTasks: () => void;
+		/** UC-02 FR-012: tab Akun (clarify 2026-12-02) */
+		onAccount: () => void;
 	}
 
-	let { role, onOpen, onRefresh, onOpenSettings, onHome, onReports, onTasks }: Props = $props();
+	let { role, onOpen, onRefresh, onOpenSettings, onHome, onReports, onTasks, onAccount }: Props =
+		$props();
 
 	/** tiga kerangka kartu selama memuat (pola UC-05) */
 	const SKELETONS = [1, 2, 3];
@@ -134,6 +137,7 @@
 	{onHome}
 	{onReports}
 	{onTasks}
+	{onAccount}
 	onNotifications={() => {}}
 />
 

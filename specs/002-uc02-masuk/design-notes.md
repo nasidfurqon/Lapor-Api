@@ -178,3 +178,107 @@ Keputusan peneliti 2026-11-30 (dialog pertanyaan) untuk D-1, D-2, D-4, dan D-8 s
 Perilaku yang teramati di UC-02 tidak berubah, kecuali satu hal: Warga yang sudah masuk sebelum pembaruan diminta masuk ulang sekali. Kontrak: `specs/004-uc04-draf-laporan/contracts/post-auth-login-user-id.md`. Di `docs/model/class-model.puml` ditandai `' --- UC-04 (D-1, PERLU TINJAU ULANG UC-02) ---`.
 
 **Clarify 2026-12-01:** perilaku di tabel §8 kini tercatat di spec UC-02, yaitu FR-009b (sesi lama tanpa `userId` → layar Masuk tanpa pesan) dan FR-003b (balikan tanpa `user_id` → 4d). Label cabang 4d di `sequence-UC-02.puml` diselaraskan ("tanpa user_id"); metode dan pesan tidak berubah. Temuan analyze UC-04 **C1 terselesaikan**.
+
+## 9. PERLU TINJAU ULANG · halaman Akun dan keluar akun (clarify 2026-12-02, setelah CDR) · DITERIMA CDR REVISI 2026-12-02
+
+> Sumber: `spec.md` FR-012, FR-013, FR-013a, FR-014 dan US7 (clarify 2026-12-02); `robustness.puml` revisi yang disetujui peneliti (`robustness-notes.md` §6, `docs/02-review/PDR-UC-02.md`). `sequence-UC-02.puml`, `class-UC-02.puml`, dan `docs/model/class-model.puml` diperbarui. Bagian "Keluar akun" di `specs/004-uc04-draf-laporan/sequence-UC-04.puml` diganti rujukan ke UC-02 (UC-04 `design-notes.md` §10).
+
+### 9.1 Daftar kelas
+
+| Kelas | Stereotip | Status | Peran |
+|---|---|---|---|
+| `AccountPage` | boundary | **baru** | Layar Akun (usulan storyboard S12) |
+| `ProfileService` | control | **baru** | *Tampilkan profil*, *Tampilkan profil gagal dimuat* |
+| `UserProfile` | entity | **baru** | konsep Pengguna yang ditampilkan (D-11) |
+| `UserProfileData` | utility | **baru** | bentuk balikan `ApiClient.getCurrentUser()` |
+| `ProfilePages` | utility | **baru** | halaman yang disuntikkan ke `ProfileService` (pola P-1) |
+| `ApiClient` | boundary | perluasan | `getCurrentUser()` |
+| `LogoutDialog` | boundary | ulang (UC-04) | dibuka dari `AccountPage`, bukan `CitizenHomePage` |
+| `AuthService` | control | ulang (UC-04) | `logout()`, `handleSessionExpired()` |
+| `CitizenHomePage`, `TaskListPage` | boundary | ulang | tab Akun → `ProfileService.openAccount()` |
+
+### 9.2 Operasi baru (dari pesan sequence)
+
+| Pesan sequence | Operasi | Kelas |
+|---|---|---|
+| `CH/TL -> PS : openAccount()` | `openAccount(): Promise<void>` | `ProfileService` |
+| `PS -> AP : open()` | `open(): void` | `AccountPage` |
+| `PS -> PS : loadProfile()`, `AP -> PS : loadProfile()` | `loadProfile(): Promise<void>` | `ProfileService` |
+| `PS -> AP : showLoading()` | `showLoading(): void` | `AccountPage` |
+| `PS -> API : getCurrentUser()` | `getCurrentUser(): Promise<UserProfileData>` | `ApiClient` |
+| `PS -> UP : UserProfile.fromData(data)` | `{static} fromData(data: UserProfileData): UserProfile` | `UserProfile` |
+| `PS -> AP : showProfile(profile)` | `showProfile(profile: UserProfile): void` | `AccountPage` |
+| `PS -> AP : showLoadFailed()` | `showLoadFailed(): void` | `AccountPage` |
+
+Dipakai ulang tanpa operasi baru: `AP -> LD : open()`, `LD -> S : logout()`, `S -> ST : clearSession()`, `S -> LP : open()`, `LD -> LD : close()`, `API -> S : handleSessionExpired()`.
+
+### 9.3 Keputusan desain
+
+- **D-9 · Control profil tersendiri.**
+  - *Tampilkan profil* diwujudkan sebagai `ProfileService` di slice baru `features/view-profile`, bukan ditambahkan ke `AuthService`. `AuthService` tetap mengurus sesi; `ProfileService` hanya meminta dan menampilkan profil.
+  - Halaman disuntikkan lewat `ProfilePages` (pola P-1); `ApiClient` lewat konstruktor.
+- **D-10 · Tab Akun di semua layar bernavigasi bawah.**
+  - Pesan di sequence ditulis dari `CitizenHomePage` (Warga) dan `TaskListPage` (Petugas).
+  - Layar lain yang memakai `BottomNav` (Riwayat Laporan, Notifikasi) memanggil `openAccount()` yang sama. Di kode, `BottomNav` mendapat tab `account` untuk kedua peran.
+- **D-11 · `UserProfile` sebagai entity profil.**
+  - Konsep *Pengguna* dipetakan ke `User` (§0.4), tetapi `User` di kode adalah kelas abstrak tanpa atribut, induk `Citizen` dan `PoliceOfficer`, sehingga tidak dapat menampung profil dari API untuk semua peran.
+  - `UserProfile` adalah proyeksi Pengguna yang sedang masuk (tanpa kata sandi). `unitName` = nama instansi, atau nama Polsek untuk personel Polsek.
+  - Objek hanya hidup di memori halaman Akun (FR-013, constitution VI).
+  - **Disetujui peneliti saat CDR revisi 2026-12-02** (kelas tambahan di luar peta §0.4: Pengguna yang ditampilkan → `UserProfile`).
+- **D-12 · Pemetaan API.**
+  - `getCurrentUser()` memanggil `GET /api/auth/me` (`docs/03-api/kesesuaian-api-web.md`).
+  - Pemetaan field: `user.name` → `name`, `user.phoneNumber` → `phoneNumber`, `user.role` → `role` (`LOGIN_ROLE_VALUES`), `user.address` → `address`, dan `user.agency?.name ?? user.policeSector?.name ?? null` → `unitName`.
+  - Mock: profil dibuat dari akun tiruan (`mock/login.ts`).
+- **D-13 · `LogoutDialog` dipindah.**
+  - Dialog dibuka dari `AccountPage`. Berkasnya dipindah dari `pages/beranda-warga` ke halaman Akun (`pages/akun`).
+  - Tombol Keluar dan `logoutDialog` dihapus dari Beranda Warga (FR-014).
+  - Kelas dan metodenya tidak berubah (UC-04).
+- Profil tidak dimuat ulang saat dialog Keluar ditutup dengan Tidak; halaman Akun tetap dengan isi sebelumnya (US7-8).
+
+### 9.4 Tabel cek: langkah spec → pesan sequence → objek robustness → metode class
+
+| Langkah spec.md | Pesan di sequence | Objek di robustness | Metode di class |
+|---|---|---|---|
+| FR-012 tab Akun | `A -> CH/TL`; `CH/TL -> PS : openAccount()` | Warga/Petugas → Layar Beranda Warga / Daftar Tugas → *Tampilkan profil* | `ProfileService.openAccount()` |
+| FR-013 buka halaman | `PS -> AP : open()`, `showLoading()` | *Tampilkan profil* → Layar Akun | `AccountPage.open()`, `showLoading()` |
+| FR-013 minta profil (token) | `PS -> API : getCurrentUser()` | *Tampilkan profil* → Sesi, API Lapor Api | `ApiClient.getCurrentUser()` |
+| FR-013 data Pengguna | `PS -> UP : UserProfile.fromData(data)` | *Tampilkan profil* → Pengguna | `UserProfile.fromData()` |
+| FR-013 tampil profil | `PS -> AP : showProfile(profile)` | *Tampilkan profil* → Layar Akun | `AccountPage.showProfile()` |
+| FR-013a gagal | `PS -> AP : showLoadFailed()` | *Tampilkan profil gagal dimuat* → Layar Akun | `AccountPage.showLoadFailed()` |
+| FR-013a Coba Lagi | `AP -> PS : loadProfile()` | Layar Akun → *Tampilkan profil* | `ProfileService.loadProfile()` |
+| FR-013a 401 | `API -> S : handleSessionExpired()` | *Tampilkan profil* → *\*a Hapus token sesi* | `AuthService.handleSessionExpired()` |
+| FR-014 Keluar | `AP -> LD : open()` | Layar Akun → *Tampilkan konfirmasi keluar* → Dialog Keluar Akun | `LogoutDialog.open()` |
+| FR-014 Ya | `LD -> S : logout()`; `S -> ST : clearSession()`; `S -> LP : open()` | Dialog Keluar Akun → *Keluar akun* → Sesi, Layar Masuk | `AuthService.logout()`, `SecureStorage.clearSession()`, `LoginPage.open()` |
+| FR-014 Tidak | `LD -> LD : close()` | Dialog Keluar Akun → *Tampilkan konfirmasi keluar* → Layar Akun | `LogoutDialog.close()` |
+
+### 9.5 Daftar cek (§3.4, §4.4)
+
+- [x] Langkah tambahan ada sebagai pembatas `== … ==` ("Halaman Akun", "Keluar akun dari halaman Akun").
+- [x] Alur alternatif (gagal, Coba Lagi, 401; Ya/Tidak) di blok `alt`/`opt`.
+- [x] Setiap pesan dapat dipetakan ke control robustness (*Tampilkan profil*, *Tampilkan profil gagal dimuat*, *Tampilkan konfirmasi keluar*, *Keluar akun*, \*a).
+- [x] Tidak ada perilaku di luar spec dan robustness.
+- [x] Setiap metode baru punya pesan asal (tabel 9.2).
+- [x] Atribut bertipe TypeScript; `UserRole` sesuai §0.4.
+- [x] Tidak ada kelas ganda: `UserProfile` adalah kelas baru di luar peta §0.4, disetujui peneliti (D-11, CDR revisi 2026-12-02).
+- [x] Hubungan entity: `UserProfile --> UserRole`; `User` dan subkelasnya tidak berubah.
+- [ ] Nama di kode: dicek saat converge (kode belum dibuat).
+
+### 9.6 Temuan
+
+Tidak ada temuan untuk `/speckit-clarify`. D-11 (`UserProfile`) disetujui saat CDR revisi 2026-12-02.
+
+### 9.7 Dampak hilir
+
+- `plan.md`, `tasks.md`, `quickstart.md` UC-02.
+- Kode:
+  - slice baru `features/view-profile` (`ProfileService`, `ProfilePages`);
+  - `entities/user` (`UserProfile`);
+  - halaman `pages/akun` (`AccountPage`, `LogoutDialog` pindahan);
+  - rute `(warga)/akun` dan `(petugas)/akun`;
+  - `shared/ui/BottomNav` (tab Akun kedua peran) dan semua halaman pemakainya;
+  - `shared/api` (`getCurrentUser()`, tipe `UserProfileData`, mock);
+  - `CitizenHomePage` (hapus Keluar);
+  - `app/providers`.
+- `docs/design.md` §7.8, §8; storyboard S12.
+
+**Status:** CDR revisi lolos, disetujui peneliti 2026-12-02. **Berikutnya:** `/speckit-tasks` → `/speckit-implement`.

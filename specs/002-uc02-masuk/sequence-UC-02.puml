@@ -1,6 +1,7 @@
 @startuml sequence-UC-02
 ' UC-02 · Masuk ke aplikasi
-' STATUS: FIX (CDR-UC-02, 2026-11-30) — revisi userId dari CDR-UC-04 (design-notes.md §8)
+' STATUS: FIX (CDR-UC-02, 2026-11-30) — revisi userId dari CDR-UC-04 (design-notes.md §8);
+' revisi halaman Akun dan keluar akun (FR-012–FR-014, clarify 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §9)
 ' SUMBER: specs/002-uc02-masuk/spec.md, robustness.puml (FIX, PDR-UC-02)
 !include ../../docs/model/gaya.puml
 title UC-02 · Masuk ke aplikasi — Sequence Diagram
@@ -12,7 +13,13 @@ boundary "CitizenHomePage" as CH
 ' Layar Beranda Warga (S3)
 boundary "TaskListPage" as TL
 ' Layar Daftar Tugas (P1)
+boundary "AccountPage" as AP
+' Layar Akun (usulan S12; clarify 2026-12-02)
+boundary "LogoutDialog" as LD
+' Dialog Keluar Akun (S3c, dari UC-04)
 control "AuthService" as S
+control "ProfileService" as PS
+entity "UserProfile" as UP
 participant "LoginCredentials" as LC <<utility>>
 entity "Session" as SS
 participant "SecureStorage" as ST <<utility>>
@@ -169,6 +176,72 @@ else isian terisi
       end
     end
   end
+end
+
+== Halaman Akun (FR-012, FR-013; clarify 2026-12-02) ==
+alt Warga: tab Akun di navigasi bawah Warga
+  A -> CH : ketuk tab "Akun"
+  CH -> PS : openAccount()
+else Petugas: tab Akun di navigasi bawah Petugas
+  A -> TL : ketuk tab "Akun"
+  TL -> PS : openAccount()
+end
+note right of CH
+  tab Akun ada di setiap layar bernavigasi bawah
+  (juga Riwayat Laporan, Notifikasi); pesannya sama
+end note
+PS -> AP : open()
+PS -> PS : loadProfile()
+PS -> AP : showLoading()
+PS -> API : getCurrentUser()
+note right of API : GET /api/auth/me dengan token sesi; setiap halaman Akun dibuka
+alt profil diterima
+  API --> PS : UserProfileData
+  PS -> UP : UserProfile.fromData(data)
+  UP --> PS : profile
+  PS -> AP : showProfile(profile)
+  note right of AP
+    nama, nomor HP, peran;
+    Warga + alamat; Petugas Instansi +
+    instansi (atau Polsek). Tidak disimpan
+    di perangkat (FR-013, constitution VI).
+  end note
+else FR-013a gagal (NetworkError / galat server / respons tak terduga)
+  API --> PS : NetworkError / ApiError
+  PS -> AP : showLoadFailed()
+  note right of AP
+    "Profil tidak dapat dimuat. Periksa jaringan
+    lalu tekan Coba Lagi." + Coba Lagi;
+    tombol Keluar tetap tampil
+  end note
+  opt Coba Lagi
+    A -> AP : tekan "Coba Lagi"
+    AP -> PS : loadProfile()
+    note right of PS : ulangi dari showLoading()
+  end
+else 401 (~*a)
+  API -> S : handleSessionExpired()
+  note right of S : alur ~*a di bawah; tanpa pesan FR-013a
+end
+
+== Keluar akun dari halaman Akun (FR-014; pola UC-04 FR-004b, dipindah dari Beranda Warga) ==
+A -> AP : tekan "Keluar"
+AP -> LD : open()
+note right of LD : "Keluar dari akun?" + Ya + Tidak
+alt Ya
+  A -> LD : tekan "Ya"
+  LD -> S : logout()
+  S -> ST : clearSession()
+  note right of S
+    currentSession = null; draf Warga TIDAK
+    dihapus (UC-04 FR-004a). Gagal hapus pun
+    tetap ke layar Masuk.
+  end note
+  S -> LP : open()
+else Tidak
+  A -> LD : tekan "Tidak"
+  LD -> LD : close()
+  note right of LD : dialog tertutup; halaman Akun tetap
 end
 
 == ~*a. Token kedaluwarsa saat aplikasi dipakai (401) ==

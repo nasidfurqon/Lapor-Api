@@ -1,5 +1,5 @@
 <!--
-	LogoutDialog «boundary» — class-UC-04; S3c Keluar dari Akun (FR-004b), design.md §7.12 Dialog (DS Mobile v0.7: tombol Tidak gaya Teks, Ya gaya Bahaya, rata kanan).
+	LogoutDialog «boundary» — class-UC-04, dibuka dari AccountPage (UC-02 FR-014, clarify 2026-12-02; D-13); S3c Keluar dari Akun, design.md §7.12 Dialog (DS Mobile v0.7: tombol Tidak gaya Teks, Ya gaya Bahaya, rata kanan).
 	Ya → onConfirm (LD -> AS : logout()) lalu close(); Tidak → LD -> LD : close().
 -->
 <script lang="ts">

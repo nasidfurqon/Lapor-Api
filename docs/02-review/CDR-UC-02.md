@@ -46,3 +46,10 @@
 | Tanggal | Butir | Perubahan | Keputusan |
 |---|---|---|---|
 | — | — | — | — |
+
+
+## Catatan revisi setelah CDR
+
+| Tanggal | Asal | Perubahan | Keputusan |
+|---|---|---|---|
+| 2026-12-02 | clarify UC-02 (FR-012–FR-014, halaman Akun) | `sequence-UC-02.puml`: bagian "Halaman Akun" (`CH/TL -> PS : openAccount()`, `PS -> AP : open()/showLoading()`, `PS -> API : getCurrentUser()`, `UserProfile.fromData()`, `showProfile()` / `showLoadFailed()`, Coba Lagi `AP -> PS : loadProfile()`, 401 → \*a) dan "Keluar akun dari halaman Akun" (`AP -> LD : open()`, `LD -> S : logout()`, `clearSession()`, `LP.open()`; Tidak `LD.close()`). Kelas baru `AccountPage`, `ProfileService`, `UserProfile` (D-11, di luar peta §0.4, disetujui), `UserProfileData`, `ProfilePages`; `ApiClient.getCurrentUser()`. Keputusan D-9 s.d. D-13 (design-notes §9). Semua metode baru berpesan asal. | **Lolos** (CDR revisi), disetujui peneliti |

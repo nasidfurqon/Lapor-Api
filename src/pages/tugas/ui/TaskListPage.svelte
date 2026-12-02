@@ -24,10 +24,13 @@
 		onOpenTask: (task: TaskItem) => void;
 		onRefresh: () => void;
 		onTabNotifications: () => void;
+		/** UC-02 FR-012: tab Akun (clarify 2026-12-02) */
+		onTabAccount: () => void;
 		onContinuePermission: () => void;
 	}
 
-	let { onOpenTask, onRefresh, onTabNotifications, onContinuePermission }: Props = $props();
+	let { onOpenTask, onRefresh, onTabNotifications, onTabAccount, onContinuePermission }: Props =
+		$props();
 
 	/** tiga kerangka kartu selama memuat (pola UC-05/UC-07) */
 	const SKELETONS = [1, 2, 3];
@@ -111,7 +114,13 @@
 	{/if}
 </main>
 
-<BottomNav role="officer" active="tasks" onTasks={() => {}} onNotifications={onTabNotifications} />
+<BottomNav
+	role="officer"
+	active="tasks"
+	onTasks={() => {}}
+	onNotifications={onTabNotifications}
+	onAccount={onTabAccount}
+/>
 
 <NotificationPermissionDialog onContinue={onContinuePermission} />
 

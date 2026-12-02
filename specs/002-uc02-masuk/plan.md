@@ -213,6 +213,16 @@ Nama di kode **sama persis** dengan `class-UC-02.puml`. Kolom terakhir menunjukk
 | `LoginOutcome` «utility» | `kind`, `fieldErrors` | features / login / model | `src/features/login/model/login-outcome.ts` | `class LoginOutcome` | `S --> LP : LoginOutcome(...)` |
 | `LoginOutcomeKind` (enum) | 7 nilai | 〃 | 〃 | `enum LoginOutcomeKind` | — |
 | `NetworkStatus`, `FieldError`, `RegistrationField`, `ApiError`, `NetworkError` | (UC-01) | shared | berkas UC-01 | tidak berubah | `S -> N : isOnline()`, `API --> S : NetworkError / ApiError(...)` |
+| `AccountPage` «boundary» (revisi FR-012–FR-014) | (kelas) | pages / akun / ui | `src/pages/akun/ui/AccountPage.svelte` | komponen Svelte | peserta `AP` |
+| | `+ open()`, `showLoading()`, `showProfile(profile)`, `showLoadFailed()` | pages / akun / model | `src/pages/akun/model/account-page.svelte.ts` | objek `accountPage` + `$state` `accountView`; dirangkai di `app/providers/profile.ts` | `PS -> AP : …` |
+| `LogoutDialog` «boundary» (dari UC-04, dipindah D-13) | `+ open()`, `+ close()` | pages / akun / model, ui | `src/pages/akun/model/logout-dialog.svelte.ts`, `src/pages/akun/ui/LogoutDialog.svelte` | dipindah dari `pages/beranda-warga` | `AP -> LD : open()`, `LD -> LD : close()` |
+| `ProfileService` «control» | `+ ProfileService(pages, api)`, `+ openAccount()`, `+ loadProfile()` | features / view-profile / model | `src/features/view-profile/model/profile-service.ts` | kelas; instans `profileService` di `app/providers/profile.ts` | `CH/TL -> PS : openAccount()`, `AP -> PS : loadProfile()` |
+| `ProfilePages` «utility» | `accountPage` | features / view-profile / model | `src/features/view-profile/model/profile-pages.ts` | interface `ProfilePages`, `AccountPageView` | — |
+| `UserProfile` «entity» (D-11) | atribut + `{static} fromData(data)` | entities / user / model | `src/entities/user/model/user-profile.ts` | kelas, hanya di memori | `PS -> UP : UserProfile.fromData(data)` |
+| `UserProfileData` «utility» | 5 field | shared / api | `src/shared/api/types.ts` | interface | balikan `getCurrentUser()` |
+| `ApiClient` «boundary» | `+ getCurrentUser(): Promise<UserProfileData>` | shared / api | `src/shared/api/client.ts`; mock `src/shared/api/mock/login.ts` (`mockProfileOf`) | `GET /api/auth/me` (D-12) | `PS -> API : getCurrentUser()` |
+| (UI, bukan kelas) | tab Akun | shared / ui | `src/shared/ui/BottomNav/BottomNav.svelte` (prop `onAccount`); dipasang di Beranda, Riwayat, Notifikasi, Daftar Tugas | — | `CH/TL -> PS : openAccount()` |
+| (rute) | `/akun` | app / routes | `src/app/routes/akun/+page.svelte` | **satu rute bersama** Warga dan Petugas (pola `/notifikasi`), menggantikan usulan `(warga)/akun` + `(petugas)/akun` di design-notes §9.7 | — |
 
 **Revisi P-1 (diterima saat CDR):** `+ AuthService(pages: AuthPages)` dan interface `AuthPages`, `PageNavigation`, `LoginPageNavigation` «utility» kini ada di `class-UC-02.puml`. Ketiganya ditulis di `src/features/login/model/auth-service.ts` sebagai `export interface`; fungsi `open`/`openAfterSessionExpired` dari `pages/*` memenuhinya saat dirangkai di `src/app/providers/auth.ts`.
 

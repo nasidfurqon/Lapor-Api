@@ -1,6 +1,6 @@
 @startuml robustness-UC-02
 ' UC-02 · Masuk ke aplikasi
-' STATUS: FIX (PDR-UC-02, 2026-11-30)
+' STATUS: FIX (PDR-UC-02, 2026-11-30) — revisi halaman Akun dan keluar akun (FR-012–FR-014, clarify 2026-12-02) disetujui peneliti 2026-12-02
 ' SUMBER: specs/002-uc02-masuk/spec.md
 !include ../../docs/model/gaya.puml
 left to right direction
@@ -43,6 +43,12 @@ note as UCT
       (token dihapus; "Sesi Anda telah berakhir. Silakan masuk kembali.")
   <b>Pemicu lanjutan:</b> aplikasi dibuka dan token masih tersimpan:
       langsung ke beranda sesuai peran tanpa layar Masuk.
+  <b>Halaman Akun</b> (clarify 2026-12-02): tab Akun (Warga dan Petugas)
+      → profil dari API setiap dibuka (nama, nomor HP, peran;
+      Warga + alamat; Petugas Instansi + instansi/Polsek); gagal:
+      "Profil tidak dapat dimuat. Periksa jaringan lalu tekan
+      Coba Lagi." + Coba Lagi. Keluar → "Keluar dari akun?"
+      Ya → sesi dihapus, layar Masuk; draf Warga tetap. Tidak → Akun.
   <b>Pascakondisi:</b> pengguna masuk dan melihat menu sesuai perannya.
 end note
 
@@ -52,6 +58,8 @@ actor "Petugas" as AP
 boundary "Layar Masuk" as BM
 boundary "Layar Beranda Warga" as BW
 boundary "Layar Daftar Tugas" as BT
+boundary "Layar Akun" as BA
+boundary "Dialog Keluar Akun" as BKA
 boundary "API Lapor Api" as API
 
 control "Periksa sesi tersimpan" as CS
@@ -71,6 +79,10 @@ control "4a-4c Kosongkan isian kata sandi" as CK
 control "*a Hapus token sesi" as CXa
 control "*a Kembali ke layar masuk" as CXa2
 control "*a Tampilkan sesi berakhir" as CXa3
+control "Tampilkan profil" as CPr
+control "Tampilkan profil gagal dimuat" as CPrF
+control "Tampilkan konfirmasi keluar" as CK1
+control "Keluar akun" as CK2
 
 entity "Pengguna" as EP
 entity "Sesi" as ES
@@ -136,4 +148,29 @@ CXa --> CXa2 : "*a"
 CXa2 --> BM : "*a"
 CXa2 --> CXa3 : "*a"
 CXa3 --> BM : "*a"
+
+' Halaman Akun (FR-012, FR-013, FR-013a; clarify 2026-12-02): profil dari API setiap dibuka
+AW --> BA : "Akun"
+AP --> BA : "Akun"
+BW --> CPr : "tab Akun"
+BT --> CPr : "tab Akun"
+BA --> CPr : "Coba Lagi"
+CPr --> ES : "token"
+CPr --> API : "minta profil"
+CPr --> EP : "nama, HP, peran, alamat / instansi"
+CPr --> BA : "profil"
+CPr --> CPrF : "gagal"
+CPrF --> BA : "pesan + Coba Lagi"
+CPr --> CXa : "401"
+
+' Keluar akun (FR-014; pola UC-04 FR-004b, dipindah dari Beranda Warga). Draf tidak dihapus.
+BA --> CK1 : "Keluar"
+CK1 --> BKA : "Keluar"
+AW --> BKA : "Keluar"
+AP --> BKA : "Keluar"
+BKA --> CK2 : "Ya"
+CK2 --> ES : "hapus sesi"
+CK2 --> BM : "Ya"
+BKA --> CK1 : "Tidak"
+CK1 --> BA : "Tidak"
 @enduml

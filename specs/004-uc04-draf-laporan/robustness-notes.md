@@ -179,3 +179,7 @@ Semua temuan yang menyangkut perilaku sudah terjawab lewat `/speckit-clarify` pa
 - `docs/design.md` §8 Beranda dan storyboard S3: bagian Draf Laporan di bawah Laporan Terakhir.
 
 **Keputusan peneliti (2026-12-02):** usulan di atas disetujui dan diterapkan di `robustness.puml` (74 panah, tanpa pelanggaran matriks §2.2, semua objek terhubung). Catatan revisi di `docs/02-review/PDR-UC-04.md`. Berikutnya: `/speckit-design` (sequence dan class UC-04) → cek diagram → CDR revisi → `/speckit-tasks` → `/speckit-implement`.
+
+## 7. Keluar akun dipindah ke UC-02 (clarify UC-02 2026-12-02) · DIPUTUSKAN 2026-12-02
+
+Tombol Keluar pindah dari Beranda Warga ke halaman Akun (UC-02 FR-014). Di `robustness.puml` objek `Dialog Keluar Akun`, `Layar Masuk`, `Tampilkan konfirmasi keluar`, `Keluar akun`, `Sesi`, dan panahnya dihapus, diganti catatan rujukan ke robustness UC-02 (`specs/002-uc02-masuk/robustness-notes.md` §6). Aturan FR-004a (draf tidak dihapus saat keluar) tetap. 66 panah, tanpa pelanggaran matriks §2.2.

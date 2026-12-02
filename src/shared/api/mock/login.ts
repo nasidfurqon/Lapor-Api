@@ -68,3 +68,58 @@ export function mockRoleOf(token: string | null): string {
 	const peran = (account?.body as { peran?: unknown } | undefined)?.peran;
 	return typeof peran === 'string' ? peran : 'warga';
 }
+
+/** Profil tiruan per akun (UC-02 halaman Akun, tasks T042); bentuk `user` GET /api/auth/me API web. */
+const PROFILES: Readonly<Record<string, Record<string, unknown>>> = {
+	'081200000101': {
+		name: 'Budi Santoso',
+		role: 'CITIZEN',
+		address: 'Desa Sungai Ayak, Belitang Hilir'
+	},
+	'081200000105': { name: 'Siti Aminah', role: 'CITIZEN', address: 'Desa Mungguk, Sekadau Hilir' },
+	'081200000102': { name: 'Bripka Andi', role: 'POLICE_OFFICER', address: null },
+	'081200000103': {
+		name: 'Petugas Damkar',
+		role: 'AGENCY_OFFICER',
+		address: null,
+		agency: { name: 'Damkar Kabupaten Sekadau' }
+	},
+	'081200000104': {
+		name: 'Personel Polsek',
+		role: 'AGENCY_OFFICER',
+		address: null,
+		agency: null,
+		policeSector: { name: 'Polsek Sekadau Hilir' }
+	}
+};
+
+function storage(key: string): string | null {
+	try {
+		return localStorage.getItem(key);
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * GET /api/auth/me tiruan. Skenario localStorage["mock-profil"]: (kosong) normal | gagal → 500 |
+ * 401 | lambat → tidak menjawab sampai batas waktu. Nomor di luar daftar = Warga hasil daftar mock.
+ */
+export async function mockProfileOf(
+	token: string | null,
+	signal: AbortSignal
+): Promise<MockResponse> {
+	const scenario = storage('mock-profil');
+	await delay(400, signal);
+	if (scenario === 'lambat') return never(signal);
+	if (scenario === 'gagal') return { status: 500, body: {} };
+	if (scenario === '401' || token === null) return { status: 401, body: {} };
+	const phone = token.replace('mock-token-', '');
+	const profile = Object.hasOwn(PROFILES, phone)
+		? PROFILES[phone]
+		: { name: 'Warga', role: 'CITIZEN', address: null };
+	return {
+		status: 200,
+		body: { user: { id: `mock-user-${phone}`, phoneNumber: phone, ...profile } }
+	};
+}

@@ -62,6 +62,13 @@ Akun dan nomor uji: `contracts/post-auth-login.md` ("Aturan mock"). Kata sandi b
 | 19 | Setelah no. 2, tutup aplikasi lalu buka lagi (Android) | Beranda Warga langsung terbuka tanpa layar Masuk | US4-5 |
 | 20 | Setelah no. 3, tutup lalu buka lagi (Android) | Daftar Tugas langsung terbuka | US4-6 |
 | 21 | Setelah no. 2, periksa penyimpanan aplikasi (mis. `adb shell run-as com.lapor_api.app ls shared_prefs` dan isi berkas) | Kata sandi tidak ditemukan; token tersimpan terenkripsi | US1-3, US2-4, SC-005 |
+| 22 | Masuk Warga `081200000101` → tab Akun | Halaman Akun: Nama "Budi Santoso", Nomor HP, Peran "Warga", Alamat | US7-1 |
+| 23 | Masuk `081200000102` (Petugas Polres) → tab Akun di navigasi Tugas/Notifikasi/Akun | Nama, Nomor HP, Peran "Petugas Polres"; tanpa Alamat dan Instansi | US7-2 |
+| 24 | Masuk `081200000103` lalu `081200000104` → tab Akun | Peran "Petugas Instansi" + Instansi / Polsek "Damkar Kabupaten Sekadau" / "Polsek Sekadau Hilir" | US7-3 |
+| 25 | `localStorage["mock-profil"] = "gagal"` (atau mode pesawat) → tab Akun; lalu hapus kunci / jaringan aktif → Coba Lagi | Pesan "Profil tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." + Coba Lagi, Keluar tetap tampil; setelah Coba Lagi profil tampil | US7-5, US7-6 |
+| 26 | Halaman Akun → Keluar → Tidak; lalu Keluar → Ya; tutup paksa → buka | Dialog "Keluar dari akun?"; Tidak → tetap di Akun; Ya → layar Masuk tanpa pesan; dibuka ulang tetap layar Masuk | US7-7 – US7-9 |
+| 27 | Beranda Warga | Tidak ada tombol Keluar; navigasi bawah Beranda, Laporan, Notifikasi, Akun | US7-11, FR-012 |
+| 28 | `localStorage["mock-profil"] = "401"` → tab Akun | Layar Masuk dengan "Sesi Anda telah berakhir. Silakan masuk kembali." | US7-12 |
 
 **Skenario \*a (US4-1, US4-2, US4-3, US4-4, US4-7) belum dapat dijalankan di UC-02**, karena belum ada permintaan bertoken setelah masuk (temuan P-2 di plan.md). Penanganannya (`setUnauthorizedHandler` → `handleSessionExpired`) diperiksa lewat tinjauan kode saat converge, dan diuji BBT setelah UC pertama dengan permintaan bertoken (UC-03 atau UC-08), kecuali peneliti memutuskan lain.
 

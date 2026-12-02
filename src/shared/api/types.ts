@@ -46,6 +46,19 @@ export interface LoginRequestData {
 }
 
 /**
+ * UserProfileData «utility» — class-UC-02 revisi (clarify 2026-12-02). Balikan GET /api/auth/me
+ * (ApiClient.getCurrentUser, design D-12). unitName = instansi, atau Polsek untuk personel Polsek.
+ * Tidak disimpan di perangkat (FR-013).
+ */
+export interface UserProfileData {
+	readonly name: string;
+	readonly phoneNumber: string;
+	readonly role: UserRole;
+	readonly address: string | null;
+	readonly unitName: string | null;
+}
+
+/**
  * LoginResult «utility» — class-UC-02 (revisi userId, CDR-UC-04).
  * role = null bila peran kosong/tidak dikenal, token tidak sah, atau user_id tidak ada (4d; UC-02 FR-003b).
  */

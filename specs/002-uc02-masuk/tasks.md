@@ -302,3 +302,182 @@ Task: "T023 rute src/app/routes/beranda/+page.svelte"
 
 - [X] T038 Pastikan `AuthService.handleSessionExpired()` di `src/features/login/model/auth-service.ts` tetap mengosongkan `currentSession` dan memanggil `this.pages.loginPage.openAfterSessionExpired()` walaupun `secureStorage.clearSession()` melempar galat (misalnya `try { await secureStorage.clearSession() } finally { … }`, tanpa log), agar pengguna selalu kembali ke layar Masuk dengan pesan sesi berakhir per FR-009 (partial)
 - [X] T039 Jangan pasang header `Authorization` pada `POST /auth/login` dan `POST /auth/register` di `src/shared/api/client.ts` (`fetchJson`), sesuai "Permintaan bertoken lain" di contracts/post-auth-login.md per plan: research R-09 / contracts/post-auth-login.md (contradicts)
+
+## Phase 11: User Story 7 · Halaman Akun dan keluar akun (clarify 2026-12-02, CDR revisi 2026-12-02)
+
+**Goal:**
+- Warga dan Petugas punya tab **Akun** di navigasi bawah.
+- Halaman Akun menampilkan profil dari API setiap dibuka:
+  - semua peran: nama, nomor HP, peran;
+  - Warga: + alamat;
+  - Petugas Instansi: + instansi atau Polsek.
+- Bila gagal dimuat: pesan + Coba Lagi.
+- Tombol **Keluar** (dialog "Keluar dari akun?") ada di halaman Akun dan dihapus dari Beranda Warga (FR-012, FR-013, FR-013a, FR-014).
+
+**Sumber:**
+- `spec.md` US7;
+- `sequence-UC-02.puml` bagian "Halaman Akun" dan "Keluar akun dari halaman Akun";
+- `class-UC-02.puml`;
+- `design-notes.md` §9 (D-9 s.d. D-13);
+- UC-04 `design-notes.md` §10.
+
+**Independent Test:**
+- Mode mock: masuk sebagai Warga `081200000101`, Petugas Polres `081200000102`, Petugas Instansi `081200000103`, dan personel Polsek `081200000104`. Buka tab Akun; isi profil sesuai peran. Keluar → Ya → layar Masuk.
+- Mode pesawat: buka tab Akun → pesan gagal + Coba Lagi, Keluar tetap berfungsi.
+- Beranda Warga tidak punya tombol Keluar.
+
+### API (D-12)
+
+- [X] T040 [P] [US7] Tambahkan `UserProfileData` di `src/shared/api/types.ts`.
+  - Field: `readonly name: string`, `phoneNumber: string`, `role: UserRole`, `address: string | null`, `unitName: string | null` (class-UC-02).
+  - Ekspor sebagai `type` lewat `src/shared/api/index.ts`.
+- [X] T041 [US7] Tambahkan `getCurrentUser(): Promise<UserProfileData>` di `src/shared/api/client.ts`, yaitu `GET /api/auth/me` (konstanta `ME_PATH = '/api/auth/me'`, bertoken).
+  - Pemetaan:
+    - `body.user.name` → `name`;
+    - `user.phoneNumber` → `phoneNumber`;
+    - `user.role` → `LOGIN_ROLE_VALUES`;
+    - `user.address` → string tak kosong atau `null`;
+    - `user.agency?.name ?? user.policeSector?.name` → `unitName`, atau `null`.
+  - Galat: tanpa `user`, `name` kosong, atau `role` tidak dikenal / admin → `ApiError(status)` (respons tak terduga, FR-013a).
+  - 401 lewat `request()` → handler \*a (sudah ada).
+  - Nomor HP tidak ditulis ke log (FR-010).
+  - Bergantung pada T040.
+- [X] T042 [US7] Tambahkan rute mock `GET /api/auth/me` di `src/shared/api/mock/index.ts` beserta data profil tiruan di `src/shared/api/mock/login.ts` (fungsi baru `mockProfileOf(token)`).
+  - Profil per akun:
+
+    | Akun | Nama | Peran | Data tambahan |
+    |---|---|---|---|
+    | `081200000101` | "Budi Santoso" | `CITIZEN` | alamat "Desa Sungai Ayak, Belitang Hilir" |
+    | `081200000105` | "Siti Aminah" | `CITIZEN` | alamat "Desa Mungguk, Sekadau Hilir" |
+    | `081200000102` | "Bripka Andi" | `POLICE_OFFICER` | tanpa instansi |
+    | `081200000103` | "Petugas Damkar" | `AGENCY_OFFICER` | `agency.name` "Damkar Kabupaten Sekadau" |
+    | `081200000104` | "Personel Polsek" | `AGENCY_OFFICER` | `policeSector.name` "Polsek Sekadau Hilir" |
+    | nomor hasil daftar mock | "Warga" | `CITIZEN` | tanpa alamat |
+
+  - Skenario `localStorage["mock-profil"]`: `gagal` → 500; `401` → 401; `lambat` → tidak menjawab sampai batas waktu.
+  - Bentuk balikan `{ user: {...} }` seperti API web.
+
+### Entity dan control (D-9, D-11)
+
+- [X] T043 [P] [US7] Buat entity `UserProfile` di `src/entities/user/model/user-profile.ts` dan ekspor lewat `src/entities/user/index.ts`.
+  - Atribut readonly `name`, `phoneNumber`, `role: UserRole`, `address: string | null`, `unitName: string | null`.
+  - `static fromData(data: UserProfileData): UserProfile`.
+  - Tanpa penyimpanan.
+- [X] T044 [US7] Buat slice `src/features/view-profile/`.
+  - `model/profile-pages.ts`:
+    - interface `AccountPageView { open(): void; showLoading(): void; showProfile(profile: UserProfile): void; showLoadFailed(): void }`;
+    - `ProfilePages { readonly accountPage: AccountPageView }` (pola P-1).
+  - `model/profile-service.ts`: kelas `ProfileService(pages: ProfilePages, api: Pick<ApiClient, 'getCurrentUser'>)`.
+    - `openAccount()`: `pages.accountPage.open()` lalu `loadProfile()`.
+    - `loadProfile()`:
+      - `showLoading()` → `api.getCurrentUser()` → `UserProfile.fromData()` → `showProfile()`;
+      - `ApiError` 401 → tanpa tindakan (\*a sudah dijalankan handler);
+      - galat lain atau `NetworkError` → `showLoadFailed()`.
+  - `config/messages.ts`: `PROFILE_LOAD_FAILED_MESSAGE` = "Profil tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi."
+  - `index.ts` mengekspor `ProfileService`, tipe `ProfilePages`/`AccountPageView`, dan pesan (tanpa `export *`).
+  - Bergantung pada T041, T043.
+
+### Halaman Akun (D-13)
+
+- [X] T045 [US7] Buat slice halaman `src/pages/akun/`.
+  - `model/account-page.svelte.ts`:
+    - `accountView = $state<{ status: 'loading' | 'loaded' | 'failed'; profile: UserProfile | null }>`;
+    - objek `accountPage` dengan `open()` (`goto(resolve('/akun'))` bila belum di `/akun`), `showLoading()`, `showProfile(profile)`, dan `showLoadFailed()`.
+  - `config/messages.ts`:
+    - `ACCOUNT_TITLE` "Akun";
+    - label baris "Nama", "Nomor HP", "Peran", "Alamat", "Instansi", "Polsek";
+    - label peran: Warga / Petugas Polres / Petugas Instansi;
+    - `RETRY_LABEL` "Coba Lagi";
+    - `LOGOUT_LABEL` "Keluar".
+  - Untuk Petugas Instansi, label baris unit adalah "Instansi". Untuk personel Polsek, API hanya mengisi `policeSector`. Agar label tepat, `UserProfile` membawa `unitName` saja, jadi pakai satu label netral **"Instansi / Polsek"**; catat di "Catatan implementasi".
+- [X] T046 [US7] Pindahkan dialog Keluar ke halaman Akun.
+  - `git mv` `src/pages/beranda-warga/ui/LogoutDialog.svelte` → `src/pages/akun/ui/LogoutDialog.svelte`.
+  - `git mv` `src/pages/beranda-warga/model/logout-dialog.svelte.ts` → `src/pages/akun/model/logout-dialog.svelte.ts`.
+  - Pindahkan teks `LOGOUT_TITLE` "Keluar dari akun?", `YES_LABEL` "Ya", `NO_LABEL` "Tidak" dari `src/pages/beranda-warga/config/messages.ts` ke `src/pages/akun/config/messages.ts`.
+  - Perilaku dialog tidak berubah (UC-04 FR-004b): Ya → `onConfirm` (`AuthService.logout()`), Tidak → `close()`.
+  - Hapus ekspor `logoutDialog` dari `src/pages/beranda-warga/index.ts`.
+- [X] T047 [US7] Buat `src/pages/akun/ui/AccountPage.svelte`.
+  - `AppBar` judul "Akun" (tanpa tombol kembali).
+  - Keadaan dari `accountView`:
+    - `loading` → kerangka kartu (pola §7.13 Kerangka);
+    - `loaded` → kartu profil berisi baris Nama, Nomor HP, Peran; Alamat hanya bila `address` tidak null; Instansi / Polsek hanya bila `unitName` tidak null;
+    - `failed` → `InfoBox kind="galat"` berisi `PROFILE_LOAD_FAILED_MESSAGE` + tombol Garis "Coba Lagi" (prop `onRetry`).
+  - Tombol Keluar (varian Garis) selalu tampil di semua keadaan, membuka `logoutDialog.open()`.
+  - `LogoutDialog onConfirm={onLogout}`.
+  - `BottomNav` dengan `active="account"` dan `role` dari prop.
+  - Hanya token CSS.
+  - Ekspor `AccountPage`, `accountPage` lewat `src/pages/akun/index.ts`.
+  - Bergantung pada T044–T046.
+
+### Navigasi bawah dan pemakainya (D-10)
+
+- [X] T048 [US7] Tambahkan tab Akun di `src/shared/ui/BottomNav/BottomNav.svelte`.
+  - Tipe `Tab` + `'account'`; prop baru `onAccount?: () => void`.
+  - Warga: Beranda, Laporan, Notifikasi, **Akun** (ikon `akun`).
+  - Petugas: Tugas, Notifikasi, **Akun**.
+  - Area sentuh tiap tab tetap ≥ 44 dp.
+  - Perbarui komentar kepala (tab Akun diatur UC-02 FR-012).
+- [X] T049 [US7] Teruskan prop `onTabAccount` ke `BottomNav onAccount` di semua halaman bernavigasi bawah:
+  - `src/pages/beranda-warga/ui/CitizenHomePage.svelte`. Di sini juga **hapus** tombol Keluar, impor `logoutDialog` / `LogoutDialog`, `LOGOUT_LABEL`, dan prop `onLogout` (FR-014).
+  - `src/pages/riwayat/ui/ReportHistoryPage.svelte`;
+  - `src/pages/notifikasi/ui/NotificationListPage.svelte` (prop `onAccount`);
+  - `src/pages/tugas/ui/TaskListPage.svelte`.
+  - Bergantung pada T048.
+
+### Perangkaian app
+
+- [X] T050 [US7] Buat `src/app/providers/profile.ts`: `export const profileService = new ProfileService({ accountPage }, apiClient)` (impor `accountPage` dari `#pages/akun`, `apiClient` dari `#shared/api`). Bergantung pada T044, T047.
+- [X] T051 [US7] Buat rute bersama `src/app/routes/akun/+page.svelte` (pola rute `/notifikasi`).
+  - `role` dari `authService.currentRole()` (citizen → `'citizen'`, lainnya `'officer'`).
+  - `onMount` → `profileService.loadProfile()` (profil diminta setiap halaman dibuka, FR-013).
+  - Render `AccountPage` dengan:
+    - `onRetry={() => profileService.loadProfile()}`;
+    - `onLogout={() => authService.logout()}`;
+    - handler tab: Beranda/Laporan/Tugas/Notifikasi sama seperti rute `/notifikasi`.
+  - Bergantung pada T050.
+- [X] T052 [US7] Perbarui rute `src/app/routes/(warga)/beranda/+page.svelte`, `src/app/routes/(warga)/riwayat/+page.svelte`, `src/app/routes/notifikasi/+page.svelte`, dan `src/app/routes/(petugas)/tugas/+page.svelte`.
+  - Tambahkan `onTabAccount={() => profileService.openAccount()}` (atau `onAccount` untuk notifikasi).
+  - Hapus `onLogout` dari Beranda.
+  - Bergantung pada T049–T051.
+
+### Dokumen dan pemeriksaan
+
+- [X] T053 [P] [US7] Perbarui dokumen pendukung.
+  - `specs/002-uc02-masuk/plan.md`: tabel pemetaan kelas → berkas untuk `AccountPage`, `ProfileService`, `ProfilePages`, `UserProfile`, `UserProfileData`, `ApiClient.getCurrentUser()`, `LogoutDialog` pindahan. Rute satu `/akun` bersama (pola `/notifikasi`) menggantikan usulan `(warga)/akun` + `(petugas)/akun` di design-notes §9.7.
+  - `specs/002-uc02-masuk/quickstart.md`: skenario US7-1 s.d. US7-12.
+  - `specs/004-uc04-draf-laporan/quickstart.md` skenario 8 dan 8a: Keluar lewat tab Akun.
+  - `docs/design.md`:
+    - §7.8: Warga 4 tab dan Petugas 3 tab termasuk Akun;
+    - §8: pola Akun (profil kartu + Keluar) dan Beranda tanpa tombol Keluar.
+- [X] T054 Jalankan gerbang constitution.
+  - `bun run check` (0 galat) dan `bun run build` (lolos).
+  - `bunx eslint src` tanpa galat baru.
+  - `grep -rnw "onLogout\|logoutDialog" src/pages/beranda-warga` kosong.
+  - `grep -rn "pages/" src/pages/akun` tanpa impor halaman lain.
+  - Data profil tidak tersimpan (`grep -rn "localStorage\|Preferences" src/features/view-profile src/pages/akun` kosong).
+  - Bergantung pada T040–T053.
+- [ ] T055 Uji asap di perangkat Android fisik (mode mock) oleh peneliti: US7-1 s.d. US7-12, plus regresi UC-04 skenario 8/8a (draf per akun lewat Keluar di halaman Akun) dan navigasi bawah di Beranda, Riwayat, Notifikasi, serta Daftar Tugas.
+
+**Ketergantungan Phase 11:**
+- T040 → T041 → T042.
+- T043 paralel dengan T040.
+- T041 dan T043 → T044.
+- T045 dan T046 → T047.
+- T048 → T049.
+- T044 dan T047 → T050 → T051 → T052.
+- T053 paralel kapan saja.
+- T054 → T055.
+
+**Contoh paralel:** T040, T043, T048, dan T053 dapat dikerjakan bersamaan; setelah itu jalur API/control (T041–T044) dan jalur halaman (T045–T049) berjalan bersamaan.
+
+### Catatan implementasi Phase 11 (`/speckit-implement`, 2026-12-02)
+
+- **T042:** `mockProfileOf(token, signal)` di `mock/login.ts`; rute `GET /api/auth/me` di `mock/index.ts`. Diuji dengan skrip Bun: 4 akun uji menghasilkan profil sesuai peran; tanpa token → 401.
+- **T045:** label baris unit "Instansi / Polsek" (satu label, karena `UserProfile` hanya membawa `unitName`). Label peran di `pages/akun/config/messages.ts` (`ROLE_NAMES`).
+- **T046:** `LogoutDialog.svelte` dan `logout-dialog.svelte.ts` dipindah dengan `git mv` (lalu dikeluarkan dari stage agar stage API tetap bersih); teks dialog pindah ke `pages/akun/config/messages.ts`.
+- **T047:** keadaan memuat memakai `SkeletonCard` dari `shared/ui`; profil sebagai daftar definisi (`<dl>`) di kartu bergaris.
+- **T051:** satu rute bersama `src/app/routes/akun/+page.svelte` (pola `/notifikasi`); `onMount` → `loadProfile()`, sehingga profil diminta setiap halaman dibuka, juga lewat navigasi kembali.
+- **T052:** impor `authService` yang tak terpakai dihapus dari rute Beranda (keluar sekarang di rute `/akun`).
+- **T054:** `bun run check` 0/0; `bun run build` lolos; ESLint tanpa galat; Prettier lolos dengan `--end-of-line auto` setelah 6 berkas diformat. Hasil `grep`: `onLogout`/`logoutDialog` di beranda-warga kosong, `#pages/` di pages/akun kosong, `localStorage`/`Preferences` di view-profile/akun kosong.
+- **Catatan stage:** `src/shared/api/client.ts` dan `mock/index.ts` sudah di-stage untuk penyesuaian API. Penambahan `getCurrentUser()` dan rute mock `/api/auth/me` belum ikut stage itu.
+- **T055:** menunggu uji peneliti di perangkat Android fisik (quickstart UC-02 skenario 22–28, UC-04 skenario 8/8a).

@@ -1,4 +1,4 @@
-import { mockLogin, mockRoleOf } from './login';
+import { mockLogin, mockProfileOf, mockRoleOf } from './login';
 import { mockRegister } from './register';
 import { mockReport } from './report';
 import { mockIncidentClose, mockMyReports, mockReportDetail } from './report-history';
@@ -25,6 +25,10 @@ export async function handleMockRequest(
 ): Promise<MockResponse> {
 	if (method === 'POST' && path === '/api/auth/register') return register(body, signal);
 	if (method === 'POST' && path === '/api/auth/login') return login(body, signal);
+	if (method === 'GET' && path === '/api/auth/me') {
+		const res = await mockProfileOf(token, signal);
+		return res.status === 200 ? res : fail(res.status, res.body);
+	}
 	if (method === 'POST' && path === '/api/reports') return submitReport(body, signal);
 	if (method === 'GET' && path === '/api/reports/mine') return myReports(signal);
 	if (method === 'POST' && path === '/api/devices') return mockRegisterDevice(signal);
@@ -218,7 +222,11 @@ const REJECTION_CODES: Readonly<Record<string, string>> = {
 };
 const AUTO_CLOSE_NOTE = 'Ditutup otomatis setelah 3 hari tanpa konfirmasi Warga';
 
-function reportDetail(id: string, token: string | null, signal: AbortSignal): Promise<MockResponse> {
+function reportDetail(
+	id: string,
+	token: string | null,
+	signal: AbortSignal
+): Promise<MockResponse> {
 	return mockRoleOf(token) === 'warga'
 		? citizenDetail(id, signal)
 		: officerDetail(id, token, signal);
@@ -259,8 +267,7 @@ async function citizenDetail(id: string, signal: AbortSignal): Promise<MockRespo
 					status: upper(h.status),
 					createdAt: h.waktu,
 					actorName: null,
-					note:
-						h.status === 'closed' && r.konfirmasi_selesai === false ? AUTO_CLOSE_NOTE : null
+					note: h.status === 'closed' && r.konfirmasi_selesai === false ? AUTO_CLOSE_NOTE : null
 				})),
 				handlingOfficer: officer ? { name: officer.nama } : null,
 				canClose: r.status === 'resolved'
@@ -362,9 +369,7 @@ function toOfficerDetail(oldBody: unknown, token: string | null): unknown {
 			})),
 			priority: priority ? { value: priority } : null,
 			sectorPersonnel:
-				d.penugasan_ditarik === true
-					? [{ id: userId, withdrawnAt: new Date().toISOString() }]
-					: []
+				d.penugasan_ditarik === true ? [{ id: userId, withdrawnAt: new Date().toISOString() }] : []
 		},
 		hotspots: null
 	};

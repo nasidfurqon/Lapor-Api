@@ -1,6 +1,7 @@
 @startuml class-UC-02
 ' UC-02 · Masuk ke aplikasi
-' STATUS: FIX (CDR-UC-02, 2026-11-30) — revisi P-1 diterima peneliti (design-notes.md §7); revisi userId dari CDR-UC-04 (design-notes.md §8)
+' STATUS: FIX (CDR-UC-02, 2026-11-30) —
+' revisi halaman Akun dan keluar akun (FR-012–FR-014, clarify 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §9) — revisi P-1 diterima peneliti (design-notes.md §7); revisi userId dari CDR-UC-04 (design-notes.md §8)
 ' SUMBER: specs/002-uc02-masuk/sequence-UC-02.puml, robustness.puml (FIX, PDR-UC-02)
 !include ../../docs/model/gaya.puml
 title UC-02 · Masuk ke aplikasi — Class Diagram
@@ -32,7 +33,54 @@ class TaskListPage <<boundary>> {
   + open(): void
 }
 
+class AccountPage <<boundary>> {
+  + open(): void
+  + showLoading(): void
+  + showProfile(profile: UserProfile): void
+  + showLoadFailed(): void
+}
+note right of AccountPage : Layar Akun (usulan S12; clarify 2026-12-02)
+
+class LogoutDialog <<boundary>> {
+  + open(): void
+  + close(): void
+}
+note right of LogoutDialog : dari UC-04; dibuka dari AccountPage\n(FR-014, dipindah dari Beranda Warga)
+
+class ProfileService <<control>> {
+  + ProfileService(pages: ProfilePages, api: ApiClient)
+  + openAccount(): Promise<void>
+  + loadProfile(): Promise<void>
+}
+
+class UserProfile <<entity>> {
+  + {readOnly} name: string
+  + {readOnly} phoneNumber: string
+  + {readOnly} role: UserRole
+  + {readOnly} address: string | null
+  + {readOnly} unitName: string | null
+  + {static} fromData(data: UserProfileData): UserProfile
+}
+note bottom of UserProfile
+  konsep Pengguna yang ditampilkan di halaman Akun
+  (design D-11); unitName = instansi, atau Polsek
+  untuk personel Polsek; tidak disimpan di perangkat
+end note
+
+interface UserProfileData <<utility>> {
+  + {readOnly} name: string
+  + {readOnly} phoneNumber: string
+  + {readOnly} role: UserRole
+  + {readOnly} address: string | null
+  + {readOnly} unitName: string | null
+}
+
+interface ProfilePages <<utility>> {
+  + {readOnly} accountPage: AccountPage
+}
+
 class ApiClient <<boundary>> {
+  + getCurrentUser(): Promise<UserProfileData>
   + postRegistration(citizen: CitizenRegistrationData): Promise<void>
   + postLogin(credentials: LoginRequestData): Promise<LoginResult>
   + setTokenProvider(provider: () => string | null): void
@@ -46,6 +94,7 @@ end note
 
 ' ---------- Control ----------
 class AuthService <<control>> {
+  + logout(): Promise<void>
   - currentSession: Session | null
   + AuthService(pages: AuthPages)
   + restoreSession(): Promise<void>
@@ -196,4 +245,16 @@ note bottom of RegistrationField
   dipakai bersama UC-01 (pendaftaran)
   dan UC-02 (phoneNumber, password)
 end note
+CitizenHomePage ..> ProfileService : tab Akun >
+TaskListPage ..> ProfileService : tab Akun >
+AccountPage ..> ProfileService : Coba Lagi >
+AccountPage ..> LogoutDialog : membuka >
+LogoutDialog ..> AuthService : memakai >
+ProfileService ..> ProfilePages : memakai >
+ProfileService ..> ApiClient : memakai >
+ProfileService ..> UserProfile : membuat >
+ProfilePages --> AccountPage
+UserProfile --> UserRole
+UserProfile ..> UserProfileData : dari >
+ApiClient ..> UserProfileData : menghasilkan >
 @enduml
