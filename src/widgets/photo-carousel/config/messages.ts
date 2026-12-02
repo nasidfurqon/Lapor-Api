@@ -1,3 +1,2 @@
-/** Teks alternatif foto (UC-05 FR-007a, clarify sesi 2 T-09; dipakai juga UC-08 T-09). */
-export const PHOTO_ALT = (index: number, total: number): string =>
-	`Foto laporan ${index} dari ${total}`;
+/** Teks alternatif foto laporan (UC-05 FR-007a, UC-08 FR-005; satu foto per laporan, clarify 2026-12-02). */
+export const PHOTO_ALT = 'Foto laporan';

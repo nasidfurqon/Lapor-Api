@@ -47,7 +47,7 @@
 - *Langkah 4:* "riwayat" adalah riwayat status kejadian beserta waktu perubahannya (domain model: Kejadian 1 — 1..\* Riwayat Status).
   *Rincian (clarify 2026-12-02, T-09/T-11):* foto, keterangan, tanggal lapor, dan lokasi diambil dari **laporan utama** kejadian saja; laporan ganda tidak ditampilkan. Isi detail:
   1. lencana prioritas, lencana status, dan nomor laporan utama `LA-xxxx`;
-  2. foto laporan utama; bila lebih dari satu, foto ditampilkan berurutan dan dapat digeser dengan penanda "1 / N";
+  2. foto laporan utama (satu foto, tanpa penanda urutan; clarify 2026-12-02);
   3. keterangan (bila ada) dan tanggal lapor (`17 Nov 2026 · 10.02 WIB`);
   4. lokasi berupa koordinat (lintang, bujur) dan akurasi, beserta peta mini yang menandai titik laporan utama. Bila peta mini gagal dimuat, area peta diganti "Peta tidak dapat dimuat."; koordinat, akurasi, bagian lain, dan Buka peta tetap tersedia;
   5. **Riwayat Status** berupa linimasa seperti UC-05: tahap yang sudah terjadi berisi label status dan tanggal-waktunya saja, tanpa nama pengubah; status terkini ditandai aktif; tahap berikutnya pada urutan Diterima → Terverifikasi → Petugas Ditugaskan → Pemadaman Berlangsung → Pemadaman Selesai → Ditutup tampil redup tanpa tanggal; pada status akhir (Ditutup atau Ditolak) tidak ada tahap redup.
@@ -105,6 +105,10 @@ Petugas mengetahui kejadian dan lokasinya.
 - Q: Apa yang terjadi bila Petugas menekan Buka peta, tetapi di perangkatnya tidak ada aplikasi peta yang bisa membuka koordinat? (T-10) → A: Lokasi dibuka di peta web melalui peramban pada koordinat yang sama. Bila peramban pun tidak dapat dibuka, tampil pesan "Lokasi tidak dapat dibuka di aplikasi peta." dan detail tetap tampil.
 - Q: Bila personel Polsek lebih dulu ditugaskan Admin Polsek pada kejadian darurat, lalu kejadian yang sama didisposisikan kepada seluruh Petugas Instansi, apakah kejadian itu tampil sebagai satu kartu atau dua, dan waktu mana yang ditampilkan sebagai "Ditugaskan {waktu}"? (T-13) → A: Satu kartu per kejadian. "Ditugaskan {waktu}" memakai waktu paling awal (penugasan oleh Admin Polsek); urutan daftar memakai waktu yang sama.
 
+### Session 2026-12-02 (sesi 3)
+
+- Q: Apakah Detail Laporan / Detail Kejadian menampilkan lebih dari satu foto? → A: Tidak. Satu laporan berisi satu foto (UC-03 rincian langkah 2; API web menyimpan satu foto per laporan). Foto ditampilkan tunggal, tanpa geser dan tanpa penanda "1 / N". Menggantikan jawaban T-09 tentang foto > 1. (keputusan peneliti)
+
 ## User Scenarios & Testing *(mandatory)*
 
 > Data uji disiapkan lewat API tiruan atau aplikasi web admin. "K-1", "K-2" adalah kejadian contoh. Kondisi batas ditandai *(batas)*.
@@ -156,7 +160,7 @@ Petugas memilih satu kejadian dari daftar, lalu aplikasi menampilkan foto, keter
 6. **Given** keterangan K-1 berisi 300 karakter, **When** detail dibuka, **Then** seluruh 300 karakter tampil tanpa terpotong. *(langkah 4)* *(batas: keterangan maksimum UC-03)*
 7. **Given** detail K-1 terbuka, **When** dibandingkan dengan Daftar Tugas, **Then** label status dan prioritas di detail sama dengan di daftar. *(langkah 2 dan 4)*
 8. **Given** K-1 berisi laporan utama LA-0012 (foto F1, keterangan "Asap tebal") dan laporan ganda LA-0015 (foto F2, keterangan lain), **When** detail K-1 dibuka, **Then** hanya foto F1, keterangan "Asap tebal", dan lokasi LA-0012 yang tampil; data LA-0015 tidak tampil. *(clarify T-09)*
-9. **Given** laporan utama K-1 berisi 3 foto, **When** detail dibuka, **Then** foto pertama tampil dengan penanda "1 / 3" dan dapat digeser sampai "3 / 3". *(clarify T-09)* *(batas: 1 foto tanpa penanda geser vs N foto)*
+9. **Given** laporan utama K-1, **When** detail dibuka, **Then** satu foto laporan utama tampil tanpa penanda urutan dan tidak dapat digeser. *(clarify 2026-12-02, menggantikan T-09 foto > 1)*
 10. **Given** detail K-1 terbuka dan peta mini gagal dimuat, **When** detail tampil, **Then** area peta berisi "Peta tidak dapat dimuat.", sedangkan koordinat, akurasi, bagian lain, dan Buka peta tetap tersedia. *(clarify T-09)*
 11. **Given** K-1 berstatus Petugas Ditugaskan, **When** riwayat tampil, **Then** Diterima, Terverifikasi, dan Petugas Ditugaskan berisi label + tanggal-waktu tanpa nama pengubah, Petugas Ditugaskan ditandai aktif, dan Pemadaman Berlangsung, Pemadaman Selesai, Ditutup tampil redup tanpa tanggal. *(clarify T-11)*
 12. **Given** K-1 berstatus Ditolak (Diterima → Ditolak), **When** riwayat tampil, **Then** tidak ada tahap redup. *(clarify T-11)* *(batas: status akhir)*
@@ -295,7 +299,7 @@ Bila Petugas belum punya tugas, atau daftar/detail gagal dimuat, aplikasi menamp
 - **FR-003a**: Kartu di Daftar Tugas MUST diurutkan menurut waktu ditugaskan, terbaru di atas. *(clarify T-02)*
 - **FR-003c**: Setiap kejadian MUST tampil satu kali di Daftar Tugas. Bila Petugas punya penugasan dan disposisi pada kejadian yang sama, waktu ditugaskan yang ditampilkan dan dipakai untuk urutan MUST waktu paling awal. *(clarify T-13)*
 - **FR-004**: Petugas MUST dapat memilih satu kejadian dari Daftar Tugas untuk membuka detailnya. *(langkah 3)*
-- **FR-005**: Detail kejadian MUST menampilkan foto, keterangan, tanggal lapor, dan lokasi (koordinat, akurasi, peta mini) dari **laporan utama** saja, beserta prioritas, status, nomor laporan utama, dan linimasa Riwayat Status (label + tanggal-waktu, tanpa nama pengubah, tahap berikutnya redup kecuali pada status akhir). Foto > 1 dapat digeser dengan penanda "1 / N"; peta mini yang gagal diganti "Peta tidak dapat dimuat." tanpa memengaruhi bagian lain. *(langkah 4; FR-20; clarify T-09, T-11)*
+- **FR-005**: Detail kejadian MUST menampilkan foto, keterangan, tanggal lapor, dan lokasi (koordinat, akurasi, peta mini) dari **laporan utama** saja, beserta prioritas, status, nomor laporan utama, dan linimasa Riwayat Status (label + tanggal-waktu, tanpa nama pengubah, tahap berikutnya redup kecuali pada status akhir). Foto tunggal (satu laporan satu foto, clarify 2026-12-02); peta mini yang gagal diganti "Peta tidak dapat dimuat." tanpa memengaruhi bagian lain. *(langkah 4; FR-20; clarify T-09, T-11)*
 - **FR-006**: Detail kejadian MUST menyediakan tindakan **Buka peta** yang membuka aplikasi peta di perangkat pada koordinat laporan utama kejadian. Bila tidak ada aplikasi peta, lokasi MUST dibuka di peta web melalui peramban; bila itu pun gagal, aplikasi MUST menampilkan "Lokasi tidak dapat dibuka di aplikasi peta." dan detail tetap tampil. *(langkah 5, 5a; kriteria penerimaan UC-08; clarify T-09, T-10)*
 - **FR-007**: Bagi Petugas Polres yang ditugaskan, detail kejadian (P2) MUST menampilkan tombol perubahan status yang melanjutkan ke UC-09 **setelah UC-09 selesai**. Sebelum itu, P2 MUST NOT menampilkan tombol perubahan status dalam bentuk apa pun (aktif, nonaktif, atau sementara). *(4a; clarify T-12)*
 - **FR-008**: Bagi Petugas Instansi, termasuk personel Polsek, detail kejadian (P2i) MUST NOT menampilkan tombol ubah status maupun tombol konfirmasi pada status apa pun. *(4b; FR-24; BR-18)*

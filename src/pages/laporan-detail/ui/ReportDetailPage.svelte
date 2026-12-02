@@ -12,7 +12,7 @@
 <script lang="ts">
 	import { REJECTION_REASON_LABELS, StatusBadge } from '#entities/incident';
 	import { formatReportDateTime } from '#shared/lib';
-	import { AppBar, Button, InfoBox, SkeletonCard } from '#shared/ui';
+	import { AppBar, Button, InfoBox, PullToRefresh, SkeletonCard } from '#shared/ui';
 	import { StatusTimeline } from '#widgets/status-timeline';
 	import {
 		ACCURACY_LABEL,
@@ -67,6 +67,11 @@
 		if (detailView.mode === 'loading') closeConfirmationDialog.close();
 	});
 </script>
+
+<PullToRefresh
+	onRefresh={() => detailView.reportNumber && onRetry(detailView.reportNumber)}
+	disabled={detailView.mode === 'loading'}
+/>
 
 <main class="layar">
 	<AppBar title={TITLE} {onBack} />
@@ -145,7 +150,7 @@
 
 		<section class="bagian">
 			<h2 class="judul-bagian">{REPORT_DATA_LABEL}</h2>
-			<PhotoCarousel urls={report.photoUrls} />
+			<PhotoCarousel url={report.photoUrls[0] ?? ''} />
 			{#if report.location}
 				<p class="koordinat">
 					<span class="nomor">

@@ -38,7 +38,7 @@ grep -rnE "console\.(log|info|debug).*(token|Token|phone|noHp)" src && echo "PER
 | 4 | Tab Notifikasi → tab Tugas; tarik daftar ke bawah | Daftar diminta ulang | US8-7, US8-8 |
 | 5 | Gulir, buka detail, tekan Kembali | Daftar tidak dimuat ulang, posisi gulir sama | US8-9 |
 | 6 | `localStorage["mock-tugas"]` = `kosong` / `gagal` / mode pesawat | "Belum ada tugas." / pesan 2b + Coba Lagi tanpa kartu lama | US8-1 – US8-5 |
-| 7 | Ketuk K-0100 (Petugas Polres) | Detail: lencana, `LA-0102`, foto "1 / 3", keterangan 300 karakter, tanggal lapor, koordinat + akurasi + peta mini, linimasa; **tanpa** tombol ubah status | US2-1, US2-6, US2-9, US5-3 |
+| 7 | Ketuk K-0100 (Petugas Polres) | Detail: lencana, `LA-0102`, satu foto tanpa penanda urutan (clarify 2026-12-02), keterangan 300 karakter, tanggal lapor, koordinat + akurasi + peta mini, linimasa; **tanpa** tombol ubah status | US2-1, US2-6, US2-9, US5-3 |
 | 8 | Ketuk K-0105 | Hanya foto/keterangan/lokasi laporan utama `LA-0012` (keterangan "Asap tebal") | US2-8 |
 | 9 | Ketuk K-0103 dan K-0111 | Linimasa penuh sampai Ditutup tanpa tahap redup / satu entri Diterima | US2-3, US2-4, US2-12 |
 | 10 | Akun Damkar dan personel Polsek: buka detail setiap status | Tidak pernah ada tombol ubah status atau konfirmasi | US4-1 – US4-3 |

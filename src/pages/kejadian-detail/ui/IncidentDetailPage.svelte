@@ -24,7 +24,7 @@
 	} from '#features/update-incident-status';
 	import { IncidentStatus } from '#shared/api';
 	import { formatReportDateTime } from '#shared/lib';
-	import { AppBar, Button, Icon, InfoBox, SkeletonCard } from '#shared/ui';
+	import { AppBar, Button, Icon, InfoBox, PullToRefresh, SkeletonCard } from '#shared/ui';
 	import { PhotoCarousel } from '#widgets/photo-carousel';
 	import { ReportMapView } from '#widgets/report-map';
 	import { StatusTimeline } from '#widgets/status-timeline';
@@ -63,6 +63,11 @@
 		if (incidentDetailView.mode === 'loading') statusChangeDialog.close();
 	});
 </script>
+
+<PullToRefresh
+	onRefresh={() => incidentDetailView.incidentId && onRetry(incidentDetailView.incidentId)}
+	disabled={incidentDetailView.mode === 'loading'}
+/>
 
 <main class="layar">
 	<AppBar title={TITLE} {onBack} />
@@ -127,7 +132,7 @@
 		{#if report}
 			<section class="bagian">
 				<h2 class="judul-bagian">{REPORT_DATA_LABEL}</h2>
-				<PhotoCarousel urls={report.photoUrls} />
+				<PhotoCarousel url={report.photoUrls[0] ?? ''} />
 				{#if report.description !== ''}
 					<p class="keterangan">{report.description}</p>
 				{/if}
