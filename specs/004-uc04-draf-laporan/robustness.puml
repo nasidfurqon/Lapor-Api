@@ -2,7 +2,7 @@
 ' UC-04 · Menyimpan dan mengirim ulang draf laporan
 ' STATUS: FIX (PDR-UC-04, 2026-11-30) — revisi tombol Keluar (FR-004b) disetujui peneliti 2026-12-01;
 ' revisi bagian Draf Laporan di Beranda (FR-005b, clarify 2026-12-02) disetujui peneliti 2026-12-02;
-' keluar akun dipindah ke halaman Akun UC-02 (FR-014, clarify UC-02 2026-12-02) disetujui peneliti 2026-12-02
+' keluar akun dipindah ke halaman Akun UC-02 (FR-014, clarify UC-02 2026-12-02) disetujui peneliti 2026-12-02; sejak 2026-12-12 halaman Akun dan keluar akun diatur UC-11
 ' SUMBER: specs/004-uc04-draf-laporan/spec.md
 !include ../../docs/model/gaya.puml
 left to right direction
@@ -55,8 +55,8 @@ note as UCT
       draf tetap.
   ~*a. 401 saat kirim ulang: alur ~*a UC-02 (sesi berakhir);
       draf tetap tersimpan di perangkat.
-  <b>Keluar akun</b>: dipindah ke halaman Akun (UC-02 FR-014,
-  clarify 2026-12-02; lihat robustness UC-02). Draf tidak dihapus.
+  <b>Keluar akun</b>: dipindah ke halaman Akun (UC-11 FR-004;
+  semula UC-02 FR-014, clarify 2026-12-02). Draf tidak dihapus.
   <b>Kriteria penerimaan:</b> draf dibedakan dari laporan terkirim
   di Riwayat Laporan (lencana "Draf", tanpa nomor dan status; UC-05).
   <b>Pascakondisi:</b> draf terkirim tanpa tersimpan dua kali di API.
@@ -197,5 +197,5 @@ C5 --> CXa : "*a"
 ' Kembali ke beranda
 CB --> BB
 
-' Keluar akun dipindah ke halaman Akun UC-02 (FR-014, clarify 2026-12-02): draf tidak dihapus (FR-004a)
+' Keluar akun dipindah ke halaman Akun (UC-02 FR-014, clarify 2026-12-02; sejak 2026-12-12 UC-11 FR-004): draf tidak dihapus (FR-004a)
 @enduml

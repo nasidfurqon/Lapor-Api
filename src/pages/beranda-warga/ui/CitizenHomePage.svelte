@@ -4,7 +4,7 @@
 	UC-04 langkah 4 (FR-005b, clarify 2026-12-02): bagian Draf Laporan di bawah Laporan Terakhir, maks. 3
 	kartu (homeDraftsView, diisi CH <- DRS : showDrafts()); Lihat Semua / ketuk kartu → onOpenDrafts
 	(CH -> DRS : openDraftList()); Kirim ulang → onResendDraft (CH -> DRS : resendFromHome(id)); 5a/6b di bagian ini.
-	UC-02 FR-012/FR-014 (clarify 2026-12-02): tab Akun → onTabAccount (CH -> PS : openAccount());
+	UC-11 FR-001/FR-005 (semula UC-02 FR-012/FR-014): tab Akun → onTabAccount (CH -> PS : openAccount());
 	tombol Keluar dipindah ke halaman Akun.
 	Tampilan mengikuti Design System Mobile v0.7 (pola Beranda): bilah atas Utama, judul ajakan,
 	kalimat penjelas, dan tombol LAPOR bulat 184 berwarna brand/primer dengan ikon api.

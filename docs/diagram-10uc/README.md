@@ -1,7 +1,7 @@
-# Diagram 10 Use Case Aplikasi Mobile Lapor Api
+# Diagram Use Case Aplikasi Mobile Lapor Api
 
-Folder ini berisi diagram ICONIX untuk 10 use case awal aplikasi mobile.
-Nomor dan nama use case sama dengan spesifikasi pengembangan di `specs/001` sampai `specs/010`.
+Folder ini berisi diagram ICONIX untuk 10 use case awal aplikasi mobile, ditambah UC-11 yang dipisah dari UC-02 pada 2026-12-12.
+Nomor dan nama use case sama dengan spesifikasi pengembangan di `specs/001` sampai `specs/011`.
 Isinya sudah memuat semua perbaikan dari folder `docs/revisi-pemecahan-uc/` (19 use case).
 Dibuat pada 2026-12-12.
 
@@ -9,8 +9,8 @@ Dibuat pada 2026-12-12.
 
 | Berkas | Isi |
 | --- | --- |
-| `use-case-diagram.puml` | Use case diagram 10 use case. |
-| `teks-use-case.md` | Teks 10 use case. |
+| `use-case-diagram.puml` | Use case diagram 11 use case. |
+| `teks-use-case.md` | Teks 11 use case. |
 | `0xx-ucxx-*/robustness.puml` | Robustness diagram, dengan teks use case di catatan. |
 | `0xx-ucxx-*/sequence-UC-xx.puml` | Sequence diagram. |
 | `0xx-ucxx-*/class-UC-xx.puml` | Class diagram rinci per use case. |
@@ -27,7 +27,7 @@ Tabel berikut menunjukkan bagian revisi yang digabung ke setiap use case.
 | Use case (10) | Bagian dari revisi 19 use case |
 | --- | --- |
 | UC-01 Mendaftar akun warga | UC-01 |
-| UC-02 Masuk dan keluar aplikasi | UC-02, ditambah UC-19 sebagai langkah 7–10 (halaman Akun dan keluar) |
+| UC-02 Masuk ke aplikasi | UC-02 |
 | UC-03 Mengirim laporan karhutla | UC-03 sebagai bagian Beranda, UC-04, UC-05 |
 | UC-04 Menyimpan dan mengirim ulang draf laporan | UC-06, UC-07 |
 | UC-05 Memantau status dan riwayat laporan | UC-09, UC-11, ditambah UC-10 sebagai bagian Laporan Terakhir |
@@ -36,28 +36,36 @@ Tabel berikut menunjukkan bagian revisi yang digabung ke setiap use case.
 | UC-08 Melihat kejadian yang ditugaskan | UC-16, UC-17 |
 | UC-09 Memperbarui status penanganan | UC-18 |
 | UC-10 Menyatakan pemadaman selesai | UC-12 |
+| UC-11 Keluar dari aplikasi | UC-19, ditambah alternatif 3a tarik ke bawah (clarify spec 011); nomor langkah sesuai spec 011 |
 
 Nomor langkah pada label sudah disesuaikan dengan nomor langkah teks 10 use case.
+
+## UC-11 Keluar dari aplikasi (2026-12-12)
+
+- Halaman Akun dan keluar akun semula ada di UC-02 (clarify spec 002, 2026-12-02).
+- Pada tahap *Code Review and Model Update*, bagian itu dipisah menjadi UC-11 dengan spec sendiri (`specs/011-uc11-keluar/`), karena UC-02 memuat dua tujuan dengan pemicu berbeda dan contoh studi kasus R&S (Gambar 3-6) memodelkan Login dan Logout sebagai dua use case.
+- Di use case diagram, UC-02 «precedes» UC-11.
+- Kode tidak diubah.
 
 ## Teks use case
 
 - Teks 10 use case adalah parafrase teks di `docs/diagram-rs/`, ditulis ulang dengan bahasa yang lebih mudah dibaca.
-- Alur alternatif yang bisa terjadi di langkah mana pun diberi kode bintang, misalnya `*a`.
+- Alur alternatif yang bisa terjadi di langkah mana pun diberi kode bintang, misalnya `*a`. Pengecualian: UC-02 dan UC-11 menulisnya dengan nama kondisi tanpa kode (misalnya "Sesi berakhir saat aplikasi dipakai"), mengikuti contoh *alternate courses* R&S Bab 3. Aplikasi yang dibuka dengan sesi tersimpan di UC-02 ditulis sebagai alternatif 1a.
 - Bagian yang tidak bernomor ditulis sebagai paragraf bernama di bawah alur alternatif, misalnya **Lokasi di Beranda**.
-- Di UC-02, halaman Akun dan keluar akun ditulis sebagai langkah 7–10 alur utama, dan aplikasi yang dibuka dengan sesi tersimpan ditulis sebagai alternatif 1a. Alasannya, judul UC-02 adalah "Masuk dan keluar aplikasi", dan template R&S hanya mengenal alur utama dan alur alternatif.
 
 ## Arti label khusus
 
 | Label | Arti |
 | --- | --- |
 | `*a`, `*b` | Alur alternatif yang bisa terjadi di langkah mana pun. |
+| `sesi berakhir` | Alur alternatif bernama "Sesi berakhir" di UC-02 dan UC-11. |
 | `Beranda`, `LAPOR` | Paragraf "Lokasi di Beranda" di UC-03. |
 | `Laporan Terakhir` | Paragraf "Laporan Terakhir di Beranda" di UC-05. |
 | `prasyarat izin` | Prasyarat izin notifikasi di UC-07. |
 
 ## Aturan yang dipakai
 
-- Robustness, sequence, dan class diagram tidak memuat panah atau rujukan ke use case lain. Hubungan antar use case hanya ada di use case diagram, dengan `<<invokes>>` (R&S 2007, Bab 3).
+- Robustness, sequence, dan class diagram tidak memuat panah atau rujukan ke use case lain. Hubungan antar use case hanya ada di use case diagram, dengan `<<invokes>>` dan `<<precedes>>` (R&S 2007, Bab 3).
 - Use case yang hanya dipanggil lewat `<<invokes>>` tidak diberi garis aktor.
 - Garis ketergantungan pada class diagram memakai kata kunci baku UML «use» atau «create». Bila perlu, nama pemakaiannya ditulis di bawah kata kunci, misalnya «use» lalu *melempar*.
 - Konstruktor ditandai «create».

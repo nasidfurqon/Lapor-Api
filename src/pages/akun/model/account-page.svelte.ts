@@ -5,13 +5,13 @@ import type { UserProfile } from '#entities/user';
 
 export type AccountStatus = 'loading' | 'loaded' | 'failed';
 
-/** Keadaan tampilan halaman Akun (UC-02 FR-013, FR-013a; clarify 2026-12-02). Profil hanya di memori. */
+/** Keadaan tampilan halaman Akun (UC-11 FR-002, FR-003; semula UC-02 FR-013, UC-11 FR-003). Profil hanya di memori. */
 export const accountView = $state<{ status: AccountStatus; profile: UserProfile | null }>({
 	status: 'loading',
 	profile: null
 });
 
-/** AccountPage «boundary» — class-UC-02 revisi (usulan S12 Akun); metode dipanggil ProfileService. */
+/** AccountPage «boundary» — class-UC-11 (S12 Akun; semula class-UC-02 revisi); metode dipanggil ProfileService. */
 export const accountPage = {
 	/** PS -> AP : open() — tidak menavigasi bila sudah di /akun */
 	open(): void {
@@ -22,12 +22,12 @@ export const accountPage = {
 		accountView.status = 'loading';
 		accountView.profile = null;
 	},
-	/** PS -> AP : showProfile(profile) — FR-013 */
+	/** PS -> AP : showProfile(profile) — UC-11 FR-002 */
 	showProfile(profile: UserProfile): void {
 		accountView.profile = profile;
 		accountView.status = 'loaded';
 	},
-	/** PS -> AP : showLoadFailed() — FR-013a */
+	/** PS -> AP : showLoadFailed() — UC-11 FR-003 */
 	showLoadFailed(): void {
 		accountView.profile = null;
 		accountView.status = 'failed';

@@ -183,3 +183,8 @@ Semua temuan yang menyangkut perilaku sudah terjawab lewat `/speckit-clarify` pa
 ## 7. Keluar akun dipindah ke UC-02 (clarify UC-02 2026-12-02) · DIPUTUSKAN 2026-12-02
 
 Tombol Keluar pindah dari Beranda Warga ke halaman Akun (UC-02 FR-014). Di `robustness.puml` objek `Dialog Keluar Akun`, `Layar Masuk`, `Tampilkan konfirmasi keluar`, `Keluar akun`, `Sesi`, dan panahnya dihapus, diganti catatan rujukan ke robustness UC-02 (`specs/002-uc02-masuk/robustness-notes.md` §6). Aturan FR-004a (draf tidak dihapus saat keluar) tetap. 66 panah, tanpa pelanggaran matriks §2.2.
+
+## PERLU TINJAU ULANG · rujukan keluar akun ke UC-11 (clarify 2026-12-12) · DIPUTUSKAN 2026-12-12
+
+- Hanya komentar di `robustness.puml` yang menyebut letak keluar akun diarahkan ke UC-11 (semula UC-02 FR-014). Objek dan hubungan UC-04 tidak berubah.
+- **Keputusan peneliti (2026-12-12):** disetujui.

@@ -39,7 +39,7 @@
 		onHome: () => void;
 		/** UC-07: tab Notifikasi (T-12) */
 		onNotifications: () => void;
-		/** UC-02 FR-012: tab Akun (clarify 2026-12-02) */
+		/** UC-11 FR-001: tab Akun (semula UC-02 FR-012) */
 		onAccount: () => void;
 	}
 

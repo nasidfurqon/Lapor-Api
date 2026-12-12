@@ -305,6 +305,8 @@ Task: "T023 rute src/app/routes/beranda/+page.svelte"
 
 ## Phase 11: User Story 7 · Halaman Akun dan keluar akun (clarify 2026-12-02, CDR revisi 2026-12-02)
 
+> **Dipindah ke UC-11 (clarify 2026-12-12).** Tugas di fase ini tetap dicatat sebagai pekerjaan iterasi UC-02. Perilakunya kini diatur `specs/011-uc11-keluar/spec.md`, dan kodenya tidak diubah.
+
 **Goal:**
 - Warga dan Petugas punya tab **Akun** di navigasi bawah.
 - Halaman Akun menampilkan profil dari API setiap dibuka:

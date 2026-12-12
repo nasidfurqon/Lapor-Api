@@ -1,0 +1,81 @@
+@startuml class-UC-11
+' UC-11 · Keluar dari aplikasi
+' DIPISAH DARI UC-02 (2026-12-12, Code Review and Model Update): kelas, anggota, dan relasi sama dengan class diagram UC-19 di revisi-pemecahan-uc, ditambah operasi LoginPage untuk sesi berakhir.
+!include ../model/gaya.puml
+title UC-11 · Keluar dari aplikasi — Class Diagram
+
+class CitizenHomePage <<boundary>>
+class TaskListPage <<boundary>>
+class AccountPage <<boundary>> {
+  + open(): void
+  + showLoading(): void
+  + showProfile(profile: UserProfile): void
+  + showLoadFailed(): void
+}
+class LogoutDialog <<boundary>> {
+  + open(): void
+  + close(): void
+}
+class LoginPage <<boundary>> {
+  + open(): void
+  + openAfterSessionExpired(): void
+  + showSessionExpired(): void
+}
+class ApiClient <<boundary>> {
+  + getCurrentUser(): Promise<UserProfileData>
+}
+class ProfileService <<control>> {
+  + <<create>> ProfileService(pages: ProfilePages, api: Pick<ApiClient, 'getCurrentUser'>)
+  + openAccount(): Promise<void>
+  + loadProfile(): Promise<void>
+}
+class AuthService <<control>> {
+  + logout(): Promise<void>
+  + handleSessionExpired(): Promise<void>
+}
+class UserProfile <<entity>> {
+  + {readOnly} name: string
+  + {readOnly} phoneNumber: string
+  + {readOnly} role: UserRole
+  + {readOnly} address: string | null
+  + {readOnly} unitName: string | null
+  + {static} fromData(data: UserProfileData): UserProfile
+}
+interface UserProfileData {
+  + {readOnly} name: string
+  + {readOnly} phoneNumber: string
+  + {readOnly} role: UserRole
+  + {readOnly} address: string | null
+  + {readOnly} unitName: string | null
+}
+interface ProfilePages {
+  + {readOnly} accountPage: AccountPageView
+}
+class SecureStorage {
+  + clearSession(): Promise<void>
+}
+class ApiError {
+  + {readOnly} status: number
+  + {readOnly} fieldErrors: FieldError[]
+  + {readOnly} message: string
+  + {readOnly} code: string
+}
+class NetworkError
+
+CitizenHomePage ..> ProfileService : <<use>>
+TaskListPage ..> ProfileService : <<use>>
+AccountPage ..> ProfileService : <<use>>
+AccountPage ..> LogoutDialog : <<use>>
+LogoutDialog ..> AuthService : <<use>>
+ProfileService ..> ProfilePages : <<use>>
+ProfileService ..> ApiClient : <<use>>
+ProfileService ..> UserProfile : <<create>>
+ProfilePages --> AccountPage
+UserProfile ..> UserProfileData : <<use>>\ndari
+ApiClient ..> UserProfileData : <<use>>\nmenghasilkan
+ApiClient ..> ApiError : <<use>>\nmelempar
+ApiClient ..> NetworkError : <<use>>\nmelempar
+ApiClient ..> AuthService : <<use>>
+AuthService ..> SecureStorage : <<use>>
+AuthService ..> LoginPage : <<use>>
+@enduml

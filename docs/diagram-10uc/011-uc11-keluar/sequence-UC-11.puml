@@ -1,0 +1,98 @@
+@startuml sequence-UC-11
+' UC-11 · Keluar dari aplikasi
+' DIPISAH DARI UC-02 (2026-12-12, Code Review and Model Update): sama dengan diagram UC-19 di revisi-pemecahan-uc; nomor langkah mengikuti specs/011-uc11-keluar/spec.md.
+!include ../model/gaya.puml
+title UC-11 · Keluar dari aplikasi — Sequence Diagram
+
+actor "Warga / Petugas" as A
+boundary "CitizenHomePage" as CH
+' Layar Beranda Warga (S3)
+boundary "TaskListPage" as TL
+' Layar Daftar Tugas (P1)
+boundary "AccountPage" as AP
+' Layar Akun (S12)
+boundary "LogoutDialog" as LD
+' Dialog Keluar Akun (S3c)
+boundary "LoginPage" as LP
+' Layar Masuk (S2)
+control "ProfileService" as PS
+control "AuthService" as S
+entity "UserProfile" as UP
+participant "SecureStorage" as ST
+boundary "ApiClient" as API
+' API Lapor Api
+
+note left of A
+  <b>UC-11 Keluar dari aplikasi</b>
+  Aktor: Warga, Petugas Polres, Petugas Instansi
+  Prasyarat: pengguna sudah masuk (UC-02).
+  <b>Alur utama</b>
+  1. Pengguna menekan tab Akun di navigasi bawah.
+  2. Aplikasi mengambil data profil pengguna dari server.
+  3. Aplikasi menampilkan nama, nomor HP, dan peran. Warga juga
+     melihat alamatnya, sedangkan Petugas Instansi melihat instansi
+     atau Polseknya.
+  4. Pengguna menekan Keluar.
+  5. Aplikasi bertanya "Keluar dari akun?".
+  6. Pengguna menekan Ya.
+  7. Aplikasi menghapus sesi dari perangkat dan membuka layar Masuk.
+     Draf milik Warga tidak ikut terhapus.
+  <b>Alur alternatif</b>
+  2a. Profil gagal dimuat: aplikasi menampilkan "Profil tidak dapat
+      dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol
+      Coba Lagi. Tombol Keluar tetap dapat dipakai.
+  3a. Pengguna menarik halaman Akun ke bawah: aplikasi mengambil
+      profil lagi dari server (kembali ke langkah 2).
+  6a. Pengguna menekan Tidak: dialog ditutup dan pengguna tetap di
+      halaman Akun.
+  Sesi berakhir saat mengambil profil: aplikasi menghapus sesi dan
+      kembali ke layar Masuk dengan pesan "Sesi Anda telah berakhir.
+      Silakan masuk kembali."
+  <b>Pascakondisi:</b> sesi terhapus dari perangkat dan pengguna kembali
+    ke layar Masuk.
+end note
+
+alt Warga: tab Akun di navigasi bawah Warga
+  A -> CH : ketuk tab "Akun"
+  CH -> PS : openAccount()
+else Petugas: tab Akun di navigasi bawah Petugas
+  A -> TL : ketuk tab "Akun"
+  TL -> PS : openAccount()
+end
+PS -> AP : open()
+PS -> PS : loadProfile()
+PS -> AP : showLoading()
+PS -> API : getCurrentUser()
+alt profil diterima
+  PS -> UP : UserProfile.fromData(data)
+  PS -> AP : showProfile(profile)
+else 2a gagal (NetworkError / galat server / respons tak terduga)
+  PS -> AP : showLoadFailed()
+  opt Coba Lagi
+    A -> AP : tekan "Coba Lagi"
+    AP -> PS : loadProfile()
+  end
+else sesi berakhir
+  API -> S : handleSessionExpired()
+  S -> ST : clearSession()
+  S -> LP : openAfterSessionExpired()
+  LP -> LP : showSessionExpired()
+end
+
+opt 3a tarik ke bawah
+  A -> AP : tarik halaman ke bawah
+  AP -> PS : loadProfile()
+end
+
+A -> AP : tekan "Keluar"
+AP -> LD : open()
+alt 6 Ya
+  A -> LD : tekan "Ya"
+  LD -> S : logout()
+  S -> ST : clearSession()
+  S -> LP : open()
+else 6a Tidak
+  A -> LD : tekan "Tidak"
+  LD -> LD : close()
+end
+@enduml

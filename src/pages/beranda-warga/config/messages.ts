@@ -11,7 +11,7 @@ export const APP_TITLE = 'Lapor Api';
 export const DRAFTS_SECTION_LABEL = 'Draf Laporan';
 export const VIEW_ALL_DRAFTS_LABEL = 'Lihat Semua';
 
-// Tombol Keluar dan dialog S3c dipindah ke pages/akun (UC-02 FR-014, clarify 2026-12-02).
+// Tombol Keluar dan dialog S3c dipindah ke pages/akun (UC-11 FR-004, FR-005; semula UC-02 FR-014).
 
 /** UC-05 (clarify T-15): bagian Laporan Terakhir (label Overline sesuai Figma Beranda Warga). */
 export const RECENT_REPORTS_LABEL = 'Laporan Terakhir';

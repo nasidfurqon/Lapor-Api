@@ -32,7 +32,7 @@
 		onOpenTask: (task: TaskItem) => void;
 		onRefresh: () => void;
 		onTabNotifications: () => void;
-		/** UC-02 FR-012: tab Akun (clarify 2026-12-02) */
+		/** UC-11 FR-001: tab Akun (semula UC-02 FR-012) */
 		onTabAccount: () => void;
 		onContinuePermission: () => void;
 	}

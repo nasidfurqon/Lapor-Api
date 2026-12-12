@@ -1,4 +1,4 @@
-# Feature Specification: UC-02 · Masuk dan keluar aplikasi
+# Feature Specification: UC-02 · Masuk ke aplikasi
 
 **Feature Branch**: `nasidfurqon/login` (folder fitur: `specs/002-uc02-masuk`)
 
@@ -13,7 +13,7 @@
 | Butir | Isi |
 |---|---|
 | **Kode** | UC-02 |
-| **Nama** | Masuk dan keluar aplikasi |
+| **Nama** | Masuk ke aplikasi |
 | **Tujuan** | Pengguna (Warga atau Petugas) masuk ke Lapor Api dan melihat menu sesuai perannya (FR-03, FR-04). |
 | **Aktor** | Warga, Petugas (Petugas Polres, Petugas Instansi termasuk personel Polsek) |
 | **Pemicu** | Pengguna membuka layar Masuk. |
@@ -61,19 +61,9 @@ Pengguna masuk dan melihat menu sesuai perannya.
 - **BR-12**: Warga wajib memiliki akun. … Warga masuk dengan nomor HP dan kata sandi.
 - **Kewenangan aktor (constitution prinsip IV; CLAUDE.md §2):** aplikasi *mobile* hanya untuk Warga, Petugas Polres, dan Petugas Instansi. Akun admin (Admin Polres, Admin Polsek) ditolak saat masuk.
 
-### Tambahan hasil clarify: halaman Akun dan keluar akun
+### Halaman Akun dan keluar akun · dipindah ke UC-11
 
-*(clarify 2026-12-02; bukan langkah teks UC-02, ditambahkan atas keputusan peneliti. Tab Akun sudah disebut `docs/design.md` §7.8 dan menunggu UC yang mengaturnya.)*
-
-- Navigasi bawah ditambah tab **Akun**: Warga = Beranda, Laporan, Notifikasi, Akun; Petugas Polres dan Petugas Instansi = Tugas, Notifikasi, Akun.
-- Tab Akun membuka halaman **Akun** yang menampilkan profil pengguna yang sedang masuk:
-  - semua peran: nama, nomor HP, dan peran (Warga, Petugas Polres, atau Petugas Instansi);
-  - Warga: ditambah alamat;
-  - Petugas Instansi: ditambah nama instansi, atau nama Polsek untuk personel Polsek.
-- Profil diminta dari API setiap halaman Akun dibuka. Data profil (nomor HP, alamat) tidak disimpan di perangkat.
-- **Gagal dimuat** (jaringan tidak tersedia, batas waktu habis, galat server, atau respons tak terduga): tampil "Profil tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol **Coba Lagi** yang meminta ulang profil. Tombol Keluar tetap tampil dan berfungsi. 401 mengikuti \*a.
-- Halaman Akun memuat tombol **Keluar** untuk semua peran. Perilakunya sama dengan UC-04 FR-004b: dialog "Keluar dari akun?" dengan Ya dan Tidak. Ya → sesi (token) dihapus dari perangkat dan layar Masuk terbuka tanpa pesan; draf Warga tidak dihapus (UC-04 FR-004a). Tidak → dialog tertutup, pengguna tetap di halaman Akun.
-- Tombol Keluar di Beranda Warga (UC-04 FR-004b) **dipindah** ke halaman Akun.
+*(clarify 2026-12-12)* Bagian halaman Akun dan keluar akun (semula FR-012, FR-013, FR-013a, FR-014, User Story 7, dan SC-006; clarify 2026-12-02) dipindah ke `specs/011-uc11-keluar/spec.md` (UC-11 Keluar dari aplikasi) pada tahap *Code Review and Model Update*. Implementasinya (`tasks.md` Phase 11, T040–T054) tidak diubah dan kini menjadi milik UC-11. UC-02 «precedes» UC-11.
 
 ## Clarifications
 
@@ -90,12 +80,16 @@ Pengguna masuk dan melihat menu sesuai perannya.
 - Q: Apa yang terjadi saat aplikasi dibuka dan sesi lama yang tersimpan belum memuat identitas akun (`userId`, untuk draf per akun UC-04)? (C1, /speckit-analyze UC-04) → A: Sesi lama tanpa identitas akun dianggap tidak ada sesi; layar Masuk terbuka tanpa pesan dan Warga masuk ulang sekali.
 - Q: Bila server menjawab masuk berhasil (200) tetapi tanpa identitas akun (`user_id`), apakah aplikasi memperlakukannya sebagai respons tak terduga (4d)? (C1) → A: Ya, 4d: "Gagal masuk, coba lagi", token tidak disimpan, pengguna tetap di layar Masuk, kedua isian tetap.
 
-### Session 2026-12-02
+### Session 2026-12-02 *(seluruh jawaban sesi ini dipindah ke UC-11 pada 2026-12-12)*
 
 - Q: Data profil apa yang tampil di halaman Akun untuk setiap peran? → A: Semua peran: nama, nomor HP, peran. Warga + alamat; Petugas Instansi + nama instansi (atau Polsek untuk personel Polsek).
 - Q: Dari mana data profil diambil saat halaman Akun dibuka? → A: Diminta dari API setiap halaman Akun dibuka; data profil tidak disimpan di perangkat.
 - Q: Apa yang tampil di halaman Akun bila data profil gagal dimuat? → A: "Profil tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol Coba Lagi; tombol Keluar tetap tampil dan berfungsi; 401 mengikuti \*a.
 - Q: Bagaimana perilaku Keluar dari halaman Akun untuk semua peran? → A: Sama dengan UC-04 FR-004b: dialog "Keluar dari akun?" Ya/Tidak. Ya → sesi dihapus, layar Masuk tanpa pesan, draf Warga tidak dihapus. Tidak → tetap di halaman Akun. Tombol Keluar di Beranda Warga dipindah ke halaman Akun.
+
+### Session 2026-12-12
+
+- Q: UC-02 kini memuat dua tujuan dengan pemicu berbeda, yaitu masuk dan keluar akun (tinjauan teks terhadap pedoman dua paragraf dan contoh Login/Logout Rosenberg & Stephens 2007). Apakah halaman Akun dan keluar akun tetap di UC-02? (Code Review and Model Update) → A: Tidak. Bagian itu dipisah menjadi UC-11 Keluar dari aplikasi dengan spec sendiri (`specs/011-uc11-keluar/`). FR-012–FR-014, US7, dan SC-006 dikeluarkan dari spec ini. Kode tidak diubah; kepemilikannya berpindah ke UC-11. Judul UC-02 tetap "Masuk ke aplikasi".
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -212,31 +206,6 @@ Jika nomor HP atau kata sandi kosong saat Masuk ditekan, aplikasi menandai isian
 
 ---
 
-### User Story 7 - Melihat profil dan keluar akun dari halaman Akun (Priority: P2)
-
-Warga dan Petugas membuka tab Akun untuk melihat data akunnya dan keluar dari aplikasi. *(clarify 2026-12-02)*
-
-**Why this priority**: Petugas belum punya cara keluar akun. Tanpa ini, perangkat bersama tidak bisa dipakai bergantian dengan aman.
-
-**Independent Test**: Masuk dengan setiap peran, buka tab Akun, periksa isi profil, lalu Keluar.
-
-**Acceptance Scenarios**:
-
-1. **Given** Warga masuk, **When** Warga mengetuk tab Akun, **Then** halaman Akun menampilkan nama, nomor HP, peran "Warga", dan alamat Warga itu. *(clarify 2026-12-02)*
-2. **Given** Petugas Polres masuk, **When** ia mengetuk tab Akun di navigasi Petugas (Tugas, Notifikasi, Akun), **Then** halaman Akun menampilkan nama, nomor HP, dan peran "Petugas Polres". *(clarify 2026-12-02)*
-3. **Given** Petugas Instansi (mis. BPBD) masuk, **When** ia membuka tab Akun, **Then** halaman Akun menampilkan nama, nomor HP, peran "Petugas Instansi", dan nama instansinya; untuk personel Polsek tampil nama Polseknya. *(clarify 2026-12-02)*
-4. **Given** data profil di server berubah setelah pengguna masuk, **When** halaman Akun dibuka lagi, **Then** data yang tampil adalah data terbaru dari API. *(clarify 2026-12-02)*
-5. **Given** perangkat dalam mode pesawat, **When** pengguna membuka tab Akun, **Then** tampil "Profil tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol Coba Lagi, dan tombol Keluar tetap tampil. *(clarify 2026-12-02)*
-6. **Given** skenario 5, **When** jaringan dinyalakan lalu pengguna menekan Coba Lagi, **Then** profil tampil. *(clarify 2026-12-02)*
-7. **Given** halaman Akun terbuka (profil tampil atau gagal dimuat), **When** pengguna menekan Keluar, **Then** dialog "Keluar dari akun?" tampil dengan Ya dan Tidak. *(clarify 2026-12-02; pola UC-04 FR-004b)*
-8. **Given** dialog Keluar tampil, **When** pengguna menekan Tidak, **Then** dialog tertutup dan halaman Akun tetap tampil; pengguna masih masuk. *(clarify 2026-12-02)*
-9. **Given** Petugas Polres di dialog Keluar, **When** ia menekan Ya, **Then** layar Masuk tampil tanpa pesan, dan membuka ulang aplikasi menampilkan layar Masuk. *(clarify 2026-12-02)*
-10. **Given** Warga punya draf, **When** Warga keluar lewat halaman Akun lalu masuk lagi dengan akun yang sama, **Then** draf masih ada. *(clarify 2026-12-02; UC-04 FR-004a)*
-11. **Given** Warga di Beranda Warga, **When** Beranda diperiksa, **Then** tidak ada tombol Keluar di Beranda; keluar hanya lewat halaman Akun. *(clarify 2026-12-02)*
-12. **Given** token sudah kedaluwarsa, **When** pengguna membuka tab Akun, **Then** berlaku \*a: layar Masuk dengan "Sesi Anda telah berakhir. Silakan masuk kembali." *(\*a; clarify 2026-12-02)*
-
----
-
 ### Edge Cases
 
 - **Pesan 4a seragam:** nomor HP salah dan kata sandi salah menghasilkan pesan yang identik (US3-1, US3-2).
@@ -254,9 +223,6 @@ Warga dan Petugas membuka tab Akun untuk melihat data akunnya dan keluar dari ap
 - **Isian setelah gagal:** 4a/4b/4c → nomor HP tetap, kata sandi dikosongkan; 3a/4d → kedua isian tetap.
 - **Batas waktu habis tanpa respons:** diperlakukan sebagai jaringan tidak tersedia (3a), bukan galat server (4d).
 - **Setelah \*a:** token sudah dihapus, jadi membuka ulang aplikasi menampilkan layar Masuk (US4-4).
-- **Keluar tanpa jaringan:** keluar akun tidak memerlukan API, jadi tetap berhasil walau profil gagal dimuat (US7-5, US7-7; clarify 2026-12-02).
-- **Data profil tidak disimpan:** setiap halaman Akun dibuka, profil diminta ulang; tanpa jaringan profil tidak tampil (clarify 2026-12-02).
-- **Personel Polsek:** halaman Akun menampilkan nama Polsek, bukan instansi (US7-3; clarify 2026-12-02).
 
 ## Requirements *(mandatory)*
 
@@ -281,10 +247,7 @@ Warga dan Petugas membuka tab Akun untuk melihat data akunnya dan keluar dari ap
 - **FR-009b**: Sesi tersimpan MUST memuat identitas akun (`userId`). Saat aplikasi dibuka, sesi tersimpan tanpa identitas akun MUST diperlakukan seperti tidak ada token: layar Masuk terbuka tanpa pesan. *(pemicu lanjutan; clarify 2026-12-01; dibutuhkan UC-04 FR-004a)*
 - **FR-010**: Kata sandi MUST NOT disimpan di perangkat; nomor HP dan token MUST NOT ditulis ke log. *(NFR-06; constitution VI. Batasan, bukan perilaku baru.)*
 - **FR-011**: Teks antarmuka MUST berbahasa Indonesia. *(NFR-08)*
-- **FR-012**: Navigasi bawah MUST memuat tab Akun: Warga = Beranda, Laporan, Notifikasi, Akun; Petugas Polres dan Petugas Instansi = Tugas, Notifikasi, Akun. *(clarify 2026-12-02)*
-- **FR-013**: Halaman Akun MUST menampilkan profil pengguna yang sedang masuk: nama, nomor HP, dan peran untuk semua peran; ditambah alamat untuk Warga; ditambah nama instansi (atau nama Polsek untuk personel Polsek) untuk Petugas Instansi. Profil MUST diminta dari API setiap halaman Akun dibuka, dan data profil MUST NOT disimpan di perangkat. *(clarify 2026-12-02; constitution VI)*
-- **FR-013a**: Jika profil gagal dimuat (jaringan tidak tersedia, batas waktu habis, galat server, atau respons tak terduga), halaman Akun MUST menampilkan "Profil tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol Coba Lagi yang meminta ulang profil; tombol Keluar MUST tetap tampil dan berfungsi. Jawaban 401 MUST mengikuti FR-009 (\*a). *(clarify 2026-12-02)*
-- **FR-014**: Halaman Akun MUST memuat tombol Keluar untuk semua peran. Menekannya MUST menampilkan dialog "Keluar dari akun?" dengan Ya dan Tidak. Ya MUST menghapus sesi (token) dari perangkat dan membuka layar Masuk tanpa pesan, tanpa menghapus draf Warga (UC-04 FR-004a); Tidak MUST menutup dialog dan tetap di halaman Akun. Beranda Warga MUST NOT lagi memuat tombol Keluar. *(clarify 2026-12-02; menggantikan letak tombol UC-04 FR-004b)*
+- *(FR-012, FR-013, FR-013a, dan FR-014 dipindah ke UC-11 sebagai FR-001 sampai FR-005; clarify 2026-12-12)*
 
 ### Key Entities *(include if feature involves data)*
 
@@ -295,12 +258,11 @@ Warga dan Petugas membuka tab Akun untuk melihat data akunnya dan keluar dari ap
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% kasus uji *Black Box Testing* yang diturunkan dari skenario penerimaan US1–US7 lulus di perangkat Android fisik.
+- **SC-001**: 100% kasus uji *Black Box Testing* yang diturunkan dari skenario penerimaan US1–US6 lulus di perangkat Android fisik.
 - **SC-002**: Dari setiap peran yang diuji (Warga, Petugas Polres, Petugas Instansi, personel Polsek), 100% tiba di beranda yang benar: Warga di Beranda Warga, petugas di Daftar Tugas.
 - **SC-003**: 0 dari percobaan masuk dengan akun Admin Polres atau Admin Polsek berhasil masuk ke aplikasi.
 - **SC-004**: Pesan untuk nomor HP salah dan kata sandi salah identik pada 100% percobaan, sehingga penguji tidak dapat menebak bagian yang salah.
 - **SC-005**: Pada pemeriksaan penyimpanan perangkat setelah masuk, kata sandi ditemukan 0 kali.
-- **SC-006**: Untuk setiap peran yang diuji (Warga, Petugas Polres, Petugas Instansi, personel Polsek), 100% dapat membuka halaman Akun dengan isi profil sesuai FR-013 dan keluar akun lewat halaman itu. *(clarify 2026-12-02)*
 
 ## Assumptions
 
@@ -309,5 +271,4 @@ Warga dan Petugas membuka tab Akun untuk melihat data akunnya dan keluar dari ap
 - Pemeriksaan akun (kecocokan nomor HP dan kata sandi, status nonaktif, peran) dikerjakan API tim web (NFR-02). Aplikasi menampilkan hasilnya.
 - Cara API membedakan 4a, 4b, dan 4c (kode HTTP dan isi balikan) mengikuti kontrak API yang belum final. Sampai kontrak itu ada, dipakai API tiruan sesuai `docs/03-api/kebutuhan-api-mobile.md` (`POST /auth/login`, "admin ditolak").
 - Isi Beranda Warga dan Daftar Tugas, termasuk perbedaan tindakan antara Petugas Polres dan Petugas Instansi, diatur UC-03 dan UC-08/UC-09 (FR-24). UC-02 hanya menyimpan peran dan membuka layar tujuannya (clarify 2026-11-30).
-- Lupa kata sandi (P-11) di luar cakupan UC-02. Keluar (*logout*) masuk cakupan UC-02 lewat halaman Akun (clarify 2026-12-02); sebelumnya tombol Keluar di Beranda Warga diatur UC-04 FR-004b.
-- Profil diambil dari endpoint pengguna yang sedang masuk (API web `GET /api/auth/me`); balikan masuk tidak disimpan sebagai profil.
+- Lupa kata sandi (P-11) di luar cakupan UC-02. Keluar (*logout*) dan halaman Akun diatur UC-11 (clarify 2026-12-12); sebelumnya ada di UC-02 (clarify 2026-12-02) dan, lebih awal lagi, tombol Keluar di Beranda Warga diatur UC-04 FR-004b.

@@ -1,6 +1,6 @@
-# Teks use case — 10 use case (gabungan, 2026-12-12)
+# Teks use case — 11 use case (2026-12-12)
 
-Teks ini sama dengan catatan di robustness, sequence, dan draw.io. Isinya mengikuti teks diagram 10 use case sebelumnya (docs/diagram-rs, sesuai specs/0xx/spec.md) dengan bahasa yang diparafrase. Nomor langkah dan alternatif sama dengan spec.
+Teks ini sama dengan catatan di robustness, sequence, dan draw.io. UC-01 sampai UC-10 mengikuti teks diagram 10 use case sebelumnya (docs/diagram-rs, sesuai specs/0xx/spec.md) dengan bahasa yang diparafrase. UC-11 dipisah dari UC-02 pada 2026-12-12 (Code Review and Model Update).
 
 ## UC-01
 
@@ -42,7 +42,7 @@ Prasyarat: Warga belum punya akun dan sudah membuka aplikasi.
 ## UC-02
 
 ```
-**UC-02 Masuk dan keluar aplikasi**
+**UC-02 Masuk ke aplikasi**
 Aktor: Warga, Petugas Polres, Petugas Instansi
 Prasyarat: pengguna sudah punya akun.
 **Alur utama**
@@ -54,15 +54,6 @@ Prasyarat: pengguna sudah punya akun.
 5. Aplikasi menyimpan sesi itu dengan aman di perangkat.
 6. Aplikasi membuka halaman awal sesuai peran: Warga ke Beranda
    Warga, Petugas ke Daftar Tugas.
-7. Pengguna menekan tab Akun.
-8. Aplikasi mengambil profil dari server setiap kali halaman Akun
-   dibuka, lalu menampilkan nama, nomor HP, dan peran. Warga juga
-   melihat alamatnya, sedangkan Petugas Instansi melihat instansi
-   atau Polseknya.
-9. Pengguna menekan Keluar, lalu menekan Ya pada dialog "Keluar dari
-   akun?".
-10. Aplikasi menghapus sesi dan membuka layar Masuk. Draf milik Warga
-    tidak ikut terhapus.
 **Alur alternatif**
 1a. Aplikasi dibuka saat sesi masih tersimpan: aplikasi langsung
     membuka halaman awal sesuai peran tanpa layar Masuk.
@@ -83,16 +74,10 @@ Prasyarat: pengguna sudah punya akun.
     aplikasi menampilkan "Gagal masuk, coba lagi". Kedua isian
     tetap. (pada 4a, 4b, dan 4c nomor HP tetap, kata sandi
     dikosongkan)
-8a. Profil gagal dimuat: aplikasi menampilkan "Profil tidak dapat
-    dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol
-    Coba Lagi. Tombol Keluar tetap dapat dipakai.
-9a. Pengguna menekan Tidak pada dialog: dialog tertutup dan pengguna
-    tetap di halaman Akun.
-*a. Sesi berakhir saat aplikasi dipakai: aplikasi menghapus sesi dan
+Sesi berakhir saat aplikasi dipakai: aplikasi menghapus sesi dan
     kembali ke layar Masuk dengan pesan "Sesi Anda telah berakhir.
     Silakan masuk kembali."
 **Pascakondisi:** pengguna masuk dan melihat menu sesuai perannya.
-  Setelah keluar, sesi terhapus dari perangkat.
 ```
 
 ## UC-03
@@ -491,4 +476,36 @@ Prasyarat: kejadian milik Warga berstatus Pemadaman Selesai.
     baru lewat tombol LAPOR.
 Sesi berakhir: aplikasi kembali ke layar Masuk.
 **Pascakondisi:** kejadian berstatus Ditutup, yaitu status akhir.
+```
+
+## UC-11
+
+```
+**UC-11 Keluar dari aplikasi**
+Aktor: Warga, Petugas Polres, Petugas Instansi
+Prasyarat: pengguna sudah masuk (UC-02).
+**Alur utama**
+1. Pengguna menekan tab Akun di navigasi bawah.
+2. Aplikasi mengambil data profil pengguna dari server.
+3. Aplikasi menampilkan nama, nomor HP, dan peran. Warga juga
+   melihat alamatnya, sedangkan Petugas Instansi melihat instansi
+   atau Polseknya.
+4. Pengguna menekan Keluar.
+5. Aplikasi bertanya "Keluar dari akun?".
+6. Pengguna menekan Ya.
+7. Aplikasi menghapus sesi dari perangkat dan membuka layar Masuk.
+   Draf milik Warga tidak ikut terhapus.
+**Alur alternatif**
+2a. Profil gagal dimuat: aplikasi menampilkan "Profil tidak dapat
+    dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol
+    Coba Lagi. Tombol Keluar tetap dapat dipakai.
+3a. Pengguna menarik halaman Akun ke bawah: aplikasi mengambil
+    profil lagi dari server (kembali ke langkah 2).
+6a. Pengguna menekan Tidak: dialog ditutup dan pengguna tetap di
+    halaman Akun.
+Sesi berakhir saat mengambil profil: aplikasi menghapus sesi dan
+    kembali ke layar Masuk dengan pesan "Sesi Anda telah berakhir.
+    Silakan masuk kembali."
+**Pascakondisi:** sesi terhapus dari perangkat dan pengguna kembali
+  ke layar Masuk.
 ```

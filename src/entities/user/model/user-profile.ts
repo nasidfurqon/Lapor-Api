@@ -1,9 +1,9 @@
 import type { UserProfileData, UserRole } from '#shared/api';
 
 /**
- * UserProfile «entity» — class-UC-02 revisi (clarify 2026-12-02; design D-11).
+ * UserProfile «entity» — class-UC-11 (semula class-UC-02 revisi; design D-11 UC-02).
  * Konsep Pengguna yang sedang masuk, seperti ditampilkan di halaman Akun (tanpa kata sandi).
- * unitName = nama instansi, atau nama Polsek untuk personel Polsek. Hanya di memori (FR-013).
+ * unitName = nama instansi, atau nama Polsek untuk personel Polsek. Hanya di memori (UC-11 FR-002).
  */
 export class UserProfile {
 	private constructor(

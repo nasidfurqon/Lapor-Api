@@ -3,7 +3,7 @@
 	UC-07 FR-003 (clarify T-12; UC-05 FR-001 menunda tab Notifikasi ke UC-07):
 	- Warga (role="citizen"): Beranda, Laporan, Notifikasi, Akun;
 	- Petugas (role="officer"): Tugas, Notifikasi, Akun.
-	Tab Akun diatur UC-02 FR-012 (clarify 2026-12-02). Tinggi 64, Shadow/Navbar; tab aktif: ikon dalam pil
+	Tab Akun diatur UC-11 FR-001 (semula UC-02 FR-012). Tinggi 64, Shadow/Navbar; tab aktif: ikon dalam pil
 	brand/lembut, ikon dan label brand/teks. Area sentuh tiap tab ≥ 44 dp.
 -->
 <script lang="ts">

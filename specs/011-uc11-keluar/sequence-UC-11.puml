@@ -1,0 +1,136 @@
+@startuml sequence-UC-11
+' UC-11 · Keluar dari aplikasi
+' STATUS: FIX (CDR-UC-11, 2026-12-12) — revisi 3a tarik ke bawah (clarify 2026-12-12, converge F1) disetujui peneliti 2026-12-12
+' SUMBER: specs/011-uc11-keluar/spec.md, robustness.puml (FIX, PDR-UC-11); pesan dan nama kelas sama dengan bagian halaman Akun di specs/002-uc02-masuk/sequence-UC-02.puml (CDR revisi 2026-12-02) dan dengan kode
+!include ../../docs/model/gaya.puml
+title UC-11 · Keluar dari aplikasi — Sequence Diagram
+
+actor "Warga / Petugas" as A
+boundary "CitizenHomePage" as CH
+' Layar Beranda Warga (S3)
+boundary "TaskListPage" as TL
+' Layar Daftar Tugas (P1)
+boundary "AccountPage" as AP
+' Layar Akun (S12)
+boundary "LogoutDialog" as LD
+' Dialog Keluar Akun (S3c)
+boundary "LoginPage" as LP
+' Layar Masuk (S2)
+control "ProfileService" as PS
+control "AuthService" as S
+entity "UserProfile" as UP
+participant "SecureStorage" as ST
+boundary "ApiClient" as API
+' API Lapor Api
+
+note left of A
+  <b>UC-11 Keluar dari aplikasi</b>
+  Aktor: Warga, Petugas Polres, Petugas Instansi
+  Prasyarat: pengguna sudah masuk (UC-02).
+  <b>Alur utama</b>
+  1. Pengguna menekan tab Akun di navigasi bawah.
+  2. Aplikasi mengambil data profil pengguna dari API.
+  3. Aplikasi menampilkan nama, nomor HP, dan peran. Warga juga
+     melihat alamatnya, sedangkan Petugas Instansi melihat instansi
+     atau Polseknya.
+  4. Pengguna menekan Keluar.
+  5. Aplikasi bertanya "Keluar dari akun?".
+  6. Pengguna menekan Ya.
+  7. Aplikasi menghapus sesi dari perangkat dan membuka layar Masuk.
+     Draf milik Warga tidak ikut terhapus.
+  <b>Alur alternatif</b>
+  2a. Profil gagal dimuat: aplikasi menampilkan "Profil tidak dapat
+      dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol
+      Coba Lagi. Tombol Keluar tetap dapat dipakai.
+  3a. Pengguna menarik halaman Akun ke bawah: aplikasi mengambil
+      profil lagi dari API (kembali ke langkah 2).
+  6a. Pengguna menekan Tidak: dialog ditutup dan pengguna tetap di
+      halaman Akun.
+  Sesi berakhir saat mengambil profil: aplikasi menghapus sesi dan
+      kembali ke layar Masuk dengan pesan "Sesi Anda telah berakhir.
+      Silakan masuk kembali."
+  <b>Pascakondisi:</b> sesi terhapus dari perangkat dan pengguna kembali
+    ke layar Masuk.
+end note
+
+== 1. Pengguna menekan tab Akun di navigasi bawah ==
+alt Warga: tab Akun di navigasi bawah Warga
+  A -> CH : ketuk tab "Akun"
+  CH -> PS : openAccount()
+else Petugas: tab Akun di navigasi bawah Petugas
+  A -> TL : ketuk tab "Akun"
+  TL -> PS : openAccount()
+end
+note right of CH
+  tab Akun ada di setiap layar bernavigasi bawah
+  (juga Riwayat Laporan, Notifikasi); pesannya sama
+end note
+PS -> AP : open()
+
+== 2–3. Aplikasi mengambil profil dari API, lalu menampilkan nama, nomor HP, dan peran ==
+PS -> PS : loadProfile()
+PS -> AP : showLoading()
+PS -> API : getCurrentUser()
+note right of API : GET /api/auth/me dengan token sesi; setiap halaman Akun dibuka
+alt 3 profil diterima
+  API --> PS : UserProfileData
+  PS -> UP : UserProfile.fromData(data)
+  UP --> PS : profile
+  PS -> AP : showProfile(profile)
+  note right of AP
+    nama, nomor HP, peran;
+    Warga + alamat; Petugas Instansi +
+    instansi (atau Polsek). Tidak disimpan
+    di perangkat (FR-002, constitution VI).
+  end note
+else 2a gagal (NetworkError / galat server / respons tak terduga)
+  API --> PS : NetworkError / ApiError
+  PS -> AP : showLoadFailed()
+  note right of AP
+    "Profil tidak dapat dimuat. Periksa jaringan
+    lalu tekan Coba Lagi." + Coba Lagi;
+    tombol Keluar tetap tampil (FR-003)
+  end note
+  opt 2a Coba Lagi
+    A -> AP : tekan "Coba Lagi"
+    AP -> PS : loadProfile()
+    note right of PS : ulangi dari showLoading()
+  end
+else sesi berakhir (401)
+  API -> S : handleSessionExpired()
+  S -> ST : clearSession()
+  note right of S : currentSession = null (FR-006)
+  S -> LP : openAfterSessionExpired()
+  LP -> LP : showSessionExpired()
+end
+
+opt 3a tarik ke bawah
+  A -> AP : tarik halaman ke bawah
+  AP -> PS : loadProfile()
+  note right of PS : ulangi dari showLoading() (FR-009)
+end
+
+== 4. Pengguna menekan Keluar ==
+A -> AP : tekan "Keluar"
+
+== 5. Aplikasi bertanya "Keluar dari akun?" ==
+AP -> LD : open()
+note right of LD : "Keluar dari akun?" + Ya + Tidak
+
+== 6–7. Pengguna menekan Ya; aplikasi menghapus sesi dan membuka layar Masuk ==
+alt 6 Ya
+  A -> LD : tekan "Ya"
+  LD -> S : logout()
+  S -> ST : clearSession()
+  note right of S
+    currentSession = null; draf Warga TIDAK
+    dihapus (UC-04 FR-004a). Gagal hapus pun
+    tetap ke layar Masuk.
+  end note
+  S -> LP : open()
+else 6a Tidak
+  A -> LD : tekan "Tidak"
+  LD -> LD : close()
+  note right of LD : dialog tertutup; halaman Akun tetap
+end
+@enduml

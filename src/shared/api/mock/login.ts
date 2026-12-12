@@ -69,7 +69,7 @@ export function mockRoleOf(token: string | null): string {
 	return typeof peran === 'string' ? peran : 'warga';
 }
 
-/** Profil tiruan per akun (UC-02 halaman Akun, tasks T042); bentuk `user` GET /api/auth/me API web. */
+/** Profil tiruan per akun (UC-11 halaman Akun; semula UC-02, tasks T042); bentuk `user` GET /api/auth/me API web. */
 const PROFILES: Readonly<Record<string, Record<string, unknown>>> = {
 	'081200000101': {
 		name: 'Budi Santoso',
