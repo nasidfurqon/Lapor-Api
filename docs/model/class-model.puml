@@ -2,6 +2,8 @@
 ' Model kelas bersama Lapor Api Mobile — gabungan class-UC-xx.puml
 ' STATUS: DRAF (diisi bertahap mulai UC-01)
 ' ISI: UC-01 (FIX, CDR-UC-01, 2026-11-30; termasuk revisi P-1); UC-02 (FIX, CDR-UC-02, 2026-11-30; termasuk revisi P-1); UC-03 (FIX, CDR-UC-03, 2026-11-30; termasuk penyelarasan P-1); UC-04 (FIX, CDR-UC-04, 2026-11-30; termasuk penyelarasan P-1 dan revisi userId UC-02; revisi tombol Keluar FIX, CDR revisi 2026-12-01); UC-05 (FIX, CDR-UC-05, 2026-12-01; termasuk revisi Report/Incident UC-03); UC-06 (FIX, CDR-UC-06, 2026-12-01); UC-07 (FIX (CDR-UC-07, 2026-12-01); termasuk revisi plan P-2/P-3/P-4); UC-08 (FIX (CDR-UC-08, 2026-12-02); termasuk revisi plan P-1); UC-09 (FIX (CDR-UC-09, 2026-12-02)); UC-10 (FIX (CDR-UC-10, 2026-12-02); termasuk revisi plan P-1)
+' PERLU TINJAU ULANG (2026-12-04): stereotip <<utility>> dihapus; kelas pembantu ditulis tanpa stereotip [R&S hlm. 29, 211; aturan-diagram §4.3 butir 1].
+' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include gaya.puml
 title Lapor Api Mobile — Class Model Bersama
 
@@ -46,13 +48,14 @@ class RegisterPage <<boundary>> {
 
 class ApiClient <<boundary>> {
   ' --- UC-03 revisi lokasi di Beranda (clarify 2026-12-02) ---
-  + checkArea(location: GeoLocation): Promise<AreaCheckData>
+  + checkArea(location: { latitude: number; longitude: number }): Promise<AreaCheckData>
   ' --- UC-02 revisi halaman Akun (clarify 2026-12-02) ---
   + getCurrentUser(): Promise<UserProfileData>
   + postRegistration(citizen: CitizenRegistrationData): Promise<void>
   ' --- UC-02 ---
   + postLogin(credentials: LoginRequestData): Promise<LoginResult>
   + setTokenProvider(provider: () => string | null): void
+  + setUserIdProvider(provider: () => string | null): void
   + setUnauthorizedHandler(handler: () => void): void
   ' --- UC-03 ---
   + postReport(data: ReportSubmissionData): Promise<ReportResult>
@@ -69,6 +72,7 @@ class ApiClient <<boundary>> {
   + patchIncidentStatus(incidentId: string, status: IncidentStatus): Promise<IncidentDetailData>
   ' --- UC-10 ---
   + postIncidentClose(incidentId: string): Promise<void>
+  + loadPhoto(url: string): Promise<string>
 }
 
 ' ---------- Control ----------
@@ -89,18 +93,18 @@ class Citizen <<entity>> {
 }
 
 ' ---------- Utility ----------
-interface CitizenRegistrationData <<utility>> {
+interface CitizenRegistrationData {
   + {readOnly} name: string
   + {readOnly} phoneNumber: string
   + {readOnly} address: string
   + {readOnly} password: string
 }
 
-class NetworkStatus <<utility>> {
+class NetworkStatus {
   + isOnline(): Promise<boolean>
 }
 
-class FieldError <<utility>> {
+class FieldError {
   + {readOnly} field: RegistrationField
   + {readOnly} message: string
 }
@@ -112,7 +116,7 @@ enum RegistrationField {
   password
 }
 
-class RegistrationOutcome <<utility>> {
+class RegistrationOutcome {
   + {readOnly} kind: RegistrationOutcomeKind
   + {readOnly} fieldErrors: FieldError[]
   + {readOnly} message: string
@@ -127,13 +131,14 @@ enum RegistrationOutcomeKind {
   failed
 }
 
-class ApiError <<utility>> {
+class ApiError {
   + {readOnly} status: number
   + {readOnly} fieldErrors: FieldError[]
   + {readOnly} message: string
+  + {readOnly} code: string
 }
 
-class NetworkError <<utility>>
+class NetworkError
 
 ' ---------- Hubungan ----------
 Citizen --|> User
@@ -227,53 +232,53 @@ enum UserRole {
 }
 
 ' ---------- Utility ----------
-class LoginCredentials <<utility>> {
+class LoginCredentials {
   + {readOnly} phoneNumber: string
   + {readOnly} password: string
   + LoginCredentials(phoneNumber: string, password: string)
   + validate(): FieldError[]
 }
 
-interface AuthPages <<utility>> {
+interface AuthPages {
   + {readOnly} loginPage: LoginPageNavigation
   + {readOnly} citizenHomePage: PageNavigation
   + {readOnly} taskListPage: PageNavigation
 }
 
-interface PageNavigation <<utility>> {
+interface PageNavigation {
   + open(): void
 }
 
-interface LoginPageNavigation <<utility>> {
+interface LoginPageNavigation {
   + openAfterSessionExpired(): void
 }
 
-interface LoginRequestData <<utility>> {
+interface LoginRequestData {
   + {readOnly} phoneNumber: string
   + {readOnly} password: string
 }
 
-interface SessionData <<utility>> {
+interface SessionData {
   + {readOnly} token: string
   + {readOnly} role: UserRole
   ' --- UC-04 (D-1, diselaraskan CDR-UC-04) ---
   + {readOnly} userId: string
 }
 
-class SecureStorage <<utility>> {
+class SecureStorage {
   + loadSession(): Promise<SessionData | null>
   + saveSession(session: SessionData): Promise<void>
   + clearSession(): Promise<void>
 }
 
-class LoginResult <<utility>> {
+class LoginResult {
   + {readOnly} token: string
   + {readOnly} role: UserRole | null
   ' --- UC-04 (D-1, diselaraskan CDR-UC-04) ---
   + {readOnly} userId: string
 }
 
-class LoginOutcome <<utility>> {
+class LoginOutcome {
   + {readOnly} kind: LoginOutcomeKind
   + {readOnly} fieldErrors: FieldError[]
 }
@@ -410,7 +415,7 @@ class Report <<entity>> {
   + markSent(reportNumber: string, incident: Incident): void
   ' --- UC-04 ---
   + {static} restore(deviceReportId: string, photo: Photo, location: GeoLocation, description: string): Report
-  ' --- UC-05 (D-1, keputusan peneliti 2026-12-01; PERLU TINJAU ULANG UC-03: photo menjadi Photo | null
+  ' --- UC-05 (D-1, keputusan peneliti 2026-12-01; ditinjau ulang UC-03, DITERIMA CDR-UC-05 2026-12-01 (design-notes UC-03 §D-1): photo menjadi Photo | null
   '     untuk laporan yang dibaca dari API; deviceReportId = '' bila tidak dikirim API) ---
   + {readOnly} photoUrls: string[]
   + {static} fromSummary(data: ReportSummaryData): Report
@@ -460,19 +465,19 @@ class Incident <<entity>> {
 }
 
 ' ---------- Utility ----------
-interface ReportPages <<utility>> {
-  + {readOnly} citizenHomePage: CitizenHomePage
-  + {readOnly} permissionPage: PermissionPage
-  + {readOnly} photoPreviewPage: PhotoPreviewPage
-  + {readOnly} reportFormPage: ReportFormPage
-  + {readOnly} reportSentPage: ReportSentPage
-  + {readOnly} outOfAreaPage: OutOfAreaPage
-  + {readOnly} duplicateReportPage: DuplicateReportPage
+interface ReportPages {
+  + {readOnly} citizenHomePage: CitizenHomePageView
+  + {readOnly} permissionPage: PermissionPageView
+  + {readOnly} photoPreviewPage: PhotoPreviewPageView
+  + {readOnly} reportFormPage: ReportFormPageView
+  + {readOnly} reportSentPage: ReportResultPageView
+  + {readOnly} outOfAreaPage: OutOfAreaPageView
+  + {readOnly} duplicateReportPage: ReportResultPageView
   ' --- UC-03 revisi (clarify 2026-12-02; converge T085/T087) ---
-  + {readOnly} outOfAreaDialog: OutOfAreaDialog
+  + {readOnly} outOfAreaDialog: OutOfAreaDialogView
 }
 
-class DevicePermissions <<utility>> {
+class DevicePermissions {
   + checkCameraAndLocation(): Promise<PermissionState>
   + requestCameraAndLocation(): Promise<PermissionState>
   ' --- UC-03 revisi lokasi di Beranda ---
@@ -487,28 +492,28 @@ enum PermissionState {
   permanentlyDenied
 }
 
-class LocationProvider <<utility>> {
+class LocationProvider {
   + getCurrentLocation(timeoutMs: number): Promise<LocationReading>
 }
 
-interface LocationReading <<utility>> {
+interface LocationReading {
   + {readOnly} latitude: number
   + {readOnly} longitude: number
   + {readOnly} accuracyM: number
 }
 
-class LocationUnavailableError <<utility>>
+class LocationUnavailableError
 
-class PhotoCompressor <<utility>> {
+class PhotoCompressor {
   + compress(photo: CapturedImage): Promise<Blob>
 }
 
-interface CapturedImage <<utility>> {
+interface CapturedImage {
   + {readOnly} blob: Blob
   + {readOnly} takenAt: Date
 }
 
-interface ReportSubmissionData <<utility>> {
+interface ReportSubmissionData {
   + {readOnly} deviceReportId: string
   + {readOnly} photo: Blob
   + {readOnly} latitude: number
@@ -518,14 +523,14 @@ interface ReportSubmissionData <<utility>> {
   + {readOnly} description: string
 }
 
-class ReportResult <<utility>> {
+class ReportResult {
   + {readOnly} reportNumber: string
   + {readOnly} status: IncidentStatus
   + {readOnly} isDuplicate: boolean
   + {readOnly} mainReportNumber: string
 }
 
-class ReportFieldError <<utility>> {
+class ReportFieldError {
   + {readOnly} field: ReportField
   + {readOnly} message: string
 }
@@ -536,7 +541,7 @@ enum ReportField {
   description
 }
 
-class SubmitOutcome <<utility>> {
+class SubmitOutcome {
   + {readOnly} kind: SubmitOutcomeKind
   + {readOnly} fieldErrors: ReportFieldError[]
   + {readOnly} report: Report | null
@@ -552,7 +557,7 @@ enum SubmitOutcomeKind {
   failed
 }
 
-class OutOfAreaError <<utility>>
+class OutOfAreaError
 
 ' ---------- Hubungan UC-03 ----------
 Citizen "1" -- "0..*" Report : membuat >
@@ -647,7 +652,7 @@ class DraftSaveService <<control>> {
 
 class DraftResendService <<control>> {
   - sending: boolean
-  + DraftResendService(pages: DraftResendPages, repository: DraftRepository, submission: ReportSubmissionService, ownerProvider: () => string | null)
+  + DraftResendService(pages: DraftResendPages, repository: DraftRepository, submission: ReportSubmitter, ownerProvider: () => string | null)
   + openDraftList(): Promise<void>
   + loadHomeDrafts(): Promise<void>
   + resend(deviceReportId: string): Promise<void>
@@ -667,33 +672,33 @@ class ReportDraft <<entity>> {
 }
 
 ' ---------- Utility ----------
-interface DraftSavePages <<utility>> {
-  + {readOnly} reportFormPage: ReportFormPage
-  + {readOnly} draftSavedPage: DraftSavedPage
+interface DraftSavePages {
+  + {readOnly} reportFormPage: ReportFormPageView
+  + {readOnly} draftSavedPage: DraftSavedPageView
 }
 
-interface DraftResendPages <<utility>> {
-  + {readOnly} draftListPage: DraftListPage
-  + {readOnly} citizenHomePage: CitizenHomePage
-  + {readOnly} reportSentPage: ReportSentPage
-  + {readOnly} outOfAreaPage: OutOfAreaPage
-  + {readOnly} duplicateReportPage: DuplicateReportPage
+interface DraftResendPages {
+  + {readOnly} draftListPage: DraftListPageView
+  + {readOnly} citizenHomePage: CitizenHomePageView
+  + {readOnly} reportSentPage: ReportResultPageView
+  + {readOnly} outOfAreaPage: OutOfAreaPageView
+  + {readOnly} duplicateReportPage: ReportResultPageView
 }
 
-class DraftRepository <<utility>> {
+class DraftRepository {
   + DraftRepository(store: DraftStore)
   + save(draft: ReportDraft): Promise<void>
   + listDrafts(ownerId: string): Promise<ReportDraft[]>
   + remove(deviceReportId: string): Promise<void>
 }
 
-class DraftStore <<utility>> {
+class DraftStore {
   + save(data: ReportDraftData): Promise<void>
   + listByOwner(ownerId: string): Promise<ReportDraftData[]>
   + remove(deviceReportId: string): Promise<void>
 }
 
-interface ReportDraftData <<utility>> {
+interface ReportDraftData {
   + {readOnly} deviceReportId: string
   + {readOnly} ownerId: string
   + {readOnly} photo: Blob
@@ -704,7 +709,7 @@ interface ReportDraftData <<utility>> {
   + {readOnly} description: string
 }
 
-class DraftStorageError <<utility>>
+class DraftStorageError
 
 ' ---------- Hubungan UC-04 ----------
 Citizen "1" -- "0..*" ReportDraft : menyimpan >
@@ -764,7 +769,7 @@ class ReportDetailPage <<boundary>> {
   + showCloseFailed(): void
 }
 
-class ReportMap <<boundary>> {
+class ReportMapView <<boundary>> {
   + render(location: GeoLocation): Promise<void>
 }
 
@@ -813,13 +818,13 @@ enum RejectionReason {
 }
 
 ' ---------- Utility ----------
-interface ReportHistoryPages <<utility>> {
-  + {readOnly} citizenHomePage: CitizenHomePage
-  + {readOnly} reportHistoryPage: ReportHistoryPage
-  + {readOnly} reportDetailPage: ReportDetailPage
+interface ReportHistoryPages {
+  + {readOnly} citizenHomePage: RecentReportsView
+  + {readOnly} reportHistoryPage: ReportHistoryPageView
+  + {readOnly} reportDetailPage: ReportDetailPageView
 }
 
-class HistoryItem <<utility>> {
+class HistoryItem {
   + {readOnly} kind: HistoryItemKind
   + {readOnly} report: Report | null
   + {readOnly} draft: ReportDraft | null
@@ -833,7 +838,7 @@ enum HistoryItemKind {
   draft
 }
 
-class HistoryFilter <<utility>> {
+class HistoryFilter {
   + {readOnly} kind: HistoryFilterKind
   + {readOnly} status: IncidentStatus | null
 }
@@ -844,7 +849,7 @@ enum HistoryFilterKind {
   status
 }
 
-class TimelineStep <<utility>> {
+class TimelineStep {
   + {readOnly} status: IncidentStatus
   + {readOnly} changedAt: Date | null
   + {readOnly} state: TimelineStepState
@@ -856,7 +861,7 @@ enum TimelineStepState {
   pending
 }
 
-interface ReportSummaryData <<utility>> {
+interface ReportSummaryData {
   + {readOnly} reportNumber: string
   + {readOnly} photoUrl: string
   + {readOnly} reportedAt: Date
@@ -864,7 +869,7 @@ interface ReportSummaryData <<utility>> {
   + {readOnly} mainReportNumber: string
 }
 
-interface ReportDetailData <<utility>> {
+interface ReportDetailData {
   + {readOnly} reportNumber: string
   + {readOnly} photoUrls: string[]
   + {readOnly} reportedAt: Date
@@ -883,12 +888,12 @@ interface ReportDetailData <<utility>> {
   + {readOnly} hasCloseConfirmation: boolean
 }
 
-interface StatusHistoryData <<utility>> {
+interface StatusHistoryData {
   + {readOnly} status: IncidentStatus
   + {readOnly} changedAt: Date
 }
 
-class MapLoadError <<utility>>
+class MapLoadError
 
 ' ---------- Hubungan UC-05 ----------
 Incident "1" *-- "0..*" StatusHistory
@@ -911,9 +916,9 @@ ReportHistoryPage ..> ReportHistoryService : memakai >
 ReportHistoryPage ..> ReportService : memakai >
 ReportHistoryPage ..> CitizenHomePage : membuka >
 ReportDetailPage ..> ReportHistoryService : memakai >
-ReportDetailPage ..> ReportMap : memakai >
+ReportDetailPage ..> ReportMapView : memakai >
 ReportDetailPage ..> Incident : membaca timeline >
-ReportMap ..> MapLoadError : melempar >
+ReportMapView ..> MapLoadError : melempar >
 ReportHistoryService ..> ReportHistoryPages : memakai >
 ReportHistoryService ..> ApiClient : memakai >
 ReportHistoryService ..> DraftRepository : memakai >
@@ -978,7 +983,7 @@ class DeviceNotifications <<boundary>> {
 
 ' ---------- Control ----------
 class NotificationPermissionService <<control>> {
-  + NotificationPermissionService(dialog: NotificationPermissionDialog, device: DeviceNotifications, store: PermissionPromptStore)
+  + NotificationPermissionService(dialog: NotificationPermissionDialogView, device: DeviceNotifications, store: PermissionPromptStore)
   + promptIfFirstTime(): Promise<void>
   + continueRequest(): Promise<void>
   + isGranted(): Promise<boolean>
@@ -992,7 +997,7 @@ class PushNotificationService <<control>> {
 }
 
 class NotificationListService <<control>> {
-  + NotificationListService(page: NotificationListPage, api: ApiClient, permissions: NotificationPermissionService)
+  + NotificationListService(page: NotificationListPageView, api: ApiClient, permissions: NotificationPermissionService)
   + openList(): Promise<void>
   + refresh(): Promise<void>
   - load(): Promise<void>
@@ -1022,7 +1027,7 @@ enum NotificationEventType {
 }
 
 ' ---------- Utility ----------
-interface NotificationData <<utility>> {
+interface NotificationData {
   + {readOnly} id: string
   + {readOnly} title: string
   + {readOnly} body: string
@@ -1033,13 +1038,13 @@ interface NotificationData <<utility>> {
   + {readOnly} recipientId: string
 }
 
-interface NotificationPages <<utility>> {
+interface NotificationPages {
   + {readOnly} loginPage: PageNavigation
   + {readOnly} reportDetail: ReportDetailOpener
   + {readOnly} incidentNavigation: IncidentNavigation
 }
 
-interface SessionAccess <<utility>> {
+interface SessionAccess {
   + setSessionStartedHandler(handler: () => void): void
   + sessionRestored(): Promise<void>
   + currentUserId(): string | null
@@ -1047,16 +1052,16 @@ interface SessionAccess <<utility>> {
   + openCurrentHome(): void
 }
 
-interface ReportDetailOpener <<utility>> {
+interface ReportDetailOpener {
   + openDetail(reportNumber: string): Promise<void>
 }
 
-interface IncidentNavigation <<utility>> {
+interface IncidentNavigation {
   + openIncidentDetail(incidentId: string): void
   + openAssignmentWithdrawn(incidentId: string): void
 }
 
-class PermissionPromptStore <<utility>> {
+class PermissionPromptStore {
   ' --- UC-03 revisi: kunci per jenis izin ---
   + PermissionPromptStore(key: string)
   + wasAsked(): Promise<boolean>
@@ -1158,13 +1163,13 @@ enum Priority {
 }
 
 ' ---------- Utility ----------
-class TaskItem <<utility>> {
+class TaskItem {
   + {readOnly} incident: Incident
   + {readOnly} assignedAt: Date
   + {static} fromData(data: TaskData): TaskItem
 }
 
-interface TaskData <<utility>> {
+interface TaskData {
   + {readOnly} incidentId: string
   + {readOnly} mainReportNumber: string
   + {readOnly} status: IncidentStatus
@@ -1172,7 +1177,7 @@ interface TaskData <<utility>> {
   + {readOnly} assignedAt: Date
 }
 
-interface IncidentDetailData <<utility>> {
+interface IncidentDetailData {
   + {readOnly} id: string
   + {readOnly} mainReportNumber: string
   + {readOnly} status: IncidentStatus
@@ -1204,7 +1209,7 @@ TaskListService ..> TaskListPage : memakai >
 TaskListService ..> ApiClient : memakai >
 TaskListService ..> TaskItem : membuat >
 IncidentDetailPage ..> IncidentDetailService : openDetail / openMap >
-IncidentDetailPage ..> ReportMap : memakai >
+IncidentDetailPage ..> ReportMapView : memakai >
 IncidentDetailPage ..> Incident : membaca timeline >
 IncidentDetailService ..|> IncidentNavigation
 IncidentDetailService ..> IncidentDetailPage : memakai >
@@ -1268,7 +1273,7 @@ class AccountPage <<boundary>> {
 }
 
 class ProfileService <<control>> {
-  + ProfileService(pages: ProfilePages, api: ApiClient)
+  + ProfileService(pages: ProfilePages, api: Pick<ApiClient, 'getCurrentUser'>)
   + openAccount(): Promise<void>
   + loadProfile(): Promise<void>
 }
@@ -1282,7 +1287,7 @@ class UserProfile <<entity>> {
   + {static} fromData(data: UserProfileData): UserProfile
 }
 
-interface UserProfileData <<utility>> {
+interface UserProfileData {
   + {readOnly} name: string
   + {readOnly} phoneNumber: string
   + {readOnly} role: UserRole
@@ -1290,8 +1295,8 @@ interface UserProfileData <<utility>> {
   + {readOnly} unitName: string | null
 }
 
-interface ProfilePages <<utility>> {
-  + {readOnly} accountPage: AccountPage
+interface ProfilePages {
+  + {readOnly} accountPage: AccountPageView
 }
 
 CitizenHomePage ..> ProfileService : tab Akun >
@@ -1318,7 +1323,7 @@ class HomeLocationService <<control>> {
   - location: GeoLocation | null
   - outsideArea: boolean
   - pending: Promise<void> | null
-  + HomeLocationService(pages: HomeLocationPages, permissions: DevicePermissions, locationProvider: LocationProvider, api: ApiClient, store: PermissionPromptStore)
+  + HomeLocationService(pages: HomeLocationPages, permissions: DevicePermissions, locationProvider: LocationProvider, api: Pick<ApiClient, 'checkArea'>, store: PermissionPromptStore)
   + promptIfFirstTime(): Promise<void>
   + continueRequest(): Promise<void>
   + loadLocation(): Promise<void>
@@ -1332,17 +1337,17 @@ enum ReportReadiness {
   outsideArea
 }
 
-interface HomeLocationPages <<utility>> {
-  + {readOnly} citizenHomePage: CitizenHomePage
+interface HomeLocationPages {
+  + {readOnly} citizenHomePage: CitizenHomeLocationView
 }
 
-interface HomeLocationCheck <<utility>> {
-  + checkBeforeReport(): Promise<ReportReadiness>
+interface HomeLocationCheck {
+  + checkBeforeReport(): Promise<ReportReadinessValue>
 }
 note right of HomeLocationCheck : tipe struktural HomeLocationService
 (impor antar-feature dilarang, D-10/D-11)
 
-interface AreaCheckData <<utility>> {
+interface AreaCheckData {
   + {readOnly} inside: boolean
   + {readOnly} districtName: string | null
 }
@@ -1360,4 +1365,9 @@ ReportService ..> HomeLocationCheck : checkBeforeReport >
 HomeLocationCheck <|.. HomeLocationService
 ReportService ..> OutOfAreaDialog : membuka >
 ApiClient ..> AreaCheckData : menghasilkan >
+' --- penyelarasan kode 2026-12-05: foto berotorisasi (ApiClient.loadPhoto) ---
+ReportHistoryPage ..> ApiClient : loadPhoto >
+ReportDetailPage ..> ApiClient : loadPhoto >
+CitizenHomePage ..> ApiClient : loadPhoto >
+IncidentDetailPage ..> ApiClient : loadPhoto >
 @enduml

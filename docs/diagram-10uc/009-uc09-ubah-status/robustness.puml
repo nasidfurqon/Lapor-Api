@@ -1,0 +1,128 @@
+@startuml robustness-UC-09
+' UC-09 · Memperbarui status penanganan
+' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-18); nomor langkah mengikuti spec lama specs/009-…/spec.md.
+!include ../model/gaya.puml
+left to right direction
+title UC-09 · Memperbarui status penanganan — Robustness Diagram
+
+note as UCT
+  <b>UC-09 Memperbarui status penanganan</b>
+  Aktor: Petugas Polres
+  Prasyarat: Petugas Polres ditugaskan pada kejadian berstatus Petugas
+    Ditugaskan dan membuka detail kejadiannya. Tombol hanya tampil
+    bagi Petugas Polres yang ditugaskan dan sesuai urutan status.
+  <b>Alur utama</b>
+  1. Setelah tiba di lokasi, Petugas Polres menekan "Tiba di lokasi ·
+     mulai pemadaman". Aplikasi menampilkan dialog "Tandai tiba di
+     lokasi?", lalu Petugas menekan "Ya, mulai pemadaman".
+  2. Aplikasi mengirim status Pemadaman Berlangsung ke server. Selama
+     mengirim, tombol tidak dapat ditekan.
+  3. Server menyimpan status Pemadaman Berlangsung dan memberi tahu
+     pelapor. Aplikasi memuat ulang detail, menampilkan "Status
+     diperbarui menjadi Pemadaman Berlangsung.", dan tombol berganti
+     menjadi "Pemadaman selesai".
+  4. Setelah pemadaman bersama selesai, Petugas Polres menekan
+     "Pemadaman selesai". Aplikasi menampilkan dialog "Nyatakan
+     pemadaman selesai?", lalu Petugas menekan "Ya, selesai".
+  5. Aplikasi mengirim status Pemadaman Selesai ke server.
+  6. Server menyimpan status Pemadaman Selesai dan meminta konfirmasi
+     dari pelapor.
+  7. Aplikasi menampilkan status terbaru dengan "Menunggu konfirmasi
+     pelapor." tanpa tombol lanjutan. (pada dialog di langkah 1 dan 4,
+     Batal menutup dialog tanpa mengirim apa pun)
+  <b>Alur alternatif</b>
+  2a/5a. Status sudah diubah pengguna lain: aplikasi menampilkan
+         "Status kejadian sudah berubah. Status terbaru ditampilkan."
+         dan memuat ulang seluruh detail; tombol mengikuti status
+         terbaru. Jika detail gagal dimuat, tampil pesan gagal memuat
+         dengan tombol Coba Lagi.
+  2b/5b. Petugas tidak berwenang: aplikasi menampilkan "Anda tidak
+         berwenang mengubah status kejadian ini." dan menyembunyikan
+         tombol selama layar terbuka.
+  2c/5c. Koneksi atau server bermasalah: aplikasi menampilkan "Status
+         belum terkirim. Periksa jaringan lalu coba lagi." Status
+         tidak berubah sampai berhasil terkirim, dan Petugas dapat
+         mencoba lagi.
+  *a. Sesi berakhir: aplikasi kembali ke layar Masuk.
+  <b>Pascakondisi:</b> status kejadian maju satu tahap sesuai urutan.
+end note
+
+actor "Petugas Polres" as A1
+boundary "Layar Detail Kejadian Petugas Polres" as B1
+boundary "Dialog Konfirmasi Perubahan Status" as B2
+boundary "API Lapor Api" as B3
+control "Periksa tombol sesuai penugasan dan status" as C1
+control "Tampilkan dialog konfirmasi" as C2
+control "Tutup dialog tanpa mengirim" as C3
+control "Nonaktifkan tombol selama mengirim" as C4
+control "Kirim status in_progress" as C5
+control "Tampilkan Pemadaman Berlangsung dan berhasil" as C6
+control "Kirim status resolved" as C7
+control "Tampilkan Pemadaman Selesai menunggu konfirmasi" as C8
+control "2a/5a Tampilkan status sudah berubah" as C9
+control "2a/5a Muat ulang detail kejadian" as C10
+control "2a/5a Tampilkan gagal memuat detail" as C11
+control "2b/5b Tampilkan tidak berwenang dan sembunyikan tombol" as C12
+control "2c/5c Tampilkan status belum terkirim" as C13
+control "Akhiri sesi dan buka layar Masuk" as C14
+entity "Sesi" as E1
+entity "Penugasan" as E2
+entity "Kejadian" as E3
+entity "Status Penanganan" as E4
+entity "Riwayat Status" as E5
+
+B1 --> C1 : "prasyarat"
+C1 --> E1 : "peran"
+C1 --> E2 : "ditugaskan"
+C1 --> E4 : "urutan status"
+C1 --> B1 : "tombol Tiba (assigned) / Pemadaman selesai (in_progress) / tanpa tombol"
+B1 --> A1 : "prasyarat"
+A1 --> B1 : "1 Tiba di lokasi · 4 Pemadaman selesai"
+B1 --> C2 : "1, 4"
+C2 --> B2 : "1, 4"
+B2 --> A1 : "1, 4"
+A1 --> B2 : "Ya / Batal"
+B2 --> C3 : "Batal"
+C3 --> B1 : "Batal"
+B2 --> C5 : "1 Ya, mulai pemadaman"
+B2 --> C7 : "4 Ya, selesai"
+C5 --> C4 : "2"
+C7 --> C4 : "5"
+C4 --> B1 : "2, 5"
+C5 --> E1 : "2"
+C5 --> E3 : "2"
+C5 --> B3 : "2 Pemadaman Berlangsung"
+C5 --> C6 : "3"
+C6 --> E4 : "3 Pemadaman Berlangsung"
+C6 --> E5 : "3 linimasa"
+C6 --> C1 : "3 tombol berganti"
+C6 --> B1 : "3 status Pemadaman Berlangsung + Kotak Info Sukses"
+C7 --> E1 : "5"
+C7 --> E3 : "5"
+C7 --> B3 : "5 Pemadaman Selesai"
+C7 --> C8 : "6"
+C8 --> E4 : "6 Pemadaman Selesai"
+C8 --> E5 : "6 linimasa"
+C8 --> B1 : "7 status Pemadaman Selesai + Kotak Info Sukses + menunggu konfirmasi"
+C5 --> C9 : "2a status sudah berubah"
+C7 --> C9 : "5a status sudah berubah"
+C9 --> B1 : "2a/5a status terbaru + Kotak Info Peringatan"
+C9 --> C10 : "2a/5a"
+C10 --> B3 : "2a/5a"
+C10 --> E3 : "2a/5a"
+C10 --> E4 : "2a/5a status terbaru"
+C10 --> E5 : "2a/5a linimasa"
+C10 --> C1 : "2a/5a tombol sesuai status terbaru"
+C10 --> C11 : "2a/5a gagal"
+C11 --> B1 : "2a/5a pesan 4d + Coba Lagi"
+B1 --> C10 : "Coba Lagi"
+C5 --> C12 : "2b tidak berwenang"
+C7 --> C12 : "5b tidak berwenang"
+C12 --> B1 : "2b/5b"
+C5 --> C13 : "2c belum terkirim"
+C7 --> C13 : "5c belum terkirim"
+C13 --> B1 : "2c/5c"
+C5 --> C14 : "*a sesi berakhir"
+C7 --> C14 : "*a sesi berakhir"
+C10 --> C14 : "*a sesi berakhir"
+@enduml

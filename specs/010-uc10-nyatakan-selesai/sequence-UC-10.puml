@@ -2,6 +2,7 @@
 ' UC-10 · Menyatakan pemadaman selesai
 ' STATUS: FIX (CDR-UC-10, 2026-12-02)
 ' SUMBER: specs/010-uc10-nyatakan-selesai/spec.md, robustness.puml (FIX, PDR-UC-10)
+' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
 title UC-10 · Menyatakan pemadaman selesai — Sequence Diagram
 
@@ -85,6 +86,7 @@ note right of RD
   linimasa Riwayat Status (RD -> I : timeline()); 5a/5b UC-05
   (showRejection, showMainReport) tetap di presentDetail()
 end note
+RD -> API : loadPhoto(url)
 
 == 2. Aplikasi menampilkan permintaan konfirmasi dan batas waktunya ==
 RHS -> RHS : presentClosure(report)
@@ -146,6 +148,7 @@ alt 5a tekan "Batal"
   CD -> CD : close()
   note right of CD : tanpa pesan ke ReportHistoryService; tidak ada yang dikirim (FR-004)
 else 5. tekan "Ya, api sudah padam"
+  == 5. Warga menekan Ya, api sudah padam ==
   A -> CD : tekan "Ya, api sudah padam"
   CD -> RHS : confirmClose()
 

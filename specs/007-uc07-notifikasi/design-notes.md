@@ -144,3 +144,25 @@ Pesan yang dipakai ulang tanpa operasi baru: `AS -> CH/TL : open()`, `PNS -> LP 
 - [x] Stereotip lengkap; tidak ada kelas ganda di model bersama (`ApiClient`, `AuthService` hanya diperluas).
 - [x] Hubungan entity sesuai *domain model* (atribut Notifikasi; hubungan ke Kejadian, Laporan, Pengguna sebagai rujukan, D-8).
 - [ ] Nama kelas dan metode dapat ditemukan di kode: dicek saat CDR dan converge.
+
+## 8. PERLU TINJAU ULANG · stereotip «utility» dihapus (2026-12-04, setelah CDR) · DITERIMA 2026-12-04
+
+**Perubahan:** semua `<<utility>>` dihapus dari `class-UC-07.puml` dan `docs/model/class-model.puml`. Kelas pembantu (layanan teknis, wadah data, galat, antarmuka navigasi) kini ditulis **tanpa stereotip**. Stereotip yang tersisa hanya `<<boundary>>`, `<<control>>`, dan `<<entity>>`; `«interface»` dan `{abstract}` tetap karena notasi UML.
+
+**Alasan:** ICONIX hanya mengenal tiga stereotip kelas (R&S Bab 5, penjelasan Gambar 5-2). Entity berarti kelas dari domain model, jadi kelas pembantu tidak boleh dipaksa menjadi entity. R&S menyebut kelas pembantu (*helper*, *infrastructure*, *factory classes*) memang ditambahkan ke class diagram saat desain (hlm. 29 dan 211) tanpa kategori robustness. Selain itu, «Utility» di UML standar berarti kelas tanpa objek dengan anggota static saja, sedangkan sebagian kelas pembantu proyek ini punya konstruktor dan atribut objek.
+
+**Dampak:** hanya penanda di diagram. Nama kelas, atribut, metode, hubungan, dan kode tidak berubah. Sebutan "utility" atau «utility» di bagian sebelumnya, di plan.md, data-model.md, tasks.md, dan dokumen CDR adalah catatan riwayat sebelum keputusan ini; artinya sekarang "kelas pembantu tanpa stereotip". Aturan baru: `docs/aturan-diagram.md` §4.3 butir 1.
+
+**Keputusan peneliti (2026-12-04): diterima** (dipilih peneliti lewat dialog keputusan).
+
+## 9. PERLU TINJAU ULANG · penyelarasan diagram dengan kode (2026-12-05, setelah CDR) · DITERIMA 2026-12-05
+
+**Temuan:** pemeriksaan otomatis nama kelas, atribut, metode, parameter, dan tipe di class dan sequence diagram terhadap kode `src/` (TypeScript compiler API).
+
+**Perubahan (diagram mengikuti kode; kode tidak diubah):**
+- `NotificationListService(page: NotificationListPageView, ...)` dan `NotificationPermissionService(dialog: NotificationPermissionDialogView, ...)` mengikuti kode.
+- `ApiError.code: string` ditambahkan.
+
+Perubahan yang sama diterapkan pada salinan versi R&S di `docs/diagram-rs/`.
+
+**Keputusan peneliti (2026-12-05): diterima** (dipilih peneliti lewat dialog keputusan).

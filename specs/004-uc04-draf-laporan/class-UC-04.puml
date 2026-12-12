@@ -4,6 +4,8 @@
 ' revisi bagian Draf Laporan di Beranda (FR-005b, clarify 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §9);
 ' keluar akun dipindah ke AccountPage UC-02 (clarify UC-02 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §10)
 ' SUMBER: specs/004-uc04-draf-laporan/sequence-UC-04.puml, robustness.puml (FIX, PDR-UC-04)
+' PERLU TINJAU ULANG (2026-12-04): stereotip <<utility>> dihapus; kelas pembantu ditulis tanpa stereotip [R&S hlm. 29, 211; aturan-diagram §4.3 butir 1].
+' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
 title UC-04 · Menyimpan dan mengirim ulang draf laporan — Class Diagram
 
@@ -85,7 +87,7 @@ class DraftSaveService <<control>> {
 
 class DraftResendService <<control>> {
   - sending: boolean
-  + DraftResendService(pages: DraftResendPages, repository: DraftRepository, submission: ReportSubmissionService, ownerProvider: () => string | null)
+  + DraftResendService(pages: DraftResendPages, repository: DraftRepository, submission: ReportSubmitter, ownerProvider: () => string | null)
   + openDraftList(): Promise<void>
   + loadHomeDrafts(): Promise<void>
   + resend(deviceReportId: string): Promise<void>
@@ -119,7 +121,7 @@ note bottom of ReportDraft : waktu lapor = photo.takenAt\n(sama dengan Report, U
 
 class Report <<entity>> {
   + {readOnly} deviceReportId: string
-  + {readOnly} photo: Photo
+  + {readOnly} photo: Photo | null
   + {readOnly} reportedAt: Date
   - location: GeoLocation | null
   - description: string
@@ -151,24 +153,24 @@ class Citizen <<entity>>
 note bottom of Citizen : dari UC-01 (anggota tidak ditampilkan)
 
 ' ---------- Utility ----------
-interface DraftSavePages <<utility>> {
-  + {readOnly} reportFormPage: ReportFormPage
-  + {readOnly} draftSavedPage: DraftSavedPage
+interface DraftSavePages {
+  + {readOnly} reportFormPage: ReportFormPageView
+  + {readOnly} draftSavedPage: DraftSavedPageView
 }
 
-interface DraftResendPages <<utility>> {
-  + {readOnly} draftListPage: DraftListPage
-  + {readOnly} citizenHomePage: CitizenHomePage
-  + {readOnly} reportSentPage: ReportSentPage
-  + {readOnly} outOfAreaPage: OutOfAreaPage
-  + {readOnly} duplicateReportPage: DuplicateReportPage
+interface DraftResendPages {
+  + {readOnly} draftListPage: DraftListPageView
+  + {readOnly} citizenHomePage: CitizenHomePageView
+  + {readOnly} reportSentPage: ReportResultPageView
+  + {readOnly} outOfAreaPage: OutOfAreaPageView
+  + {readOnly} duplicateReportPage: ReportResultPageView
 }
 note bottom of DraftResendPages
   Di kode setiap field bertipe interface struktural
   dengan metode yang sama (pola P-1 UC-02, D-10 UC-03).
 end note
 
-class DraftRepository <<utility>> {
+class DraftRepository {
   + DraftRepository(store: DraftStore)
   + save(draft: ReportDraft): Promise<void>
   + listDrafts(ownerId: string): Promise<ReportDraft[]>
@@ -176,14 +178,14 @@ class DraftRepository <<utility>> {
 }
 note right of DraftRepository : mengubah ReportDraft <-> ReportDraftData;\ndibaca juga Riwayat Laporan (UC-05)
 
-class DraftStore <<utility>> {
+class DraftStore {
   + save(data: ReportDraftData): Promise<void>
   + listByOwner(ownerId: string): Promise<ReportDraftData[]>
   + remove(deviceReportId: string): Promise<void>
 }
 note right of DraftStore : penyimpanan perangkat yang bertahan\nsetelah aplikasi ditutup (NFR-03)
 
-interface ReportDraftData <<utility>> {
+interface ReportDraftData {
   + {readOnly} deviceReportId: string
   + {readOnly} ownerId: string
   + {readOnly} photo: Blob
@@ -194,13 +196,13 @@ interface ReportDraftData <<utility>> {
   + {readOnly} description: string
 }
 
-class DraftStorageError <<utility>>
+class DraftStorageError
 
-class SecureStorage <<utility>> {
+class SecureStorage {
   + clearSession(): Promise<void>
 }
 
-class SubmitOutcome <<utility>> {
+class SubmitOutcome {
   + {readOnly} kind: SubmitOutcomeKind
   + {readOnly} report: Report | null
 }

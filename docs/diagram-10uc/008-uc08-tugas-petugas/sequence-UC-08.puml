@@ -1,0 +1,149 @@
+@startuml sequence-UC-08
+' UC-08 · Melihat kejadian yang ditugaskan
+' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-16, UC-17); nomor langkah mengikuti spec lama.
+!include ../model/gaya.puml
+title UC-08 · Melihat kejadian yang ditugaskan — Sequence Diagram
+
+actor "Petugas\n(Petugas Polres /\nPetugas Instansi)" as A
+boundary "TaskListPage" as TL
+control "TaskListService" as TLS
+control "IncidentDetailService" as IDS
+control "AuthService" as AS
+participant "TaskItem" as TI
+entity "Incident" as I
+boundary "ApiClient" as API
+boundary "IncidentDetailPage" as ID
+boundary "ReportMapView" as RM
+boundary "MapApp" as MA
+boundary "WebBrowser" as WB
+control "PushNotificationService" as PNS
+entity "Report" as R
+
+note left of A
+  <b>UC-08 Melihat kejadian yang ditugaskan</b>
+  Aktor: Petugas Polres, Petugas Instansi (termasuk personel Polsek)
+  Prasyarat: Petugas sudah masuk.
+  <b>Alur utama</b>
+  1. Petugas membuka tab Tugas di navigasi bawah. Daftar diambil
+     setiap tab dibuka atau layar ditarik ke bawah, tetapi tidak saat
+     kembali dari detail.
+  2. Aplikasi menampilkan daftar kejadian yang ditugaskan atau
+     didisposisikan kepada Petugas, lengkap dengan status dan
+     prioritas. Server yang menyaring daftar ini. Setiap kartu berisi
+     prioritas, status, nomor laporan utama, dan waktu ditugaskan,
+     yang terbaru di atas. Satu kejadian tampil sebagai satu kartu,
+     dan kejadian yang penugasannya ditarik tetap tampil dengan status
+     Ditolak.
+  3. Petugas memilih satu kejadian.
+  4. Aplikasi menampilkan detail kejadian: foto, keterangan, lokasi
+     beserta ketepatan dan peta kecil, prioritas, status, dan riwayat
+     status. Data yang tampil adalah data laporan utama.
+  5. Petugas dapat menekan Buka peta untuk melihat lokasi laporan
+     utama di aplikasi peta sebagai panduan.
+  <b>Alur alternatif</b>
+  2a. Belum ada tugas: aplikasi menampilkan "Belum ada tugas."
+  2b. Daftar gagal dimuat: aplikasi menampilkan "Daftar tugas tidak
+      dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan
+      tombol Coba Lagi.
+  4a. Petugas Polres yang ditugaskan: detail menampilkan tombol untuk
+      memperbarui status penanganan.
+  4b. Petugas Instansi, termasuk personel Polsek: detail tampil tanpa
+      tombol perubahan status atau konfirmasi.
+  4c. Penugasan personel Polsek ditarik karena laporan ditolak: detail
+      menampilkan "Penugasan Anda pada kejadian ini ditarik karena
+      laporan ditolak. Anda tidak perlu menuju lokasi." Isi detail dan
+      tombol Buka peta tetap tampil.
+  4d. Detail gagal dimuat: aplikasi menampilkan "Detail kejadian tidak
+      dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan
+      tombol Coba Lagi.
+  5a. Tidak ada aplikasi peta: lokasi dibuka di peta web melalui
+      peramban. Jika peramban juga gagal, aplikasi menampilkan "Lokasi
+      tidak dapat dibuka di aplikasi peta." dan detail tetap tampil.
+  *a. Sesi berakhir: aplikasi kembali ke layar Masuk.
+  <b>Pascakondisi:</b> Petugas mengetahui kejadian dan lokasinya.
+end note
+
+alt tekan tab "Tugas" (navigasi bawah Petugas)
+  A -> TL : tekan tab "Tugas"
+else tiba setelah masuk / sesi tersimpan
+  AS -> TL : open()
+end
+TL -> TLS : openList()
+TLS -> TL : showLoading()
+TLS -> TLS : load()
+TLS -> API : getAssignments()
+alt 2b jaringan tidak tersedia / batas waktu habis / galat server / respons tak terduga
+  TLS -> TL : showLoadFailed()
+else *a sesi berakhir (401)
+  API -> AS : handleSessionExpired()
+else berhasil (200)
+  loop setiap entri
+    TLS -> TI : TaskItem.fromData(data)
+    TI -> I : Incident.fromTask(data)
+  end
+  alt 2a daftar kosong
+    TLS -> TL : showEmpty()
+  else ada kejadian
+    TLS -> TLS : sortNewestFirst(tasks)
+    TLS -> TL : showTasks(tasks)
+  end
+end
+opt tarik-untuk-segarkan / tekan "Coba Lagi" (2b)
+  A -> TL : tarik daftar ke bawah / tekan "Coba Lagi"
+  TL -> TLS : refresh()
+  TLS -> TLS : load()
+  ref over TLS, TL, API : load() — langkah 2 di atas (2a, 2b, sesi berakhir)
+end
+alt dari Daftar Tugas
+  A -> TL : ketuk kartu kejadian
+  TL -> IDS : openDetail(task.incident.id)
+else dari notifikasi Petugas
+  PNS -> IDS : openIncidentDetail(incidentId)
+  IDS -> IDS : openDetail(incidentId)
+else dari notifikasi penarikan tugas
+  PNS -> IDS : openAssignmentWithdrawn(incidentId)
+  IDS -> IDS : openDetail(incidentId)
+end
+IDS -> ID : open(incidentId)
+IDS -> ID : showLoading()
+IDS -> API : getIncidentDetail(incidentId)
+alt 4d jaringan tidak tersedia / batas waktu habis / galat server / respons tak terduga
+  IDS -> ID : showLoadFailed()
+  opt tekan "Coba Lagi"
+    A -> ID : tekan "Coba Lagi"
+    ID -> IDS : openDetail(incidentId)
+    ref over IDS, ID, API : openDetail() — langkah 1–2
+  end
+else *a sesi berakhir (401)
+  API -> AS : handleSessionExpired()
+else berhasil (200)
+  IDS -> I : Incident.fromDetail(data)
+  I -> R : Report.fromIncidentDetail(data)
+  IDS -> AS : currentRole()
+  IDS -> ID : showDetail(incident)
+  ID -> API : loadPhoto(url)
+  ID -> RM : render(incident.mainReport.location)
+  opt peta mini gagal (MapLoadError)
+    ID -> ID : showMapUnavailable()
+  end
+  alt 4a Petugas Polres yang ditugaskan (UserRole = policeOfficer)
+  else 4c personel Polsek, penugasan ditarik (data.assignmentWithdrawn)
+    IDS -> ID : showWithdrawn()
+  else 4b Petugas Instansi (UserRole = agencyOfficer)
+  end
+end
+A -> ID : tekan Kembali
+A -> ID : tekan "Buka peta"
+ID -> IDS : openMap()
+IDS -> MA : open(incident.mainReport.location)
+alt aplikasi peta terbuka
+  MA -> A : aplikasi peta dengan penanda pada koordinat
+else 5a tidak ada aplikasi peta
+  IDS -> WB : openMap(incident.mainReport.location)
+  alt peramban terbuka
+    WB -> A : peta web dengan penanda pada koordinat
+  else 5a peramban pun gagal
+    IDS -> ID : showMapOpenFailed()
+  end
+end
+@enduml

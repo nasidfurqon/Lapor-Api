@@ -3,6 +3,8 @@
 ' STATUS: FIX (CDR-UC-08, 2026-12-02) — termasuk revisi plan P-1
 ' SUMBER: specs/008-uc08-tugas-petugas/sequence-UC-08.puml, robustness.puml (FIX, PDR-UC-08),
 '         docs/01-requirements/domain-model.puml (tanpa perubahan; usulan atribut ditolak 2026-12-02)
+' PERLU TINJAU ULANG (2026-12-04): stereotip <<utility>> dihapus; kelas pembantu ditulis tanpa stereotip [R&S hlm. 29, 211; aturan-diagram §4.3 butir 1].
+' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
 title UC-08 · Melihat kejadian yang ditugaskan — Class Diagram
 
@@ -39,10 +41,11 @@ class ApiClient <<boundary>> {
   ' --- UC-08 (metode UC sebelumnya tidak ditampilkan) ---
   + getAssignments(): Promise<TaskData[]>
   + getIncidentDetail(incidentId: string): Promise<IncidentDetailData>
+  + loadPhoto(url: string): Promise<string>
 }
 
 ' ---------- Boundary (dipakai ulang) ----------
-class ReportMap <<boundary>> {
+class ReportMapView <<boundary>> {
   + render(location: GeoLocation): Promise<void>
 }
 
@@ -57,7 +60,7 @@ class TaskListService <<control>> {
 
 class IncidentDetailService <<control>> {
   - incident: Incident | null
-  + IncidentDetailService(page: IncidentDetailPage, api: ApiClient, session: SessionAccess, mapApp: MapApp, browser: WebBrowser)
+  + IncidentDetailService(page: IncidentDetailPage, api: ApiClient, session: SessionAccess, mapApp: MapApp, browser: WebBrowser, dialog: StatusChangeDialog)
   + openDetail(incidentId: string): Promise<void>
   + openIncidentDetail(incidentId: string): void
   + openAssignmentWithdrawn(incidentId: string): void
@@ -82,7 +85,7 @@ class Incident <<entity>> {
   + {readOnly} id: string
   + {readOnly} priority: Priority | null
   + {readOnly} mainReport: Report | null
-  + Incident(status: IncidentStatus, mainReportNumber: string, rejectionReason?: RejectionReason | null, adminNote?: string | null, policeOfficer?: PoliceOfficer | null, statusHistory?: StatusHistory[], id?: string, priority?: Priority | null, mainReport?: Report | null)
+  + Incident(status: IncidentStatus, mainReportNumber: string, rejectionReason?: RejectionReason | null, adminNote?: string | null, policeOfficer?: PoliceOfficer | null, statusHistory?: StatusHistory[], id?: string, priority?: Priority | null, mainReport?: Report | null, closeConfirmation?: CloseConfirmation | null)
   + timeline(): TimelineStep[]
   + {static} fromTask(data: TaskData): Incident
   + {static} fromDetail(data: IncidentDetailData): Incident
@@ -130,13 +133,13 @@ enum UserRole {
 }
 
 ' ---------- Utility (baru) ----------
-class TaskItem <<utility>> {
+class TaskItem {
   + {readOnly} incident: Incident
   + {readOnly} assignedAt: Date
   + {static} fromData(data: TaskData): TaskItem
 }
 
-interface TaskData <<utility>> {
+interface TaskData {
   + {readOnly} incidentId: string
   + {readOnly} mainReportNumber: string
   + {readOnly} status: IncidentStatus
@@ -144,7 +147,7 @@ interface TaskData <<utility>> {
   + {readOnly} assignedAt: Date
 }
 
-interface IncidentDetailData <<utility>> {
+interface IncidentDetailData {
   + {readOnly} id: string
   + {readOnly} mainReportNumber: string
   + {readOnly} status: IncidentStatus
@@ -160,23 +163,23 @@ interface IncidentDetailData <<utility>> {
 }
 
 ' ---------- Utility (dipakai ulang) ----------
-interface IncidentNavigation <<utility>> {
+interface IncidentNavigation {
   + openIncidentDetail(incidentId: string): void
   + openAssignmentWithdrawn(incidentId: string): void
 }
 
-interface SessionAccess <<utility>> {
+interface SessionAccess {
   + currentRole(): UserRole | null
 }
 
-interface StatusHistoryData <<utility>> {
+interface StatusHistoryData {
   + {readOnly} status: IncidentStatus
   + {readOnly} changedAt: Date
 }
 
-class MapLoadError <<utility>>
-class ApiError <<utility>>
-class NetworkError <<utility>>
+class MapLoadError
+class ApiError
+class NetworkError
 
 ' ---------- Hubungan ----------
 Incident "0..*" --> "0..1" Priority : memiliki >
@@ -200,9 +203,9 @@ TaskListService ..> ApiClient : memakai >
 TaskListService ..> TaskItem : membuat >
 
 IncidentDetailPage ..> IncidentDetailService : openDetail / openMap >
-IncidentDetailPage ..> ReportMap : memakai >
+IncidentDetailPage ..> ReportMapView : memakai >
 IncidentDetailPage ..> Incident : membaca timeline >
-ReportMap ..> MapLoadError : melempar >
+ReportMapView ..> MapLoadError : melempar >
 IncidentDetailService ..|> IncidentNavigation
 IncidentDetailService ..> IncidentDetailPage : memakai >
 IncidentDetailService ..> ApiClient : memakai >
@@ -220,4 +223,6 @@ ApiClient ..> ApiError : melempar >
 ApiClient ..> NetworkError : melempar >
 MapApp ..> GeoLocation
 WebBrowser ..> GeoLocation
+' --- penyelarasan kode 2026-12-05: foto berotorisasi (ApiClient.loadPhoto) ---
+IncidentDetailPage ..> ApiClient : loadPhoto >
 @enduml

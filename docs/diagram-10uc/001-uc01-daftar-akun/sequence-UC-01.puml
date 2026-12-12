@@ -1,0 +1,80 @@
+@startuml sequence-UC-01
+' UC-01 · Mendaftar akun warga
+' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-01); nomor langkah mengikuti spec lama.
+!include ../model/gaya.puml
+title UC-01 · Mendaftar akun warga — Sequence Diagram
+
+actor "Warga" as A
+boundary "LoginPage" as LP
+boundary "RegisterPage" as RP
+control "RegistrationService" as S
+entity "Citizen" as C
+participant "NetworkStatus" as N
+boundary "ApiClient" as API
+
+note left of A
+  <b>UC-01 Mendaftar akun warga</b>
+  Aktor: Warga
+  Prasyarat: Warga belum punya akun dan sudah membuka aplikasi.
+  <b>Alur utama</b>
+  1. Warga membuka layar Daftar Akun dari layar Masuk.
+  2. Warga mengisi nama, nomor HP, alamat, dan kata sandi.
+  3. Warga menekan Daftar.
+  4. Aplikasi memeriksa bahwa semua isian sudah terisi dan kata sandi
+     paling sedikit 8 karakter. Isian yang hanya berisi spasi dianggap
+     kosong, sedangkan spasi di kata sandi tetap dihitung.
+  5. Aplikasi mengirim data pendaftaran ke server.
+  6. Server menyimpan akun Warga.
+  7. Aplikasi membuka layar Masuk dan menampilkan "Akun berhasil
+     dibuat. Silakan masuk."
+  <b>Alur alternatif</b>
+  4a. Ada isian kosong atau kata sandi kurang dari 8 karakter:
+      aplikasi menandai isian itu dengan "Isian ini wajib diisi" atau
+      "Kata sandi minimal 8 karakter", dan data tidak dikirim.
+  5a. Tidak ada koneksi internet, baik sebelum mengirim maupun karena
+      pengiriman terputus atau terlalu lama: aplikasi menampilkan
+      "Tidak ada koneksi internet. Periksa jaringan lalu coba lagi."
+      Isian tetap seperti semula.
+  6a. Nomor HP sudah terdaftar: aplikasi menampilkan "Nomor HP sudah
+      terdaftar" di bawah isian nomor HP. Nama, nomor HP, dan alamat
+      tetap, tetapi kata sandi dikosongkan.
+  6b. Server menolak isian tertentu: aplikasi menampilkan pesan dari
+      server di bawah isian yang dimaksud, atau sebagai pesan umum
+      bila server tidak menyebut isiannya. Isian tetap.
+  6c. Server sedang bermasalah atau jawabannya tidak dikenali:
+      aplikasi menampilkan "Pendaftaran gagal, coba lagi". Isian
+      tetap.
+  <b>Pascakondisi:</b> akun Warga tersimpan di server, tanpa kode OTP.
+end note
+
+A -> LP : tekan "Daftar Akun"
+LP -> RP : open()
+A -> RP : isi nama, nomor HP, alamat, kata sandi
+A -> RP : tekan "Daftar"
+RP -> C : new Citizen(name, phoneNumber, address, password)
+RP -> S : register(citizen)
+S -> C : validate()
+alt 4a isian kosong / kata sandi < 8 karakter
+  RP -> RP : showFieldErrors(fieldErrors)
+else isian valid
+  S -> N : isOnline()
+  alt 5a perangkat tidak terhubung (sebelum mengirim)
+    RP -> RP : showNetworkError()
+  else terhubung
+    S -> API : postRegistration(citizen)
+    alt 5a gagal terhubung / batas waktu habis
+      RP -> RP : showNetworkError()
+    else 6a nomor HP sudah terdaftar (409)
+      RP -> RP : showPhoneRegistered()
+      RP -> RP : clearPassword()
+    else 6b validasi API (422)
+      RP -> RP : showApiValidationError(fieldErrors, message)
+    else 6c galat server / respons tak terduga
+      RP -> RP : showRegistrationFailed()
+    else berhasil (201)
+      RP -> LP : openAfterRegistration()
+      LP -> LP : showRegistrationSuccess()
+    end
+  end
+end
+@enduml

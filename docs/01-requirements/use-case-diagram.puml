@@ -2,15 +2,13 @@
 ' Use case diagram makro Aplikasi Mobile Lapor Api (draf v0.7, sebelum M1)
 ' Aktor mobile: Warga, Petugas Polres, Petugas Instansi (termasuk personel Polsek)
 ' Admin Polres dan Admin Polsek memakai aplikasi web
+' Tanpa generalisasi aktor: satu use case boleh ditunjuk lebih dari satu aktor (Rosenberg & Stephens, 2007, Bab 3)
 left to right direction
 skinparam actorStyle awesome
 
 actor "Warga" as Warga
-actor "Petugas" as Petugas
 actor "Petugas Instansi\n(Damkar, BPBD, Manggala Agni,\nDLH, TNI, personel Polsek)" as Instansi
 actor "Petugas Polres" as PetugasPolres
-Instansi --|> Petugas
-PetugasPolres --|> Petugas
 
 rectangle "Aplikasi Mobile Lapor Api" {
   usecase "UC-01 Mendaftar akun warga" as UC01
@@ -34,10 +32,13 @@ Warga --> UC07
 Warga --> UC10
 UC04 .> UC03 : <<extend>>\n(jaringan tidak tersedia)
 
-UC02 <-- Petugas
-UC07 <-- Petugas
-UC08 <-- Petugas
+UC02 <-- PetugasPolres
+UC07 <-- PetugasPolres
+UC08 <-- PetugasPolres
 UC09 <-- PetugasPolres
+UC02 <-- Instansi
+UC07 <-- Instansi
+UC08 <-- Instansi
 
 note bottom of UC07 : Admin Polres dan Admin Polsek memakai aplikasi web,\nbukan aktor aplikasi mobile
 @enduml

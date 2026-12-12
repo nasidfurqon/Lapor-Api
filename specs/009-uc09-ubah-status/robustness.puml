@@ -1,6 +1,6 @@
 @startuml robustness-UC-09
 ' UC-09 · Memperbarui status penanganan
-' STATUS: FIX (PDR-UC-09, 2026-12-02)
+' STATUS: FIX (PDR-UC-09, 2026-12-02) — revisi pemeriksaan diagram peneliti 2026-12-03: P3, P4, P3e digabung ke satu boundary P2 (keadaan layar, clarify T-01, T-02, T-04); label kode HTTP diganti alasan
 ' Disinkronkan dengan clarify 2026-12-02: T-01, T-02, T-03, T-04, T-05, T-06, T-07
 ' SUMBER: specs/009-uc09-ubah-status/spec.md
 !include ../../docs/model/gaya.puml
@@ -62,9 +62,6 @@ actor "Petugas Polres" as APP
 
 boundary "Layar Detail Kejadian Petugas Polres" as BDKP
 boundary "Dialog Konfirmasi Perubahan Status" as BDLG
-boundary "Layar Pemadaman Berlangsung" as BPB
-boundary "Layar Pemadaman Selesai" as BPS
-boundary "Layar Status Sudah Berubah" as BSB
 boundary "API Lapor Api" as BAPI
 
 control "Periksa tombol sesuai penugasan dan status" as C0
@@ -88,63 +85,55 @@ entity "Kejadian" as EK
 entity "Status Penanganan" as ES
 entity "Riwayat Status" as ER
 
-' Prasyarat: detail P2 (UC-08 4a) menampilkan tombol sesuai penugasan dan status (FR-22);
-' P3/P4 adalah P2 pada status Pemadaman Berlangsung/Pemadaman Selesai (T-02)
+' Prasyarat: detail P2 (UC-08 4a) menampilkan tombol sesuai penugasan dan status (FR-22).
+' P3 (Pemadaman Berlangsung), P4 (Pemadaman Selesai), dan P3e (Status Sudah Berubah) adalah KEADAAN
+' layar P2, bukan layar tersendiri (clarify T-01, T-02, T-04) → satu boundary BDKP.
 BDKP --> C0 : "prasyarat"
 C0 --> ESe : "peran"
 C0 --> EPn : "ditugaskan"
 C0 --> ES : "urutan status"
-C0 --> BDKP : "1 tombol Tiba (assigned)"
-C0 --> BPB : "4 tombol Pemadaman selesai (in_progress)"
-C0 --> BPS : "tanpa tombol (status lain)"
+C0 --> BDKP : "tombol Tiba (assigned) / Pemadaman selesai (in_progress) / tanpa tombol"
 BDKP --> APP : "prasyarat"
 
 ' Langkah 1 dan 4: dialog konfirmasi (T-03)
-APP --> BDKP : "1 Tiba di lokasi · mulai pemadaman"
-APP --> BPB : "4 Pemadaman selesai"
-BDKP --> C1 : "1"
-BPB --> C1 : "4"
+APP --> BDKP : "1 Tiba di lokasi · 4 Pemadaman selesai"
+BDKP --> C1 : "1, 4"
 C1 --> BDLG : "1, 4"
 BDLG --> APP : "1, 4"
 APP --> BDLG : "Ya / Batal"
 BDLG --> C1b : "Batal"
-C1b --> BDKP : "Batal (1)"
-C1b --> BPB : "Batal (4)"
+C1b --> BDKP : "Batal"
 BDLG --> C2 : "1 Ya, mulai pemadaman"
 BDLG --> C5 : "4 Ya, selesai"
 
 ' Langkah 2 dan 5: tombol nonaktif selama mengirim (T-07)
 C2 --> C1s : "2"
 C5 --> C1s : "5"
-C1s --> BDKP : "2"
-C1s --> BPB : "5"
+C1s --> BDKP : "2, 5"
 
-' Langkah 2-3: in_progress; tetap di detail, Kotak Info Sukses (T-01, T-02)
+' Langkah 2-3: in_progress; tetap di detail (keadaan P3), Kotak Info Sukses (T-01, T-02)
 C2 --> ESe : "2"
 C2 --> EK : "2"
-C2 --> BAPI : "2 in_progress"
+C2 --> BAPI : "2 Pemadaman Berlangsung"
 C2 --> C3 : "3"
 C3 --> ES : "3 Pemadaman Berlangsung"
 C3 --> ER : "3 linimasa"
 C3 --> C0 : "3 tombol berganti"
-C3 --> BPB : "3 Kotak Info Sukses"
-BPB --> APP : "3"
+C3 --> BDKP : "3 keadaan P3 + Kotak Info Sukses"
 
-' Langkah 5-7: resolved; P4 tanpa tombol + menunggu konfirmasi pelapor
+' Langkah 5-7: resolved; keadaan P4 tanpa tombol + menunggu konfirmasi pelapor
 C5 --> ESe : "5"
 C5 --> EK : "5"
-C5 --> BAPI : "5 resolved"
+C5 --> BAPI : "5 Pemadaman Selesai"
 C5 --> C7 : "6"
 C7 --> ES : "6 Pemadaman Selesai"
 C7 --> ER : "6 linimasa"
-C7 --> BPS : "7 Kotak Info Sukses + menunggu konfirmasi"
-BPS --> APP : "7"
+C7 --> BDKP : "7 keadaan P4 + Kotak Info Sukses + menunggu konfirmasi"
 
-' 2a/5a: 409 -> P3e, muat ulang seluruh detail; gagal = 4d UC-08 (T-04)
-C2 --> C2a : "2a 409"
-C5 --> C2a : "5a 409"
-C2a --> BSB : "2a/5a Kotak Info Peringatan"
-BSB --> APP : "2a/5a"
+' 2a/5a: status sudah diubah pihak lain → keadaan P3e, muat ulang seluruh detail; gagal = 4d UC-08 (T-04)
+C2 --> C2a : "2a status sudah berubah"
+C5 --> C2a : "5a status sudah berubah"
+C2a --> BDKP : "2a/5a keadaan P3e + Kotak Info Peringatan"
 C2a --> C2a2 : "2a/5a"
 C2a2 --> BAPI : "2a/5a"
 C2a2 --> EK : "2a/5a"
@@ -152,22 +141,20 @@ C2a2 --> ES : "2a/5a status terbaru"
 C2a2 --> ER : "2a/5a linimasa"
 C2a2 --> C0 : "2a/5a tombol sesuai status terbaru"
 C2a2 --> C2a3 : "2a/5a gagal"
-C2a3 --> BSB : "2a/5a pesan 4d + Coba Lagi"
-BSB --> C2a2 : "Coba Lagi"
+C2a3 --> BDKP : "2a/5a pesan 4d + Coba Lagi"
+BDKP --> C2a2 : "Coba Lagi"
 
-' 2b/5b: 403; tombol disembunyikan selama layar terbuka, tanpa muat ulang (T-05)
-C2 --> C2b : "2b 403"
-C5 --> C2b : "5b 403"
-C2b --> BDKP : "2b"
-C2b --> BPB : "5b"
+' 2b/5b: bukan Petugas Polres yang ditugaskan; tombol disembunyikan, tanpa muat ulang (T-05)
+C2 --> C2b : "2b tidak berwenang"
+C5 --> C2b : "5b tidak berwenang"
+C2b --> BDKP : "2b/5b"
 
-' 2c/5c: tidak terhubung, batas waktu, 5xx; status dan tombol tetap; kirim ulang manual (T-06)
-C2 --> C2c : "2c"
-C5 --> C2c : "5c"
-C2c --> BDKP : "2c"
-C2c --> BPB : "5c"
+' 2c/5c: tidak terhubung, batas waktu, galat server; status dan tombol tetap; kirim ulang manual (T-06)
+C2 --> C2c : "2c belum terkirim"
+C5 --> C2c : "5c belum terkirim"
+C2c --> BDKP : "2c/5c"
 
-' *a: 401 (rujukan UC-02)
+' *a: sesi berakhir (rujukan UC-02)
 C2 --> CXa : "*a"
 C5 --> CXa : "*a"
 C2a2 --> CXa : "*a"

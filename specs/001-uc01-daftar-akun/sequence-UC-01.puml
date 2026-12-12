@@ -1,6 +1,6 @@
 @startuml sequence-UC-01
 ' UC-01 · Mendaftar akun warga
-' STATUS: FIX
+' STATUS: FIX (CDR-UC-01, 2026-11-30)
 ' SUMBER: specs/001-uc01-daftar-akun/spec.md, robustness.puml (FIX, PDR-UC-01)
 !include ../../docs/model/gaya.puml
 title UC-01 · Mendaftar akun warga — Sequence Diagram

@@ -1,0 +1,77 @@
+@startuml class-UC-01
+' UC-01 · Mendaftar akun warga
+' GABUNGAN 10 USE CASE (2026-12-12): kelas, anggota, dan relasi digabung dari class diagram revisi-pemecahan-uc (UC-01); catatan asal-usul kelas tidak dibawa.
+!include ../model/gaya.puml
+title UC-01 · Mendaftar akun warga — Class Diagram
+
+class LoginPage <<boundary>> {
+  + openAfterRegistration(): void
+  + showRegistrationSuccess(): void
+}
+class RegisterPage <<boundary>> {
+  + open(): void
+  + showFieldErrors(fieldErrors: FieldError[]): void
+  + showNetworkError(): void
+  + showPhoneRegistered(): void
+  + clearPassword(): void
+  + showApiValidationError(fieldErrors: FieldError[], message: string): void
+  + showRegistrationFailed(): void
+}
+class ApiClient <<boundary>> {
+  + postRegistration(citizen: CitizenRegistrationData): Promise<void>
+}
+class RegistrationService <<control>> {
+  + register(citizen: Citizen): Promise<RegistrationOutcome>
+}
+abstract class User <<entity>>
+class Citizen <<entity>> {
+  + {readOnly} name: string
+  + {readOnly} phoneNumber: string
+  + {readOnly} address: string
+  + {readOnly} password: string
+  + <<create>> Citizen(name: string, phoneNumber: string, address: string, password: string)
+  + validate(): FieldError[]
+}
+interface CitizenRegistrationData {
+  + {readOnly} name: string
+  + {readOnly} phoneNumber: string
+  + {readOnly} address: string
+  + {readOnly} password: string
+}
+class NetworkStatus {
+  + isOnline(): Promise<boolean>
+}
+class FieldError {
+  + {readOnly} field: RegistrationField
+  + {readOnly} message: string
+}
+class RegistrationOutcome {
+  + {readOnly} kind: RegistrationOutcomeKind
+  + {readOnly} fieldErrors: FieldError[]
+  + {readOnly} message: string
+}
+class ApiError {
+  + {readOnly} status: number
+  + {readOnly} fieldErrors: FieldError[]
+  + {readOnly} message: string
+  + {readOnly} code: string
+}
+class NetworkError
+
+Citizen --|> User
+Citizen ..|> CitizenRegistrationData
+LoginPage ..> RegisterPage : <<use>>
+RegisterPage ..> LoginPage : <<use>>
+RegisterPage ..> Citizen : <<create>>
+RegisterPage ..> RegistrationService : <<use>>
+RegistrationService ..> Citizen : <<use>>\nmemeriksa
+RegistrationService ..> NetworkStatus : <<use>>
+RegistrationService ..> ApiClient : <<use>>
+RegistrationService ..> RegistrationOutcome : <<use>>\nmenghasilkan
+ApiClient ..> CitizenRegistrationData : <<use>>\nmengirim
+ApiClient ..> ApiError : <<use>>\nmelempar
+ApiClient ..> NetworkError : <<use>>\nmelempar
+Citizen ..> FieldError : <<use>>\nmenghasilkan
+RegistrationOutcome "1" o-- "0..*" FieldError
+ApiError "1" o-- "0..*" FieldError
+@enduml

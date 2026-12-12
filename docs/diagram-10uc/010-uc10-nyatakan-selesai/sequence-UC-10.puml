@@ -1,0 +1,141 @@
+@startuml sequence-UC-10
+' UC-10 · Menyatakan pemadaman selesai
+' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-12); nomor langkah mengikuti spec lama.
+!include ../model/gaya.puml
+title UC-10 · Menyatakan pemadaman selesai — Sequence Diagram
+
+actor "Warga" as A
+boundary "CitizenHomePage" as CH
+boundary "ReportDetailPage" as RD
+boundary "CloseConfirmationDialog" as CD
+control "ReportHistoryService" as RHS
+control "ReportService" as RS
+control "AuthService" as AS
+entity "Report" as SR
+entity "Incident" as I
+entity "StatusHistory" as SH
+entity "CloseConfirmation" as KS
+boundary "ApiClient" as API
+
+note left of A
+  <b>UC-10 Menyatakan pemadaman selesai</b>
+  Aktor: Warga
+  Prasyarat: kejadian milik Warga berstatus Pemadaman Selesai.
+  <b>Alur utama</b>
+  1. Warga membuka detail laporan yang berstatus Pemadaman Selesai.
+  2. Aplikasi menampilkan permintaan konfirmasi dan batas waktunya,
+     yaitu 3 hari sejak status Pemadaman Selesai: "Petugas menyatakan
+     pemadaman selesai. Konfirmasi bahwa api sudah benar-benar padam
+     sebelum {batas waktu}. Tanpa konfirmasi, laporan ditutup
+     otomatis." Tombol hanya tampil bagi pelapor laporan utama;
+     pelapor laporan ganda melihat "Petugas menyatakan pemadaman
+     selesai. Menunggu konfirmasi pelapor utama sampai {batas waktu}.
+     Tanpa konfirmasi, laporan ditutup otomatis."
+  3. Warga menekan Nyatakan pemadaman selesai.
+  4. Aplikasi menampilkan dialog "Nyatakan pemadaman selesai?" dengan
+     isi "Laporan akan ditutup dan tidak dapat dibuka kembali."
+  5. Warga menekan Ya, api sudah padam.
+  6. Aplikasi mengirim penutupan laporan ke server. Selama menunggu,
+     tombol Ya tidak dapat ditekan.
+  7. Aplikasi memuat ulang detail dan menampilkan status Ditutup
+     dengan pesan "Laporan ditutup. Terima kasih atas konfirmasi
+     Anda." yang hilang setelah 4 detik. Jika detail gagal dimuat
+     ulang, tampil pesan gagal memuat dengan tombol Coba Lagi.
+  <b>Alur alternatif</b>
+  5a. Warga menekan Batal: dialog ditutup dan status tidak berubah.
+  6a. Laporan sudah ditutup sebelumnya: aplikasi memuat ulang detail
+      dan menampilkan "Laporan ini sudah ditutup. Status terbaru
+      ditampilkan."
+  6b. Penutupan gagal terkirim karena koneksi atau server bermasalah:
+      aplikasi menampilkan "Laporan belum ditutup. Periksa jaringan
+      lalu coba lagi." Status dan tombol tetap.
+  6c. Warga tidak berwenang menutup laporan: aplikasi menampilkan
+      "Anda tidak berwenang menutup laporan ini." dan menyembunyikan
+      tombol selama layar terbuka.
+  *a. Tidak ada konfirmasi dalam 3 hari: server menutup laporan
+      otomatis, dan detail menampilkan status Ditutup dengan "Laporan
+      ditutup otomatis karena tidak ada konfirmasi dalam 3 hari."
+  *b. Api menyala lagi setelah laporan ditutup: Warga membuat laporan
+      baru lewat tombol LAPOR.
+  Sesi berakhir: aplikasi kembali ke layar Masuk.
+  <b>Pascakondisi:</b> kejadian berstatus Ditutup, yaitu status akhir.
+end note
+
+[-> RHS : openDetail(reportNumber)
+RHS -> API : getReportDetail(reportNumber)
+alt detail gagal dimuat
+  RHS -> RD : showLoadFailed()
+else sesi berakhir (401)
+  API -> AS : handleSessionExpired()
+else berhasil (200)
+  RHS -> SR : Report.fromDetail(data)
+  SR -> SH : new StatusHistory(status, changedAt)
+end
+opt hasCloseConfirmation = true (kejadian ditutup oleh Warga)
+  SR -> KS : new CloseConfirmation()
+end
+SR -> I : new Incident(..., id, ..., closeConfirmation)
+RHS -> RHS : presentDetail(report)
+RHS -> RD : showDetail(report)
+RD -> API : loadPhoto(url)
+RHS -> RHS : presentClosure(report)
+RHS -> SR : status()
+alt resolved (Pemadaman Selesai)
+  RHS -> I : confirmationDeadline()
+  RHS -> SR : isDuplicate()
+  RHS -> RD : showConfirmationRequest(deadline, canClose)
+else closed (Ditutup)
+  RHS -> I : isAutoClosed()
+  opt tanpa konfirmasi dalam 3 hari: ditutup otomatis (Ditutup tanpa Konfirmasi Selesai)
+    RHS -> RD : showAutoClosed()
+  end
+else status lain
+end
+A -> RD : tekan "Nyatakan pemadaman selesai"
+RD -> RHS : requestClose()
+RHS -> CD : open()
+alt 5a tekan "Batal"
+  A -> CD : tekan "Batal"
+  CD -> CD : close()
+else 5. tekan "Ya, api sudah padam"
+  A -> CD : tekan "Ya, api sudah padam"
+  CD -> RHS : confirmClose()
+  RHS -> CD : showSubmitting()
+  RHS -> API : postIncidentClose(incident.id)
+  alt berhasil (200)
+    RHS -> CD : close()
+    RHS -> RHS : reloadDetail()
+    RHS -> API : getReportDetail(reportNumber)
+    alt berhasil
+      RHS -> SR : Report.fromDetail(data)
+      RHS -> RHS : presentDetail(report)
+      RHS -> RD : showClosed()
+      RD -> RD : hideClosedNotice()
+    else gagal memuat (NetworkError | ApiError)
+      RHS -> RD : showLoadFailed()
+    end
+  else 6a laporan sudah ditutup (409)
+    RHS -> CD : close()
+    RHS -> RHS : reloadDetail()
+    RHS -> API : getReportDetail(reportNumber)
+    alt berhasil
+      RHS -> SR : Report.fromDetail(data)
+      RHS -> RHS : presentDetail(report)
+      RHS -> RD : showAlreadyClosed()
+    else gagal memuat (NetworkError | ApiError)
+      RHS -> RD : showLoadFailed()
+    end
+  else 6c akun tidak berwenang (403)
+    RHS -> CD : close()
+    RHS -> RD : showNotAuthorized()
+  else 6b tidak terhubung / batas waktu / 5xx / respons tak terduga
+    RHS -> CD : close()
+    RHS -> RD : showCloseFailed()
+  else sesi berakhir (401)
+    API -> AS : handleSessionExpired()
+    RHS -> CD : close()
+  end
+end
+A -> CH : tekan "LAPOR"
+CH -> RS : startReport()
+@enduml

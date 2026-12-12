@@ -2,6 +2,8 @@
 ' UC-05 · Memantau status dan riwayat laporan
 ' STATUS: FIX (CDR-UC-05, 2026-12-01)
 ' SUMBER: specs/005-uc05-riwayat-status/sequence-UC-05.puml, robustness.puml (FIX, PDR-UC-05)
+' PERLU TINJAU ULANG (2026-12-04): stereotip <<utility>> dihapus; kelas pembantu ditulis tanpa stereotip [R&S hlm. 29, 211; aturan-diagram §4.3 butir 1].
+' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
 title UC-05 · Memantau status dan riwayat laporan — Class Diagram
 
@@ -39,7 +41,7 @@ class ReportDetailPage <<boundary>> {
   + showMainReport(mainReportNumber: string): void
 }
 
-class ReportMap <<boundary>> {
+class ReportMapView <<boundary>> {
   + render(location: GeoLocation): Promise<void>
 }
 
@@ -47,6 +49,7 @@ class ApiClient <<boundary>> {
   ' --- UC-05 ---
   + getMyReports(): Promise<ReportSummaryData[]>
   + getReportDetail(reportNumber: string): Promise<ReportDetailData>
+  + loadPhoto(url: string): Promise<string>
 }
 
 ' ---------- Control ----------
@@ -54,7 +57,7 @@ class ReportHistoryService <<control>> {
   - reports: Report[]
   - drafts: ReportDraft[]
   - filter: HistoryFilter
-  + ReportHistoryService(pages: ReportHistoryPages, api: ApiClient, drafts: DraftRepository, ownerProvider: () => string | null)
+  + ReportHistoryService(pages: ReportHistoryPages, api: ApiClient, drafts: DraftRepository, ownerProvider: () => string | null, closeDialog: CloseConfirmationDialog)
   + openHistory(): Promise<void>
   + refresh(): Promise<void>
   + applyFilter(filter: HistoryFilter): void
@@ -92,7 +95,7 @@ class Report <<entity>> {
   - description: string
   - reportNumber: string | null
   - incident: Incident | null
-  ' --- UC-05 (D-1: Report diperluas; photo menjadi Photo | null — PERLU TINJAU ULANG UC-03) ---
+  ' --- UC-05 (D-1: Report diperluas; photo menjadi Photo | null — ditinjau ulang UC-03, DITERIMA CDR-UC-05 2026-12-01 (design-notes UC-03 §D-1)) ---
   + {readOnly} photoUrls: string[]
   + {static} fromSummary(data: ReportSummaryData): Report
   + {static} fromDetail(data: ReportDetailData): Report
@@ -114,7 +117,7 @@ class Incident <<entity>> {
   + {readOnly} adminNote: string | null
   + {readOnly} policeOfficer: PoliceOfficer | null
   + {readOnly} statusHistory: StatusHistory[]
-  + Incident(status: IncidentStatus, mainReportNumber: string, rejectionReason?: RejectionReason | null, adminNote?: string | null, policeOfficer?: PoliceOfficer | null, statusHistory?: StatusHistory[])
+  + Incident(status: IncidentStatus, mainReportNumber: string, rejectionReason?: RejectionReason | null, adminNote?: string | null, policeOfficer?: PoliceOfficer | null, statusHistory?: StatusHistory[], id?: string, priority?: Priority | null, mainReport?: Report | null, closeConfirmation?: CloseConfirmation | null)
   + timeline(): TimelineStep[]
 }
 
@@ -162,18 +165,18 @@ abstract class User <<entity>>
 class Citizen <<entity>>
 
 ' ---------- Utility ----------
-interface ReportHistoryPages <<utility>> {
-  + {readOnly} citizenHomePage: CitizenHomePage
-  + {readOnly} reportHistoryPage: ReportHistoryPage
-  + {readOnly} reportDetailPage: ReportDetailPage
+interface ReportHistoryPages {
+  + {readOnly} citizenHomePage: RecentReportsView
+  + {readOnly} reportHistoryPage: ReportHistoryPageView
+  + {readOnly} reportDetailPage: ReportDetailPageView
 }
 
-class DraftRepository <<utility>> {
+class DraftRepository {
   ' --- UC-04 ---
   + listDrafts(ownerId: string): Promise<ReportDraft[]>
 }
 
-class HistoryItem <<utility>> {
+class HistoryItem {
   + {readOnly} kind: HistoryItemKind
   + {readOnly} report: Report | null
   + {readOnly} draft: ReportDraft | null
@@ -187,7 +190,7 @@ enum HistoryItemKind {
   draft
 }
 
-class HistoryFilter <<utility>> {
+class HistoryFilter {
   + {readOnly} kind: HistoryFilterKind
   + {readOnly} status: IncidentStatus | null
 }
@@ -198,7 +201,7 @@ enum HistoryFilterKind {
   status
 }
 
-class TimelineStep <<utility>> {
+class TimelineStep {
   + {readOnly} status: IncidentStatus
   + {readOnly} changedAt: Date | null
   + {readOnly} state: TimelineStepState
@@ -210,7 +213,7 @@ enum TimelineStepState {
   pending
 }
 
-interface ReportSummaryData <<utility>> {
+interface ReportSummaryData {
   + {readOnly} reportNumber: string
   + {readOnly} photoUrl: string
   + {readOnly} reportedAt: Date
@@ -218,7 +221,7 @@ interface ReportSummaryData <<utility>> {
   + {readOnly} mainReportNumber: string
 }
 
-interface ReportDetailData <<utility>> {
+interface ReportDetailData {
   + {readOnly} reportNumber: string
   + {readOnly} photoUrls: string[]
   + {readOnly} reportedAt: Date
@@ -234,15 +237,16 @@ interface ReportDetailData <<utility>> {
   + {readOnly} statusHistory: StatusHistoryData[]
 }
 
-interface StatusHistoryData <<utility>> {
+interface StatusHistoryData {
   + {readOnly} status: IncidentStatus
   + {readOnly} changedAt: Date
 }
 
-class MapLoadError <<utility>>
-class NetworkError <<utility>>
-class ApiError <<utility>> {
+class MapLoadError
+class NetworkError
+class ApiError {
   + {readOnly} status: number
+  + {readOnly} code: string
 }
 
 ' ---------- Hubungan ----------
@@ -272,9 +276,9 @@ ReportHistoryPage ..> DraftResendService : memakai >
 ReportHistoryPage ..> ReportService : memakai >
 ReportHistoryPage ..> CitizenHomePage : membuka >
 ReportDetailPage ..> ReportHistoryService : memakai >
-ReportDetailPage ..> ReportMap : memakai >
+ReportDetailPage ..> ReportMapView : memakai >
 ReportDetailPage ..> Incident : membaca timeline >
-ReportMap ..> MapLoadError : melempar >
+ReportMapView ..> MapLoadError : melempar >
 ReportHistoryService ..> ReportHistoryPages : memakai >
 ReportHistoryService ..> ApiClient : memakai >
 ReportHistoryService ..> DraftRepository : memakai >
@@ -289,4 +293,8 @@ ApiClient ..> ApiError : melempar >
 ReportHistoryPages --> CitizenHomePage
 ReportHistoryPages --> ReportHistoryPage
 ReportHistoryPages --> ReportDetailPage
+' --- penyelarasan kode 2026-12-05: foto berotorisasi (ApiClient.loadPhoto) ---
+ReportHistoryPage ..> ApiClient : loadPhoto >
+ReportDetailPage ..> ApiClient : loadPhoto >
+CitizenHomePage ..> ApiClient : loadPhoto >
 @enduml

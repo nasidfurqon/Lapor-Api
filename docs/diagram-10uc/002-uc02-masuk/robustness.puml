@@ -1,0 +1,165 @@
+@startuml robustness-UC-02
+' UC-02 · Masuk dan keluar aplikasi
+' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-02, UC-19); nomor langkah mengikuti spec lama specs/002-…/spec.md.
+!include ../model/gaya.puml
+left to right direction
+title UC-02 · Masuk dan keluar aplikasi — Robustness Diagram
+
+note as UCT
+  <b>UC-02 Masuk dan keluar aplikasi</b>
+  Aktor: Warga, Petugas Polres, Petugas Instansi
+  Prasyarat: pengguna sudah punya akun.
+  <b>Alur utama</b>
+  1. Pengguna membuka layar Masuk.
+  2. Pengguna mengisi nomor HP dan kata sandi, lalu menekan Masuk.
+  3. Aplikasi mengirim nomor HP dan kata sandi ke server.
+  4. Server memeriksa akun, lalu mengirim kembali sesi beserta peran
+     pengguna.
+  5. Aplikasi menyimpan sesi itu dengan aman di perangkat.
+  6. Aplikasi membuka halaman awal sesuai peran: Warga ke Beranda
+     Warga, Petugas ke Daftar Tugas.
+  7. Pengguna menekan tab Akun.
+  8. Aplikasi mengambil profil dari server setiap kali halaman Akun
+     dibuka, lalu menampilkan nama, nomor HP, dan peran. Warga juga
+     melihat alamatnya, sedangkan Petugas Instansi melihat instansi
+     atau Polseknya.
+  9. Pengguna menekan Keluar, lalu menekan Ya pada dialog "Keluar dari
+     akun?".
+  10. Aplikasi menghapus sesi dan membuka layar Masuk. Draf milik Warga
+      tidak ikut terhapus.
+  <b>Alur alternatif</b>
+  1a. Aplikasi dibuka saat sesi masih tersimpan: aplikasi langsung
+      membuka halaman awal sesuai peran tanpa layar Masuk.
+  2a. Nomor HP atau kata sandi kosong: aplikasi menandai isian itu
+      dengan "Isian ini wajib diisi" dan data tidak dikirim. Nomor HP
+      yang hanya berisi spasi dianggap kosong.
+  3a. Tidak ada koneksi internet, baik sebelum mengirim maupun karena
+      pengiriman terputus atau terlalu lama: aplikasi menampilkan
+      "Tidak ada koneksi internet. Periksa jaringan lalu coba lagi."
+      Kedua isian tetap.
+  4a. Nomor HP atau kata sandi salah: aplikasi menampilkan "Nomor HP
+      atau kata sandi salah." tanpa menyebut bagian yang salah.
+  4b. Akun dinonaktifkan: aplikasi menampilkan "Akun Anda
+      dinonaktifkan. Hubungi Admin Polres."
+  4c. Akun milik admin: aplikasi menampilkan "Akun admin masuk melalui
+      aplikasi web." dan sesi tidak disimpan.
+  4d. Server bermasalah, atau peran akun kosong atau tidak dikenali:
+      aplikasi menampilkan "Gagal masuk, coba lagi". Kedua isian
+      tetap. (pada 4a, 4b, dan 4c nomor HP tetap, kata sandi
+      dikosongkan)
+  8a. Profil gagal dimuat: aplikasi menampilkan "Profil tidak dapat
+      dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol
+      Coba Lagi. Tombol Keluar tetap dapat dipakai.
+  9a. Pengguna menekan Tidak pada dialog: dialog tertutup dan pengguna
+      tetap di halaman Akun.
+  *a. Sesi berakhir saat aplikasi dipakai: aplikasi menghapus sesi dan
+      kembali ke layar Masuk dengan pesan "Sesi Anda telah berakhir.
+      Silakan masuk kembali."
+  <b>Pascakondisi:</b> pengguna masuk dan melihat menu sesuai perannya.
+    Setelah keluar, sesi terhapus dari perangkat.
+end note
+
+actor "Warga" as A1
+actor "Petugas" as A2
+boundary "Layar Masuk" as B1
+boundary "Layar Beranda Warga" as B2
+boundary "Layar Daftar Tugas" as B3
+boundary "API Lapor Api" as B4
+control "Periksa sesi tersimpan" as C1
+control "Periksa isian masuk" as C2
+control "Periksa koneksi jaringan" as C3
+control "Kirim data masuk" as C4
+control "Periksa peran pengguna" as C5
+control "Simpan token sesi" as C6
+control "Buka beranda sesuai peran" as C7
+control "2a Tandai isian kosong" as C8
+control "3a Tampilkan jaringan tidak tersedia" as C9
+control "4a Tampilkan nomor HP atau kata sandi salah" as C10
+control "4b Tampilkan akun dinonaktifkan" as C11
+control "4c Tampilkan admin masuk lewat web" as C12
+control "4d Tampilkan gagal masuk" as C13
+control "4a-4c Kosongkan isian kata sandi" as C14
+control "Hapus token sesi" as C15
+control "Kembali ke layar masuk" as C16
+control "Tampilkan sesi berakhir" as C17
+entity "Pengguna" as E1
+entity "Sesi" as E2
+boundary "Layar Akun" as B5
+boundary "Dialog Keluar Akun" as B6
+control "Tampilkan profil" as C18
+control "8a Tampilkan profil gagal dimuat" as C19
+control "Tampilkan konfirmasi keluar" as C20
+control "Keluar akun" as C21
+control "Akhiri sesi dan buka layar Masuk" as C22
+
+C1 --> E2 : "1a"
+C1 --> C7 : "1a ada token"
+C1 --> B1 : "1 tanpa token"
+A1 --> B1 : "1, 2"
+A2 --> B1 : "1, 2"
+B1 --> C2 : "2"
+C2 --> C8 : "2a"
+C8 --> B1 : "2a"
+C2 --> C3 : "3"
+C3 --> C9 : "3a"
+C3 --> C4 : "3"
+C4 --> B4 : "3, 4"
+C4 --> C9 : "3a"
+C9 --> B1 : "3a"
+C4 --> C5 : "4"
+C5 --> E1 : "4"
+C5 --> C6 : "5"
+C6 --> E2 : "5"
+C6 --> C7 : "6"
+C7 --> E1 : "6"
+C7 --> B2 : "6 Warga"
+C7 --> B3 : "6 Petugas"
+B2 --> A1
+B3 --> A2
+C4 --> C10 : "4a"
+C10 --> B1 : "4a"
+C4 --> C11 : "4b"
+C11 --> B1 : "4b"
+C4 --> C12 : "4c"
+C5 --> C12 : "4c peran admin"
+C12 --> B1 : "4c"
+C4 --> C13 : "4d"
+C5 --> C13 : "4d peran tidak dikenal"
+C13 --> B1 : "4d"
+C10 --> C14 : "4a"
+C11 --> C14 : "4b"
+C12 --> C14 : "4c"
+C14 --> B1 : "4a-4c"
+B4 --> C15 : "*a sesi berakhir"
+C15 --> E2 : "*a sesi berakhir"
+C15 --> C16 : "*a sesi berakhir"
+C16 --> B1 : "*a sesi berakhir"
+C16 --> C17 : "*a sesi berakhir"
+C17 --> B1 : "*a sesi berakhir"
+A1 --> B2 : "7"
+A2 --> B3 : "7"
+B2 --> C18 : "7 tab Akun"
+B3 --> C18 : "7 tab Akun"
+C18 --> E2 : "8 token"
+C18 --> B4 : "8"
+C18 --> E1 : "8 nama, HP, peran, alamat / instansi"
+C18 --> B5 : "8"
+B5 --> A1 : "8"
+B5 --> A2 : "8"
+C18 --> C19 : "8a"
+C19 --> B5 : "8a"
+B5 --> C18 : "8a Coba Lagi"
+A1 --> B5 : "9"
+A2 --> B5 : "9"
+B5 --> C20 : "9"
+C20 --> B6 : "9"
+A1 --> B6 : "9"
+A2 --> B6 : "9"
+B6 --> C21 : "9 Ya"
+C21 --> E2 : "10 hapus sesi"
+C21 --> B1 : "10"
+B6 --> C20 : "9a Tidak"
+C20 --> B5 : "9a"
+C18 --> C22 : "*a sesi berakhir"
+C22 --> C15 : "*a"
+@enduml

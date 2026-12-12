@@ -1,0 +1,288 @@
+@startuml class-UC-03
+' UC-03 · Mengirim laporan karhutla
+' GABUNGAN 10 USE CASE (2026-12-12): kelas, anggota, dan relasi digabung dari class diagram revisi-pemecahan-uc (UC-03, UC-04, UC-05); catatan asal-usul kelas tidak dibawa.
+!include ../model/gaya.puml
+title UC-03 · Mengirim laporan karhutla — Class Diagram
+
+class CitizenHomePage <<boundary>> {
+  + showLocationPrompt(): void
+  + hideLocationPrompt(): void
+  + showLocating(): void
+  + showLocation(location: GeoLocation): void
+  + showOutsideArea(): void
+  + showLocationDenied(): void
+  + showLocationUnavailable(): void
+  + open(): void
+  + showLocationRequired(): void
+}
+class ApiClient <<boundary>> {
+  + checkArea(location: { latitude: number; longitude: number }): Promise<AreaCheckData>
+  + postRegistration(citizen: CitizenRegistrationData): Promise<void>
+  + postLogin(credentials: LoginRequestData): Promise<LoginResult>
+  + setTokenProvider(provider: () => string | null): void
+  + setUnauthorizedHandler(handler: () => void): void
+  + postReport(data: ReportSubmissionData): Promise<ReportResult>
+}
+class HomeLocationService <<control>> {
+  - location: GeoLocation | null
+  - outsideArea: boolean
+  - pending: Promise<void> | null
+  + <<create>> HomeLocationService(pages: HomeLocationPages, permissions: DevicePermissions, locationProvider: LocationProvider, api: Pick<ApiClient, 'checkArea'>, store: PermissionPromptStore)
+  + promptIfFirstTime(): Promise<void>
+  + continueRequest(): Promise<void>
+  + loadLocation(): Promise<void>
+  + checkBeforeReport(): Promise<ReportReadiness>
+}
+class GeoLocation <<entity>> {
+  + {readOnly} latitude: number
+  + {readOnly} longitude: number
+  + {readOnly} accuracyM: number
+  + <<create>> GeoLocation(latitude: number, longitude: number, accuracyM: number)
+}
+interface HomeLocationPages {
+  + {readOnly} citizenHomePage: CitizenHomeLocationView
+}
+interface AreaCheckData {
+  + {readOnly} inside: boolean
+  + {readOnly} districtName: string | null
+}
+class DevicePermissions {
+  + checkLocation(): Promise<PermissionState>
+  + requestLocation(): Promise<PermissionState>
+  + checkCameraAndLocation(): Promise<PermissionState>
+  + requestCameraAndLocation(): Promise<PermissionState>
+}
+class PermissionPromptStore {
+  + <<create>> PermissionPromptStore(key: string)
+  + wasAsked(): Promise<boolean>
+  + markAsked(): Promise<void>
+}
+class LocationProvider {
+  + getCurrentLocation(timeoutMs: number): Promise<LocationReading>
+}
+interface LocationReading {
+  + {readOnly} latitude: number
+  + {readOnly} longitude: number
+  + {readOnly} accuracyM: number
+}
+class LocationUnavailableError
+class ApiError {
+  + {readOnly} status: number
+  + {readOnly} fieldErrors: FieldError[]
+  + {readOnly} message: string
+  + {readOnly} code: string
+}
+class NetworkError
+class PermissionPage <<boundary>> {
+  + showExplanation(): void
+  + showDenied(): void
+}
+class DeviceSettings <<boundary>> {
+  + openAppPermissionSettings(): void
+}
+class DeviceCamera <<boundary>> {
+  + takePhoto(): Promise<CapturedImage | null>
+}
+class PhotoPreviewPage <<boundary>> {
+  + show(photo: Photo): void
+}
+class ReportFormPage <<boundary>> {
+  + open(report: Report): void
+  + showLocating(): void
+  + showLocation(location: GeoLocation): void
+  + showLocationError(): void
+  + showCharCount(length: number): void
+  + showFieldErrors(fieldErrors: ReportFieldError[]): void
+  + showSendFailed(): void
+  + resumeEditing(): void
+}
+class ReportService <<control>> {
+  - currentReport: Report | null
+  - currentPhoto: Photo | null
+  - offlineHandler: ((report: Report) => void) | null
+  + <<create>> ReportService(pages: ReportPages, submission: ReportSubmissionService, permissions: DevicePermissions, camera: DeviceCamera, locationProvider: LocationProvider, homeLocation?: HomeLocationCheck)
+  + startReport(): Promise<void>
+  + requestPermissions(): Promise<void>
+  + openCamera(): Promise<void>
+  + retakePhoto(): Promise<void>
+  + acceptPhoto(): Promise<void>
+  + locate(): Promise<void>
+  + updateDescription(text: string): number
+  + discardReport(): void
+  + submit(): Promise<void>
+}
+class Report <<entity>> {
+  + {readOnly} deviceReportId: string
+  + {readOnly} photo: Photo | null
+  + {readOnly} reportedAt: Date
+  - location: GeoLocation | null
+  - description: string
+  - reportNumber: string | null
+  - incident: Incident | null
+  + <<create>> Report(photo: Photo)
+  + setLocation(location: GeoLocation): void
+  + setDescription(text: string): void
+  + descriptionLength(): number
+  + validate(): ReportFieldError[]
+  + toSubmissionData(compressedPhoto: Blob): ReportSubmissionData
+  + markSent(reportNumber: string, incident: Incident): void
+  + {readOnly} photoUrls: string[]
+  + {static} fromSummary(data: ReportSummaryData): Report
+  + {static} fromDetail(data: ReportDetailData): Report
+  + status(): IncidentStatus
+  + isRejected(): boolean
+  + isDuplicate(): boolean
+}
+class Photo <<entity>> {
+  + {readOnly} blob: Blob
+  + {readOnly} takenAt: Date
+  + <<create>> Photo(blob: Blob, takenAt: Date)
+}
+interface ReportPages {
+  + {readOnly} citizenHomePage: CitizenHomePageView
+  + {readOnly} permissionPage: PermissionPageView
+  + {readOnly} photoPreviewPage: PhotoPreviewPageView
+  + {readOnly} reportFormPage: ReportFormPageView
+  + {readOnly} reportSentPage: ReportResultPageView
+  + {readOnly} outOfAreaPage: OutOfAreaPageView
+  + {readOnly} duplicateReportPage: ReportResultPageView
+  + {readOnly} outOfAreaDialog: OutOfAreaDialogView
+}
+interface HomeLocationCheck {
+  + checkBeforeReport(): Promise<ReportReadinessValue>
+}
+interface PageNavigation {
+  + open(): void
+}
+class OutOfAreaDialog <<boundary>> {
+  + open(): void
+  + close(): void
+}
+interface CapturedImage {
+  + {readOnly} blob: Blob
+  + {readOnly} takenAt: Date
+}
+class Citizen <<entity>>
+class CancelReportDialog <<boundary>> {
+  + open(): void
+}
+class ReportSentPage <<boundary>> {
+  + open(report: Report): void
+}
+class OutOfAreaPage <<boundary>> {
+  + open(): void
+}
+class DuplicateReportPage <<boundary>> {
+  + open(report: Report): void
+}
+class ReportSubmissionService <<control>> {
+  + <<create>> ReportSubmissionService(api: ApiClient, network: NetworkStatus, compressor: PhotoCompressor)
+  + submit(report: Report): Promise<SubmitOutcome>
+}
+class AuthService <<control>> {
+  + handleSessionExpired(): Promise<void>
+}
+class Incident <<entity>> {
+  + {readOnly} status: IncidentStatus
+  + {readOnly} mainReportNumber: string
+  + <<create>> Incident(status: IncidentStatus, mainReportNumber: string, rejectionReason?: RejectionReason | null, adminNote?: string | null, policeOfficer?: PoliceOfficer | null, statusHistory?: StatusHistory[], id?: string, priority?: Priority | null, mainReport?: Report | null, closeConfirmation?: CloseConfirmation | null)
+}
+class PhotoCompressor {
+  + compress(photo: CapturedImage): Promise<Blob>
+}
+class NetworkStatus {
+  + isOnline(): Promise<boolean>
+}
+interface ReportSubmissionData {
+  + {readOnly} deviceReportId: string
+  + {readOnly} photo: Blob
+  + {readOnly} latitude: number
+  + {readOnly} longitude: number
+  + {readOnly} accuracyM: number
+  + {readOnly} reportedAt: Date
+  + {readOnly} description: string
+}
+class ReportResult {
+  + {readOnly} reportNumber: string
+  + {readOnly} status: IncidentStatus
+  + {readOnly} isDuplicate: boolean
+  + {readOnly} mainReportNumber: string
+}
+class ReportFieldError {
+  + {readOnly} field: ReportField
+  + {readOnly} message: string
+}
+class SubmitOutcome {
+  + {readOnly} kind: SubmitOutcomeKind
+  + {readOnly} fieldErrors: ReportFieldError[]
+  + {readOnly} report: Report | null
+}
+class OutOfAreaError
+
+CitizenHomePage ..> HomeLocationService : <<use>>
+HomeLocationService ..> HomeLocationPages : <<use>>
+HomeLocationPages --> CitizenHomePage
+HomeLocationService ..> DevicePermissions : <<use>>
+HomeLocationService ..> PermissionPromptStore : <<use>>
+HomeLocationService ..> LocationProvider : <<use>>
+HomeLocationService ..> GeoLocation : <<create>>
+HomeLocationService ..> ApiClient : <<use>>
+LocationProvider ..> LocationReading : <<use>>\nmenghasilkan
+LocationProvider ..> LocationUnavailableError : <<use>>\nmelempar
+ApiClient ..> AreaCheckData : <<use>>\nmenghasilkan
+ApiClient ..> ApiError : <<use>>\nmelempar
+ApiClient ..> NetworkError : <<use>>\nmelempar
+Citizen "1" -- "0..*" Report : membuat >
+Report "1" *-- "1" Photo
+Report "1" *-- "1" GeoLocation
+CitizenHomePage ..> ReportService : <<use>>
+CitizenHomePage ..|> PageNavigation
+PermissionPage ..> ReportService : <<use>>
+PermissionPage ..> DeviceSettings : <<use>>
+PermissionPage ..> CitizenHomePage : <<use>>
+PhotoPreviewPage ..> ReportService : <<use>>
+ReportFormPage ..> ReportService : <<use>>
+ReportService ..> ReportPages : <<use>>
+ReportService ..> DeviceCamera : <<use>>
+ReportService ..> DevicePermissions : <<use>>
+ReportService ..> LocationProvider : <<use>>
+ReportService ..> Photo : <<create>>
+ReportService ..> Report : <<create>>
+ReportService ..> CapturedImage : <<use>>
+ReportService ..> GeoLocation : <<create>>
+Photo ..|> CapturedImage
+ReportService ..> HomeLocationCheck : <<use>>
+HomeLocationCheck <|.. HomeLocationService
+ReportService ..> OutOfAreaDialog : <<use>>
+ReportPages --> CitizenHomePage
+ReportPages --> PermissionPage
+ReportPages --> PhotoPreviewPage
+ReportPages --> ReportFormPage
+ReportPages --> OutOfAreaDialog
+Report "1..*" --> "1" Incident : dikelompokkan dalam >
+Report ..> ReportSubmissionData : <<use>>\nmenghasilkan
+Report ..> ReportFieldError : <<use>>\nmenghasilkan
+ReportFormPage ..> CancelReportDialog : <<use>>
+CancelReportDialog ..> ReportService : <<use>>
+CancelReportDialog ..> ReportFormPage : <<use>>
+ReportSentPage ..> CitizenHomePage : <<use>>
+OutOfAreaPage ..> CitizenHomePage : <<use>>
+DuplicateReportPage ..> CitizenHomePage : <<use>>
+ReportService ..> ReportSubmissionService : <<use>>
+PhotoCompressor ..> CapturedImage : <<use>>\nmemperkecil
+CancelReportDialog ..> CitizenHomePage : <<use>>
+ReportSubmissionService ..> Report : <<use>>\nmemeriksa
+ReportSubmissionService ..> NetworkStatus : <<use>>
+ReportSubmissionService ..> PhotoCompressor : <<use>>
+ReportSubmissionService ..> ApiClient : <<use>>
+ReportSubmissionService ..> Incident : <<create>>
+ReportSubmissionService ..> SubmitOutcome : <<use>>\nmenghasilkan
+SubmitOutcome "1" o-- "0..*" ReportFieldError
+ApiClient ..> ReportSubmissionData : <<use>>\nmengirim
+ApiClient ..> ReportResult : <<use>>\nmenghasilkan
+ApiClient ..> OutOfAreaError : <<use>>\nmelempar
+ApiClient ..> AuthService : <<use>>
+ReportPages --> ReportSentPage
+ReportPages --> OutOfAreaPage
+ReportPages --> DuplicateReportPage
+@enduml

@@ -67,19 +67,21 @@ Nilai `IncidentStatus`: `received`, `verified`, `assigned`, `in_progress`, `reso
 
 ---
 
-## 1. Domain model (`docs/01-requirements/domain-model.puml`)
+## 1. Domain model (`docs/01-requirements/domain-model.puml` dan `domain-model-updated.puml`)
 
 **Tujuan:** menyamakan istilah dan hubungan antarkonsep di ranah masalah, bukan merancang kode.
 
 | Tahap | Isi yang boleh | Sumber |
 |---|---|---|
-| *Domain model* awal | `class` dengan **nama saja** (`hide empty members`), tanpa atribut | [R&S] Bab 2: atribut umumnya tidak ditampilkan pada pemodelan domain awal |
-| *Updated domain model* (selama *robustness analysis* dan setelah PDR) | kelas baru hasil temuan, dan **nama atribut** yang ditemukan dari teks *use case*, prototipe layar, atau kebutuhan fungsional. Tanpa metode | [R&S] Bab 5: perbarui *domain model* secara bertahap dengan kelas dan atribut baru |
-| Hubungan | **generalisasi** (*is-a*, `--|>`) dan **agregasi** (*has-a*, `o--`) diutamakan; asosiasi `--` dengan multiplisitas dan nama hubungan | [R&S] Bab 2, pedoman 9 |
-| Komposisi `*--` | boleh untuk *has-a* yang bagiannya tidak hidup sendiri (Laporan–Foto) | [Proyek] (bentuk khusus agregasi di UML) |
+| *Domain model* awal (`domain-model.puml`) | `class` dengan **nama saja** (`hide empty members`): tanpa atribut, tanpa operasi, tanpa multiplisitas | [R&S] Bab 2: Gambar 2-2 (notasi nama saja), Latihan 2-1 (multiplisitas terlalu dini), Latihan 2-2 (atribut umumnya tidak ditampilkan) |
+| *Updated domain model* (`domain-model-updated.puml`, selama *robustness analysis* dan setelah PDR) | *domain model* awal + kelas baru hasil temuan + **nama atribut** yang ditemukan dari teks *use case*, prototipe layar, atau kebutuhan fungsional. Tanpa operasi, tanpa multiplisitas | [R&S] Bab 5: *Updating Your Domain (Static) Model* (Gambar 5-19) |
+| Hubungan | hanya **generalisasi** (*is-a*, `--|>`), **agregasi** (*has-a*, `o--`), dan **asosiasi** bernama (`--` dengan label arah `>`). **Tanpa multiplisitas** | [R&S] Bab 2, pedoman 9; Latihan 2-1 |
 
 Tidak boleh ada di *domain model*:
-- metode dan tipe data (itu urusan *class diagram*);
+- metode, tipe data, dan multiplisitas (itu urusan *class diagram*);
+- komposisi (`*--`) dan dependensi (`..>`); bukan jenis hubungan *domain model* di buku;
+- penanda kelas abstrak (`abstract class`, `{abstract}`); keputusan desain yang terlalu dini untuk *domain model* ([R&S] Bab 2, Exercise 2-3, hlm. 43–44). Kelas induk generalisasi cukup ditulis sebagai `class` biasa;
+- atribut yang sebenarnya rujukan ke kelas lain (pola *foreign key*), misalnya nomor laporan utama; nyatakan sebagai hubungan (pedoman 5–6);
 - kelas teknis seperti layar, API, controller, *store*, atau *service*;
 - nama bahasa Inggris.
 
@@ -285,7 +287,7 @@ class ReportFormPage <<boundary>> {
 ```
 
 ### 4.3 Aturan
-1. **[Proyek]** **Stereotip wajib**: `<<boundary>>`, `<<control>>`, atau `<<entity>>`, agar asal kelas dari robustness terlihat. Kelas teknis pendukung memakai `<<utility>>`.
+1. **[R&S]** **Stereotip hanya tiga**: `<<boundary>>`, `<<control>>`, atau `<<entity>>`, untuk kelas yang berasal dari robustness (boundary dan control) atau dari domain model (entity, R&S Bab 5, penjelasan Gambar 5-2). **Kelas pembantu** yang muncul saat desain (layanan teknis, wadah data, galat, antarmuka navigasi) **ditulis tanpa stereotip**. R&S menyebut kelas seperti ini (*helper*, *infrastructure*, *factory classes*) ditambahkan ke class diagram saat desain (hlm. 29 dan 211). `«interface»` dan `{abstract}` tetap dipakai karena notasi UML. Stereotip `<<utility>>` tidak dipakai lagi (keputusan 2026-12-04).
 2. **[R&S]** **Setiap metode berasal dari pesan sequence diagram** yang diterima kelas itu (*behavior allocation*). Metode tanpa pesan asal tidak boleh ada.
 3. **Atribut** ditulis `- nama: Tipe` dengan tipe TypeScript: `string`, `number`, `boolean`, `Date`, `Blob`, nama kelas, atau enum. **Metode** ditulis `+ nama(param: Tipe): TipeBalikan`.
 4. **Hubungan:**
@@ -309,7 +311,8 @@ class ReportFormPage <<boundary>> {
 
 ## 5. Use case diagram (`docs/01-requirements/use-case-diagram.puml`)
 - Elemen: `actor`, `usecase`, dan `rectangle "Aplikasi Mobile Lapor Api"` sebagai batas sistem.
-- Hubungan: asosiasi actor–usecase, generalisasi aktor (`Petugas Polres --|> Petugas`), dan `<<extend>>` (UC-04 → UC-03) dengan kondisi.
+- Hubungan: asosiasi actor–usecase dan `<<extend>>` (UC-04 → UC-03) dengan kondisi.
+- [R&S] Aktor adalah peran (*role*); satu *use case* boleh ditunjuk lebih dari satu aktor (Bab 3). **Tidak memakai generalisasi aktor**, karena buku tidak membahasnya: Petugas Polres dan Petugas Instansi masing-masing dihubungkan langsung ke UC-02, UC-07, UC-08, dan hanya Petugas Polres ke UC-09.
 - [R&S] Buku tidak menganjurkan berlama-lama memperdebatkan stereotip hubungan *use case*. Cukup pakai `<<extend>>`/`<<include>>` (atau `<<invokes>>`/`<<precedes>>` yang dipakai buku) dengan konsisten.
 - Nama *use case* berbentuk kata kerja + objek, dengan kode tetap (`UC-03 Mengirim laporan karhutla`).
 - Admin web tidak digambar sebagai aktor aplikasi mobile.

@@ -1,0 +1,205 @@
+@startuml sequence-UC-05
+' UC-05 · Memantau status dan riwayat laporan
+' STATUS: FIX (CDR-UC-05, 2026-12-01) — revisi cabang render() saat 2b (clarify sesi 5, U2) diterima CDR revisi 2026-12-01 (design-notes.md §8)
+' SUMBER: specs/005-uc05-riwayat-status/spec.md, robustness.puml (FIX, PDR-UC-05)
+' VERSI R&S (2026-12-04): salinan dari specs/005-uc05-riwayat-status/sequence-UC-05.puml; catatan tambahan (note right/over) dan pembatas == dihapus karena tidak disebut di R&S Bab 8. Teks use case di margin kiri, fragmen, ref, dan panah balikan dipertahankan (keputusan peneliti).
+' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
+!include ../../model/gaya.puml
+title UC-05 · Memantau status dan riwayat laporan — Sequence Diagram
+
+actor "Warga" as A
+boundary "CitizenHomePage" as CH
+' Layar Beranda Warga (S3) — dari UC-02; navigasi bawah [Beranda, Laporan] + Laporan Terakhir
+boundary "ReportHistoryPage" as RH
+' Layar Riwayat Laporan (S8) — showDraftCards() dari UC-04
+boundary "ReportDetailPage" as RD
+' Layar Detail Laporan (S9; keadaan S9b, S9c, dan S15 UC-10)
+boundary "ReportMapView" as MAP
+' Peta lokasi laporan di bagian Data Laporan (komponen dalam S9)
+control "ReportHistoryService" as RHS
+control "DraftResendService" as DRS
+control "ReportService" as RS
+control "AuthService" as AS
+participant "DraftRepository" as DR <<utility>>
+participant "HistoryItem" as HI <<utility>>
+entity "Report" as SR
+' Laporan — kelas UC-03 diperluas (D-1, keputusan peneliti 2026-12-01)
+entity "Incident" as I
+entity "StatusHistory" as SH
+entity "PoliceOfficer" as PO
+boundary "ApiClient" as API
+
+note left of A
+  <b>UC-05 Memantau status dan riwayat laporan</b>
+  Prasyarat: Warga sudah masuk dan pernah mengirim laporan.
+  1. Warga membuka tab Riwayat. (= tab Laporan)
+  2. Aplikasi meminta daftar laporan milik warga dari API dan
+     menampilkannya, termasuk draf lokal. (bercampur, terbaru di atas;
+     dimuat ulang saat tab dibuka dan tarik-untuk-segarkan)
+  3. Warga dapat menyaring daftar menurut status.
+     (chip Semua [bawaan] + Draf + 7 status)
+  4. Warga memilih satu laporan.
+  5. Aplikasi menampilkan detail: foto, keterangan, lokasi, status,
+     nama Petugas Polres yang menangani, dan riwayat status bertanggal.
+     (satu layar Detail Laporan; peta; petugas sejak Petugas
+     Ditugaskan; linimasa tanpa nama pengubah, tahap berikutnya redup)
+  2a. Belum ada laporan: keadaan kosong dengan ajakan melapor.
+  2b. Daftar gagal dimuat: pesan + Coba Lagi; draf tetap tampil.
+  4a. Detail gagal dimuat: pesan + Coba Lagi.
+  5a. Laporan ditolak: alasan penolakan dan catatan admin.
+  5b. Laporan ganda: nomor laporan utama; status mengikuti utama.
+  5c. Status Pemadaman Selesai: lanjut ke UC-10.
+  ~*a. 401: alur ~*a UC-02.
+  Tambahan clarify: Laporan Terakhir di Beranda (maks. 3).
+  Pascakondisi: Warga mengetahui perkembangan laporannya
+  tanpa melihat posisi petugas.
+end note
+
+
+A -> CH : tekan tab "Laporan"
+CH -> RHS : openHistory()
+RHS -> RH : open()
+RHS -> RH : showLoading()
+
+RHS -> RHS : loadHistory()
+RHS -> AS : currentUserId()
+AS --> RHS : ownerId
+RHS -> DR : listDrafts(ownerId)
+DR --> RHS : ReportDraft[]
+RHS -> API : getMyReports()
+alt 2b jaringan tidak tersedia / batas waktu habis / galat server / respons tak terduga
+  API --> RHS : NetworkError | ApiError
+  RHS -> RH : showLoadFailed()
+  RHS -> RH : showDraftCards(drafts)
+else ~*a sesi kedaluwarsa (401)
+  API -> AS : handleSessionExpired()
+  API --> RHS : ApiError(401)
+else berhasil (200)
+  API --> RHS : ReportSummaryData[]
+  loop setiap laporan
+    RHS -> SR : Report.fromSummary(data)
+    SR -> I : new Incident(status, mainReportNumber)
+  end
+  RHS -> RHS : render()
+  ref over RHS, RH : render() — lihat langkah 3
+end
+
+A -> RH : pilih chip (Semua / Draf / salah satu dari 7 status)
+RH -> RHS : applyFilter(filter)
+RHS -> RHS : render()
+alt 2b daftar terakhir gagal dimuat (clarify sesi 5, U2)
+  RHS -> RH : showLoadFailed()
+  opt chip Semua / Draf
+    RHS -> RH : showDraftCards(drafts)
+  end
+else chip Semua
+  alt 2a tidak ada laporan terkirim dan tidak ada draf
+    RHS -> RH : showEmpty()
+  else ada laporan atau draf
+    loop setiap laporan dan draf
+      RHS -> HI : HistoryItem.ofReport(report) / HistoryItem.ofDraft(draft)
+    end
+    RHS -> RHS : sortNewestFirst(items)
+    RHS -> RH : showHistory(items)
+    RH -> API : loadPhoto(url)
+  end
+else chip Draf
+  alt tidak ada draf
+    RHS -> RH : showNoDrafts()
+  else ada draf
+    RHS -> RH : showDraftCards(drafts)
+  end
+else chip status S
+  loop setiap laporan
+    RHS -> SR : status()
+  end
+  alt tidak ada laporan berstatus S
+    RHS -> RH : showFilterEmpty(status)
+  else ada
+    RHS -> HI : HistoryItem.ofReport(report)
+    RHS -> RHS : sortNewestFirst(items)
+    RHS -> RH : showHistory(items)
+    RH -> API : loadPhoto(url)
+  end
+end
+
+alt tarik-untuk-segarkan / Coba Lagi (2b)
+  A -> RH : tarik daftar ke bawah / tekan "Coba Lagi"
+  RH -> RHS : refresh()
+  RHS -> RHS : loadHistory()
+else ketuk kartu Draf
+  A -> RH : ketuk kartu berlencana "Draf"
+  RH -> DRS : openDraftList()
+  ref over DRS : UC-04 langkah 4 (Layar Daftar Draf)
+else 2a Buat Laporan
+  A -> RH : tekan "Buat Laporan"
+  RH -> RS : startReport()
+  ref over RS : UC-03 (sama dengan tombol LAPOR)
+else tab Beranda
+  A -> RH : tekan tab "Beranda"
+  RH -> CH : open()
+end
+
+A -> RH : ketuk kartu laporan
+RH -> RHS : openDetail(reportNumber)
+RHS -> RD : open()
+RHS -> RD : showLoading()
+RHS -> API : getReportDetail(reportNumber)
+alt 4a jaringan tidak tersedia / batas waktu habis / galat server / respons tak terduga
+  API --> RHS : NetworkError | ApiError
+  RHS -> RD : showLoadFailed()
+  A -> RD : tekan "Coba Lagi"
+  RD -> RHS : openDetail(reportNumber)
+else ~*a sesi kedaluwarsa (401)
+  API -> AS : handleSessionExpired()
+  API --> RHS : ApiError(401)
+else berhasil (200)
+  API --> RHS : ReportDetailData
+  RHS -> SR : Report.fromDetail(data)
+  loop setiap entri riwayat
+    SR -> SH : new StatusHistory(status, changedAt)
+  end
+  opt API mengirim nama Petugas Polres (sejak Petugas Ditugaskan)
+    SR -> PO : new PoliceOfficer(name)
+  end
+  SR -> I : new Incident(status, mainReportNumber, rejectionReason, adminNote, policeOfficer, statusHistory)
+end
+
+  RHS -> RD : showDetail(report)
+  RD -> API : loadPhoto(url)
+  RD -> I : timeline()
+  I --> RD : TimelineStep[]
+  RD -> MAP : render(location)
+  alt peta gagal dimuat
+    MAP --> RD : MapLoadError
+    RD -> RD : showMapUnavailable()
+  end
+  RHS -> SR : isRejected()
+  opt 5a laporan ditolak (keadaan S9b)
+    RHS -> RD : showRejection(rejectionReason, adminNote)
+  end
+  RHS -> SR : isDuplicate()
+  opt 5b laporan ganda (keadaan S9c)
+    RHS -> RD : showMainReport(mainReportNumber)
+  end
+  RHS -> SR : status()
+  opt 5c Pemadaman Selesai
+    ref over RD : UC-10 (bagian konfirmasi di layar yang sama)
+  end
+
+A -> RD : tekan Kembali
+
+A -> CH : buka Beranda
+CH -> RHS : loadRecentReports()
+RHS -> API : getMyReports()
+alt gagal dimuat (jaringan / galat server) atau belum ada laporan terkirim
+  RHS -> CH : hideRecentReports()
+else ada laporan terkirim
+  API --> RHS : ReportSummaryData[]
+  RHS -> SR : Report.fromSummary(data)
+  RHS -> CH : showRecentReports(reports)
+  CH -> API : loadPhoto(url)
+  A -> CH : ketuk kartu
+  CH -> RHS : openDetail(reportNumber)
+end
+@enduml

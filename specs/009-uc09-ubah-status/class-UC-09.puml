@@ -3,6 +3,8 @@
 ' STATUS: FIX (CDR-UC-09, 2026-12-02)
 ' SUMBER: specs/009-uc09-ubah-status/sequence-UC-09.puml, robustness.puml (FIX, PDR-UC-09),
 '         docs/01-requirements/domain-model.puml (tanpa perubahan)
+' PERLU TINJAU ULANG (2026-12-04): stereotip <<utility>> dihapus; kelas pembantu ditulis tanpa stereotip [R&S hlm. 29, 211; aturan-diagram §4.3 butir 1].
+' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
 title UC-09 · Memperbarui status penanganan — Class Diagram
 
@@ -84,15 +86,16 @@ enum UserRole {
 }
 
 ' ---------- Utility (dipakai ulang) ----------
-interface SessionAccess <<utility>> {
+interface SessionAccess {
   + currentRole(): UserRole | null
 }
 
-interface IncidentDetailData <<utility>>
-class ApiError <<utility>> {
+interface IncidentDetailData
+class ApiError {
   + {readOnly} status: number
+  + {readOnly} code: string
 }
-class NetworkError <<utility>>
+class NetworkError
 
 ' ---------- Hubungan ----------
 Incident --> IncidentStatus

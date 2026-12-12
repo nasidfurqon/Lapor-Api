@@ -3,6 +3,8 @@
 ' STATUS: FIX (CDR-UC-03, 2026-11-30) —
 ' revisi lokasi dan wilayah di Beranda (FR-019–FR-021, clarify 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §8) — penyelarasan P-1 diterima peneliti (design-notes.md §7); revisi CDR-UC-05 2026-12-01: perluasan Report dan Incident oleh UC-05 (design-notes.md "PERLU TINJAU ULANG · perluasan Report oleh UC-05")
 ' SUMBER: specs/003-uc03-kirim-laporan/sequence-UC-03.puml, robustness.puml (FIX, PDR-UC-03)
+' PERLU TINJAU ULANG (2026-12-04): stereotip <<utility>> dihapus; kelas pembantu ditulis tanpa stereotip [R&S hlm. 29, 211; aturan-diagram §4.3 butir 1].
+' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
 title UC-03 · Mengirim laporan karhutla — Class Diagram
 
@@ -68,7 +70,7 @@ class DuplicateReportPage <<boundary>> {
 }
 
 class ApiClient <<boundary>> {
-  + checkArea(location: GeoLocation): Promise<AreaCheckData>
+  + checkArea(location: { latitude: number; longitude: number }): Promise<AreaCheckData>
   + postRegistration(citizen: CitizenRegistrationData): Promise<void>
   + postLogin(credentials: LoginRequestData): Promise<LoginResult>
   + setTokenProvider(provider: () => string | null): void
@@ -150,7 +152,7 @@ class GeoLocation <<entity>> {
 class Incident <<entity>> {
   + {readOnly} status: IncidentStatus
   + {readOnly} mainReportNumber: string
-  + Incident(status: IncidentStatus, mainReportNumber: string)
+  + Incident(status: IncidentStatus, mainReportNumber: string, rejectionReason?: RejectionReason | null, adminNote?: string | null, policeOfficer?: PoliceOfficer | null, statusHistory?: StatusHistory[], id?: string, priority?: Priority | null, mainReport?: Report | null, closeConfirmation?: CloseConfirmation | null)
   ' revisi CDR-UC-05 (UC-05 D-5, P-1): kelas pindah ke entities/incident; konstruktor diberi 4 parameter
   ' opsional dan metode timeline() — lihat class-UC-05.puml. Pemanggilan UC-03 di atas tetap sah.
 }
@@ -166,24 +168,24 @@ enum IncidentStatus {
 }
 
 ' ---------- Utility ----------
-interface ReportPages <<utility>> {
-  + {readOnly} citizenHomePage: CitizenHomePage
-  + {readOnly} permissionPage: PermissionPage
-  + {readOnly} photoPreviewPage: PhotoPreviewPage
-  + {readOnly} reportFormPage: ReportFormPage
-  + {readOnly} reportSentPage: ReportSentPage
-  + {readOnly} outOfAreaPage: OutOfAreaPage
-  + {readOnly} duplicateReportPage: DuplicateReportPage
-  + {readOnly} outOfAreaDialog: OutOfAreaDialog
+interface ReportPages {
+  + {readOnly} citizenHomePage: CitizenHomePageView
+  + {readOnly} permissionPage: PermissionPageView
+  + {readOnly} photoPreviewPage: PhotoPreviewPageView
+  + {readOnly} reportFormPage: ReportFormPageView
+  + {readOnly} reportSentPage: ReportResultPageView
+  + {readOnly} outOfAreaPage: OutOfAreaPageView
+  + {readOnly} duplicateReportPage: ReportResultPageView
+  + {readOnly} outOfAreaDialog: OutOfAreaDialogView
 }
-interface HomeLocationCheck <<utility>> {
-  + checkBeforeReport(): Promise<ReportReadiness>
+interface HomeLocationCheck {
+  + checkBeforeReport(): Promise<ReportReadinessValue>
 }
 note right of HomeLocationCheck : tipe struktural HomeLocationService
 (impor antar-feature dilarang, D-10/D-11)
 
 
-interface PageNavigation <<utility>> {
+interface PageNavigation {
   + open(): void
 }
 note bottom of ReportPages
@@ -192,14 +194,14 @@ note bottom of ReportPages
   mengimpor pages); disuntikkan dari lapisan app
 end note
 
-class DevicePermissions <<utility>> {
+class DevicePermissions {
   + checkCameraAndLocation(): Promise<PermissionState>
   + requestCameraAndLocation(): Promise<PermissionState>
   + checkLocation(): Promise<PermissionState>
   + requestLocation(): Promise<PermissionState>
 }
 
-class PermissionPromptStore <<utility>> {
+class PermissionPromptStore {
   + PermissionPromptStore(key: string)
   + wasAsked(): Promise<boolean>
   + markAsked(): Promise<void>
@@ -215,7 +217,7 @@ class HomeLocationService <<control>> {
   - location: GeoLocation | null
   - outsideArea: boolean
   - pending: Promise<void> | null
-  + HomeLocationService(pages: HomeLocationPages, permissions: DevicePermissions, locationProvider: LocationProvider, api: ApiClient, store: PermissionPromptStore)
+  + HomeLocationService(pages: HomeLocationPages, permissions: DevicePermissions, locationProvider: LocationProvider, api: Pick<ApiClient, 'checkArea'>, store: PermissionPromptStore)
   + promptIfFirstTime(): Promise<void>
   + continueRequest(): Promise<void>
   + loadLocation(): Promise<void>
@@ -229,11 +231,11 @@ enum ReportReadiness {
   outsideArea
 }
 
-interface HomeLocationPages <<utility>> {
-  + {readOnly} citizenHomePage: CitizenHomePage
+interface HomeLocationPages {
+  + {readOnly} citizenHomePage: CitizenHomeLocationView
 }
 
-interface AreaCheckData <<utility>> {
+interface AreaCheckData {
   + {readOnly} inside: boolean
   + {readOnly} districtName: string | null
 }
@@ -246,32 +248,32 @@ enum PermissionState {
   permanentlyDenied
 }
 
-class LocationProvider <<utility>> {
+class LocationProvider {
   + getCurrentLocation(timeoutMs: number): Promise<LocationReading>
 }
 
-interface LocationReading <<utility>> {
+interface LocationReading {
   + {readOnly} latitude: number
   + {readOnly} longitude: number
   + {readOnly} accuracyM: number
 }
 
-class LocationUnavailableError <<utility>>
+class LocationUnavailableError
 
-class PhotoCompressor <<utility>> {
+class PhotoCompressor {
   + compress(photo: CapturedImage): Promise<Blob>
 }
 
-class NetworkStatus <<utility>> {
+class NetworkStatus {
   + isOnline(): Promise<boolean>
 }
 
-interface CapturedImage <<utility>> {
+interface CapturedImage {
   + {readOnly} blob: Blob
   + {readOnly} takenAt: Date
 }
 
-interface ReportSubmissionData <<utility>> {
+interface ReportSubmissionData {
   + {readOnly} deviceReportId: string
   + {readOnly} photo: Blob
   + {readOnly} latitude: number
@@ -281,14 +283,14 @@ interface ReportSubmissionData <<utility>> {
   + {readOnly} description: string
 }
 
-class ReportResult <<utility>> {
+class ReportResult {
   + {readOnly} reportNumber: string
   + {readOnly} status: IncidentStatus
   + {readOnly} isDuplicate: boolean
   + {readOnly} mainReportNumber: string
 }
 
-class ReportFieldError <<utility>> {
+class ReportFieldError {
   + {readOnly} field: ReportField
   + {readOnly} message: string
 }
@@ -299,7 +301,7 @@ enum ReportField {
   description
 }
 
-class SubmitOutcome <<utility>> {
+class SubmitOutcome {
   + {readOnly} kind: SubmitOutcomeKind
   + {readOnly} fieldErrors: ReportFieldError[]
   + {readOnly} report: Report | null
@@ -315,15 +317,16 @@ enum SubmitOutcomeKind {
   failed
 }
 
-class OutOfAreaError <<utility>>
+class OutOfAreaError
 
-class ApiError <<utility>> {
+class ApiError {
   + {readOnly} status: number
   + {readOnly} fieldErrors: FieldError[]
   + {readOnly} message: string
+  + {readOnly} code: string
 }
 
-class NetworkError <<utility>>
+class NetworkError
 
 class Citizen <<entity>>
 note bottom of Citizen : dari UC-01 (anggota tidak ditampilkan)

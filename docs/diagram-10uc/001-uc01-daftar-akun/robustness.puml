@@ -1,0 +1,88 @@
+@startuml robustness-UC-01
+' UC-01 · Mendaftar akun warga
+' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-01); nomor langkah mengikuti spec lama specs/001-…/spec.md.
+!include ../model/gaya.puml
+left to right direction
+title UC-01 · Mendaftar akun warga — Robustness Diagram
+
+note as UCT
+  <b>UC-01 Mendaftar akun warga</b>
+  Aktor: Warga
+  Prasyarat: Warga belum punya akun dan sudah membuka aplikasi.
+  <b>Alur utama</b>
+  1. Warga membuka layar Daftar Akun dari layar Masuk.
+  2. Warga mengisi nama, nomor HP, alamat, dan kata sandi.
+  3. Warga menekan Daftar.
+  4. Aplikasi memeriksa bahwa semua isian sudah terisi dan kata sandi
+     paling sedikit 8 karakter. Isian yang hanya berisi spasi dianggap
+     kosong, sedangkan spasi di kata sandi tetap dihitung.
+  5. Aplikasi mengirim data pendaftaran ke server.
+  6. Server menyimpan akun Warga.
+  7. Aplikasi membuka layar Masuk dan menampilkan "Akun berhasil
+     dibuat. Silakan masuk."
+  <b>Alur alternatif</b>
+  4a. Ada isian kosong atau kata sandi kurang dari 8 karakter:
+      aplikasi menandai isian itu dengan "Isian ini wajib diisi" atau
+      "Kata sandi minimal 8 karakter", dan data tidak dikirim.
+  5a. Tidak ada koneksi internet, baik sebelum mengirim maupun karena
+      pengiriman terputus atau terlalu lama: aplikasi menampilkan
+      "Tidak ada koneksi internet. Periksa jaringan lalu coba lagi."
+      Isian tetap seperti semula.
+  6a. Nomor HP sudah terdaftar: aplikasi menampilkan "Nomor HP sudah
+      terdaftar" di bawah isian nomor HP. Nama, nomor HP, dan alamat
+      tetap, tetapi kata sandi dikosongkan.
+  6b. Server menolak isian tertentu: aplikasi menampilkan pesan dari
+      server di bawah isian yang dimaksud, atau sebagai pesan umum
+      bila server tidak menyebut isiannya. Isian tetap.
+  6c. Server sedang bermasalah atau jawabannya tidak dikenali:
+      aplikasi menampilkan "Pendaftaran gagal, coba lagi". Isian
+      tetap.
+  <b>Pascakondisi:</b> akun Warga tersimpan di server, tanpa kode OTP.
+end note
+
+actor "Warga" as A1
+boundary "Layar Masuk" as B1
+boundary "Layar Daftar Akun" as B2
+boundary "API Lapor Api" as B3
+control "Buka layar daftar akun" as C1
+control "Periksa isian pendaftaran" as C2
+control "Periksa koneksi jaringan" as C3
+control "Kirim data pendaftaran" as C4
+control "Buka layar masuk" as C5
+control "Tampilkan akun berhasil dibuat" as C6
+control "4a Tandai isian yang salah" as C7
+control "5a Tampilkan jaringan tidak tersedia" as C8
+control "6a Tampilkan nomor HP sudah terdaftar" as C9
+control "6a Kosongkan isian kata sandi" as C10
+control "6b Tampilkan galat validasi API" as C11
+control "6c Tampilkan pendaftaran gagal" as C12
+entity "Warga" as E1
+
+A1 --> B1 : "1"
+B1 --> C1 : "1"
+C1 --> B2 : "1"
+A1 --> B2 : "2, 3"
+B2 --> C2 : "3"
+C2 --> E1 : "4"
+C2 --> C7 : "4a"
+C7 --> B2 : "4a"
+C2 --> C3 : "5"
+C3 --> C8 : "5a"
+C3 --> C4 : "5"
+C4 --> E1 : "5"
+C4 --> B3 : "5, 6"
+C4 --> C8 : "5a"
+C8 --> B2 : "5a"
+C4 --> C9 : "6a"
+C9 --> B2 : "6a"
+C9 --> C10 : "6a"
+C10 --> B2 : "6a"
+C4 --> C11 : "6b"
+C11 --> B2 : "6b"
+C4 --> C12 : "6c"
+C12 --> B2 : "6c"
+C4 --> C5 : "7"
+C5 --> B1 : "7"
+C5 --> C6 : "7"
+C6 --> B1 : "7"
+@enduml

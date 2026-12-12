@@ -161,7 +161,7 @@ CPr --> EP : "nama, HP, peran, alamat / instansi"
 CPr --> BA : "profil"
 CPr --> CPrF : "gagal"
 CPrF --> BA : "pesan + Coba Lagi"
-CPr --> CXa : "401"
+CPr --> CXa : "sesi berakhir"
 
 ' Keluar akun (FR-014; pola UC-04 FR-004b, dipindah dari Beranda Warga). Draf tidak dihapus.
 BA --> CK1 : "Keluar"

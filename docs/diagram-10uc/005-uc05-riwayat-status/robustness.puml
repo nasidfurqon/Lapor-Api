@@ -1,0 +1,177 @@
+@startuml robustness-UC-05
+' UC-05 · Memantau status dan riwayat laporan
+' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-09, UC-11, UC-10); nomor langkah mengikuti spec lama specs/005-…/spec.md.
+!include ../model/gaya.puml
+left to right direction
+title UC-05 · Memantau status dan riwayat laporan — Robustness Diagram
+
+note as UCT
+  <b>UC-05 Memantau status dan riwayat laporan</b>
+  Aktor: Warga
+  Prasyarat: Warga sudah masuk dan pernah mengirim laporan.
+  <b>Alur utama</b>
+  1. Warga membuka tab Riwayat, yaitu tab Laporan di navigasi bawah,
+     sehingga layar Riwayat Laporan terbuka.
+  2. Aplikasi mengambil daftar laporan Warga dari server dan
+     menampilkannya bersama draf yang tersimpan di perangkat, yang
+     terbaru di atas. Kartu laporan berisi foto kecil, status
+     kejadian, nomor laporan, dan tanggal kirim; kartu draf diberi
+     tanda "Draf" tanpa nomor dan status, dan mengetuknya membuka
+     Daftar Draf. Daftar dimuat ulang setiap tab dibuka atau layar
+     ditarik ke bawah, tetapi tidak saat kembali dari detail.
+  3. Warga dapat menyaring daftar dengan memilih Semua, Draf, atau
+     salah satu dari tujuh status. Jika tidak ada yang cocok, tampil
+     "Tidak ada laporan berstatus {status}." atau "Tidak ada draf
+     laporan."
+  4. Warga memilih satu laporan.
+  5. Aplikasi menampilkan detail laporan: status dan nomor laporan,
+     foto (dapat digeser bila lebih dari satu), lokasi beserta peta,
+     keterangan, tanggal lapor, nama Petugas Polres yang menangani,
+     dan riwayat status beserta tanggalnya. Nama petugas belum tampil
+     selama status masih Diterima, Terverifikasi, atau Ditolak. Jika
+     peta gagal dimuat, tampil "Peta tidak dapat dimuat."
+  <b>Alur alternatif</b>
+  2a. Warga belum punya laporan maupun draf: aplikasi menampilkan
+      "Belum ada riwayat laporan." dengan tombol Buat Laporan.
+  2b. Daftar gagal dimuat karena koneksi atau server bermasalah:
+      aplikasi menampilkan "Riwayat laporan tidak dapat dimuat.
+      Periksa jaringan lalu tekan Coba Lagi." dengan tombol Coba Lagi;
+      draf tetap tampil.
+  4a. Detail gagal dimuat: aplikasi menampilkan "Detail laporan tidak
+      dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan
+      tombol Coba Lagi.
+  5a. Laporan ditolak: detail menampilkan alasan penolakan dan catatan
+      dari admin; jika tidak ada catatan, tampil "Tidak ada catatan
+      dari admin."
+  5b. Laporan ganda: detail menampilkan nomor laporan utama, dan
+      status yang tampil mengikuti laporan utama. Keterangan ini dapat
+      tampil bersama 5a atau 5c.
+  5c. Status Pemadaman Selesai: detail yang sama juga menampilkan
+      permintaan agar Warga mengonfirmasi bahwa api sudah padam.
+  *a. Sesi berakhir saat mengambil daftar atau detail: aplikasi
+      kembali ke layar Masuk.
+  <b>Laporan Terakhir di Beranda:</b> Beranda Warga menampilkan paling
+    banyak 3 laporan terkirim terbaru, tanpa draf. Mengetuk kartunya
+    membuka detail laporan. Bagian ini disembunyikan bila Warga belum
+    punya laporan terkirim atau daftar gagal dimuat.
+  <b>Pascakondisi:</b> Warga mengetahui perkembangan laporannya tanpa
+    melihat posisi petugas; peta hanya menandai lokasi laporan.
+end note
+
+actor "Warga" as A1
+boundary "Layar Beranda Warga" as B1
+boundary "Layar Riwayat Laporan" as B2
+boundary "API Lapor Api" as B3
+control "Ambil daftar laporan" as C1
+control "Tampilkan riwayat laporan" as C2
+control "Tampilkan draf di riwayat" as C3
+control "Kembali ke beranda" as C4
+control "2a Tampilkan keadaan kosong" as C5
+control "2a Mulai laporan baru" as C6
+control "2b Tampilkan gagal memuat daftar" as C7
+control "Saring menurut status" as C8
+control "Buka daftar draf" as C9
+control "Buka detail laporan" as C10
+control "Akhiri sesi dan buka layar Masuk" as C11
+entity "Warga" as E1
+entity "Laporan" as E2
+entity "Draf Laporan" as E3
+entity "Kejadian" as E4
+entity "Status Penanganan" as E5
+boundary "Layar Detail Laporan" as B4
+control "Ambil detail laporan" as C12
+control "4a Tampilkan gagal memuat detail" as C13
+control "Tampilkan detail laporan" as C14
+control "Tampilkan peta lokasi" as C15
+control "5a Tampilkan alasan penolakan" as C16
+control "5b Tampilkan laporan utama" as C17
+control "5c Tampilkan permintaan konfirmasi api padam" as C18
+entity "Foto" as E6
+entity "Lokasi" as E7
+entity "Riwayat Status" as E8
+entity "Penugasan" as E9
+entity "Petugas Polres" as E10
+entity "Alasan Penolakan" as E11
+control "Ambil laporan terakhir" as C19
+control "Tampilkan laporan terakhir" as C20
+control "Sembunyikan laporan terakhir" as C21
+
+A1 --> B1 : "1 tab Laporan"
+B1 --> C1 : "1"
+C1 --> B3 : "2"
+C1 --> E1 : "2 milik warga"
+C1 --> E2 : "2"
+C1 --> E4 : "2 status dari kejadian"
+C1 --> E5 : "2"
+C1 --> C2 : "2"
+C2 --> C3 : "2 draf lokal"
+C3 --> E1 : "2 akun yang masuk"
+C3 --> E3 : "2 baca draf"
+C3 --> B2 : "2 lencana Draf"
+C2 --> B2 : "2"
+B2 --> A1 : "2"
+B2 --> C9 : "3 ketuk kartu Draf"
+B2 --> C4 : "tab Beranda"
+C4 --> B1 : "tab Beranda"
+C2 --> C5 : "2a"
+C5 --> B2 : "2a"
+B2 --> C6 : "2a Buat Laporan"
+C1 --> C7 : "2b"
+C7 --> C3 : "2b draf tetap"
+C7 --> B2 : "2b"
+B2 --> C1 : "2b Coba Lagi"
+B2 --> C1 : "tarik-untuk-segarkan"
+A1 --> B2 : "3"
+B2 --> C8 : "3"
+C8 --> E5 : "3"
+C8 --> E2 : "3"
+C8 --> C3 : "3 chip Semua / Draf"
+C8 --> B2 : "3"
+B2 --> C10 : "4 ketuk kartu laporan"
+C1 --> C11 : "*a sesi berakhir"
+A1 --> B2 : "4"
+B2 --> C12 : "4"
+C12 --> B3 : "4"
+C12 --> E2 : "5"
+C12 --> E6 : "5"
+C12 --> E7 : "5 lokasi laporan + peta"
+C12 --> E4 : "5"
+C12 --> E5 : "5"
+C12 --> E8 : "5 bertanggal"
+C12 --> E9 : "5"
+C12 --> E10 : "5 nama petugas saja"
+C12 --> C14 : "5"
+C14 --> B4 : "5"
+B4 --> A1 : "5"
+C14 --> C15 : "5 peta"
+C15 --> E7 : "5 lokasi laporan"
+C15 --> B4 : "5 peta / Peta tidak dapat dimuat"
+C12 --> C13 : "4a"
+C13 --> B4 : "4a"
+B4 --> C12 : "4a Coba Lagi"
+C14 --> C16 : "5a"
+C16 --> E4 : "5a catatan admin"
+C16 --> E11 : "5a alasan penolakan"
+C16 --> B4 : "5a"
+C14 --> C17 : "5b"
+C17 --> E4 : "5b laporan utama"
+C17 --> E2 : "5b nomor utama"
+C17 --> B4 : "5b"
+C14 --> C18 : "5c"
+C18 --> E5 : "5c Pemadaman Selesai"
+C18 --> B4 : "5c"
+C12 --> C11 : "*a sesi berakhir"
+A1 --> B1 : "Laporan Terakhir"
+B1 --> C19 : "Laporan Terakhir"
+C19 --> B3 : "Laporan Terakhir"
+C19 --> E1 : "Laporan Terakhir: milik warga"
+C19 --> C20 : "Laporan Terakhir: maks. 3 terbaru"
+C20 --> E2 : "Laporan Terakhir: terkirim saja"
+C20 --> B1 : "Laporan Terakhir: Laporan Terakhir"
+B1 --> A1 : "Laporan Terakhir"
+C19 --> C21 : "Laporan Terakhir"
+C21 --> B1 : "Laporan Terakhir"
+B1 --> C10 : "Laporan Terakhir: ketuk kartu"
+C19 --> C11 : "*a sesi berakhir"
+C10 --> C12 : "4"
+@enduml

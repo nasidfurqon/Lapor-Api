@@ -1,6 +1,6 @@
 @startuml robustness-UC-10
 ' UC-10 · Menyatakan pemadaman selesai
-' STATUS: FIX (PDR-UC-10, 2026-12-02; revisi DT-1 2026-12-02)
+' STATUS: FIX (PDR-UC-10, 2026-12-02; revisi DT-1 2026-12-02; revisi pemeriksaan diagram peneliti 2026-12-03: S15, S15c, S15t digabung ke satu boundary Layar Detail Laporan (keadaan layar, clarify T-04, T-05; UC-05 5c); label kode HTTP diganti alasan)
 ' Disinkronkan dengan clarify 2026-12-02: T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-08;
 '   usulan atribut cara penutupan ditolak (penutupan otomatis = Ditutup tanpa Konfirmasi Selesai)
 ' SUMBER: specs/010-uc10-nyatakan-selesai/spec.md
@@ -65,10 +65,8 @@ end note
 
 actor "Warga" as AW
 
-boundary "Layar Detail Pemadaman Selesai" as BS15
+boundary "Layar Detail Laporan" as BDL
 boundary "Dialog Konfirmasi Selesai" as BS15d
-boundary "Layar Laporan Ditutup" as BS15c
-boundary "Layar Ditutup Otomatis" as BS15t
 boundary "Layar Beranda Warga" as BBW
 boundary "API Lapor Api" as BAPI
 
@@ -96,9 +94,11 @@ entity "Status Penanganan" as ES
 entity "Riwayat Status" as ER
 entity "Konfirmasi Selesai" as EKS
 
-' Langkah 1: detail dibuka (UC-05 5c / UC-07); data dari API
-AW --> BS15 : "1 buka detail"
-BS15 --> C1 : "1"
+' Langkah 1: detail dibuka (UC-05 5c / UC-07); data dari API.
+' S15 (Detail Pemadaman Selesai), S15c (Laporan Ditutup), S15t (Ditutup Otomatis) adalah KEADAAN
+' Layar Detail Laporan (clarify T-04, T-05; UC-05 5c), satu boundary BDL seperti di UC-05 dan UC-07.
+AW --> BDL : "1 buka detail"
+BDL --> C1 : "1"
 C1 --> ESe : "1"
 C1 --> BAPI : "1"
 C1 --> EL : "1"
@@ -112,19 +112,19 @@ C0 --> EK : "nomor laporan utama"
 C0 --> EKS : "ada / tidak"
 C0 --> C2 : "2 resolved"
 C2 --> ER : "2 waktu resolved + 72 jam"
-C2 --> BS15 : "2 Kotak Info + batas; tombol bila utama"
-BS15 --> AW : "2"
+C2 --> BDL : "2 Kotak Info + batas; tombol bila utama"
+BDL --> AW : "2"
 
 ' Langkah 3-4: dialog konfirmasi
-AW --> BS15 : "3 Nyatakan pemadaman selesai"
-BS15 --> C3 : "3"
+AW --> BDL : "3 Nyatakan pemadaman selesai"
+BDL --> C3 : "3"
 C3 --> BS15d : "4"
 BS15d --> AW : "4"
 AW --> BS15d : "5 Ya, api sudah padam / 5a Batal"
 
 ' 5a: Batal
 BS15d --> C5a : "5a Batal"
-C5a --> BS15 : "5a status tidak berubah"
+C5a --> BDL : "5a status tidak berubah"
 
 ' Langkah 5-6: kirim penutupan (closed); Ya nonaktif selama mengirim (T-03)
 BS15d --> C6 : "5 Ya, api sudah padam"
@@ -133,47 +133,45 @@ C6s --> BS15d : "6 indikator memuat"
 C6 --> ESe : "6"
 C6 --> EK : "6"
 C6 --> EKS : "6"
-C6 --> BAPI : "6 closed"
+C6 --> BAPI : "6 Ditutup"
 
 ' Langkah 7: tetap di detail, muat ulang seluruh detail, Kotak Info Sukses (T-04)
 C6 --> C7s : "7"
 C7s --> C1 : "7 muat ulang detail"
-C7s --> BS15c : "7 Kotak Info Sukses (4 detik)"
+C7s --> BDL : "7 keadaan S15c + Kotak Info Sukses (4 detik)"
 C0 --> C7 : "closed oleh warga"
 C7 --> ES : "Ditutup"
 C7 --> ER : "linimasa"
-C7 --> BS15c : "7 tanpa tombol"
-BS15c --> AW : "7"
+C7 --> BDL : "7 keadaan S15c tanpa tombol"
 
 ' *a: ditutup otomatis oleh API (BR-16); dikenali dari tidak adanya Konfirmasi Selesai (T-05)
 C0 --> CXa : "<U+002A>a closed otomatis"
 CXa --> EKS : "<U+002A>a tidak ada"
 CXa --> ES : "<U+002A>a Ditutup"
 CXa --> ER : "<U+002A>a linimasa"
-CXa --> BS15t : "<U+002A>a Kotak Info otomatis"
-BS15t --> AW : "<U+002A>a"
+CXa --> BDL : "<U+002A>a keadaan S15t + Kotak Info otomatis"
 
-' 6a: 409 -> Kotak Info Peringatan, muat ulang seluruh detail; gagal = 4a UC-05 (T-06)
-C6 --> C6a : "6a 409"
+' 6a: laporan sudah ditutup -> Kotak Info Peringatan, muat ulang seluruh detail; gagal = 4a UC-05 (T-06)
+C6 --> C6a : "6a sudah ditutup"
 C6a --> C1 : "6a muat ulang detail"
-C6a --> BS15c : "6a Kotak Info Peringatan"
+C6a --> BDL : "6a Kotak Info Peringatan"
 C1 --> C6af : "6a/7 gagal memuat"
-C6af --> BS15 : "6a/7 pesan 4a UC-05 + Coba Lagi"
-BS15 --> C1 : "Coba Lagi"
+C6af --> BDL : "6a/7 pesan 4a UC-05 + Coba Lagi"
+BDL --> C1 : "Coba Lagi"
 
 ' 6b: gagal terkirim; status dan tombol tetap; kirim ulang manual (T-02)
 C6 --> C6b : "6b"
-C6b --> BS15 : "6b Kotak Info Galat"
+C6b --> BDL : "6b Kotak Info Galat"
 
-' 6c: 403; tombol + Kotak Info permintaan disembunyikan selama layar terbuka (T-07)
-C6 --> C6c : "6c 403"
-C6c --> BS15 : "6c Kotak Info Galat"
+' 6c: bukan pelapor laporan utama; tombol + Kotak Info permintaan disembunyikan selama layar terbuka (T-07)
+C6 --> C6c : "6c tidak berwenang"
+C6c --> BDL : "6c Kotak Info Galat"
 
 ' *b: api menyala lagi -> laporan baru UC-03 lewat LAPOR (BR-17; T-08)
 AW --> BBW : "<U+002A>b LAPOR"
 BBW --> CXb : "<U+002A>b"
 
-' Rujukan UC-02: 401
-C1 --> CS : "401"
-C6 --> CS : "401"
+' Rujukan UC-02: sesi berakhir
+C1 --> CS : "sesi berakhir"
+C6 --> CS : "sesi berakhir"
 @enduml

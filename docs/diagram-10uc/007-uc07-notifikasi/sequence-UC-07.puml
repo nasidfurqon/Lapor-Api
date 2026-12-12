@@ -1,0 +1,177 @@
+@startuml sequence-UC-07
+' UC-07 · Menerima notifikasi
+' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-13, UC-14, UC-15); nomor langkah mengikuti spec lama.
+!include ../model/gaya.puml
+title UC-07 · Menerima notifikasi — Sequence Diagram
+
+actor "Pengguna\n(Warga / Petugas Polres /\nPetugas Instansi)" as A
+boundary "CitizenHomePage" as CH
+boundary "TaskListPage" as TL
+boundary "NotificationPermissionDialog" as PD
+boundary "DeviceNotifications" as DN
+control "NotificationPermissionService" as NPS
+control "PushNotificationService" as PNS
+control "AuthService" as AS
+participant "PermissionPromptStore" as PPS
+boundary "ApiClient" as API
+boundary "LoginPage" as LP
+control "ReportHistoryService" as RHS
+participant "IncidentNavigation" as IN
+entity "Notification" as N
+boundary "NotificationListPage" as NL
+boundary "DeviceSettings" as DS
+control "NotificationListService" as NLS
+
+note left of A
+  <b>UC-07 Menerima notifikasi</b>
+  Aktor: Warga, Petugas Polres, Petugas Instansi (termasuk personel
+    Polsek)
+  Prasyarat: pengguna sudah masuk dan mengizinkan notifikasi. Izin
+    diminta sekali di setiap perangkat saat pengguna pertama kali tiba
+    di halaman awal: aplikasi menampilkan penjelasan dengan tombol
+    Lanjutkan, lalu permintaan izin dari sistem perangkat.
+  <b>Alur utama</b>
+  1. Server mengirim notifikasi saat terjadi peristiwa yang berkaitan
+     dengan pengguna. Server yang menentukan peristiwa dan
+     penerimanya. Perangkat didaftarkan ke server setiap pengguna
+     masuk dan setiap aplikasi dibuka; jika gagal, tidak ada pesan.
+  2. Aplikasi menampilkan notifikasi di perangkat, termasuk saat
+     aplikasi sedang dibuka, dan notifikasi itu juga tersimpan di
+     daftar Notifikasi. Daftar diambil dari server setiap tab
+     Notifikasi dibuka atau layar ditarik ke bawah, yang terbaru di
+     atas. Setiap entri berisi judul, isi, dan waktu, misalnya "17 Nov
+     2026 · 10.02 WIB".
+  3. Pengguna mengetuk notifikasi, baik di perangkat maupun di daftar
+     Notifikasi.
+  4. Aplikasi membuka detail yang terkait: Warga ke detail laporan;
+     Petugas Polres dan Petugas Instansi ke detail kejadian; personel
+     Polsek yang penugasannya ditarik ke layar Penugasan Ditarik.
+  <b>Alur alternatif</b>
+  1a. Untuk Warga: notifikasi dikirim setiap status kejadiannya
+      berubah, termasuk permintaan konfirmasi saat Pemadaman Selesai.
+      Semua pelapor, termasuk pelapor laporan ganda, menerima satu
+      notifikasi untuk setiap perubahan.
+  1b. Untuk Petugas Polres: notifikasi dikirim saat ditugaskan oleh
+      Admin Polres.
+  1c. Untuk Petugas Instansi: notifikasi dikirim saat menerima
+      disposisi, saat personel Polsek ditugaskan pada kejadian
+      darurat, dan saat penugasan ditarik karena laporan ditolak.
+      Notifikasi dan detailnya tidak memiliki tombol tindakan.
+  1d. Izin notifikasi tidak diberikan: notifikasi tidak muncul di
+      perangkat, tetapi daftar Notifikasi tetap dapat dibuka. Di layar
+      itu tampil "Notifikasi dimatikan. Aktifkan di pengaturan agar
+      Anda tidak ketinggalan kabar." dengan tombol Buka Pengaturan.
+  2a. Belum ada notifikasi: aplikasi menampilkan "Belum ada
+      notifikasi."
+  2b. Daftar gagal dimuat karena koneksi atau server bermasalah:
+      aplikasi menampilkan "Notifikasi tidak dapat dimuat. Periksa
+      jaringan lalu tekan Coba Lagi." dengan tombol Coba Lagi.
+  3a. Notifikasi diketuk saat pengguna belum masuk atau akun lain
+      sedang masuk: aplikasi terbuka di layar Masuk atau halaman awal
+      akun itu tanpa membuka detail.
+  *a. Sesi berakhir: aplikasi kembali ke layar Masuk.
+  <b>Pascakondisi:</b> pengguna mengetahui peristiwa baru dan dapat
+    membuka detailnya.
+end note
+
+PNS -> AS : setSessionStartedHandler(() => registerDevice())
+alt prasyarat izin: Warga
+  AS -> CH : open()
+  CH -> NPS : promptIfFirstTime()
+else prasyarat izin: Petugas Polres / Petugas Instansi
+  AS -> TL : open()
+  TL -> NPS : promptIfFirstTime()
+end
+NPS -> PPS : wasAsked()
+opt prasyarat izin: belum pernah diminta di perangkat ini
+  NPS -> PD : open()
+  A -> PD : tekan "Lanjutkan"
+  PD -> NPS : continueRequest()
+  NPS -> PPS : markAsked()
+  NPS -> DN : requestPermission()
+  NPS -> PD : close()
+end
+AS -> PNS : registerDevice()
+PNS -> DN : getDeviceToken()
+PNS -> API : registerDevice(deviceToken)
+alt *a sesi berakhir (401)
+  API -> AS : handleSessionExpired()
+else prasyarat izin: gagal (jaringan / batas waktu / galat server)
+else prasyarat izin: berhasil
+end
+PNS -> DN : onTapped((data) => handleTap(data))
+DN -> A : notifikasi tampil (judul + isi dari API)
+A -> DN : ketuk notifikasi
+DN -> PNS : handleTap(data)
+PNS -> AS : sessionRestored()
+PNS -> AS : currentUserId()
+alt 3a tidak ada sesi (sudah keluar / sesi berakhir)
+  PNS -> LP : open()
+else 3a notifikasi milik akun lain (data.recipientId ≠ userId)
+  PNS -> AS : openCurrentHome()
+else milik akun yang sedang masuk
+  PNS -> N : Notification.fromData(data)
+  PNS -> PNS : openTarget(notification)
+  ref over PNS, RHS, IN : openTarget() — langkah 4 (di bawah)
+end
+PNS -> AS : currentRole()
+alt Warga (1a, termasuk permintaan konfirmasi Pemadaman Selesai)
+  PNS -> RHS : openDetail(notification.reportNumber)
+else Petugas Instansi, notifikasi penarikan (eventType = assignmentWithdrawn)
+  PNS -> IN : openAssignmentWithdrawn(notification.incidentId)
+else Petugas Polres / Petugas Instansi (penugasan, disposisi)
+  PNS -> IN : openIncidentDetail(notification.incidentId)
+end
+A -> NL : tekan tab "Notifikasi"
+NL -> NLS : openList()
+NLS -> NL : open()
+NLS -> NL : showLoading()
+NLS -> NLS : load()
+NLS -> NPS : isGranted()
+NPS -> DN : checkPermission()
+alt 1d izin tidak diberikan
+  NLS -> NL : showPermissionOff()
+else izin diberikan
+  NLS -> NL : hidePermissionOff()
+end
+NLS -> API : getNotifications()
+alt 2b jaringan tidak tersedia / batas waktu habis / galat server / respons tak terduga
+  NLS -> NL : showLoadFailed()
+else *a sesi berakhir (401)
+  API -> AS : handleSessionExpired()
+else berhasil (200)
+  loop setiap notifikasi
+    NLS -> N : Notification.fromData(data)
+  end
+  alt 2a daftar kosong
+    NLS -> NL : showEmpty()
+  else ada notifikasi
+    NLS -> NLS : sortNewestFirst(notifications)
+    NLS -> NL : showNotifications(notifications)
+  end
+end
+opt tarik-untuk-segarkan / tekan "Coba Lagi" (2b)
+  A -> NL : tarik daftar ke bawah / tekan "Coba Lagi"
+  NL -> NLS : refresh()
+  NLS -> NLS : load()
+  ref over NLS, NL, API : load() — sama seperti di atas (2a, 2b, 2c, sesi berakhir)
+end
+opt 1d tekan "Buka Pengaturan"
+  A -> NL : tekan "Buka Pengaturan"
+  NL -> DS : openAppPermissionSettings()
+end
+opt Petugas: tekan tab "Tugas"
+  A -> NL : tekan tab "Tugas"
+  NL -> TL : open()
+end
+A -> NL : ketuk entri (judul, isi, atau waktu)
+NL -> PNS : openTarget(notification)
+PNS -> AS : currentRole()
+alt Warga
+  PNS -> RHS : openDetail(notification.reportNumber)
+else Petugas Instansi, notifikasi penarikan tugas
+  PNS -> IN : openAssignmentWithdrawn(notification.incidentId)
+else Petugas Polres / Petugas Instansi
+  PNS -> IN : openIncidentDetail(notification.incidentId)
+end
+@enduml

@@ -1,0 +1,242 @@
+@startuml robustness-UC-03
+' UC-03 · Mengirim laporan karhutla
+' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-03, UC-04, UC-05); nomor langkah mengikuti spec lama specs/003-…/spec.md.
+!include ../model/gaya.puml
+left to right direction
+title UC-03 · Mengirim laporan karhutla — Robustness Diagram
+
+note as UCT
+  <b>UC-03 Mengirim laporan karhutla</b>
+  Aktor: Warga
+  Prasyarat: Warga sudah masuk (UC-02).
+  <b>Alur utama</b>
+  1. Warga menekan tombol LAPOR di Beranda.
+  2. Aplikasi membuka kamera, lalu Warga memotret titik api. Setelah
+     memotret, aplikasi menampilkan pratinjau foto dengan pilihan
+     Ulangi atau Lanjutkan. Satu laporan berisi satu foto.
+  3. Aplikasi mengambil lokasi GPS beserta ketepatannya dan waktu
+     secara otomatis. Lokasi diambil saat layar Isi Laporan terbuka,
+     dan waktu lapor sama dengan waktu foto diambil.
+  4. Warga dapat menulis keterangan paling banyak 300 karakter tanpa
+     memilih kategori. Jumlah karakter tampil di bawah isian.
+  5. Warga menekan Kirim Laporan.
+  6. Aplikasi memeriksa bahwa foto dan lokasi sudah ada dan keterangan
+     tidak lebih dari 300 karakter.
+  7. Aplikasi memperkecil ukuran foto tanpa menghapus data lokasi di
+     dalamnya, lalu mengirim laporan beserta kode unik laporan ke
+     server.
+  8. Server menyimpan laporan sebagai kejadian baru berstatus Diterima
+     dan mengirim nomor laporan.
+  9. Aplikasi menampilkan layar Laporan Terkirim berisi nomor laporan
+     dan status Diterima, dengan tombol Kembali ke Beranda.
+  <b>Alur alternatif</b>
+  2a. Izin kamera atau lokasi belum diberikan saat LAPOR ditekan:
+      aplikasi menjelaskan mengapa izin diperlukan, lalu memintanya.
+      Jika Warga menolak, laporan tidak dapat dibuat dan aplikasi
+      menjelaskan cara mengaktifkan izin, dengan tombol Buka
+      Pengaturan dan Kembali.
+  2b. Warga menutup kamera sebelum memotret: aplikasi kembali ke
+      Beranda Warga.
+  3a. GPS mati atau lokasi tidak ditemukan dalam 30 detik: aplikasi
+      menampilkan "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan
+      Coba Lagi." dengan tombol Coba Lagi.
+  4a. Warga keluar dari layar Isi Laporan sebelum mengirim: aplikasi
+      bertanya "Batalkan laporan?". Jika Warga memilih Ya, isian
+      dibuang dan aplikasi kembali ke Beranda.
+  6a. Foto belum ada atau keterangan lebih dari 300 karakter: aplikasi
+      menampilkan pesan pada bagian yang salah, misalnya "Keterangan
+      paling banyak 300 karakter.", dan laporan tidak dikirim.
+  7a. Tidak ada koneksi internet, atau pengiriman terputus atau
+      terlalu lama: aplikasi menyimpan laporan sebagai draf.
+  8a. Lokasi berada di luar Kabupaten Sekadau: server tidak menyimpan
+      laporan. Aplikasi membuang isian dan menampilkan layar Di Luar
+      Wilayah berisi "Lokasi Anda di luar Kabupaten Sekadau. Laporan
+      tidak dapat diproses. Hubungi Call Center 110." dengan tombol
+      Telepon 110 dan Kembali ke Beranda.
+  8b. Sudah ada kejadian yang masih ditangani dalam jarak 50 m: server
+      mencatat laporan ini sebagai laporan ganda. Aplikasi menampilkan
+      nomor laporan Warga, nomor laporan utama, dan status kejadian
+      yang diikuti, dengan tombol Kembali ke Beranda.
+  8c. Server menolak laporan, sedang bermasalah, atau jawabannya tidak
+      dikenali: aplikasi menampilkan "Gagal mengirim laporan, coba
+      lagi". Isian tetap.
+  *a. Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk.
+  <b>Lokasi di Beranda:</b> saat pertama tiba di Beranda, aplikasi
+    meminta izin lokasi. Setiap Beranda dibuka atau ditarik ke bawah,
+    aplikasi menampilkan koordinat dan ketepatan lokasi di atas tombol
+    LAPOR, lalu menanyakan ke server apakah lokasi itu di Kabupaten
+    Sekadau; jika tidak, tampil tanda "Di luar wilayah Sekadau". Saat
+    LAPOR ditekan: jika izin lokasi ditolak, aplikasi memintanya lagi;
+    jika GPS gagal, aplikasi mencoba sekali lagi lalu menampilkan
+    pesan; jika lokasi di luar wilayah, tampil popup berisi pesan yang
+    sama dengan 8a beserta tombol Hubungi 110 dan Tutup; jika wilayah
+    tidak dapat diperiksa, laporan tetap dapat dibuat.
+  <b>Pascakondisi:</b> laporan tersimpan di server dan diteruskan ke
+    Admin Polres serta Admin Polsek wilayah, atau dicatat sebagai
+    laporan ganda.
+end note
+
+actor "Warga" as A1
+boundary "Layar Beranda Warga" as B1
+boundary "API Lapor Api" as B2
+control "Tampilkan penjelasan izin lokasi" as C1
+control "Minta izin lokasi" as C2
+control "Ambil lokasi beranda" as C3
+control "Tampilkan izin lokasi belum diberikan" as C4
+control "Tampilkan GPS gagal" as C5
+control "Periksa wilayah" as C6
+control "Tampilkan lencana di luar wilayah" as C7
+entity "Lokasi" as E1
+boundary "Layar Izin Kamera dan Lokasi" as B3
+boundary "Pengaturan Perangkat" as B4
+boundary "Kamera Perangkat" as B5
+boundary "Layar Pratinjau Foto" as B6
+boundary "Layar Isi Laporan" as B7
+boundary "Popup Di Luar Wilayah" as B8
+control "Mulai laporan" as C8
+control "Periksa izin kamera dan lokasi" as C9
+control "Buka kamera" as C10
+control "Tampilkan pratinjau foto" as C11
+control "Simpan foto dan waktu lapor" as C12
+control "Ambil lokasi GPS" as C13
+control "Kembali ke beranda" as C14
+control "2a Tampilkan penjelasan izin" as C15
+control "2a Minta izin" as C16
+control "2a Tampilkan cara mengaktifkan izin" as C17
+control "2a Buka pengaturan izin" as C18
+control "3a Tampilkan aktifkan GPS" as C19
+control "Periksa kesiapan lokasi" as C20
+control "LAPOR Tampilkan lokasi diperlukan" as C21
+control "LAPOR Tampilkan popup di luar wilayah" as C22
+entity "Laporan" as E2
+entity "Foto" as E3
+boundary "Dialog Batalkan Laporan" as B9
+boundary "Layar Laporan Terkirim" as B10
+boundary "Layar Di Luar Wilayah" as B11
+boundary "Layar Laporan Ganda" as B12
+control "Hitung karakter keterangan" as C23
+control "Periksa isian laporan" as C24
+control "Perkecil foto" as C25
+control "Kirim laporan" as C26
+control "Tampilkan laporan terkirim" as C27
+control "Buang isian laporan" as C28
+control "4a Tampilkan konfirmasi batal" as C29
+control "4a Lanjutkan mengisi" as C30
+control "6a Tandai bagian yang salah" as C31
+control "6a Tampilkan aktifkan GPS" as C32
+control "7a Simpan laporan sebagai draf" as C33
+control "8a Tampilkan di luar wilayah" as C34
+control "8b Tampilkan laporan ganda" as C35
+control "8c Tampilkan gagal mengirim" as C36
+control "Akhiri sesi dan buka layar Masuk" as C37
+entity "Kejadian" as E4
+entity "Status Penanganan" as E5
+
+A1 --> B1 : "Beranda"
+B1 --> C1 : "Beranda: pertama tiba"
+C1 --> B1 : "Beranda: penjelasan izin lokasi"
+A1 --> B1 : "Beranda: Lanjutkan"
+B1 --> C2 : "Beranda: Lanjutkan"
+C2 --> C3 : "Beranda"
+B1 --> C3 : "Beranda: Beranda dibuka / ditarik"
+C3 --> E1 : "Beranda: koordinat + akurasi"
+C3 --> B1 : "Beranda"
+B1 --> A1 : "Beranda"
+C3 --> C4 : "Beranda"
+C4 --> B1 : "Beranda"
+C3 --> C5 : "Beranda"
+C5 --> B1 : "Beranda"
+C3 --> C6 : "Beranda"
+C6 --> B2 : "Beranda"
+C6 --> C7 : "Beranda"
+C7 --> B1 : "Beranda: lencana Di luar wilayah Sekadau"
+A1 --> B1 : "1"
+B1 --> C8 : "1"
+C8 --> C20 : "1"
+C20 --> E1 : "1 lokasi Beranda"
+C20 --> C9 : "1 siap"
+C9 --> C15 : "2a"
+C15 --> B3 : "2a"
+A1 --> B3 : "2a"
+B3 --> C16 : "2a Lanjutkan"
+C16 --> C10 : "2a diizinkan"
+C16 --> C17 : "2a ditolak"
+C9 --> C17 : "2a ditolak permanen"
+C17 --> B3 : "2a"
+B3 --> C18 : "2a Buka Pengaturan"
+C18 --> B4 : "2a"
+B3 --> C14 : "2a Kembali"
+C9 --> C10 : "2"
+C10 --> B5 : "2"
+A1 --> B5 : "2"
+B5 --> C11 : "2"
+C11 --> B6 : "2"
+A1 --> B6 : "2"
+B6 --> C10 : "2 Ulangi"
+B6 --> C12 : "2 Lanjutkan"
+C12 --> E3 : "2"
+C12 --> E2 : "2, 3 waktu"
+C12 --> B7 : "2"
+B5 --> C14 : "2b"
+C12 --> C13 : "3"
+C13 --> E1 : "3"
+C13 --> B7 : "3"
+C13 --> C19 : "3a"
+C19 --> B7 : "3a"
+B7 --> C13 : "3a Coba Lagi"
+C14 --> B1
+C20 --> C21 : "LAPOR"
+C21 --> B1 : "LAPOR"
+C20 --> C22 : "LAPOR"
+C22 --> B8 : "LAPOR"
+A1 --> B8 : "LAPOR: Hubungi 110 / Tutup"
+B8 --> C14 : "LAPOR: Tutup"
+A1 --> B7 : "4, 5"
+B7 --> C23 : "4"
+C23 --> B7 : "4"
+B7 --> C29 : "4a"
+C29 --> B9 : "4a"
+A1 --> B9 : "4a"
+B9 --> C28 : "4a ya"
+B9 --> C30 : "4a tidak"
+C30 --> B7 : "4a"
+C28 --> E2 : "4a, 8a"
+C28 --> C14 : "4a"
+B7 --> C24 : "5"
+C24 --> E2 : "6"
+C24 --> E3 : "6"
+C24 --> E1 : "6"
+C24 --> C31 : "6a"
+C31 --> B7 : "6a"
+C24 --> C32 : "6a tanpa lokasi"
+C32 --> B7 : "6a"
+C24 --> C25 : "7"
+C25 --> E3 : "7"
+C25 --> C26 : "7"
+C26 --> E2 : "7"
+C26 --> B2 : "7, 8"
+C26 --> C33 : "7a"
+C33 --> E2 : "7a simpan sebagai draf"
+C26 --> C27 : "8"
+C27 --> E2 : "9"
+C27 --> E4 : "9"
+C27 --> E5 : "9"
+C27 --> B10 : "9"
+B10 --> A1
+B10 --> C14 : "9 Kembali ke Beranda"
+C26 --> C34 : "8a"
+C34 --> B11 : "8a"
+B11 --> A1
+C34 --> C28 : "8a"
+B11 --> C14 : "8a Kembali ke Beranda"
+C26 --> C35 : "8b"
+C35 --> E2 : "8b"
+C35 --> E4 : "8b"
+C35 --> E5 : "8b"
+C35 --> B12 : "8b"
+B12 --> A1
+B12 --> C14 : "8b Kembali ke Beranda"
+C26 --> C36 : "8c"
+C36 --> B7 : "8c"
+C26 --> C37 : "*a sesi berakhir"
+@enduml

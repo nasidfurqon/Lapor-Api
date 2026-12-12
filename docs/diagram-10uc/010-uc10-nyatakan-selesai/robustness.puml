@@ -1,0 +1,135 @@
+@startuml robustness-UC-10
+' UC-10 · Menyatakan pemadaman selesai
+' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-12); nomor langkah mengikuti spec lama specs/010-…/spec.md.
+!include ../model/gaya.puml
+left to right direction
+title UC-10 · Menyatakan pemadaman selesai — Robustness Diagram
+
+note as UCT
+  <b>UC-10 Menyatakan pemadaman selesai</b>
+  Aktor: Warga
+  Prasyarat: kejadian milik Warga berstatus Pemadaman Selesai.
+  <b>Alur utama</b>
+  1. Warga membuka detail laporan yang berstatus Pemadaman Selesai.
+  2. Aplikasi menampilkan permintaan konfirmasi dan batas waktunya,
+     yaitu 3 hari sejak status Pemadaman Selesai: "Petugas menyatakan
+     pemadaman selesai. Konfirmasi bahwa api sudah benar-benar padam
+     sebelum {batas waktu}. Tanpa konfirmasi, laporan ditutup
+     otomatis." Tombol hanya tampil bagi pelapor laporan utama;
+     pelapor laporan ganda melihat "Petugas menyatakan pemadaman
+     selesai. Menunggu konfirmasi pelapor utama sampai {batas waktu}.
+     Tanpa konfirmasi, laporan ditutup otomatis."
+  3. Warga menekan Nyatakan pemadaman selesai.
+  4. Aplikasi menampilkan dialog "Nyatakan pemadaman selesai?" dengan
+     isi "Laporan akan ditutup dan tidak dapat dibuka kembali."
+  5. Warga menekan Ya, api sudah padam.
+  6. Aplikasi mengirim penutupan laporan ke server. Selama menunggu,
+     tombol Ya tidak dapat ditekan.
+  7. Aplikasi memuat ulang detail dan menampilkan status Ditutup
+     dengan pesan "Laporan ditutup. Terima kasih atas konfirmasi
+     Anda." yang hilang setelah 4 detik. Jika detail gagal dimuat
+     ulang, tampil pesan gagal memuat dengan tombol Coba Lagi.
+  <b>Alur alternatif</b>
+  5a. Warga menekan Batal: dialog ditutup dan status tidak berubah.
+  6a. Laporan sudah ditutup sebelumnya: aplikasi memuat ulang detail
+      dan menampilkan "Laporan ini sudah ditutup. Status terbaru
+      ditampilkan."
+  6b. Penutupan gagal terkirim karena koneksi atau server bermasalah:
+      aplikasi menampilkan "Laporan belum ditutup. Periksa jaringan
+      lalu coba lagi." Status dan tombol tetap.
+  6c. Warga tidak berwenang menutup laporan: aplikasi menampilkan
+      "Anda tidak berwenang menutup laporan ini." dan menyembunyikan
+      tombol selama layar terbuka.
+  *a. Tidak ada konfirmasi dalam 3 hari: server menutup laporan
+      otomatis, dan detail menampilkan status Ditutup dengan "Laporan
+      ditutup otomatis karena tidak ada konfirmasi dalam 3 hari."
+  *b. Api menyala lagi setelah laporan ditutup: Warga membuat laporan
+      baru lewat tombol LAPOR.
+  Sesi berakhir: aplikasi kembali ke layar Masuk.
+  <b>Pascakondisi:</b> kejadian berstatus Ditutup, yaitu status akhir.
+end note
+
+actor "Warga" as A1
+boundary "Layar Detail Laporan" as B1
+boundary "Dialog Konfirmasi Selesai" as B2
+boundary "Layar Beranda Warga" as B3
+boundary "API Lapor Api" as B4
+control "Ambil detail laporan" as C1
+control "Periksa tombol sesuai status dan laporan utama" as C2
+control "Tampilkan permintaan konfirmasi dan batas waktu" as C3
+control "Tampilkan dialog konfirmasi" as C4
+control "5a Tutup dialog tanpa mengubah status" as C5
+control "Kirim penutupan laporan" as C6
+control "Nonaktifkan tombol selama mengirim" as C7
+control "Tampilkan Ditutup berhasil" as C8
+control "Tampilkan status Ditutup" as C9
+control "Tampilkan Ditutup otomatis" as C10
+control "6a Tampilkan laporan sudah ditutup" as C11
+control "6a/7 Tampilkan gagal memuat detail" as C12
+control "6b Tampilkan laporan belum ditutup" as C13
+control "6c Tampilkan tidak berwenang dan sembunyikan tombol" as C14
+control "Mulai laporan baru" as C15
+control "Akhiri sesi dan buka layar Masuk" as C16
+entity "Sesi" as E1
+entity "Laporan" as E2
+entity "Kejadian" as E3
+entity "Status Penanganan" as E4
+entity "Riwayat Status" as E5
+entity "Konfirmasi Selesai" as E6
+
+A1 --> B1 : "1 buka detail"
+B1 --> C1 : "1"
+C1 --> E1 : "1"
+C1 --> B4 : "1"
+C1 --> E2 : "1"
+C1 --> E3 : "1"
+C1 --> C2 : "1"
+C2 --> E4 : "status"
+C2 --> E2 : "2 laporan utama / ganda"
+C2 --> E3 : "nomor laporan utama"
+C2 --> E6 : "ada / tidak"
+C2 --> C3 : "2 resolved"
+C3 --> E5 : "2 waktu resolved + 72 jam"
+C3 --> B1 : "2 Kotak Info + batas; tombol bila utama"
+B1 --> A1 : "2"
+A1 --> B1 : "3 Nyatakan pemadaman selesai"
+B1 --> C4 : "3"
+C4 --> B2 : "4"
+B2 --> A1 : "4"
+A1 --> B2 : "5 Ya, api sudah padam / 5a Batal"
+B2 --> C5 : "5a Batal"
+C5 --> B1 : "5a status tidak berubah"
+B2 --> C6 : "5 Ya, api sudah padam"
+C6 --> C7 : "6"
+C7 --> B2 : "6 indikator memuat"
+C6 --> E1 : "6"
+C6 --> E3 : "6"
+C6 --> E6 : "6"
+C6 --> B4 : "6 Ditutup"
+C6 --> C8 : "7"
+C8 --> C1 : "7 muat ulang detail"
+C8 --> B1 : "7 status Ditutup + Kotak Info Sukses (4 detik)"
+C2 --> C9 : "closed oleh warga"
+C9 --> E4 : "Ditutup"
+C9 --> E5 : "linimasa"
+C9 --> B1 : "7 status Ditutup tanpa tombol"
+C2 --> C10 : "*a tanpa konfirmasi 3 hari: closed otomatis"
+C10 --> E6 : "*a tanpa konfirmasi 3 hari: tidak ada"
+C10 --> E4 : "*a tanpa konfirmasi 3 hari: Ditutup"
+C10 --> E5 : "*a tanpa konfirmasi 3 hari: linimasa"
+C10 --> B1 : "*a tanpa konfirmasi 3 hari: Ditutup otomatis + Kotak Info"
+C6 --> C11 : "6a sudah ditutup"
+C11 --> C1 : "6a muat ulang detail"
+C11 --> B1 : "6a Kotak Info Peringatan"
+C1 --> C12 : "6a/7 gagal memuat"
+C12 --> B1 : "6a/7 Detail laporan tidak dapat dimuat + Coba Lagi"
+B1 --> C1 : "Coba Lagi"
+C6 --> C13 : "6b"
+C13 --> B1 : "6b Kotak Info Galat"
+C6 --> C14 : "6c tidak berwenang"
+C14 --> B1 : "6c Kotak Info Galat"
+A1 --> B3 : "*b api menyala lagi: LAPOR"
+B3 --> C15 : "*b api menyala lagi"
+C1 --> C16 : "sesi berakhir"
+C6 --> C16 : "sesi berakhir"
+@enduml

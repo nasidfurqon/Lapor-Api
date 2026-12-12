@@ -1,0 +1,147 @@
+@startuml sequence-UC-09
+' UC-09 · Memperbarui status penanganan
+' STATUS: FIX (CDR-UC-09, 2026-12-02)
+' SUMBER: specs/009-uc09-ubah-status/spec.md, robustness.puml (FIX, PDR-UC-09)
+' VERSI R&S (2026-12-04): salinan dari specs/009-uc09-ubah-status/sequence-UC-09.puml; catatan tambahan (note right/over) dan pembatas == dihapus karena tidak disebut di R&S Bab 8. Teks use case di margin kiri, fragmen, ref, dan panah balikan dipertahankan (keputusan peneliti).
+!include ../../model/gaya.puml
+title UC-09 · Memperbarui status penanganan — Sequence Diagram
+
+actor "Petugas Polres" as A
+boundary "IncidentDetailPage" as ID
+' Layar Detail Kejadian Petugas Polres (P2), Pemadaman Berlangsung (P3), Pemadaman Selesai (P4),
+' Status Sudah Berubah (P3e) — satu halaman (UC-08 D-2; UC-09 D-2)
+boundary "StatusChangeDialog" as SCD
+' Dialog Konfirmasi Perubahan Status (T-03)
+control "IncidentDetailService" as IDS
+control "AuthService" as AS
+' lewat SessionAccess (UC-07/UC-08)
+entity "Incident" as I
+boundary "ApiClient" as API
+
+note left of A
+  <b>UC-09 Memperbarui status penanganan</b>
+  Prasyarat: Petugas Polres ditugaskan pada kejadian berstatus
+  Petugas Ditugaskan (assigned). (tombol hanya bagi Petugas Polres
+  yang ditugaskan dan sesuai urutan status [FR-22]; P3/P4/P3e = P2
+  pada status/keadaan itu [T-02])
+  1. Setelah tiba di lokasi, Petugas Polres menekan Tiba di lokasi ·
+     mulai pemadaman. (dialog Ya, mulai pemadaman / Batal [T-03])
+  2. Aplikasi mengirim perubahan status in_progress ke API.
+     (tombol nonaktif + indikator memuat [T-07])
+  3. API menyimpan status Pemadaman Berlangsung dan memberi tahu
+     pelapor. (tetap di detail; lencana + linimasa diperbarui; Kotak
+     Info Sukses; tombol berganti Pemadaman selesai [T-01, T-02])
+  4. Setelah pemadaman bersama selesai, Petugas Polres menekan
+     Pemadaman selesai. (dialog Ya, selesai / Batal [T-03])
+  5. Aplikasi mengirim perubahan status resolved ke API.
+  6. API menyimpan status Pemadaman Selesai dan meminta konfirmasi
+     pelapor.
+  7. Aplikasi menampilkan status terbaru tanpa tombol lanjutan.
+     (Kotak Info Sukses + "Menunggu konfirmasi pelapor." [T-02])
+  2a/5a. Status sudah diubah pengguna lain (409): aplikasi
+     menampilkan pesan dan memuat status terbaru. (P3e: Kotak Info
+     Peringatan; seluruh detail dimuat ulang; gagal = 4d UC-08 [T-04])
+  2b/5b. Akun tidak berwenang (403): aplikasi menampilkan pesan dan
+     menyembunyikan tombol. (selama layar terbuka; tanpa muat ulang [T-05])
+  2c/5c. Jaringan tidak tersedia: aplikasi menampilkan pesan; status
+     tidak berubah sampai berhasil terkirim. (termasuk batas waktu,
+     5xx, respons tak terduga; kirim ulang manual [T-06])
+  ~*a. 401: alur ~*a UC-02.
+  Pascakondisi: Status kejadian maju satu tahap sesuai urutan.
+end note
+
+ref over ID, IDS, API : openDetail(incidentId) — UC-08 langkah 3–4 (GET /incidents/{id})
+IDS -> IDS : presentDetail(incident)
+IDS -> ID : showDetail(incident)
+IDS -> AS : currentRole()
+AS --> IDS : UserRole
+alt 4a UC-08: Petugas Polres (UserRole = policeOfficer) — FR-22
+  IDS -> I : nextOfficerStatus()
+  I --> IDS : IncidentStatus | null
+  IDS -> ID : showStatusAction(nextStatus)
+else 4b/4c UC-08: Petugas Instansi
+end
+
+A -> ID : tekan "Tiba di lokasi · mulai pemadaman"
+ID -> IDS : requestStatusChange()
+IDS -> I : nextOfficerStatus()
+I --> IDS : in_progress
+IDS -> SCD : open(in_progress)
+alt tekan "Batal" (T-03)
+  A -> SCD : tekan "Batal"
+  SCD -> SCD : close()
+else tekan "Ya, mulai pemadaman"
+  A -> SCD : tekan "Ya, mulai pemadaman"
+  SCD -> SCD : close()
+  SCD -> IDS : confirmStatusChange()
+
+  IDS -> ID : showSubmitting()
+  IDS -> API : patchIncidentStatus(incident.id, in_progress)
+
+  alt berhasil (200)
+    API --> IDS : IncidentDetailData
+    IDS -> I : Incident.fromDetail(data)
+    IDS -> IDS : presentDetail(incident)
+    IDS -> ID : showStatusUpdated()
+  else 2a status sudah diubah pengguna lain (409)
+    API --> IDS : ApiError(409)
+    IDS -> IDS : reloadDetail()
+    IDS -> API : getIncidentDetail(incident.id)
+    alt berhasil
+      API --> IDS : IncidentDetailData
+      IDS -> I : Incident.fromDetail(data)
+      IDS -> IDS : presentDetail(incident)
+      IDS -> ID : showStatusChanged()
+    else gagal memuat (NetworkError | ApiError)
+      API --> IDS : NetworkError | ApiError
+      IDS -> ID : showLoadFailed()
+    end
+  else 2b akun tidak berwenang (403)
+    API --> IDS : ApiError(403)
+    IDS -> ID : showNotAuthorized()
+  else 2c tidak terhubung / batas waktu / 5xx / respons tak terduga
+    API --> IDS : NetworkError | ApiError
+    IDS -> ID : showSendFailed()
+  else ~*a sesi kedaluwarsa (401)
+    API -> AS : handleSessionExpired()
+    API --> IDS : ApiError(401)
+  end
+end
+
+A -> ID : tekan "Pemadaman selesai"
+ID -> IDS : requestStatusChange()
+IDS -> I : nextOfficerStatus()
+I --> IDS : resolved
+IDS -> SCD : open(resolved)
+alt tekan "Batal" (T-03)
+  A -> SCD : tekan "Batal"
+  SCD -> SCD : close()
+else tekan "Ya, selesai"
+  A -> SCD : tekan "Ya, selesai"
+  SCD -> SCD : close()
+  SCD -> IDS : confirmStatusChange()
+
+  IDS -> ID : showSubmitting()
+  IDS -> API : patchIncidentStatus(incident.id, resolved)
+
+  alt berhasil (200)
+    API --> IDS : IncidentDetailData
+    IDS -> I : Incident.fromDetail(data)
+
+    IDS -> IDS : presentDetail(incident)
+    IDS -> ID : showStatusUpdated()
+  else 5a status sudah diubah pengguna lain (409)
+    API --> IDS : ApiError(409)
+    IDS -> IDS : reloadDetail()
+  else 5b akun tidak berwenang (403)
+    API --> IDS : ApiError(403)
+    IDS -> ID : showNotAuthorized()
+  else 5c tidak terhubung / batas waktu / 5xx / respons tak terduga
+    API --> IDS : NetworkError | ApiError
+    IDS -> ID : showSendFailed()
+  else ~*a sesi kedaluwarsa (401)
+    API -> AS : handleSessionExpired()
+    API --> IDS : ApiError(401)
+  end
+end
+@enduml

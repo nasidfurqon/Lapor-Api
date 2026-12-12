@@ -1,6 +1,6 @@
 @startuml robustness-UC-01
 ' UC-01 · Mendaftar akun warga
-' STATUS: FIX (PDR-UC-01, <tanggal>)
+' STATUS: FIX (PDR-UC-01, 2026-11-30)
 ' SUMBER: specs/001-uc01-daftar-akun/spec.md
 !include ../../docs/model/gaya.puml
 left to right direction

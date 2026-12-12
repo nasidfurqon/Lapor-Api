@@ -1,4 +1,4 @@
-# Feature Specification: UC-02 · Masuk ke aplikasi
+# Feature Specification: UC-02 · Masuk dan keluar aplikasi
 
 **Feature Branch**: `nasidfurqon/login` (folder fitur: `specs/002-uc02-masuk`)
 
@@ -13,7 +13,7 @@
 | Butir | Isi |
 |---|---|
 | **Kode** | UC-02 |
-| **Nama** | Masuk ke aplikasi |
+| **Nama** | Masuk dan keluar aplikasi |
 | **Tujuan** | Pengguna (Warga atau Petugas) masuk ke Lapor Api dan melihat menu sesuai perannya (FR-03, FR-04). |
 | **Aktor** | Warga, Petugas (Petugas Polres, Petugas Instansi termasuk personel Polsek) |
 | **Pemicu** | Pengguna membuka layar Masuk. |

@@ -1,0 +1,49 @@
+@startuml robustness-UC-06
+' UC-06 · Menghubungi Call Center 110
+' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-08); nomor langkah mengikuti spec lama specs/006-…/spec.md.
+!include ../model/gaya.puml
+left to right direction
+title UC-06 · Menghubungi Call Center 110 — Robustness Diagram
+
+note as UCT
+  <b>UC-06 Menghubungi Call Center 110</b>
+  Aktor: Warga
+  Prasyarat: aplikasi terbuka di Beranda Warga, popup Di Luar Wilayah,
+    atau layar Di Luar Wilayah.
+  <b>Alur utama</b>
+  1. Warga menekan tombol untuk menelepon 110: "Hubungi Call Center
+     110" di Beranda, "Hubungi 110" di popup, atau "Telepon 110" di
+     layar Di Luar Wilayah. Tombol ini tampil di semua perangkat.
+  2. Aplikasi membuka aplikasi telepon bawaan perangkat dengan nomor
+     110 sudah terisi. Panggilan baru dimulai setelah Warga sendiri
+     menekan tombol panggil.
+  <b>Alur alternatif</b>
+  2a. Aplikasi telepon tidak dapat dibuka, misalnya pada tablet tanpa
+      fitur telepon: aplikasi menampilkan di bawah tombol "Perangkat
+      ini tidak dapat menelepon. Hubungi Call Center 110 dari telepon
+      lain." beserta nomor 110 berukuran besar. Teks ini hilang saat
+      layar ditinggalkan dan tidak muncul ganda.
+  <b>Pascakondisi:</b> aplikasi telepon terbuka dengan nomor 110.
+end note
+
+actor "Warga" as A1
+boundary "Layar Beranda Warga" as B1
+boundary "Popup Di Luar Wilayah" as B2
+boundary "Layar Di Luar Wilayah" as B3
+boundary "Aplikasi Telepon" as B4
+control "Buka aplikasi telepon 110" as C1
+control "2a Tampilkan nomor 110" as C2
+
+A1 --> B1 : "1"
+A1 --> B2 : "1"
+A1 --> B3 : "1"
+B1 --> C1 : "1"
+B2 --> C1 : "1"
+B3 --> C1 : "1"
+C1 --> B4 : "2"
+B4 --> A1 : "2"
+C1 --> C2 : "2a"
+C2 --> B1 : "2a"
+C2 --> B2 : "2a"
+C2 --> B3 : "2a"
+@enduml

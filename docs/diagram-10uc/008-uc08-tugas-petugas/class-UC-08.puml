@@ -1,0 +1,159 @@
+@startuml class-UC-08
+' UC-08 · Melihat kejadian yang ditugaskan
+' GABUNGAN 10 USE CASE (2026-12-12): kelas, anggota, dan relasi digabung dari class diagram revisi-pemecahan-uc (UC-16, UC-17); catatan asal-usul kelas tidak dibawa.
+!include ../model/gaya.puml
+title UC-08 · Melihat kejadian yang ditugaskan — Class Diagram
+
+class TaskListPage <<boundary>> {
+  + open(): void
+  + showLoading(): void
+  + showTasks(tasks: TaskItem[]): void
+  + showEmpty(): void
+  + showLoadFailed(): void
+}
+class ApiClient <<boundary>> {
+  + getAssignments(): Promise<TaskData[]>
+  + getIncidentDetail(incidentId: string): Promise<IncidentDetailData>
+  + loadPhoto(url: string): Promise<string>
+}
+class TaskListService <<control>> {
+  + <<create>> TaskListService(page: TaskListPage, api: ApiClient)
+  + openList(): Promise<void>
+  + refresh(): Promise<void>
+  - load(): Promise<void>
+  - sortNewestFirst(tasks: TaskItem[]): TaskItem[]
+}
+class IncidentDetailService <<control>> {
+  + openDetail(incidentId: string): Promise<void>
+  - incident: Incident | null
+  + <<create>> IncidentDetailService(page: IncidentDetailPage, api: ApiClient, session: SessionAccess, mapApp: MapApp, browser: WebBrowser, dialog: StatusChangeDialog)
+  + openIncidentDetail(incidentId: string): void
+  + openAssignmentWithdrawn(incidentId: string): void
+  + openMap(): Promise<void>
+}
+class AuthService <<control>> {
+  + handleSessionExpired(): Promise<void>
+  + currentRole(): UserRole | null
+}
+class Incident <<entity>> {
+  + {readOnly} status: IncidentStatus
+  + {readOnly} mainReportNumber: string
+  + {readOnly} id: string
+  + {readOnly} priority: Priority | null
+  + <<create>> Incident(status: IncidentStatus, mainReportNumber: string, rejectionReason?: RejectionReason | null, adminNote?: string | null, policeOfficer?: PoliceOfficer | null, statusHistory?: StatusHistory[], id?: string, priority?: Priority | null, mainReport?: Report | null, closeConfirmation?: CloseConfirmation | null)
+  + {static} fromTask(data: TaskData): Incident
+  + {readOnly} statusHistory: StatusHistory[]
+  + {readOnly} mainReport: Report | null
+  + timeline(): TimelineStep[]
+  + {static} fromDetail(data: IncidentDetailData): Incident
+}
+class TaskItem {
+  + {readOnly} incident: Incident
+  + {readOnly} assignedAt: Date
+  + {static} fromData(data: TaskData): TaskItem
+}
+interface TaskData {
+  + {readOnly} incidentId: string
+  + {readOnly} mainReportNumber: string
+  + {readOnly} status: IncidentStatus
+  + {readOnly} priority: Priority | null
+  + {readOnly} assignedAt: Date
+}
+class ApiError
+class NetworkError
+class IncidentDetailPage <<boundary>> {
+  + open(incidentId: string): void
+  + showLoading(): void
+  + showLoadFailed(): void
+  + showDetail(incident: Incident): void
+  + showMapUnavailable(): void
+  + showWithdrawn(): void
+  + showMapOpenFailed(): void
+}
+class MapApp <<boundary>> {
+  + open(location: GeoLocation): Promise<boolean>
+}
+class WebBrowser <<boundary>> {
+  + openMap(location: GeoLocation): Promise<boolean>
+}
+class ReportMapView <<boundary>> {
+  + render(location: GeoLocation): Promise<void>
+}
+class PushNotificationService <<control>>
+class Report <<entity>> {
+  + {readOnly} photoUrls: string[]
+  + {readOnly} reportedAt: Date
+  + {static} fromIncidentDetail(data: IncidentDetailData): Report
+}
+class GeoLocation <<entity>> {
+  + {readOnly} latitude: number
+  + {readOnly} longitude: number
+  + {readOnly} accuracyM: number
+}
+class StatusHistory <<entity>> {
+  + {readOnly} status: IncidentStatus
+  + {readOnly} changedAt: Date
+}
+interface IncidentDetailData {
+  + {readOnly} id: string
+  + {readOnly} mainReportNumber: string
+  + {readOnly} status: IncidentStatus
+  + {readOnly} priority: Priority | null
+  + {readOnly} photoUrls: string[]
+  + {readOnly} reportedAt: Date
+  + {readOnly} latitude: number
+  + {readOnly} longitude: number
+  + {readOnly} accuracyM: number
+  + {readOnly} description: string
+  + {readOnly} statusHistory: StatusHistoryData[]
+  + {readOnly} assignmentWithdrawn: boolean
+}
+interface IncidentNavigation {
+  + openIncidentDetail(incidentId: string): void
+  + openAssignmentWithdrawn(incidentId: string): void
+}
+interface SessionAccess {
+  + currentRole(): UserRole | null
+}
+interface StatusHistoryData {
+  + {readOnly} status: IncidentStatus
+  + {readOnly} changedAt: Date
+}
+class MapLoadError
+
+Incident ..> TaskData : <<use>>\ndibuat dari
+TaskItem --> Incident
+TaskItem ..> TaskData : <<use>>\ndibuat dari
+TaskListPage ..> TaskListService : <<use>>
+TaskListPage ..> IncidentDetailService : <<use>>
+TaskListService ..> TaskListPage : <<use>>
+TaskListService ..> ApiClient : <<use>>
+TaskListService ..> TaskItem : <<create>>
+ApiClient ..> TaskData : <<use>>\nmenghasilkan
+ApiClient ..> ApiError : <<use>>\nmelempar
+ApiClient ..> NetworkError : <<use>>\nmelempar
+ApiClient ..> AuthService : <<use>>
+Incident "1" *-- "1..6" StatusHistory
+Incident "1" o-- "0..1" Report : laporan utama >
+Report "1" *-- "1" GeoLocation
+Incident ..> IncidentDetailData : <<use>>\ndibuat dari
+Report ..> IncidentDetailData : <<use>>\ndibuat dari
+IncidentDetailData "1" o-- "1..6" StatusHistoryData
+IncidentDetailPage ..> IncidentDetailService : <<use>>
+IncidentDetailPage ..> ReportMapView : <<use>>
+IncidentDetailPage ..> Incident : <<use>>\nmembaca timeline
+ReportMapView ..> MapLoadError : <<use>>\nmelempar
+IncidentDetailService ..|> IncidentNavigation
+IncidentDetailService ..> IncidentDetailPage : <<use>>
+IncidentDetailService ..> ApiClient : <<use>>
+IncidentDetailService ..> SessionAccess : <<use>>
+IncidentDetailService ..> MapApp : <<use>>
+IncidentDetailService ..> WebBrowser : <<use>>
+IncidentDetailService ..> Incident : <<create>>
+AuthService ..|> SessionAccess
+PushNotificationService ..> IncidentNavigation : <<use>>
+ApiClient ..> IncidentDetailData : <<use>>\nmenghasilkan
+MapApp ..> GeoLocation
+WebBrowser ..> GeoLocation
+IncidentDetailPage ..> ApiClient : <<use>>
+@enduml

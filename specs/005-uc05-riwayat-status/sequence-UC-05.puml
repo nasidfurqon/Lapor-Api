@@ -2,6 +2,7 @@
 ' UC-05 · Memantau status dan riwayat laporan
 ' STATUS: FIX (CDR-UC-05, 2026-12-01) — revisi cabang render() saat 2b (clarify sesi 5, U2) diterima CDR revisi 2026-12-01 (design-notes.md §8)
 ' SUMBER: specs/005-uc05-riwayat-status/spec.md, robustness.puml (FIX, PDR-UC-05)
+' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
 title UC-05 · Memantau status dan riwayat laporan — Sequence Diagram
 
@@ -12,7 +13,7 @@ boundary "ReportHistoryPage" as RH
 ' Layar Riwayat Laporan (S8) — showDraftCards() dari UC-04
 boundary "ReportDetailPage" as RD
 ' Layar Detail Laporan (S9; keadaan S9b, S9c, dan S15 UC-10)
-boundary "ReportMap" as MAP
+boundary "ReportMapView" as MAP
 ' Peta lokasi laporan di bagian Data Laporan (komponen dalam S9)
 control "ReportHistoryService" as RHS
 control "DraftResendService" as DRS
@@ -126,6 +127,7 @@ else chip Semua
       kartu laporan: foto mini, lencana status, nomor, "Dikirim {tanggal}",
       tanpa judul; kartu draf berlencana "Draf" (UC-04 FR-012)
     end note
+    RH -> API : loadPhoto(url)
   end
 else chip Draf
   alt tidak ada draf
@@ -145,6 +147,7 @@ else chip status S
     RHS -> HI : HistoryItem.ofReport(report)
     RHS -> RHS : sortNewestFirst(items)
     RHS -> RH : showHistory(items)
+    RH -> API : loadPhoto(url)
   end
 end
 
@@ -207,6 +210,7 @@ end
     nama Petugas Polres hanya bila ada (sejak Petugas Ditugaskan);
     tidak ada posisi, koordinat, atau jarak petugas (BR-14)
   end note
+  RD -> API : loadPhoto(url)
   RD -> I : timeline()
   I --> RD : TimelineStep[]
   note right of RD
@@ -263,6 +267,7 @@ else ada laporan terkirim
   RHS -> SR : Report.fromSummary(data)
   RHS -> CH : showRecentReports(reports)
   note right of CH : maks. 3, waktu lapor terbaru di atas; tanpa draf
+  CH -> API : loadPhoto(url)
   A -> CH : ketuk kartu
   CH -> RHS : openDetail(reportNumber)
   note right of RHS : sama dengan langkah 4–5

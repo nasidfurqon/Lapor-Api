@@ -1,0 +1,168 @@
+@startuml robustness-UC-04
+' UC-04 · Menyimpan dan mengirim ulang draf laporan
+' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-06, UC-07); nomor langkah mengikuti spec lama specs/004-…/spec.md.
+!include ../model/gaya.puml
+left to right direction
+title UC-04 · Menyimpan dan mengirim ulang draf laporan — Robustness Diagram
+
+note as UCT
+  <b>UC-04 Menyimpan dan mengirim ulang draf laporan</b>
+  Aktor: Warga
+  Prasyarat: Warga sedang mengirim laporan (UC-03), tetapi koneksi
+    internet tidak tersedia.
+  <b>Alur utama</b>
+  1. Aplikasi mendapati laporan tidak dapat dikirim karena tidak ada
+     koneksi, koneksi terputus, atau waktu tunggu habis.
+  2. Aplikasi menyimpan laporan sebagai draf di perangkat, lengkap
+     dengan foto, lokasi, waktu, keterangan, dan kode unik laporan.
+     Draf disimpan untuk akun Warga yang sedang masuk.
+  3. Aplikasi menampilkan layar Disimpan sebagai Draf berisi "Laporan
+     disimpan sebagai draf. Kirim ulang dari Daftar Draf saat jaringan
+     tersedia." dengan tombol Lihat Daftar Draf dan Kembali ke
+     Beranda.
+  4. Saat koneksi tersedia, Warga membuka Daftar Draf lalu menekan
+     Kirim ulang. Daftar Draf dapat dibuka dari tombol Lihat Daftar
+     Draf, bagian Draf Laporan di Beranda, atau kartu draf di Riwayat
+     Laporan. Daftar hanya berisi draf milik Warga yang sedang masuk;
+     setiap kartu berisi foto kecil, waktu lapor, potongan keterangan,
+     dan tombol Kirim ulang, yang terbaru di atas. Jika tidak ada
+     draf, tampil "Tidak ada draf laporan." Bagian Draf Laporan di
+     Beranda menampilkan paling banyak 3 draf terbaru dengan tautan
+     Lihat Semua, dan tombol Kirim ulang juga dapat ditekan di sana.
+  5. Aplikasi mengirim draf ke server dengan kode unik yang sama.
+     Selama mengirim, tombol menampilkan "Mengirim…" dan semua tombol
+     Kirim ulang di layar itu tidak dapat ditekan.
+  6. Server menyimpan laporan, atau mengembalikan laporan yang sudah
+     pernah tersimpan dengan kode unik itu.
+  7. Aplikasi menghapus draf dari perangkat dan menampilkan layar
+     Laporan Terkirim berisi nomor laporan dan statusnya, dengan
+     tombol Kembali ke Beranda.
+  <b>Alur alternatif</b>
+  2a. Draf gagal disimpan, misalnya memori perangkat penuh: aplikasi
+      menampilkan "Draf tidak dapat disimpan. Kosongkan ruang
+      penyimpanan perangkat lalu coba lagi." Warga tetap di layar Isi
+      Laporan dengan isian utuh.
+  5a. Koneksi masih belum tersedia: draf tetap tersimpan dan aplikasi
+      menampilkan "Jaringan belum tersedia. Draf tetap tersimpan, coba
+      kirim ulang nanti."
+  6a. Lokasi di luar Kabupaten Sekadau atau laporan ganda: aplikasi
+      menghapus draf, lalu menampilkan layar Di Luar Wilayah atau
+      layar Laporan Ganda.
+  6b. Server menolak, sedang bermasalah, atau jawabannya tidak
+      dikenali: aplikasi menampilkan "Gagal mengirim laporan, coba
+      lagi" dan draf tetap tersimpan.
+  *a. Sesi berakhir saat kirim ulang: aplikasi kembali ke layar Masuk;
+      draf tetap tersimpan di perangkat.
+  <b>Keluar akun:</b> tombol Keluar ada di halaman Akun. Draf tidak
+    terhapus saat Warga keluar dari akunnya.
+  <b>Kriteria penerimaan:</b> di Riwayat Laporan, draf dibedakan dari
+    laporan terkirim dengan tanda "Draf", tanpa nomor dan status.
+  <b>Pascakondisi:</b> draf terkirim tanpa tersimpan dua kali di server.
+end note
+
+actor "Warga" as A1
+boundary "Layar Isi Laporan" as B1
+boundary "Layar Disimpan sebagai Draf" as B2
+boundary "Layar Beranda Warga" as B3
+boundary "API Lapor Api" as B4
+control "Kirim laporan" as C1
+control "Deteksi jaringan tidak tersedia" as C2
+control "Simpan draf" as C3
+control "Tampilkan disimpan sebagai draf" as C4
+control "Kembali ke beranda" as C5
+control "2a Tampilkan draf gagal disimpan" as C6
+control "Buka daftar draf" as C7
+entity "Warga" as E1
+entity "Laporan" as E2
+entity "Draf Laporan" as E3
+entity "Foto" as E4
+entity "Lokasi" as E5
+boundary "Layar Daftar Draf" as B5
+boundary "Layar Riwayat Laporan" as B6
+boundary "Layar Laporan Terkirim" as B7
+boundary "Layar Di Luar Wilayah" as B8
+boundary "Layar Laporan Ganda" as B9
+control "Tampilkan daftar draf" as C8
+control "Tampilkan draf di beranda" as C9
+control "Tampilkan draf di riwayat" as C10
+control "Kirim ulang draf" as C11
+control "Hapus draf" as C12
+control "Tampilkan laporan terkirim" as C13
+control "5a Tampilkan jaringan belum tersedia" as C14
+control "6a Tampilkan di luar wilayah" as C15
+control "6a Tampilkan laporan ganda" as C16
+control "6b Tampilkan gagal mengirim" as C17
+control "Akhiri sesi dan buka layar Masuk" as C18
+entity "Kejadian" as E6
+entity "Status Penanganan" as E7
+
+A1 --> B1 : "1 Kirim Laporan"
+B1 --> C1 : "1"
+C1 --> B4 : "1 tidak terkirim"
+C1 --> C2 : "1"
+C2 --> C3 : "2"
+C3 --> E2 : "2 baca isi + nomor unik"
+C3 --> E4 : "2"
+C3 --> E5 : "2"
+C3 --> E1 : "2 pemilik"
+C3 --> E3 : "2 simpan"
+C3 --> C6 : "2a"
+C6 --> B1 : "2a"
+C3 --> C4 : "3"
+C4 --> B2 : "3"
+B2 --> A1 : "3"
+B2 --> C7 : "3 Lihat Daftar Draf"
+B2 --> C5 : "3 Kembali ke Beranda"
+C5 --> B3
+A1 --> B2 : "4"
+B2 --> C8 : "4 Lihat Daftar Draf"
+A1 --> B3 : "4"
+B3 --> C9 : "4 Beranda dibuka"
+C9 --> E1 : "4 akun yang masuk"
+C9 --> E3 : "4 baca maks. 3 draf terbaru"
+C9 --> B3 : "4 kartu / Tidak ada draf laporan."
+B3 --> C8 : "4 Lihat Semua / ketuk kartu"
+C8 --> E1 : "4 akun yang masuk"
+C8 --> E3 : "4 baca draf milik Warga"
+C8 --> B5 : "4"
+A1 --> B5 : "4"
+B5 --> C11 : "4 Kirim ulang"
+B3 --> C11 : "4 Kirim ulang dari Beranda"
+A1 --> B6 : "4"
+C10 --> E1 : "4"
+C10 --> E3 : "4 baca draf milik Warga"
+C10 --> B6 : "4 kartu bertanda Draf"
+B6 --> C8 : "4 ketuk kartu Draf"
+C11 --> E3 : "5 baca"
+C11 --> B5 : "5 Mengirim…, Kirim ulang nonaktif"
+C11 --> B3 : "5 Mengirim…, Kirim ulang nonaktif"
+C11 --> B4 : "5, 6"
+C11 --> C12 : "6, 6a"
+C12 --> E3 : "7, 6a hapus"
+C12 --> C13 : "7"
+C13 --> E2 : "7"
+C13 --> E6 : "7"
+C13 --> E7 : "7"
+C13 --> B7 : "7"
+B7 --> A1 : "7"
+B7 --> C5 : "7 Kembali ke Beranda"
+C11 --> C14 : "5a"
+C14 --> B5 : "5a"
+C14 --> B3 : "5a"
+C12 --> C15 : "6a di luar wilayah"
+C15 --> B8 : "6a"
+B8 --> A1 : "6a"
+B8 --> C5 : "6a Kembali ke Beranda"
+C12 --> C16 : "6a laporan ganda"
+C16 --> E2 : "6a"
+C16 --> E6 : "6a"
+C16 --> E7 : "6a"
+C16 --> B9 : "6a"
+B9 --> A1 : "6a"
+B9 --> C5 : "6a Kembali ke Beranda"
+C11 --> C17 : "6b"
+C17 --> B5 : "6b"
+C17 --> B3 : "6b"
+C11 --> C18 : "*a sesi berakhir"
+C7 --> C8 : "4"
+@enduml

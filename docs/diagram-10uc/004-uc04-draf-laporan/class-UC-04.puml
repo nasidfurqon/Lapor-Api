@@ -1,0 +1,191 @@
+@startuml class-UC-04
+' UC-04 · Menyimpan dan mengirim ulang draf laporan
+' GABUNGAN 10 USE CASE (2026-12-12): kelas, anggota, dan relasi digabung dari class diagram revisi-pemecahan-uc (UC-06, UC-07); catatan asal-usul kelas tidak dibawa.
+!include ../model/gaya.puml
+title UC-04 · Menyimpan dan mengirim ulang draf laporan — Class Diagram
+
+class ReportFormPage <<boundary>> {
+  + showDraftSaveFailed(): void
+}
+class DraftSavedPage <<boundary>> {
+  + open(): void
+}
+class CitizenHomePage <<boundary>> {
+  + open(): void
+  + showDrafts(drafts: ReportDraft[]): void
+  + showSending(deviceReportId: string): void
+  + showOffline(): void
+  + showSendFailed(): void
+}
+class LogoutDialog <<boundary>> {
+  + open(): void
+  + close(): void
+}
+class LoginPage <<boundary>> {
+  + open(): void
+}
+class ReportService <<control>> {
+  - offlineHandler: ((report: Report) => void) | null
+  + setOfflineHandler(handler: (report: Report) => void): void
+}
+class DraftSaveService <<control>> {
+  + <<create>> DraftSaveService(pages: DraftSavePages, repository: DraftRepository, ownerProvider: () => string | null)
+  + saveDraft(report: Report): Promise<void>
+}
+class AuthService <<control>> {
+  + currentUserId(): string | null
+  + logout(): Promise<void>
+  + handleSessionExpired(): Promise<void>
+}
+class ReportDraft <<entity>> {
+  + {readOnly} deviceReportId: string
+  + {readOnly} ownerId: string
+  + {readOnly} photo: Photo
+  + {readOnly} location: GeoLocation
+  + {readOnly} description: string
+  + <<create>> ReportDraft(deviceReportId: string, ownerId: string, photo: Photo, location: GeoLocation, description: string)
+  + toData(): ReportDraftData
+  + toReport(): Report
+}
+class Report <<entity>> {
+  + {readOnly} deviceReportId: string
+  + {readOnly} photo: Photo | null
+  + {readOnly} reportedAt: Date
+  - location: GeoLocation | null
+  - description: string
+  + {static} restore(deviceReportId: string, photo: Photo, location: GeoLocation, description: string): Report
+}
+class Photo <<entity>> {
+  + {readOnly} blob: Blob
+  + {readOnly} takenAt: Date
+  + <<create>> Photo(blob: Blob, takenAt: Date)
+}
+class GeoLocation <<entity>> {
+  + {readOnly} latitude: number
+  + {readOnly} longitude: number
+  + {readOnly} accuracyM: number
+  + <<create>> GeoLocation(latitude: number, longitude: number, accuracyM: number)
+}
+class Session <<entity>> {
+  + {readOnly} token: string
+  + {readOnly} role: UserRole
+  + {readOnly} userId: string
+}
+class Citizen <<entity>>
+interface DraftSavePages {
+  + {readOnly} reportFormPage: ReportFormPageView
+  + {readOnly} draftSavedPage: DraftSavedPageView
+}
+class DraftRepository {
+  + <<create>> DraftRepository(store: DraftStore)
+  + save(draft: ReportDraft): Promise<void>
+  + listDrafts(ownerId: string): Promise<ReportDraft[]>
+  + remove(deviceReportId: string): Promise<void>
+}
+class DraftStore {
+  + save(data: ReportDraftData): Promise<void>
+  + listByOwner(ownerId: string): Promise<ReportDraftData[]>
+  + remove(deviceReportId: string): Promise<void>
+}
+interface ReportDraftData {
+  + {readOnly} deviceReportId: string
+  + {readOnly} ownerId: string
+  + {readOnly} photo: Blob
+  + {readOnly} takenAt: Date
+  + {readOnly} latitude: number
+  + {readOnly} longitude: number
+  + {readOnly} accuracyM: number
+  + {readOnly} description: string
+}
+class DraftStorageError
+class SecureStorage {
+  + clearSession(): Promise<void>
+}
+class DraftListPage <<boundary>> {
+  + show(drafts: ReportDraft[]): void
+  + showSending(deviceReportId: string): void
+  + showOffline(): void
+  + showSendFailed(): void
+}
+class ReportHistoryPage <<boundary>> {
+  + showDraftCards(drafts: ReportDraft[]): void
+}
+class ReportSentPage <<boundary>> {
+  + open(report: Report): void
+}
+class OutOfAreaPage <<boundary>> {
+  + open(): void
+}
+class DuplicateReportPage <<boundary>> {
+  + open(report: Report): void
+}
+class ApiClient <<boundary>> {
+  + postReport(data: ReportSubmissionData): Promise<ReportResult>
+}
+class DraftResendService <<control>> {
+  - sending: boolean
+  + <<create>> DraftResendService(pages: DraftResendPages, repository: DraftRepository, submission: ReportSubmitter, ownerProvider: () => string | null)
+  + openDraftList(): Promise<void>
+  + loadHomeDrafts(): Promise<void>
+  + resend(deviceReportId: string): Promise<void>
+  + resendFromHome(deviceReportId: string): Promise<void>
+}
+class ReportSubmissionService <<control>> {
+  + submit(report: Report): Promise<SubmitOutcome>
+}
+interface DraftResendPages {
+  + {readOnly} draftListPage: DraftListPageView
+  + {readOnly} citizenHomePage: CitizenHomePageView
+  + {readOnly} reportSentPage: ReportResultPageView
+  + {readOnly} outOfAreaPage: OutOfAreaPageView
+  + {readOnly} duplicateReportPage: ReportResultPageView
+}
+class SubmitOutcome {
+  + {readOnly} kind: SubmitOutcomeKind
+  + {readOnly} report: Report | null
+}
+
+Citizen "1" -- "0..*" ReportDraft : menyimpan >
+ReportDraft "1" *-- "1" Photo
+ReportDraft "1" *-- "1" GeoLocation
+ReportDraft ..> ReportDraftData : <<use>>\nmenghasilkan
+ReportService ..> DraftSaveService : <<use>>
+DraftSavedPage ..> CitizenHomePage : <<use>>
+DraftSaveService ..> DraftSavePages : <<use>>
+DraftSaveService ..> DraftRepository : <<use>>
+DraftSaveService ..> AuthService : <<use>>
+DraftSaveService ..> ReportDraft : <<create>>
+DraftSaveService ..> Report : <<use>>\nmenyimpan
+DraftRepository ..> DraftStore : <<use>>
+DraftStore ..> ReportDraftData : <<use>>\nmenyimpan
+DraftStore ..> DraftStorageError : <<use>>\nmelempar
+AuthService ..> Session : <<use>>\nmembaca
+LogoutDialog ..> AuthService : <<use>>
+AuthService ..> SecureStorage : <<use>>
+AuthService ..> LoginPage : <<use>>
+DraftSavePages --> DraftSavedPage
+DraftSavePages --> ReportFormPage
+ReportDraft ..> Report : <<use>>\ndikirim menjadi
+Report ..> Report : <<create>>
+DraftSavedPage ..> DraftResendService : <<use>>
+CitizenHomePage ..> DraftResendService : <<use>>
+DraftListPage ..> DraftResendService : <<use>>
+ReportHistoryPage ..> DraftResendService : <<use>>
+ReportHistoryPage ..> DraftRepository : <<use>>
+DraftResendService ..> DraftResendPages : <<use>>
+DraftResendService ..> DraftRepository : <<use>>
+DraftResendService ..> ReportSubmissionService : <<use>>
+DraftResendService ..> AuthService : <<use>>
+DraftResendService ..> SubmitOutcome : <<use>>
+DraftRepository ..> ReportDraft : <<create>>
+DraftRepository ..> Photo : <<create>>
+DraftRepository ..> GeoLocation : <<create>>
+ReportSubmissionService ..> ApiClient : <<use>>
+ReportSubmissionService ..> SubmitOutcome : <<use>>\nmenghasilkan
+DraftResendPages --> DraftListPage
+DraftResendPages --> CitizenHomePage
+ApiClient ..> AuthService : <<use>>
+DraftResendPages --> ReportSentPage
+DraftResendPages --> OutOfAreaPage
+DraftResendPages --> DuplicateReportPage
+@enduml

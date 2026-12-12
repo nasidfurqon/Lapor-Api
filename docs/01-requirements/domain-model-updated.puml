@@ -1,0 +1,110 @@
+@startuml domain-model-updated
+' UPDATED domain model Lapor Api (setelah robustness analysis UC-01–UC-10 dan PDR)
+' Aturan (Rosenberg & Stephens, 2007, Bab 5): domain model awal + kelas baru dan ATRIBUT yang ditemukan
+'   dari teks use case, prototipe layar, atau kebutuhan fungsional; tanpa operasi; tanpa multiplisitas.
+' Kelas baru dari robustness analysis (object discovery): Sesi (UC-02), Alasan Penolakan (UC-05).
+' Asal atribut: Pengguna.{nama, nomor HP}, Warga.alamat (UC-01/UC-02); Laporan.{nomor laporan, waktu lapor,
+'   keterangan}, Lokasi.{lintang, bujur, akurasi} (UC-03, UC-05); Kejadian.catatan admin,
+'   Riwayat Status.waktu perubahan (UC-05); Notifikasi.{judul, isi, waktu, jenis peristiwa} (UC-07).
+' Revisi 2026-12-03: atribut Kejadian.nomor laporan utama dihapus (sudah dinyatakan oleh agregasi
+'   Kejadian o-- Laporan; menghindari pola foreign key, pedoman 5-6).
+title Updated Domain Model — Aplikasi Mobile Lapor Api
+hide empty members
+' 2026-12-04: penanda abstract pada Pengguna dihapus; terlalu dini untuk domain model [R&S Bab 2, Exercise 2-3, hlm. 43-44].
+class Pengguna {
+  nama
+  nomor HP
+}
+class Warga {
+  alamat
+}
+class Petugas
+class "Petugas Polres" as PetugasPolres
+class "Petugas Instansi" as PetugasInstansi
+class Admin
+class "Admin Polres" as AdminPolres
+class "Admin Polsek" as AdminPolsek
+class Instansi
+class Polres
+class Polsek
+class Wilayah
+class Laporan {
+  nomor laporan
+  waktu lapor
+  keterangan
+}
+class "Draf Laporan" as Draf
+class Foto
+class Lokasi {
+  lintang
+  bujur
+  akurasi
+}
+class Kejadian {
+  catatan admin
+}
+class Prioritas
+class Disposisi
+class Penugasan
+class "Status Penanganan" as Status
+class "Riwayat Status" as Riwayat {
+  waktu perubahan
+}
+class "Konfirmasi Selesai" as Konfirmasi
+class Notifikasi {
+  judul
+  isi
+  waktu
+  jenis peristiwa
+}
+class Sesi
+class "Alasan Penolakan" as AlasanTolak
+
+Warga --|> Pengguna
+Petugas --|> Pengguna
+Admin --|> Pengguna
+PetugasPolres --|> Petugas
+PetugasInstansi --|> Petugas
+AdminPolres --|> Admin
+AdminPolsek --|> Admin
+Polres --|> Instansi
+Polsek --|> Instansi
+
+Polres -- Polsek : membawahi >
+Polsek -- Wilayah : membawahi >
+Petugas -- Instansi : bertugas di >
+Warga -- Laporan : membuat >
+Warga -- Draf : menyimpan >
+Draf -- Laporan : dikirim menjadi >
+Laporan o-- Foto
+Laporan o-- Lokasi
+Kejadian o-- Laporan : mengelompokkan\n(laporan utama + laporan ganda) >
+Kejadian -- Wilayah : berada di >
+AdminPolsek -- Prioritas : menetapkan >
+Kejadian -- Prioritas : memiliki >
+Kejadian -- AlasanTolak : ditolak dengan >
+AdminPolres -- Disposisi : membuat >
+Kejadian -- Disposisi : didisposisikan melalui >
+Disposisi -- PetugasInstansi : diberitahukan ke seluruh >
+Admin -- Penugasan : membuat >
+Kejadian -- Penugasan : memiliki >
+Penugasan -- Petugas : menunjuk >
+Kejadian o-- Riwayat
+Riwayat -- Status : menunjuk >
+Warga -- Konfirmasi : menyatakan >
+Konfirmasi -- Kejadian : menutup >
+Notifikasi -- Pengguna : diterima oleh >
+Notifikasi -- Kejadian : tentang >
+Notifikasi -- Laporan : merujuk >
+Pengguna -- Sesi : memiliki >
+
+note right of Kejadian : Status dan prioritas melekat pada Kejadian (tiket)
+note bottom of AlasanTolak : Daftar baku BR-13: pembakaran sampah atau terkendali,\nlokasi tidak sesuai, foto tidak jelas atau bukan kebakaran,\nlaporan iseng, lainnya
+note right of PetugasPolres : Satu-satunya pengguna mobile\nyang mengubah status penanganan
+note bottom of Notifikasi
+  Jenis peristiwa (UC-07): perubahan status (termasuk
+  permintaan konfirmasi), penugasan Petugas Polres, disposisi,
+  penugasan personel Polsek, penarikan penugasan
+end note
+note right of PetugasInstansi : Termasuk personel Polsek;\ntidak mengubah status
+@enduml

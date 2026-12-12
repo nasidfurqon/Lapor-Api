@@ -1,0 +1,165 @@
+@startuml class-UC-07
+' UC-07 · Menerima notifikasi
+' GABUNGAN 10 USE CASE (2026-12-12): kelas, anggota, dan relasi digabung dari class diagram revisi-pemecahan-uc (UC-13, UC-14, UC-15); catatan asal-usul kelas tidak dibawa.
+!include ../model/gaya.puml
+title UC-07 · Menerima notifikasi — Class Diagram
+
+class NotificationPermissionDialog <<boundary>> {
+  + open(): void
+  + close(): void
+}
+class DeviceNotifications <<boundary>> {
+  + requestPermission(): Promise<PermissionState>
+  + getDeviceToken(): Promise<string>
+  + onTapped(handler: (data: NotificationData) => void): void
+  + checkPermission(): Promise<PermissionState>
+}
+class CitizenHomePage <<boundary>> {
+  + open(): void
+}
+class TaskListPage <<boundary>> {
+  + open(): void
+}
+class ApiClient <<boundary>> {
+  + registerDevice(deviceToken: string): Promise<void>
+  + getNotifications(): Promise<NotificationData[]>
+}
+class NotificationPermissionService <<control>> {
+  + <<create>> NotificationPermissionService(dialog: NotificationPermissionDialogView, device: DeviceNotifications, store: PermissionPromptStore)
+  + promptIfFirstTime(): Promise<void>
+  + continueRequest(): Promise<void>
+  + isGranted(): Promise<boolean>
+}
+class PushNotificationService <<control>> {
+  + <<create>> PushNotificationService(pages: NotificationPages, api: ApiClient, device: DeviceNotifications, session: SessionAccess)
+  + registerDevice(): Promise<void>
+  + handleTap(data: NotificationData): void
+  + openTarget(notification: Notification): void
+}
+class AuthService <<control>> {
+  + handleSessionExpired(): Promise<void>
+  + setSessionStartedHandler(handler: () => void): void
+  + currentUserId(): string | null
+  + sessionRestored(): Promise<void>
+  + currentRole(): UserRole | null
+  + openCurrentHome(): void
+}
+interface SessionAccess {
+  + setSessionStartedHandler(handler: () => void): void
+  + sessionRestored(): Promise<void>
+  + currentUserId(): string | null
+  + currentRole(): UserRole | null
+  + openCurrentHome(): void
+}
+class Session <<entity>> {
+  + {readOnly} token: string
+  + {readOnly} role: UserRole
+  + {readOnly} userId: string
+}
+class PermissionPromptStore {
+  + wasAsked(): Promise<boolean>
+  + markAsked(): Promise<void>
+}
+class ApiError {
+  + {readOnly} status: number
+  + {readOnly} code: string
+}
+class NetworkError
+class LoginPage <<boundary>> {
+  + open(): void
+}
+class ReportHistoryService <<control>> {
+  + openDetail(reportNumber: string): Promise<void>
+}
+class Notification <<entity>> {
+  + {readOnly} id: string
+  + {readOnly} title: string
+  + {readOnly} body: string
+  + {readOnly} sentAt: Date
+  + {readOnly} eventType: NotificationEventType
+  + {readOnly} incidentId: string
+  + {readOnly} reportNumber: string | null
+  + {readOnly} recipientId: string
+  + <<create>> Notification(id: string, title: string, body: string, sentAt: Date, eventType: NotificationEventType, incidentId: string, reportNumber: string | null, recipientId: string)
+  + {static} fromData(data: NotificationData): Notification
+}
+interface NotificationData {
+  + {readOnly} id: string
+  + {readOnly} title: string
+  + {readOnly} body: string
+  + {readOnly} sentAt: Date
+  + {readOnly} eventType: NotificationEventType
+  + {readOnly} incidentId: string
+  + {readOnly} reportNumber: string | null
+  + {readOnly} recipientId: string
+}
+interface NotificationPages {
+  + {readOnly} loginPage: PageNavigation
+  + {readOnly} reportDetail: ReportDetailOpener
+  + {readOnly} incidentNavigation: IncidentNavigation
+}
+interface ReportDetailOpener {
+  + openDetail(reportNumber: string): Promise<void>
+}
+interface IncidentNavigation {
+  + openIncidentDetail(incidentId: string): void
+  + openAssignmentWithdrawn(incidentId: string): void
+}
+interface PageNavigation {
+  + open(): void
+}
+class NotificationListPage <<boundary>> {
+  + open(): void
+  + showLoading(): void
+  + showNotifications(notifications: Notification[]): void
+  + showEmpty(): void
+  + showLoadFailed(): void
+  + showPermissionOff(): void
+  + hidePermissionOff(): void
+}
+class DeviceSettings <<boundary>> {
+  + openAppPermissionSettings(): void
+}
+class NotificationListService <<control>> {
+  + <<create>> NotificationListService(page: NotificationListPageView, api: ApiClient, permissions: NotificationPermissionService)
+  + openList(): Promise<void>
+  + refresh(): Promise<void>
+  - load(): Promise<void>
+  - sortNewestFirst(notifications: Notification[]): Notification[]
+}
+
+AuthService "1" o-- "0..1" Session : currentSession >
+CitizenHomePage ..> NotificationPermissionService : <<use>>
+TaskListPage ..> NotificationPermissionService : <<use>>
+NotificationPermissionDialog ..> NotificationPermissionService : <<use>>
+NotificationPermissionService ..> NotificationPermissionDialog : <<use>>
+NotificationPermissionService ..> DeviceNotifications : <<use>>
+NotificationPermissionService ..> PermissionPromptStore : <<use>>
+SessionAccess ..> PushNotificationService : <<use>>
+DeviceNotifications ..> PushNotificationService : <<use>>
+PushNotificationService ..> ApiClient : <<use>>
+PushNotificationService ..> DeviceNotifications : <<use>>
+PushNotificationService ..> SessionAccess : <<use>>
+AuthService ..|> SessionAccess
+ApiClient ..> ApiError : <<use>>\nmelempar
+ApiClient ..> NetworkError : <<use>>\nmelempar
+ApiClient ..> AuthService : <<use>>
+Notification ..> NotificationData : <<use>>\ndibuat dari
+PushNotificationService ..> NotificationPages : <<use>>
+ReportHistoryService ..|> ReportDetailOpener
+PushNotificationService ..> Notification : <<create>>
+NotificationPages --> PageNavigation
+NotificationPages --> ReportDetailOpener
+NotificationPages --> IncidentNavigation
+LoginPage ..|> PageNavigation
+NotificationListPage ..> NotificationListService : <<use>>
+NotificationListPage ..> PushNotificationService : <<use>>
+NotificationListPage ..> DeviceSettings : <<use>>
+NotificationListPage ..> TaskListPage : <<use>>
+NotificationListService ..> NotificationListPage : <<use>>
+NotificationListService ..> ApiClient : <<use>>
+NotificationListService ..> NotificationPermissionService : <<use>>
+NotificationListService ..> Notification : <<create>>
+ApiClient ..> NotificationData : <<use>>\nmenghasilkan
+PushNotificationService ..> AuthService : <<use>>
+@enduml

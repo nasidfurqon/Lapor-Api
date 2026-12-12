@@ -1,0 +1,198 @@
+@startuml sequence-UC-02
+' UC-02 · Masuk ke aplikasi
+' STATUS: FIX (CDR-UC-02, 2026-11-30) — revisi userId dari CDR-UC-04 (design-notes.md §8);
+' revisi halaman Akun dan keluar akun (FR-012–FR-014, clarify 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §9)
+' SUMBER: specs/002-uc02-masuk/spec.md, robustness.puml (FIX, PDR-UC-02)
+' VERSI R&S (2026-12-04): salinan dari specs/002-uc02-masuk/sequence-UC-02.puml; catatan tambahan (note right/over) dan pembatas == dihapus karena tidak disebut di R&S Bab 8. Teks use case di margin kiri, fragmen, ref, dan panah balikan dipertahankan (keputusan peneliti).
+' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
+!include ../../model/gaya.puml
+title UC-02 · Masuk ke aplikasi — Sequence Diagram
+
+actor "Warga / Petugas" as A
+boundary "LoginPage" as LP
+' Layar Masuk (S2, S2b)
+boundary "CitizenHomePage" as CH
+' Layar Beranda Warga (S3)
+boundary "TaskListPage" as TL
+' Layar Daftar Tugas (P1)
+boundary "AccountPage" as AP
+' Layar Akun (usulan S12; clarify 2026-12-02)
+boundary "LogoutDialog" as LD
+' Dialog Keluar Akun (S3c, dari UC-04)
+control "AuthService" as S
+control "ProfileService" as PS
+entity "UserProfile" as UP
+participant "LoginCredentials" as LC <<utility>>
+entity "Session" as SS
+participant "SecureStorage" as ST <<utility>>
+participant "NetworkStatus" as N <<utility>>
+boundary "ApiClient" as API
+' API Lapor Api
+
+note left of A
+  <b>UC-02 Masuk ke aplikasi</b>
+  <b>Alur utama</b>
+  1. Pengguna membuka layar Masuk.
+  2. Pengguna mengisi nomor HP dan kata sandi,
+     lalu menekan Masuk.
+  3. Aplikasi mengirim data ke API.
+  4. API memeriksa akun dan mengembalikan
+     token sesi serta peran pengguna.
+  5. Aplikasi menyimpan token secara aman.
+  6. Aplikasi membuka beranda sesuai peran:
+     Warga ke Beranda Warga, Petugas ke Daftar Tugas.
+  <b>Alur alternatif</b>
+  2a. Isian kosong: "Isian ini wajib diisi",
+      data tidak dikirim. (nomor HP spasi saja =
+      kosong; kata sandi dihitung apa adanya)
+  3a. Jaringan tidak tersedia (sebelum mengirim,
+      atau gagal terhubung / batas waktu habis):
+      "Tidak ada koneksi internet. Periksa jaringan
+      lalu coba lagi." Kedua isian tetap.
+  4a. Nomor HP atau kata sandi salah:
+      "Nomor HP atau kata sandi salah."
+  4b. Akun dinonaktifkan:
+      "Akun Anda dinonaktifkan. Hubungi Admin Polres."
+  4c. Akun berperan admin (ditolak API atau peran
+      admin pada balikan): "Akun admin masuk melalui
+      aplikasi web." Token tidak disimpan.
+  4d. Galat server / respons tak terduga / peran
+      kosong atau tidak dikenal: "Gagal masuk,
+      coba lagi". Kedua isian tetap.
+      (setelah 4a–4c: nomor HP tetap,
+      kata sandi dikosongkan)
+  ~*a. Token kedaluwarsa saat aplikasi dipakai (401):
+      token dihapus, kembali ke layar Masuk,
+      "Sesi Anda telah berakhir. Silakan masuk kembali."
+  <b>Pemicu lanjutan:</b> aplikasi dibuka dan token
+  masih tersimpan: langsung ke beranda sesuai peran.
+  <b>Pascakondisi:</b> pengguna masuk dan melihat
+  menu sesuai perannya.
+end note
+
+[-> S : restoreSession()
+S -> API : setTokenProvider(tokenProvider)
+S -> API : setUserIdProvider(userIdProvider)
+S -> API : setUnauthorizedHandler(handleSessionExpired)
+S -> ST : loadSession()
+ST --> S : SessionData | null
+alt PL tanpa token (termasuk sesi tanpa userId, CDR-UC-04)
+  S -> LP : open()
+else PL token tersimpan
+  S -> SS : new Session(token, role, userId)
+  S -> S : openHome(session)
+end
+
+A -> LP : buka layar Masuk
+
+A -> LP : isi nomor HP, kata sandi
+A -> LP : tekan "Masuk"
+LP -> LC : new LoginCredentials(phoneNumber, password)
+LP -> S : login(credentials)
+S -> LC : validate()
+LC --> S : FieldError[]
+
+alt 2a isian kosong
+  S --> LP : LoginOutcome(invalid, fieldErrors)
+  LP -> LP : showFieldErrors(fieldErrors)
+else isian terisi
+  S -> N : isOnline()
+  N --> S : boolean
+  alt 3a perangkat tidak terhubung (sebelum mengirim)
+    S --> LP : LoginOutcome(offline)
+    LP -> LP : showNetworkError()
+  else terhubung
+    S -> API : postLogin(credentials)
+    alt 3a gagal terhubung / batas waktu habis
+      API --> S : NetworkError
+      S --> LP : LoginOutcome(offline)
+      LP -> LP : showNetworkError()
+    else 4a nomor HP atau kata sandi salah (401)
+      API --> S : ApiError(401)
+      S --> LP : LoginOutcome(invalidCredentials)
+      LP -> LP : showInvalidCredentials()
+      LP -> LP : clearPassword()
+    else 4b akun dinonaktifkan (423)
+      API --> S : ApiError(423)
+      S --> LP : LoginOutcome(accountDisabled)
+      LP -> LP : showAccountDisabled()
+      LP -> LP : clearPassword()
+    else 4c akun admin ditolak API (403)
+      API --> S : ApiError(403)
+      S --> LP : LoginOutcome(adminRejected)
+      LP -> LP : showAdminRejected()
+      LP -> LP : clearPassword()
+    else 4d galat server / respons tak terduga (status lain)
+      API --> S : ApiError(status)
+      S --> LP : LoginOutcome(failed)
+      LP -> LP : showLoginFailed()
+    else berhasil (200)
+      API --> S : LoginResult(token, role, userId)
+      S -> S : checkRole(role)
+      alt 4c peran admin pada balikan
+        S --> LP : LoginOutcome(adminRejected)
+        LP -> LP : showAdminRejected()
+        LP -> LP : clearPassword()
+      else 4d peran kosong / tidak dikenal / tanpa user_id (role = null, clarify 2026-12-01)
+        S --> LP : LoginOutcome(failed)
+        LP -> LP : showLoginFailed()
+      else peran Warga / Petugas Polres / Petugas Instansi
+        S -> SS : new Session(token, role, userId)
+        S -> ST : saveSession(session)
+        S -> S : openHome(session)
+        alt role = citizen
+          S -> CH : open()
+        else role = policeOfficer / agencyOfficer
+          S -> TL : open()
+        end
+        S --> LP : LoginOutcome(success)
+      end
+    end
+  end
+end
+
+alt Warga: tab Akun di navigasi bawah Warga
+  A -> CH : ketuk tab "Akun"
+  CH -> PS : openAccount()
+else Petugas: tab Akun di navigasi bawah Petugas
+  A -> TL : ketuk tab "Akun"
+  TL -> PS : openAccount()
+end
+PS -> AP : open()
+PS -> PS : loadProfile()
+PS -> AP : showLoading()
+PS -> API : getCurrentUser()
+alt profil diterima
+  API --> PS : UserProfileData
+  PS -> UP : UserProfile.fromData(data)
+  UP --> PS : profile
+  PS -> AP : showProfile(profile)
+else FR-013a gagal (NetworkError / galat server / respons tak terduga)
+  API --> PS : NetworkError / ApiError
+  PS -> AP : showLoadFailed()
+  opt Coba Lagi
+    A -> AP : tekan "Coba Lagi"
+    AP -> PS : loadProfile()
+  end
+else 401 (~*a)
+  API -> S : handleSessionExpired()
+end
+
+A -> AP : tekan "Keluar"
+AP -> LD : open()
+alt Ya
+  A -> LD : tekan "Ya"
+  LD -> S : logout()
+  S -> ST : clearSession()
+  S -> LP : open()
+else Tidak
+  A -> LD : tekan "Tidak"
+  LD -> LD : close()
+end
+
+[-> API : permintaan apa pun dengan token
+API -> S : handleSessionExpired()
+S -> ST : clearSession()
+S -> LP : openAfterSessionExpired()
+LP -> LP : showSessionExpired()
+@enduml

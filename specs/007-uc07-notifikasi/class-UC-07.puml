@@ -3,6 +3,8 @@
 ' STATUS: FIX (CDR-UC-07, 2026-12-01) — termasuk revisi plan P-2, P-3, P-4
 ' SUMBER: specs/007-uc07-notifikasi/sequence-UC-07.puml, robustness.puml (FIX, PDR-UC-07),
 '         docs/01-requirements/domain-model.puml (Notifikasi + atribut UC-07)
+' PERLU TINJAU ULANG (2026-12-04): stereotip <<utility>> dihapus; kelas pembantu ditulis tanpa stereotip [R&S hlm. 29, 211; aturan-diagram §4.3 butir 1].
+' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
 title UC-07 · Menerima notifikasi — Class Diagram
 
@@ -54,7 +56,7 @@ class ApiClient <<boundary>> {
 
 ' ---------- Control (baru) ----------
 class NotificationPermissionService <<control>> {
-  + NotificationPermissionService(dialog: NotificationPermissionDialog, device: DeviceNotifications, store: PermissionPromptStore)
+  + NotificationPermissionService(dialog: NotificationPermissionDialogView, device: DeviceNotifications, store: PermissionPromptStore)
   + promptIfFirstTime(): Promise<void>
   + continueRequest(): Promise<void>
   + isGranted(): Promise<boolean>
@@ -68,7 +70,7 @@ class PushNotificationService <<control>> {
 }
 
 class NotificationListService <<control>> {
-  + NotificationListService(page: NotificationListPage, api: ApiClient, permissions: NotificationPermissionService)
+  + NotificationListService(page: NotificationListPageView, api: ApiClient, permissions: NotificationPermissionService)
   + openList(): Promise<void>
   + refresh(): Promise<void>
   - load(): Promise<void>
@@ -86,7 +88,7 @@ class AuthService <<control>> {
   + openCurrentHome(): void
 }
 
-interface SessionAccess <<utility>> {
+interface SessionAccess {
   + setSessionStartedHandler(handler: () => void): void
   + sessionRestored(): Promise<void>
   + currentUserId(): string | null
@@ -134,7 +136,7 @@ enum UserRole {
 }
 
 ' ---------- Utility ----------
-interface NotificationData <<utility>> {
+interface NotificationData {
   + {readOnly} id: string
   + {readOnly} title: string
   + {readOnly} body: string
@@ -145,26 +147,26 @@ interface NotificationData <<utility>> {
   + {readOnly} recipientId: string
 }
 
-interface NotificationPages <<utility>> {
+interface NotificationPages {
   + {readOnly} loginPage: PageNavigation
   + {readOnly} reportDetail: ReportDetailOpener
   + {readOnly} incidentNavigation: IncidentNavigation
 }
 
-interface ReportDetailOpener <<utility>> {
+interface ReportDetailOpener {
   + openDetail(reportNumber: string): Promise<void>
 }
 
-interface IncidentNavigation <<utility>> {
+interface IncidentNavigation {
   + openIncidentDetail(incidentId: string): void
   + openAssignmentWithdrawn(incidentId: string): void
 }
 
-interface PageNavigation <<utility>> {
+interface PageNavigation {
   + open(): void
 }
 
-class PermissionPromptStore <<utility>> {
+class PermissionPromptStore {
   + wasAsked(): Promise<boolean>
   + markAsked(): Promise<void>
 }
@@ -176,11 +178,12 @@ enum PermissionState {
   permanentlyDenied
 }
 
-class ApiError <<utility>> {
+class ApiError {
   + {readOnly} status: number
+  + {readOnly} code: string
 }
 
-class NetworkError <<utility>>
+class NetworkError
 
 ' ---------- Hubungan ----------
 Notification --> NotificationEventType

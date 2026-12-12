@@ -1,0 +1,201 @@
+@startuml sequence-UC-04
+' UC-04 · Menyimpan dan mengirim ulang draf laporan
+' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-06, UC-07); nomor langkah mengikuti spec lama.
+!include ../model/gaya.puml
+title UC-04 · Menyimpan dan mengirim ulang draf laporan — Sequence Diagram
+
+actor "Warga" as A
+boundary "ReportFormPage" as RF
+boundary "DraftSavedPage" as DSP
+boundary "CitizenHomePage" as CH
+boundary "LogoutDialog" as LD
+boundary "LoginPage" as LP
+control "ReportService" as RS
+control "DraftSaveService" as DSS
+control "ReportSubmissionService" as SS
+control "AuthService" as AS
+participant "DraftRepository" as DR
+participant "DraftStore" as ST
+participant "SecureStorage" as SST
+entity "ReportDraft" as D
+boundary "ApiClient" as API
+boundary "DraftListPage" as DL
+boundary "ReportHistoryPage" as RH
+boundary "ReportSentPage" as SP
+boundary "OutOfAreaPage" as OA
+boundary "DuplicateReportPage" as DP
+control "DraftResendService" as DRS
+entity "Report" as R
+entity "Photo" as P
+entity "GeoLocation" as G
+
+note left of A
+  <b>UC-04 Menyimpan dan mengirim ulang draf laporan</b>
+  Aktor: Warga
+  Prasyarat: Warga sedang mengirim laporan (UC-03), tetapi koneksi
+    internet tidak tersedia.
+  <b>Alur utama</b>
+  1. Aplikasi mendapati laporan tidak dapat dikirim karena tidak ada
+     koneksi, koneksi terputus, atau waktu tunggu habis.
+  2. Aplikasi menyimpan laporan sebagai draf di perangkat, lengkap
+     dengan foto, lokasi, waktu, keterangan, dan kode unik laporan.
+     Draf disimpan untuk akun Warga yang sedang masuk.
+  3. Aplikasi menampilkan layar Disimpan sebagai Draf berisi "Laporan
+     disimpan sebagai draf. Kirim ulang dari Daftar Draf saat jaringan
+     tersedia." dengan tombol Lihat Daftar Draf dan Kembali ke
+     Beranda.
+  4. Saat koneksi tersedia, Warga membuka Daftar Draf lalu menekan
+     Kirim ulang. Daftar Draf dapat dibuka dari tombol Lihat Daftar
+     Draf, bagian Draf Laporan di Beranda, atau kartu draf di Riwayat
+     Laporan. Daftar hanya berisi draf milik Warga yang sedang masuk;
+     setiap kartu berisi foto kecil, waktu lapor, potongan keterangan,
+     dan tombol Kirim ulang, yang terbaru di atas. Jika tidak ada
+     draf, tampil "Tidak ada draf laporan." Bagian Draf Laporan di
+     Beranda menampilkan paling banyak 3 draf terbaru dengan tautan
+     Lihat Semua, dan tombol Kirim ulang juga dapat ditekan di sana.
+  5. Aplikasi mengirim draf ke server dengan kode unik yang sama.
+     Selama mengirim, tombol menampilkan "Mengirim…" dan semua tombol
+     Kirim ulang di layar itu tidak dapat ditekan.
+  6. Server menyimpan laporan, atau mengembalikan laporan yang sudah
+     pernah tersimpan dengan kode unik itu.
+  7. Aplikasi menghapus draf dari perangkat dan menampilkan layar
+     Laporan Terkirim berisi nomor laporan dan statusnya, dengan
+     tombol Kembali ke Beranda.
+  <b>Alur alternatif</b>
+  2a. Draf gagal disimpan, misalnya memori perangkat penuh: aplikasi
+      menampilkan "Draf tidak dapat disimpan. Kosongkan ruang
+      penyimpanan perangkat lalu coba lagi." Warga tetap di layar Isi
+      Laporan dengan isian utuh.
+  5a. Koneksi masih belum tersedia: draf tetap tersimpan dan aplikasi
+      menampilkan "Jaringan belum tersedia. Draf tetap tersimpan, coba
+      kirim ulang nanti."
+  6a. Lokasi di luar Kabupaten Sekadau atau laporan ganda: aplikasi
+      menghapus draf, lalu menampilkan layar Di Luar Wilayah atau
+      layar Laporan Ganda.
+  6b. Server menolak, sedang bermasalah, atau jawabannya tidak
+      dikenali: aplikasi menampilkan "Gagal mengirim laporan, coba
+      lagi" dan draf tetap tersimpan.
+  *a. Sesi berakhir saat kirim ulang: aplikasi kembali ke layar Masuk;
+      draf tetap tersimpan di perangkat.
+  <b>Keluar akun:</b> tombol Keluar ada di halaman Akun. Draf tidak
+    terhapus saat Warga keluar dari akunnya.
+  <b>Kriteria penerimaan:</b> di Riwayat Laporan, draf dibedakan dari
+    laporan terkirim dengan tanda "Draf", tanpa nomor dan status.
+  <b>Pascakondisi:</b> draf terkirim tanpa tersimpan dua kali di server.
+end note
+
+[-> RS : setOfflineHandler(handler)
+A -> RF : tekan "Kirim Laporan"
+RF -> RS : submit()
+RS -> SS : submit(report)
+opt perangkat terhubung
+  SS -> API : postReport(data)
+end
+SS --> RS : tidak terkirim (tidak terhubung / terputus / waktu habis)
+RS -> RS : offlineHandler(report)
+RS -> DSS : saveDraft(report)
+DSS -> AS : currentUserId()
+DSS -> D : new ReportDraft(report.deviceReportId, userId,\nreport.photo, report.location, report.description)
+DSS -> DR : save(draft)
+DR -> D : toData()
+DR -> ST : save(data)
+alt 2a draf gagal disimpan (mis. memori penuh)
+  DSS -> RF : showDraftSaveFailed()
+else tersimpan (bertahan setelah aplikasi ditutup / HP dinyalakan ulang)
+  DSS -> DSP : open()
+  opt Kembali ke Beranda
+    A -> DSP : tekan "Kembali ke Beranda"
+    DSP -> CH : open()
+  end
+end
+opt Warga keluar dari akun (draf tidak dihapus)
+  A -> LD : tekan "Keluar"
+  LD -> AS : logout()
+  AS -> SST : clearSession()
+  AS -> LP : open()
+end
+A -> CH : buka Beranda Warga
+CH -> DRS : loadHomeDrafts()
+DRS -> AS : currentUserId()
+DRS -> DR : listDrafts(userId)
+ref over DR, ST, P, G, D : sama dengan langkah 1 di bawah (listByOwner, new Photo, new GeoLocation, new ReportDraft)
+DRS -> CH : showDrafts(drafts)
+alt dari layar Disimpan sebagai Draf
+  A -> DSP : tekan "Lihat Daftar Draf"
+  DSP -> DRS : openDraftList()
+else dari Beranda Warga
+  A -> CH : tekan "Lihat Semua" atau ketuk kartu draf (di luar Kirim ulang)
+  CH -> DRS : openDraftList()
+else dari Riwayat Laporan (kartu bertanda "Draf")
+  A -> RH : ketuk kartu draf
+  RH -> DRS : openDraftList()
+end
+DRS -> AS : currentUserId()
+DRS -> DR : listDrafts(userId)
+DR -> ST : listByOwner(userId)
+loop setiap ReportDraftData
+  DR -> P : new Photo(blob, takenAt)
+  DR -> G : new GeoLocation(latitude, longitude, accuracyM)
+  DR -> D : new ReportDraft(deviceReportId, ownerId,\nphoto, location, description)
+end
+DRS -> DL : show(drafts)
+alt Kirim ulang dari Daftar Draf
+  A -> DL : tekan "Kirim ulang" pada satu draf
+  DL -> DRS : resend(deviceReportId)
+else Kirim ulang dari bagian Draf Laporan di Beranda
+  A -> CH : tekan "Kirim ulang" pada satu kartu draf
+  CH -> DRS : resendFromHome(deviceReportId)
+end
+alt dari Daftar Draf
+  DRS -> DL : showSending(deviceReportId)
+else dari Beranda
+  DRS -> CH : showSending(deviceReportId)
+end
+DRS -> D : toReport()
+D -> R : Report.restore(deviceReportId, photo, location, description)
+DRS -> SS : submit(report)
+SS -> R : validate()
+opt perangkat terhubung
+  SS -> API : postReport(data)
+end
+alt 5a jaringan masih belum tersedia (tidak terhubung / gagal terhubung / batas waktu habis)
+  alt dari Daftar Draf
+    DRS -> DL : showOffline()
+  else dari Beranda
+    DRS -> CH : showOffline()
+  end
+else 6a di luar Kabupaten Sekadau
+  DRS -> DR : remove(deviceReportId)
+  DR -> ST : remove(deviceReportId)
+  DRS -> OA : open()
+else 6a laporan ganda
+  DRS -> DR : remove(deviceReportId)
+  DR -> ST : remove(deviceReportId)
+  DRS -> DP : open(report)
+else 6b galat validasi API / galat server / respons tak terduga
+  alt dari Daftar Draf
+    DRS -> DL : showSendFailed()
+  else dari Beranda
+    DRS -> CH : showSendFailed()
+  end
+else *a sesi berakhir (401)
+  API -> AS : handleSessionExpired()
+else tersimpan, atau laporan lama dengan nomor unik sama dikembalikan (201/200)
+  DRS -> DR : remove(deviceReportId)
+  DR -> ST : remove(deviceReportId)
+  DRS -> SP : open(report)
+end
+A -> RH : tekan tab "Laporan"
+RH -> DR : listDrafts(ownerId)
+RH -> RH : showDraftCards(drafts)
+alt dari Laporan Terkirim
+  A -> SP : tekan "Kembali ke Beranda"
+  SP -> CH : open()
+else dari Di Luar Wilayah
+  A -> OA : tekan "Kembali ke Beranda"
+  OA -> CH : open()
+else dari Laporan Ganda
+  A -> DP : tekan "Kembali ke Beranda"
+  DP -> CH : open()
+end
+@enduml

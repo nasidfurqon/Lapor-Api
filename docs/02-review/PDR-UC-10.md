@@ -113,3 +113,10 @@ Hubungan terlarang (boundary–boundary, boundary–entity, entity–entity, act
 - **Langkah berikutnya:**
   - komit spec, robustness, dan PDR, kemudian tag `PDR-UC-10` (oleh peneliti);
   - `/speckit-design` untuk UC-10.
+
+
+## Catatan revisi setelah PDR
+
+| Tanggal | Asal | Perubahan | Keputusan |
+|---|---|---|---|
+| 2026-12-03 | pemeriksaan diagram peneliti | Boundary "Layar Detail Pemadaman Selesai", "Layar Laporan Ditutup", "Layar Ditutup Otomatis" digabung menjadi "Layar Detail Laporan" (S15, S15c, S15t = keadaan; clarify T-04, T-05; UC-05 5c), sama dengan UC-05 dan UC-07. Label kode HTTP diganti alasan ("sudah ditutup", "tidak berwenang", "sesi berakhir"). 55 panah, tanpa objek baru. | Disetujui peneliti |

@@ -3,6 +3,7 @@
 ' STATUS: FIX (CDR-UC-02, 2026-11-30) — revisi userId dari CDR-UC-04 (design-notes.md §8);
 ' revisi halaman Akun dan keluar akun (FR-012–FR-014, clarify 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §9)
 ' SUMBER: specs/002-uc02-masuk/spec.md, robustness.puml (FIX, PDR-UC-02)
+' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
 title UC-02 · Masuk ke aplikasi — Sequence Diagram
 
@@ -80,6 +81,7 @@ note right of API
   token dari currentSession dipasang
   ke setiap permintaan
 end note
+S -> API : setUserIdProvider(userIdProvider)
 S -> API : setUnauthorizedHandler(handleSessionExpired)
 S -> ST : loadSession()
 ST --> S : SessionData | null

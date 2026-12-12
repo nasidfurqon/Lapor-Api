@@ -1,0 +1,49 @@
+@startuml sequence-UC-06
+' UC-06 · Menghubungi Call Center 110
+' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-08); nomor langkah mengikuti spec lama.
+!include ../model/gaya.puml
+title UC-06 · Menghubungi Call Center 110 — Sequence Diagram
+
+actor "Warga" as A
+boundary "CitizenHomePage" as CH
+boundary "OutOfAreaDialog" as OAD
+boundary "OutOfAreaPage" as OA
+boundary "Call110Button" as CB
+boundary "PhoneDialer" as PD
+
+note left of A
+  <b>UC-06 Menghubungi Call Center 110</b>
+  Aktor: Warga
+  Prasyarat: aplikasi terbuka di Beranda Warga, popup Di Luar Wilayah,
+    atau layar Di Luar Wilayah.
+  <b>Alur utama</b>
+  1. Warga menekan tombol untuk menelepon 110: "Hubungi Call Center
+     110" di Beranda, "Hubungi 110" di popup, atau "Telepon 110" di
+     layar Di Luar Wilayah. Tombol ini tampil di semua perangkat.
+  2. Aplikasi membuka aplikasi telepon bawaan perangkat dengan nomor
+     110 sudah terisi. Panggilan baru dimulai setelah Warga sendiri
+     menekan tombol panggil.
+  <b>Alur alternatif</b>
+  2a. Aplikasi telepon tidak dapat dibuka, misalnya pada tablet tanpa
+      fitur telepon: aplikasi menampilkan di bawah tombol "Perangkat
+      ini tidak dapat menelepon. Hubungi Call Center 110 dari telepon
+      lain." beserta nomor 110 berukuran besar. Teks ini hilang saat
+      layar ditinggalkan dan tidak muncul ganda.
+  <b>Pascakondisi:</b> aplikasi telepon terbuka dengan nomor 110.
+end note
+
+alt Beranda Warga
+  CH -> CB : Call110Button("Hubungi Call Center 110")
+else popup Di Luar Wilayah
+  OAD -> CB : Call110Button("Hubungi 110")
+else layar Di Luar Wilayah
+  OA -> CB : Call110Button("Telepon 110")
+end
+A -> CB : tekan tombol 110
+CB -> PD : open(PHONE_NUMBER)
+alt opened = true
+  PD -> A : aplikasi telepon tampil berisi "110"
+else 2a aplikasi telepon tidak dapat dibuka (opened = false)
+  CB -> CB : showFallback()
+end
+@enduml

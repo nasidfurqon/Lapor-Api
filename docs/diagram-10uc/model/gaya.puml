@@ -1,0 +1,7 @@
+' Gaya bersama semua diagram Lapor Api (lihat docs/aturan-diagram.md §0)
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundcorner 6
+hide footbox

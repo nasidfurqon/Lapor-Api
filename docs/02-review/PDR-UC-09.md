@@ -108,3 +108,10 @@ Hubungan terlarang (boundary–boundary, boundary–entity, entity–entity, act
 - **Langkah berikutnya:**
   - komit spec, robustness, dan PDR, kemudian tag `PDR-UC-09` (oleh peneliti);
   - `/speckit-design` untuk UC-09.
+
+
+## Catatan revisi setelah PDR
+
+| Tanggal | Asal | Perubahan | Keputusan |
+|---|---|---|---|
+| 2026-12-03 | pemeriksaan diagram peneliti | Boundary "Layar Pemadaman Berlangsung", "Layar Pemadaman Selesai", "Layar Status Sudah Berubah" digabung ke "Layar Detail Kejadian Petugas Polres" (P3, P4, P3e = keadaan P2; clarify T-01, T-02, T-04; satu boundary per layar, aturan §2.3.12). Label kode HTTP pada panah diganti alasan ("status sudah berubah", "tidak berwenang", "belum terkirim"). 54 panah, tanpa objek baru. | Disetujui peneliti |

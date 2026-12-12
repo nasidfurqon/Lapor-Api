@@ -1,0 +1,58 @@
+@startuml sequence-UC-06
+' UC-06 · Menghubungi Call Center 110
+' STATUS: FIX (CDR-UC-06, 2026-12-01)
+' SUMBER: specs/006-uc06-hubungi-110/spec.md, robustness.puml (FIX, PDR-UC-06)
+' VERSI R&S (2026-12-04): salinan dari specs/006-uc06-hubungi-110/sequence-UC-06.puml; catatan tambahan (note right/over) dan pembatas == dihapus karena tidak disebut di R&S Bab 8. Teks use case di margin kiri, fragmen, ref, dan panah balikan dipertahankan (keputusan peneliti).
+!include ../../model/gaya.puml
+title UC-06 · Menghubungi Call Center 110 — Sequence Diagram
+
+actor "Warga" as A
+boundary "CitizenHomePage" as CH
+' Layar Beranda Warga (S3) — dari UC-02/UC-05
+boundary "OutOfAreaPage" as OA
+' Layar Di Luar Wilayah (S5b) — dari UC-03 (8a) / UC-04 (6a)
+boundary "Call110Button" as CB
+' Tombol 110 + teks 2a; komponen bersama di S3 dan S5b (D-1)
+boundary "PhoneDialer" as PD
+' Aplikasi Telepon (S10) — aplikasi telepon bawaan perangkat (D-2)
+
+note left of A
+  <b>UC-06 Menghubungi Call Center 110</b>
+  Prasyarat: Aplikasi terbuka di beranda atau
+  di layar lokasi di luar wilayah.
+  1. Warga menekan tombol Hubungi 110.
+     (Beranda: "Hubungi Call Center 110";
+     Di Luar Wilayah: "Telepon 110";
+     tombol tampil di semua perangkat)
+  2. Aplikasi membuka aplikasi telepon bawaan
+     dengan nomor 110 terisi (tautan tel:110).
+     (tepat "110"; tanpa izin, tanpa konfirmasi,
+     tanpa API, tanpa memeriksa SIM/sinyal;
+     panggilan hanya dimulai oleh Warga)
+  2a. Perangkat tidak dapat menelepon: aplikasi
+      menampilkan nomor 110 untuk dihubungi manual.
+      (hanya bila aplikasi telepon tidak dapat
+      dibuka; teks di bawah tombol + 110 besar;
+      tanpa dialog; tidak berganda; hilang saat
+      layar ditinggalkan)
+  Pascakondisi: Aplikasi telepon terbuka
+  dengan nomor 110.
+end note
+
+alt Beranda Warga (S3)
+  CH -> CB : Call110Button("Hubungi Call Center 110")
+else Di Luar Wilayah (S5b; UC-03 8a / UC-04 6a)
+  OA -> CB : Call110Button("Telepon 110")
+end
+
+A -> CB : tekan tombol 110
+
+CB -> PD : open(PHONE_NUMBER)
+PD --> CB : opened: boolean
+
+alt opened = true
+  PD -> A : aplikasi telepon tampil berisi "110"
+else 2a aplikasi telepon tidak dapat dibuka (opened = false)
+  CB -> CB : showFallback()
+end
+@enduml

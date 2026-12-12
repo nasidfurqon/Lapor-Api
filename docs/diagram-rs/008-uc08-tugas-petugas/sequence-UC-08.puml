@@ -1,0 +1,166 @@
+@startuml sequence-UC-08
+' UC-08 · Melihat kejadian yang ditugaskan
+' STATUS: FIX (CDR-UC-08, 2026-12-02) — termasuk revisi plan P-1
+' SUMBER: specs/008-uc08-tugas-petugas/spec.md, robustness.puml (FIX, PDR-UC-08)
+' VERSI R&S (2026-12-04): salinan dari specs/008-uc08-tugas-petugas/sequence-UC-08.puml; catatan tambahan (note right/over) dan pembatas == dihapus karena tidak disebut di R&S Bab 8. Teks use case di margin kiri, fragmen, ref, dan panah balikan dipertahankan (keputusan peneliti).
+' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
+!include ../../model/gaya.puml
+title UC-08 · Melihat kejadian yang ditugaskan — Sequence Diagram
+
+actor "Petugas\n(Petugas Polres /\nPetugas Instansi)" as A
+boundary "TaskListPage" as TL
+' Layar Daftar Tugas (P1) — UC-02/UC-07; navigasi bawah Petugas [Tugas, Notifikasi]
+boundary "IncidentDetailPage" as ID
+' Layar Detail Kejadian Petugas Polres (P2), Petugas Instansi (P2i), Penugasan Ditarik (P2t) — D-2
+boundary "ReportMapView" as RM
+' peta mini — UC-05 (D-8 UC-05)
+boundary "MapApp" as MA
+' Aplikasi Peta (sistem luar)
+boundary "WebBrowser" as WB
+' Peramban (sistem luar, 5a)
+control "TaskListService" as TLS
+control "IncidentDetailService" as IDS
+' mengisi IncidentNavigation UC-07 (FR-011)
+control "AuthService" as AS
+' UC-02; dipakai lewat SessionAccess (UC-07)
+control "PushNotificationService" as PNS
+' UC-07; hanya sebagai pemanggil IncidentNavigation
+participant "TaskItem" as TI <<utility>>
+entity "Incident" as I
+entity "Report" as R
+boundary "ApiClient" as API
+
+note left of A
+  <b>UC-08 Melihat kejadian yang ditugaskan</b>
+  Prasyarat: Petugas sudah masuk.
+  1. Petugas membuka tab Tugas.
+     (daftar diminta setiap tab dibuka + tarik-untuk-segarkan;
+     kembali dari detail tidak memuat ulang [T-05])
+  2. Aplikasi menampilkan daftar kejadian yang ditugaskan atau
+     didisposisikan kepadanya, lengkap dengan status dan prioritas.
+     (disaring API [NFR-02; BR-10, BR-11]; semua status, ditarik =
+     Ditolak [T-07]; kartu: prioritas, status, nomor laporan utama,
+     "Ditugaskan {waktu}" [T-01]; terbaru di atas [T-02]; satu kartu
+     per kejadian, waktu paling awal [T-13]; prioritas kosong =
+     lencana disembunyikan [T-06])
+  3. Petugas memilih satu kejadian.
+  4. Aplikasi menampilkan detail: foto, keterangan, lokasi, prioritas,
+     status, dan riwayat. (data laporan utama saja; foto "1 / N";
+     koordinat + akurasi + peta mini; linimasa seperti UC-05 [T-09, T-11])
+  5. Petugas dapat menekan Buka peta untuk membuka lokasi di aplikasi
+     peta sebagai panduan. (koordinat laporan utama [T-09])
+  2a. Belum ada tugas: "Belum ada tugas." [T-03]
+  2b. Daftar gagal dimuat: pesan + Coba Lagi, tanpa data lama [T-04]
+  4a. Petugas Polres yang ditugaskan: tombol perubahan status
+      (lanjut ke UC-09). (sampai UC-09 selesai P2 tanpa tombol [T-12])
+  4b. Petugas Instansi (termasuk personel Polsek): tanpa tombol ubah
+      status atau konfirmasi. [FR-24, BR-18]
+  4c. Penugasan personel Polsek ditarik: pesan penarikan (P2t =
+      Kotak Info + isi P2i + Buka peta [T-08])
+  4d. Detail gagal dimuat: pesan + Coba Lagi, tanpa data lama [T-04]
+  5a. Tanpa aplikasi peta: peta web di peramban; peramban gagal:
+      "Lokasi tidak dapat dibuka di aplikasi peta." [T-10]
+  ~*a. 401: alur ~*a UC-02.
+  Pascakondisi: Petugas mengetahui kejadian dan lokasinya.
+end note
+
+alt tekan tab "Tugas" (navigasi bawah Petugas)
+  A -> TL : tekan tab "Tugas"
+else tiba setelah masuk / sesi tersimpan
+  AS -> TL : open()
+end
+TL -> TLS : openList()
+TLS -> TL : showLoading()
+TLS -> TLS : load()
+
+TLS -> API : getAssignments()
+alt 2b jaringan tidak tersedia / batas waktu habis / galat server / respons tak terduga
+  API --> TLS : NetworkError | ApiError
+  TLS -> TL : showLoadFailed()
+else ~*a sesi kedaluwarsa (401)
+  API -> AS : handleSessionExpired()
+  API --> TLS : ApiError(401)
+else berhasil (200)
+  API --> TLS : TaskData[]
+  loop setiap entri
+    TLS -> TI : TaskItem.fromData(data)
+    TI -> I : Incident.fromTask(data)
+  end
+  alt 2a daftar kosong
+    TLS -> TL : showEmpty()
+  else ada kejadian
+    TLS -> TLS : sortNewestFirst(tasks)
+    TLS -> TL : showTasks(tasks)
+  end
+end
+
+opt tarik-untuk-segarkan / tekan "Coba Lagi" (2b)
+  A -> TL : tarik daftar ke bawah / tekan "Coba Lagi"
+  TL -> TLS : refresh()
+  TLS -> TLS : load()
+  ref over TLS, TL, API : load() — langkah 2 di atas (2a, 2b, ~*a)
+end
+
+alt dari Daftar Tugas
+  A -> TL : ketuk kartu kejadian
+  TL -> IDS : openDetail(task.incident.id)
+else dari notifikasi Petugas (UC-07 langkah 4, FR-011)
+  PNS -> IDS : openIncidentDetail(incidentId)
+  IDS -> IDS : openDetail(incidentId)
+else dari notifikasi penarikan (UC-07 1c)
+  PNS -> IDS : openAssignmentWithdrawn(incidentId)
+  IDS -> IDS : openDetail(incidentId)
+end
+IDS -> ID : open(incidentId)
+IDS -> ID : showLoading()
+IDS -> API : getIncidentDetail(incidentId)
+
+alt 4d jaringan tidak tersedia / batas waktu habis / galat server / respons tak terduga
+  API --> IDS : NetworkError | ApiError
+  IDS -> ID : showLoadFailed()
+  opt tekan "Coba Lagi"
+    A -> ID : tekan "Coba Lagi"
+    ID -> IDS : openDetail(incidentId)
+    ref over IDS, ID, API : openDetail() — langkah 3–4
+  end
+else ~*a sesi kedaluwarsa (401)
+  API -> AS : handleSessionExpired()
+  API --> IDS : ApiError(401)
+else berhasil (200)
+  API --> IDS : IncidentDetailData
+  IDS -> I : Incident.fromDetail(data)
+  I -> R : Report.fromIncidentDetail(data)
+  IDS -> AS : currentRole()
+  AS --> IDS : UserRole
+  IDS -> ID : showDetail(incident)
+  ID -> API : loadPhoto(url)
+  ID -> RM : render(incident.mainReport.location)
+  opt peta mini gagal (MapLoadError)
+    RM --> ID : MapLoadError
+    ID -> ID : showMapUnavailable()
+  end
+  alt 4a Petugas Polres yang ditugaskan (UserRole = policeOfficer)
+  else 4c personel Polsek, penugasan ditarik (data.assignmentWithdrawn)
+    IDS -> ID : showWithdrawn()
+  else 4b Petugas Instansi (UserRole = agencyOfficer)
+  end
+end
+
+A -> ID : tekan Kembali
+
+A -> ID : tekan "Buka peta"
+ID -> IDS : openMap()
+IDS -> MA : open(incident.mainReport.location)
+MA --> IDS : opened: boolean
+alt aplikasi peta terbuka
+  MA -> A : aplikasi peta dengan penanda pada koordinat
+else 5a tidak ada aplikasi peta
+  IDS -> WB : openMap(incident.mainReport.location)
+  WB --> IDS : opened: boolean
+  alt peramban terbuka
+    WB -> A : peta web dengan penanda pada koordinat
+  else 5a peramban pun gagal
+    IDS -> ID : showMapOpenFailed()
+  end
+end
+@enduml

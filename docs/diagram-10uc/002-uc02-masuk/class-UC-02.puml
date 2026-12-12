@@ -1,0 +1,178 @@
+@startuml class-UC-02
+' UC-02 · Masuk dan keluar aplikasi
+' GABUNGAN 10 USE CASE (2026-12-12): kelas, anggota, dan relasi digabung dari class diagram revisi-pemecahan-uc (UC-02, UC-19); catatan asal-usul kelas tidak dibawa.
+!include ../model/gaya.puml
+title UC-02 · Masuk dan keluar aplikasi — Class Diagram
+
+class LoginPage <<boundary>> {
+  + openAfterRegistration(): void
+  + showRegistrationSuccess(): void
+  + open(): void
+  + showFieldErrors(fieldErrors: FieldError[]): void
+  + showNetworkError(): void
+  + showInvalidCredentials(): void
+  + showAccountDisabled(): void
+  + showAdminRejected(): void
+  + showLoginFailed(): void
+  + clearPassword(): void
+  + openAfterSessionExpired(): void
+  + showSessionExpired(): void
+}
+class CitizenHomePage <<boundary>> {
+  + open(): void
+}
+class TaskListPage <<boundary>> {
+  + open(): void
+}
+class ApiClient <<boundary>> {
+  + postRegistration(citizen: CitizenRegistrationData): Promise<void>
+  + postLogin(credentials: LoginRequestData): Promise<LoginResult>
+  + setTokenProvider(provider: () => string | null): void
+  + setUserIdProvider(provider: () => string | null): void
+  + setUnauthorizedHandler(handler: () => void): void
+  + getCurrentUser(): Promise<UserProfileData>
+}
+class AuthService <<control>> {
+  - currentSession: Session | null
+  + <<create>> AuthService(pages: AuthPages)
+  + restoreSession(): Promise<void>
+  + login(credentials: LoginCredentials): Promise<LoginOutcome>
+  + checkRole(role: UserRole | null): LoginOutcomeKind
+  + openHome(session: Session): void
+  + handleSessionExpired(): Promise<void>
+  + logout(): Promise<void>
+}
+abstract class User <<entity>>
+class Session <<entity>> {
+  + {readOnly} token: string
+  + {readOnly} role: UserRole
+  + {readOnly} userId: string
+  + <<create>> Session(token: string, role: UserRole, userId: string)
+}
+class LoginCredentials {
+  + {readOnly} phoneNumber: string
+  + {readOnly} password: string
+  + <<create>> LoginCredentials(phoneNumber: string, password: string)
+  + validate(): FieldError[]
+}
+interface AuthPages {
+  + {readOnly} loginPage: LoginPageNavigation
+  + {readOnly} citizenHomePage: PageNavigation
+  + {readOnly} taskListPage: PageNavigation
+}
+interface PageNavigation {
+  + open(): void
+}
+interface LoginPageNavigation {
+  + openAfterSessionExpired(): void
+}
+interface LoginRequestData {
+  + {readOnly} phoneNumber: string
+  + {readOnly} password: string
+}
+interface SessionData {
+  + {readOnly} token: string
+  + {readOnly} role: UserRole
+  + {readOnly} userId: string
+}
+class SecureStorage {
+  + loadSession(): Promise<SessionData | null>
+  + saveSession(session: SessionData): Promise<void>
+  + clearSession(): Promise<void>
+}
+class LoginResult {
+  + {readOnly} token: string
+  + {readOnly} role: UserRole | null
+  + {readOnly} userId: string
+}
+class LoginOutcome {
+  + {readOnly} kind: LoginOutcomeKind
+  + {readOnly} fieldErrors: FieldError[]
+}
+class NetworkStatus {
+  + isOnline(): Promise<boolean>
+}
+class FieldError {
+  + {readOnly} field: RegistrationField
+  + {readOnly} message: string
+}
+class ApiError {
+  + {readOnly} status: number
+  + {readOnly} fieldErrors: FieldError[]
+  + {readOnly} message: string
+  + {readOnly} code: string
+}
+class NetworkError
+class AccountPage <<boundary>> {
+  + open(): void
+  + showLoading(): void
+  + showProfile(profile: UserProfile): void
+  + showLoadFailed(): void
+}
+class LogoutDialog <<boundary>> {
+  + open(): void
+  + close(): void
+}
+class ProfileService <<control>> {
+  + <<create>> ProfileService(pages: ProfilePages, api: Pick<ApiClient, 'getCurrentUser'>)
+  + openAccount(): Promise<void>
+  + loadProfile(): Promise<void>
+}
+class UserProfile <<entity>> {
+  + {readOnly} name: string
+  + {readOnly} phoneNumber: string
+  + {readOnly} role: UserRole
+  + {readOnly} address: string | null
+  + {readOnly} unitName: string | null
+  + {static} fromData(data: UserProfileData): UserProfile
+}
+interface UserProfileData {
+  + {readOnly} name: string
+  + {readOnly} phoneNumber: string
+  + {readOnly} role: UserRole
+  + {readOnly} address: string | null
+  + {readOnly} unitName: string | null
+}
+interface ProfilePages {
+  + {readOnly} accountPage: AccountPageView
+}
+
+User "1" -- "0..1" Session : memiliki >
+Session ..|> SessionData
+LoginCredentials ..|> LoginRequestData
+LoginPage ..> LoginCredentials : <<create>>
+LoginPage ..> AuthService : <<use>>
+AuthService ..> LoginCredentials : <<use>>\nmemeriksa
+AuthService ..> NetworkStatus : <<use>>
+AuthService ..> ApiClient : <<use>>
+AuthService ..> Session : <<create>>
+AuthService ..> SecureStorage : <<use>>
+AuthService ..> LoginOutcome : <<use>>\nmenghasilkan
+AuthService ..> AuthPages : <<use>>
+AuthPages --> LoginPageNavigation
+AuthPages --> PageNavigation
+LoginPageNavigation --|> PageNavigation
+LoginPage ..|> LoginPageNavigation
+CitizenHomePage ..|> PageNavigation
+TaskListPage ..|> PageNavigation
+ApiClient ..> LoginRequestData : <<use>>\nmengirim
+ApiClient ..> LoginResult : <<use>>\nmenghasilkan
+ApiClient ..> ApiError : <<use>>\nmelempar
+ApiClient ..> NetworkError : <<use>>\nmelempar
+SecureStorage ..> SessionData : <<use>>\nmenyimpan
+LoginCredentials ..> FieldError : <<use>>\nmenghasilkan
+LoginOutcome "1" o-- "0..*" FieldError
+CitizenHomePage ..> ProfileService : <<use>>
+TaskListPage ..> ProfileService : <<use>>
+AccountPage ..> ProfileService : <<use>>
+AccountPage ..> LogoutDialog : <<use>>
+LogoutDialog ..> AuthService : <<use>>
+ProfileService ..> ProfilePages : <<use>>
+ProfileService ..> ApiClient : <<use>>
+ProfileService ..> UserProfile : <<create>>
+ProfilePages --> AccountPage
+UserProfile ..> UserProfileData : <<use>>\ndari
+ApiClient ..> UserProfileData : <<use>>\nmenghasilkan
+ApiClient ..> AuthService : <<use>>
+AuthService ..> LoginPage : <<use>>
+@enduml

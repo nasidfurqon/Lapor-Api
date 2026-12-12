@@ -3,6 +3,8 @@
 ' STATUS: FIX (CDR-UC-10, 2026-12-02)
 ' SUMBER: specs/010-uc10-nyatakan-selesai/sequence-UC-10.puml, robustness.puml (FIX, PDR-UC-10),
 '         docs/01-requirements/domain-model.puml (tanpa perubahan)
+' PERLU TINJAU ULANG (2026-12-04): stereotip <<utility>> dihapus; kelas pembantu ditulis tanpa stereotip [R&S hlm. 29, 211; aturan-diagram §4.3 butir 1].
+' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
 title UC-10 · Menyatakan pemadaman selesai — Class Diagram
 ' Kelas dari UC-02/UC-03/UC-05/UC-08 sudah ada di model bersama; hanya anggota yang dipakai
@@ -33,6 +35,7 @@ class ApiClient <<boundary>> {
   + getReportDetail(reportNumber: string): Promise<ReportDetailData>
   ' --- UC-10 ---
   + postIncidentClose(incidentId: string): Promise<void>
+  + loadPhoto(url: string): Promise<string>
 }
 
 ' ---------- Boundary (dipakai ulang) ----------
@@ -103,7 +106,7 @@ enum IncidentStatus {
 }
 
 ' ---------- Utility (diperluas) ----------
-interface ReportDetailData <<utility>> {
+interface ReportDetailData {
   + {readOnly} reportNumber: string
   + {readOnly} status: IncidentStatus
   + {readOnly} mainReportNumber: string
@@ -114,13 +117,14 @@ interface ReportDetailData <<utility>> {
 }
 
 ' ---------- Utility (dipakai ulang) ----------
-interface ReportHistoryPages <<utility>> {
-  + {readOnly} reportDetailPage: ReportDetailPage
+interface ReportHistoryPages {
+  + {readOnly} reportDetailPage: ReportDetailPageView
 }
-class ApiError <<utility>> {
+class ApiError {
   + {readOnly} status: number
+  + {readOnly} code: string
 }
-class NetworkError <<utility>>
+class NetworkError
 
 ' ---------- Hubungan ----------
 Report "0..*" --> "0..1" Incident : dikelompokkan dalam >
@@ -143,4 +147,6 @@ ApiClient ..> ReportDetailData : menghasilkan >
 ApiClient ..> ApiError : melempar >
 ApiClient ..> NetworkError : melempar >
 ApiClient ..> AuthService : handleSessionExpired (401) >
+' --- penyelarasan kode 2026-12-05: foto berotorisasi (ApiClient.loadPhoto) ---
+ReportDetailPage ..> ApiClient : loadPhoto >
 @enduml

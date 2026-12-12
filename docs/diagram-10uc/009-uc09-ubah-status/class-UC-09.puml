@@ -1,0 +1,75 @@
+@startuml class-UC-09
+' UC-09 · Memperbarui status penanganan
+' GABUNGAN 10 USE CASE (2026-12-12): kelas, anggota, dan relasi digabung dari class diagram revisi-pemecahan-uc (UC-18); catatan asal-usul kelas tidak dibawa.
+!include ../model/gaya.puml
+title UC-09 · Memperbarui status penanganan — Class Diagram
+
+class StatusChangeDialog <<boundary>> {
+  + open(nextStatus: IncidentStatus): void
+  + close(): void
+}
+class IncidentDetailPage <<boundary>> {
+  + showDetail(incident: Incident): void
+  + showLoadFailed(): void
+  + showStatusAction(nextStatus: IncidentStatus | null): void
+  + showSubmitting(): void
+  + showStatusUpdated(): void
+  + showStatusChanged(): void
+  + showNotAuthorized(): void
+  + showSendFailed(): void
+}
+class ApiClient <<boundary>> {
+  + getIncidentDetail(incidentId: string): Promise<IncidentDetailData>
+  + patchIncidentStatus(incidentId: string, status: IncidentStatus): Promise<IncidentDetailData>
+}
+class IncidentDetailService <<control>> {
+  - incident: Incident | null
+  + openDetail(incidentId: string): Promise<void>
+  - submitting: boolean
+  + <<create>> IncidentDetailService(page: IncidentDetailPage, api: ApiClient, session: SessionAccess, mapApp: MapApp, browser: WebBrowser, dialog: StatusChangeDialog)
+  + requestStatusChange(): void
+  + confirmStatusChange(): Promise<void>
+  - presentDetail(incident: Incident): void
+  - reloadDetail(): Promise<void>
+}
+class AuthService <<control>> {
+  + handleSessionExpired(): Promise<void>
+  + currentRole(): UserRole | null
+}
+class Incident <<entity>> {
+  + {readOnly} id: string
+  + {readOnly} status: IncidentStatus
+  + {readOnly} statusHistory: StatusHistory[]
+  + {static} fromDetail(data: IncidentDetailData): Incident
+  + nextOfficerStatus(): IncidentStatus | null
+}
+class StatusHistory <<entity>> {
+  + {readOnly} status: IncidentStatus
+  + {readOnly} changedAt: Date
+}
+interface SessionAccess {
+  + currentRole(): UserRole | null
+}
+interface IncidentDetailData
+class ApiError {
+  + {readOnly} status: number
+  + {readOnly} code: string
+}
+class NetworkError
+
+Incident "1" *-- "1..6" StatusHistory
+Incident ..> IncidentDetailData : <<use>>\ndibuat dari
+IncidentDetailPage ..> IncidentDetailService : <<use>>
+IncidentDetailPage ..> Incident : <<use>>\nmembaca status
+StatusChangeDialog ..> IncidentDetailService : <<use>>
+IncidentDetailService ..> IncidentDetailPage : <<use>>
+IncidentDetailService ..> StatusChangeDialog : <<use>>
+IncidentDetailService ..> ApiClient : <<use>>
+IncidentDetailService ..> SessionAccess : <<use>>
+IncidentDetailService ..> Incident : <<create>>
+AuthService ..|> SessionAccess
+ApiClient ..> IncidentDetailData : <<use>>\nmenghasilkan
+ApiClient ..> ApiError : <<use>>\nmelempar
+ApiClient ..> NetworkError : <<use>>\nmelempar
+ApiClient ..> AuthService : <<use>>
+@enduml

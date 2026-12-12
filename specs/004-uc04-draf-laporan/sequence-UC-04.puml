@@ -100,7 +100,14 @@ note over RS, DRS
     () => authService.currentUserId())
   draftResendService = new DraftResendService(pages, draftRepository,
     reportSubmissionService, () => authService.currentUserId())
-  reportService.setOfflineHandler((report) => draftSaveService.saveDraft(report))
+end note
+
+== Perangkaian saat aplikasi dibuka (titik sambung 7a UC-03) ==
+[-> RS : setOfflineHandler(handler)
+note right of RS
+  dipanggil lapisan app (app/providers/draft.ts):
+  handler = (report) => draftSaveService.saveDraft(report);
+  dipakai di langkah 1 (RS -> DSS : saveDraft(report))
 end note
 
 == Titik perluasan: UC-03 langkah 5–7 (Warga menekan Kirim Laporan) ==
