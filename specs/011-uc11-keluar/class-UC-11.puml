@@ -1,0 +1,142 @@
+@startuml class-UC-11
+' UC-11 · Keluar dari aplikasi
+' STATUS: FIX (CDR-UC-11, 2026-12-12) — label relasi AccountPage → ProfileService ditambah 3a (clarify 2026-12-12, converge F1)
+' SUMBER: specs/011-uc11-keluar/sequence-UC-11.puml, robustness.puml (FIX, PDR-UC-11); kelas dan anggota sama dengan bagian halaman Akun di specs/002-uc02-masuk/class-UC-02.puml (CDR revisi 2026-12-02) dan dengan kode
+!include ../../docs/model/gaya.puml
+title UC-11 · Keluar dari aplikasi — Class Diagram
+
+' Semua kelas sudah ada di model bersama (UC-02, UC-04); ditampilkan karena dipakai UC-11.
+
+' ---------- Boundary ----------
+class CitizenHomePage <<boundary>>
+
+class TaskListPage <<boundary>>
+
+class AccountPage <<boundary>> {
+  + open(): void
+  + showLoading(): void
+  + showProfile(profile: UserProfile): void
+  + showLoadFailed(): void
+}
+note right of AccountPage : Layar Akun (S12)
+
+class LogoutDialog <<boundary>> {
+  + open(): void
+  + close(): void
+}
+note right of LogoutDialog : S3c; dibuka dari AccountPage
+
+class LoginPage <<boundary>> {
+  + open(): void
+  + openAfterSessionExpired(): void
+  + showSessionExpired(): void
+}
+
+class ApiClient <<boundary>> {
+  + getCurrentUser(): Promise<UserProfileData>
+}
+note right of ApiClient
+  GET /api/auth/me. Jawaban 401 memanggil
+  handler yang didaftarkan saat aplikasi dibuka
+end note
+
+' ---------- Control ----------
+class ProfileService <<control>> {
+  + ProfileService(pages: ProfilePages, api: Pick<ApiClient, 'getCurrentUser'>)
+  + openAccount(): Promise<void>
+  + loadProfile(): Promise<void>
+}
+
+class AuthService <<control>> {
+  - currentSession: Session | null
+  + logout(): Promise<void>
+  + handleSessionExpired(): Promise<void>
+}
+
+' ---------- Entity ----------
+class UserProfile <<entity>> {
+  + {readOnly} name: string
+  + {readOnly} phoneNumber: string
+  + {readOnly} role: UserRole
+  + {readOnly} address: string | null
+  + {readOnly} unitName: string | null
+  + {static} fromData(data: UserProfileData): UserProfile
+}
+note bottom of UserProfile
+  konsep Pengguna yang ditampilkan di halaman Akun;
+  unitName = instansi, atau Polsek untuk personel
+  Polsek; tidak disimpan di perangkat
+end note
+
+class Session <<entity>>
+
+enum UserRole {
+  citizen
+  policeOfficer
+  agencyOfficer
+  admin
+}
+
+' ---------- Kelas pembantu ----------
+interface UserProfileData {
+  + {readOnly} name: string
+  + {readOnly} phoneNumber: string
+  + {readOnly} role: UserRole
+  + {readOnly} address: string | null
+  + {readOnly} unitName: string | null
+}
+
+interface ProfilePages {
+  + {readOnly} accountPage: AccountPageView
+}
+
+interface AccountPageView {
+  + open(): void
+  + showLoading(): void
+  + showProfile(profile: UserProfile): void
+  + showLoadFailed(): void
+}
+
+interface AuthPages {
+  + {readOnly} loginPage: LoginPageNavigation
+}
+
+interface PageNavigation {
+  + open(): void
+}
+
+interface LoginPageNavigation {
+  + openAfterSessionExpired(): void
+}
+
+class SecureStorage {
+  + clearSession(): Promise<void>
+}
+
+class ApiError
+class NetworkError
+
+' ---------- Hubungan ----------
+CitizenHomePage ..> ProfileService : tab Akun >
+TaskListPage ..> ProfileService : tab Akun >
+AccountPage ..> ProfileService : Coba Lagi / tarik ke bawah >
+AccountPage ..> LogoutDialog : membuka >
+AccountPage ..|> AccountPageView
+LogoutDialog ..> AuthService : memakai >
+ProfileService ..> ProfilePages : memakai >
+ProfileService ..> ApiClient : memakai >
+ProfileService ..> UserProfile : membuat >
+ProfilePages --> AccountPageView
+UserProfile --> UserRole
+UserProfile ..> UserProfileData : dari >
+ApiClient ..> UserProfileData : menghasilkan >
+ApiClient ..> ApiError : melempar >
+ApiClient ..> NetworkError : melempar >
+ApiClient ..> AuthService : sesi berakhir (401) >
+AuthService --> Session
+AuthService ..> SecureStorage : memakai >
+AuthService ..> AuthPages : memakai >
+AuthPages --> LoginPageNavigation
+LoginPageNavigation --|> PageNavigation
+LoginPage ..|> LoginPageNavigation
+@enduml

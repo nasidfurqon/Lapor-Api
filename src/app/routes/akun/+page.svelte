@@ -9,10 +9,10 @@
 	import { reportHistoryService } from '../../providers/history';
 	import { profileService } from '../../providers/profile';
 
-	// Satu rute halaman Akun untuk Warga dan Petugas (pola rute /notifikasi; UC-02 FR-012, plan T053)
+	// Satu rute halaman Akun untuk Warga dan Petugas (pola rute /notifikasi; UC-11 FR-001; semula UC-02 FR-012, plan T053)
 	const role = authService.currentRole() === UserRole.citizen ? 'citizen' : 'officer';
 
-	// FR-013: profil diminta dari API setiap halaman Akun dibuka (termasuk navigasi kembali ke /akun)
+	// UC-11 FR-002: profil diminta dari API setiap halaman Akun dibuka (termasuk navigasi kembali ke /akun)
 	onMount(() => {
 		void profileService.loadProfile();
 	});

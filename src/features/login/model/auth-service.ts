@@ -166,7 +166,7 @@ export class AuthService {
 	}
 
 	/**
-	 * UC-04 FR-004b: LD -> AS : logout(); layar Masuk tanpa pesan; draf tidak dihapus.
+	 * UC-11 FR-004 (semula UC-04 FR-004b): LD -> AS : logout(); layar Masuk tanpa pesan; draf tidak dihapus.
 	 * Pola handleSessionExpired(): layar Masuk tetap dibuka walaupun penghapusan token gagal.
 	 */
 	async logout(): Promise<void> {

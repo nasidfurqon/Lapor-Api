@@ -1,4 +1,4 @@
-/** Teks halaman Akun (usulan S12) dan dialog Keluar (S3c) — UC-02 FR-013, FR-014 (clarify 2026-12-02). */
+/** Teks halaman Akun (usulan S12) dan dialog Keluar (S3c) — UC-11 FR-002, FR-004 (semula UC-02 FR-013, UC-11 FR-004). */
 
 import { UserRole } from '#shared/api';
 
@@ -13,7 +13,7 @@ export const UNIT_LABEL = 'Instansi / Polsek';
 export const RETRY_LABEL = 'Coba Lagi';
 export const LOGOUT_LABEL = 'Keluar';
 
-/** Label peran di halaman Akun (FR-013). */
+/** Label peran di halaman Akun (UC-11 FR-002). */
 export const ROLE_NAMES: Readonly<Record<UserRole, string>> = {
 	[UserRole.citizen]: 'Warga',
 	[UserRole.policeOfficer]: 'Petugas Polres',
@@ -21,7 +21,7 @@ export const ROLE_NAMES: Readonly<Record<UserRole, string>> = {
 	[UserRole.admin]: 'Admin'
 };
 
-/** Dialog S3c Keluar dari Akun (UC-04 FR-004b; dipindah ke halaman Akun, UC-02 FR-014). */
+/** Dialog S3c Keluar dari Akun (UC-11 FR-004; semula UC-04 FR-004b, lalu UC-02 FR-014). */
 export const LOGOUT_TITLE = 'Keluar dari akun?';
 export const YES_LABEL = 'Ya';
 export const NO_LABEL = 'Tidak';

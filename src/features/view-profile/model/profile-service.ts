@@ -1,7 +1,7 @@
 /**
- * ProfileService «control» — class-UC-02 revisi (robustness: Tampilkan profil, Tampilkan profil gagal
- * dimuat; clarify 2026-12-02; design D-9). Urutan = sequence-UC-02 bagian "Halaman Akun".
- * Profil diminta dari API setiap halaman Akun dibuka dan tidak disimpan di perangkat (FR-013).
+ * ProfileService «control» — class-UC-11 (robustness: Tampilkan profil, Tampilkan profil gagal
+ * dimuat; semula class-UC-02 revisi, design D-9 UC-02). Urutan = sequence-UC-11 langkah 1–3 dan 2a.
+ * Profil diminta dari API setiap halaman Akun dibuka dan tidak disimpan di perangkat (UC-11 FR-002).
  */
 import { UserProfile } from '#entities/user';
 import { ApiError, type ApiClient } from '#shared/api';
@@ -13,7 +13,7 @@ export class ProfileService {
 		private readonly api: Pick<ApiClient, 'getCurrentUser'>
 	) {}
 
-	/** CH/TL -> PS : openAccount() — tab Akun (FR-012) */
+	/** CH/TL -> PS : openAccount() — tab Akun (UC-11 FR-001) */
 	async openAccount(): Promise<void> {
 		// PS -> AP : open()
 		this.pages.accountPage.open();
@@ -21,7 +21,7 @@ export class ProfileService {
 		await this.loadProfile();
 	}
 
-	/** PS -> PS / AP -> PS : loadProfile() — FR-013, Coba Lagi FR-013a */
+	/** PS -> PS / AP -> PS : loadProfile() — UC-11 FR-002, Coba Lagi UC-11 FR-003 */
 	async loadProfile(): Promise<void> {
 		// PS -> AP : showLoading()
 		this.pages.accountPage.showLoading();
@@ -31,9 +31,9 @@ export class ProfileService {
 			// PS -> UP : UserProfile.fromData(data); PS -> AP : showProfile(profile)
 			this.pages.accountPage.showProfile(UserProfile.fromData(data));
 		} catch (error) {
-			// *a: handler 401 UC-02 sudah membuka layar Masuk; tanpa pesan FR-013a
+			// sesi berakhir (UC-11 FR-006): handler 401 sudah membuka layar Masuk; tanpa pesan FR-003
 			if (error instanceof ApiError && error.status === 401) return;
-			// FR-013a: jaringan / batas waktu / galat server / respons tak terduga
+			// UC-11 FR-003: jaringan / batas waktu / galat server / respons tak terduga
 			this.pages.accountPage.showLoadFailed();
 		}
 	}

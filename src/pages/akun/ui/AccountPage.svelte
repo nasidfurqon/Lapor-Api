@@ -1,9 +1,9 @@
 <!--
-	AccountPage «boundary» — class-UC-02 revisi; layar Akun (usulan storyboard S12; clarify 2026-12-02).
-	FR-013: profil (nama, nomor HP, peran; Warga + alamat; Petugas Instansi + instansi/Polsek) dari
-	accountView yang diisi ProfileService. FR-013a: gagal → Kotak Info Galat + Coba Lagi (AP -> PS :
-	loadProfile() lewat onRetry). FR-014: tombol Keluar selalu tampil → AP -> LD : open(); Ya → onLogout.
-	Navigasi bawah menurut peran dengan tab Akun aktif (FR-012).
+	AccountPage «boundary» — class-UC-11 (semula class-UC-02 revisi); layar Akun (storyboard S12).
+	UC-11 FR-002: profil (nama, nomor HP, peran; Warga + alamat; Petugas Instansi + instansi/Polsek) dari
+	accountView yang diisi ProfileService. UC-11 FR-003: gagal → Kotak Info Galat + Coba Lagi (AP -> PS :
+	loadProfile() lewat onRetry). UC-11 FR-004: tombol Keluar selalu tampil → AP -> LD : open(); Ya → onLogout.
+	Navigasi bawah menurut peran dengan tab Akun aktif (UC-11 FR-001).
 -->
 <script lang="ts">
 	import { PROFILE_LOAD_FAILED_MESSAGE } from '#features/view-profile';

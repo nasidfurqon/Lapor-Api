@@ -1,5 +1,5 @@
 @startuml use-case-diagram
-' Use case diagram Aplikasi Mobile Lapor Api — 10 use case (gabungan, 2026-12-12)
+' Use case diagram Aplikasi Mobile Lapor Api — 11 use case (2026-12-12; UC-11 dipisah dari UC-02 saat Code Review and Model Update)
 ' Aktor mobile: Warga, Petugas Polres, Petugas Instansi (termasuk personel Polsek); Admin memakai aplikasi web
 ' Hanya <<invokes>> dan <<precedes>>, dibaca searah panah (R&S 2007, Bab 3, hlm. 63-65); use case yang hanya dipanggil lewat <<invokes>> tidak diberi garis aktor (Gambar 3-8, hlm. 65)
 left to right direction
@@ -11,7 +11,7 @@ actor "Petugas Polres" as PetugasPolres
 
 rectangle "Aplikasi Mobile Lapor Api" {
   usecase "UC-01 Mendaftar akun warga" as UC01
-  usecase "UC-02 Masuk dan keluar aplikasi" as UC02
+  usecase "UC-02 Masuk ke aplikasi" as UC02
   usecase "UC-03 Mengirim laporan karhutla" as UC03
   usecase "UC-04 Menyimpan dan mengirim\nulang draf laporan" as UC04
   usecase "UC-05 Memantau status dan\nriwayat laporan" as UC05
@@ -20,6 +20,7 @@ rectangle "Aplikasi Mobile Lapor Api" {
   usecase "UC-08 Melihat kejadian yang\nditugaskan" as UC08
   usecase "UC-09 Memperbarui status\npenanganan" as UC09
   usecase "UC-10 Menyatakan pemadaman\nselesai" as UC10
+  usecase "UC-11 Keluar dari aplikasi" as UC11
 }
 
 Warga --> UC01
@@ -29,6 +30,7 @@ Warga --> UC04
 Warga --> UC05
 Warga --> UC06
 Warga --> UC07
+Warga --> UC11
 UC03 .> UC04 : <<invokes>>\n(jaringan tidak tersedia)
 UC03 .> UC06 : <<invokes>>\n(di luar wilayah)
 UC04 .> UC06 : <<invokes>>\n(di luar wilayah)
@@ -36,13 +38,16 @@ UC05 .> UC10 : <<invokes>>\n(Pemadaman Selesai)
 UC07 .> UC05 : <<invokes>>\n(Warga)
 UC07 .> UC08 : <<invokes>>\n(Petugas)
 UC08 .> UC09 : <<invokes>>\n(Petugas Polres)
+UC02 .> UC11 : <<precedes>>
 
 UC02 <-- Instansi
 UC07 <-- Instansi
 UC08 <-- Instansi
+UC11 <-- Instansi
 UC02 <-- PetugasPolres
 UC07 <-- PetugasPolres
 UC08 <-- PetugasPolres
+UC11 <-- PetugasPolres
 
 note bottom of UC07 : Admin Polres dan Admin Polsek memakai aplikasi web,\nbukan aktor aplikasi mobile
 @enduml

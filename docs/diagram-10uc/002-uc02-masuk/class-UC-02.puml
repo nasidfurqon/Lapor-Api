@@ -1,8 +1,8 @@
 @startuml class-UC-02
-' UC-02 · Masuk dan keluar aplikasi
-' GABUNGAN 10 USE CASE (2026-12-12): kelas, anggota, dan relasi digabung dari class diagram revisi-pemecahan-uc (UC-02, UC-19); catatan asal-usul kelas tidak dibawa.
+' UC-02 · Masuk ke aplikasi
+' GABUNGAN 10 USE CASE (2026-12-12): kelas, anggota, dan relasi digabung dari class diagram revisi-pemecahan-uc (UC-02); catatan asal-usul kelas tidak dibawa.
 !include ../model/gaya.puml
-title UC-02 · Masuk dan keluar aplikasi — Class Diagram
+title UC-02 · Masuk ke aplikasi — Class Diagram
 
 class LoginPage <<boundary>> {
   + openAfterRegistration(): void
@@ -30,7 +30,6 @@ class ApiClient <<boundary>> {
   + setTokenProvider(provider: () => string | null): void
   + setUserIdProvider(provider: () => string | null): void
   + setUnauthorizedHandler(handler: () => void): void
-  + getCurrentUser(): Promise<UserProfileData>
 }
 class AuthService <<control>> {
   - currentSession: Session | null
@@ -40,7 +39,6 @@ class AuthService <<control>> {
   + checkRole(role: UserRole | null): LoginOutcomeKind
   + openHome(session: Session): void
   + handleSessionExpired(): Promise<void>
-  + logout(): Promise<void>
 }
 abstract class User <<entity>>
 class Session <<entity>> {
@@ -103,39 +101,6 @@ class ApiError {
   + {readOnly} code: string
 }
 class NetworkError
-class AccountPage <<boundary>> {
-  + open(): void
-  + showLoading(): void
-  + showProfile(profile: UserProfile): void
-  + showLoadFailed(): void
-}
-class LogoutDialog <<boundary>> {
-  + open(): void
-  + close(): void
-}
-class ProfileService <<control>> {
-  + <<create>> ProfileService(pages: ProfilePages, api: Pick<ApiClient, 'getCurrentUser'>)
-  + openAccount(): Promise<void>
-  + loadProfile(): Promise<void>
-}
-class UserProfile <<entity>> {
-  + {readOnly} name: string
-  + {readOnly} phoneNumber: string
-  + {readOnly} role: UserRole
-  + {readOnly} address: string | null
-  + {readOnly} unitName: string | null
-  + {static} fromData(data: UserProfileData): UserProfile
-}
-interface UserProfileData {
-  + {readOnly} name: string
-  + {readOnly} phoneNumber: string
-  + {readOnly} role: UserRole
-  + {readOnly} address: string | null
-  + {readOnly} unitName: string | null
-}
-interface ProfilePages {
-  + {readOnly} accountPage: AccountPageView
-}
 
 User "1" -- "0..1" Session : memiliki >
 Session ..|> SessionData
@@ -162,17 +127,4 @@ ApiClient ..> NetworkError : <<use>>\nmelempar
 SecureStorage ..> SessionData : <<use>>\nmenyimpan
 LoginCredentials ..> FieldError : <<use>>\nmenghasilkan
 LoginOutcome "1" o-- "0..*" FieldError
-CitizenHomePage ..> ProfileService : <<use>>
-TaskListPage ..> ProfileService : <<use>>
-AccountPage ..> ProfileService : <<use>>
-AccountPage ..> LogoutDialog : <<use>>
-LogoutDialog ..> AuthService : <<use>>
-ProfileService ..> ProfilePages : <<use>>
-ProfileService ..> ApiClient : <<use>>
-ProfileService ..> UserProfile : <<create>>
-ProfilePages --> AccountPage
-UserProfile ..> UserProfileData : <<use>>\ndari
-ApiClient ..> UserProfileData : <<use>>\nmenghasilkan
-ApiClient ..> AuthService : <<use>>
-AuthService ..> LoginPage : <<use>>
 @enduml

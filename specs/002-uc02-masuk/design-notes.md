@@ -306,3 +306,13 @@ Tidak ada temuan untuk `/speckit-clarify`. D-11 (`UserProfile`) disetujui saat C
 Perubahan yang sama diterapkan pada salinan versi R&S di `docs/diagram-rs/`.
 
 **Keputusan peneliti (2026-12-05): diterima** (dipilih peneliti lewat dialog keputusan).
+
+## 12. PERLU TINJAU ULANG · halaman Akun dan keluar akun dipindah ke UC-11 (2026-12-12, setelah CDR) · DITERIMA 2026-12-12
+
+**Perubahan:** bagian "Halaman Akun" dan "Keluar akun dari halaman Akun" dihapus dari `sequence-UC-02.puml`; kelas `AccountPage`, `LogoutDialog`, `ProfileService`, `UserProfile`, `UserProfileData`, `ProfilePages`, operasi `ApiClient.getCurrentUser()` dan `AuthService.logout()`, serta hubungannya dihapus dari `class-UC-02.puml`. Semuanya kini ada di `specs/011-uc11-keluar/sequence-UC-11.puml` dan `class-UC-11.puml` (FIX, CDR-UC-11).
+
+**Alasan:** clarify UC-02 sesi 2026-12-12 memindahkan FR-012 – FR-014 ke UC-11 Keluar dari aplikasi (tahap *Code Review and Model Update*). Keputusan D-9 s.d. D-13 (§9) tetap berlaku dan kini dimiliki UC-11.
+
+**Dampak:** nama kelas, metode, dan kode tidak berubah. Kelas tetap ada di `docs/model/class-model.puml` dengan keterangan pemilik UC-11. Komentar kode yang menyebut UC-02 untuk halaman Akun diperbarui ke UC-11 (plan UC-11 P-1).
+
+**Keputusan peneliti (2026-12-12): diterima.**

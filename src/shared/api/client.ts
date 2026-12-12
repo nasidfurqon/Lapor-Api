@@ -128,9 +128,9 @@ export class ApiClient {
 	}
 
 	/**
-	 * UC-02 halaman Akun (FR-013, clarify 2026-12-02; design D-12): GET /api/auth/me.
+	 * UC-11 halaman Akun (FR-002; semula UC-02 FR-013, design D-12): GET /api/auth/me.
 	 * PS -> API : getCurrentUser(). Tanpa user, nama kosong, atau peran bukan Warga/Petugas →
-	 * ApiError (respons tak terduga, FR-013a). Nomor HP tidak ditulis ke log (FR-010).
+	 * ApiError (respons tak terduga, UC-11 FR-003). Nomor HP tidak ditulis ke log (UC-11 FR-007).
 	 */
 	async getCurrentUser(): Promise<UserProfileData> {
 		const { status, body } = await this.request('GET', ME_PATH);

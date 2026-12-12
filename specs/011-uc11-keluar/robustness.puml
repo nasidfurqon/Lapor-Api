@@ -1,0 +1,105 @@
+@startuml robustness-UC-11
+' UC-11 · Keluar dari aplikasi
+' STATUS: FIX (PDR-UC-11, 2026-12-12) — revisi 3a tarik ke bawah (clarify 2026-12-12, converge F1) disetujui peneliti 2026-12-12
+' SUMBER: specs/011-uc11-keluar/spec.md (dipisah dari specs/002-uc02-masuk/robustness.puml bagian halaman Akun dan keluar akun, 2026-12-12)
+!include ../../docs/model/gaya.puml
+left to right direction
+title UC-11 · Keluar dari aplikasi — Robustness Diagram
+
+note as UCT
+  <b>UC-11 Keluar dari aplikasi</b>
+  Aktor: Warga, Petugas Polres, Petugas Instansi
+  Prasyarat: pengguna sudah masuk (UC-02).
+  <b>Alur utama</b>
+  1. Pengguna menekan tab Akun di navigasi bawah.
+  2. Aplikasi mengambil data profil pengguna dari API.
+  3. Aplikasi menampilkan nama, nomor HP, dan peran. Warga juga
+     melihat alamatnya, sedangkan Petugas Instansi melihat instansi
+     atau Polseknya.
+  4. Pengguna menekan Keluar.
+  5. Aplikasi bertanya "Keluar dari akun?".
+  6. Pengguna menekan Ya.
+  7. Aplikasi menghapus sesi dari perangkat dan membuka layar Masuk.
+     Draf milik Warga tidak ikut terhapus.
+  <b>Alur alternatif</b>
+  2a. Profil gagal dimuat: aplikasi menampilkan "Profil tidak dapat
+      dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol
+      Coba Lagi. Tombol Keluar tetap dapat dipakai.
+  3a. Pengguna menarik halaman Akun ke bawah: aplikasi mengambil
+      profil lagi dari API (kembali ke langkah 2).
+  6a. Pengguna menekan Tidak: dialog ditutup dan pengguna tetap di
+      halaman Akun.
+  Sesi berakhir saat mengambil profil: aplikasi menghapus sesi dan
+      kembali ke layar Masuk dengan pesan "Sesi Anda telah berakhir.
+      Silakan masuk kembali."
+  <b>Pascakondisi:</b> sesi terhapus dari perangkat dan pengguna kembali
+    ke layar Masuk.
+  
+end note
+
+actor "Warga" as AW
+actor "Petugas" as AP
+
+boundary "Layar Beranda Warga" as BW
+boundary "Layar Daftar Tugas" as BT
+boundary "Layar Akun" as BA
+boundary "Dialog Keluar Akun" as BKA
+boundary "Layar Masuk" as BM
+boundary "API Lapor Api" as API
+
+control "Tampilkan profil" as CPr
+control "2a Tampilkan profil gagal dimuat" as CPrF
+control "Tampilkan konfirmasi keluar" as CK1
+control "Keluar akun" as CK2
+control "Akhiri sesi dan buka layar Masuk" as CXa
+
+entity "Pengguna" as EP
+entity "Sesi" as ES
+
+' 1. Menekan tab Akun
+AW --> BW : "1"
+AP --> BT : "1"
+BW --> CPr : "1 tab Akun"
+BT --> CPr : "1 tab Akun"
+
+' 2–3. Profil diminta dari API dan ditampilkan
+CPr --> ES : "2 token"
+CPr --> API : "2"
+CPr --> EP : "3 nama, HP, peran, alamat / instansi"
+CPr --> BA : "3"
+BA --> AW : "3"
+BA --> AP : "3"
+
+' 2a. Gagal dimuat: pesan + Coba Lagi
+CPr --> CPrF : "2a"
+CPrF --> BA : "2a"
+BA --> CPr : "2a Coba Lagi"
+
+' 3a. Tarik ke bawah: minta profil lagi (clarify 2026-12-12, converge F1)
+AW --> BA : "3a"
+AP --> BA : "3a"
+BA --> CPr : "3a tarik ke bawah"
+
+' 4–5. Keluar: konfirmasi
+AW --> BA : "4"
+AP --> BA : "4"
+BA --> CK1 : "4"
+CK1 --> BKA : "5"
+
+' 6–7. Ya: sesi dihapus, layar Masuk (draf tidak dihapus)
+AW --> BKA : "6"
+AP --> BKA : "6"
+BKA --> CK2 : "6 Ya"
+CK2 --> ES : "7 hapus sesi"
+CK2 --> BM : "7"
+
+' 6a. Tidak: tetap di halaman Akun
+BKA --> CK1 : "6a Tidak"
+CK1 --> BA : "6a"
+
+' Sesi berakhir
+CPr --> CXa : "sesi berakhir"
+CXa --> ES : "sesi berakhir"
+CXa --> BM : "sesi berakhir"
+
+@enduml

@@ -144,3 +144,13 @@ Tidak ada usulan objek baru.
 - `docs/design.md` §7.8 dan §8; storyboard (layar Akun baru).
 
 **Keputusan peneliti (2026-12-02):** usulan disetujui dan diterapkan di `robustness.puml` (65 panah, tanpa pelanggaran matriks §2.2, semua objek terhubung). Objek keluar akun di `specs/004-uc04-draf-laporan/robustness.puml` dihapus dan diganti rujukan ke UC-02 (66 panah). Berikutnya: `/speckit-design` UC-02 (dan bagian "Keluar akun" sequence UC-04) → CDR revisi → `/speckit-tasks` → `/speckit-implement`.
+
+## 7. PERLU TINJAU ULANG · pemisahan halaman Akun dan keluar akun ke UC-11 (clarify 2026-12-12) · DIPUTUSKAN 2026-12-12
+
+> Tahap *Code Review and Model Update*. Teks UC-02 memuat dua tujuan dengan pemicu berbeda (masuk dan keluar), sehingga melebihi pedoman dua paragraf Rosenberg & Stephens (2007, Bab 3); contoh studi kasus buku itu memodelkan Login dan Logout sebagai dua *use case* (Gambar 3-6).
+
+- Objek `Layar Akun`, `Dialog Keluar Akun`, `Tampilkan profil`, `Tampilkan profil gagal dimuat`, `Tampilkan konfirmasi keluar`, `Keluar akun`, beserta hubungannya (§6), **dipindah** ke `specs/011-uc11-keluar/robustness.puml` dengan label nomor langkah UC-11.
+- Ringkasan "Halaman Akun" dihapus dari `note`. Objek dan hubungan UC-02 lainnya tidak berubah.
+- Artefak hilir yang terdampak (UC-02 sudah lewat CDR): `sequence-UC-02.puml`, `class-UC-02.puml`, `design-notes.md`, `plan.md`, `tasks.md`. Bagian halaman Akun dan keluar akun dipindah ke `specs/011-uc11-keluar/` lewat `/speckit-design` UC-11.
+- Kode tidak diubah. Kepemilikan T040–T054 (`tasks.md` Phase 11) berpindah ke UC-11.
+- **Keputusan peneliti (2026-12-12):** disetujui.

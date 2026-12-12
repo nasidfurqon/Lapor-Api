@@ -1,5 +1,5 @@
 /**
- * ProfilePages «utility» — class-UC-02 revisi (clarify 2026-12-02; design D-9, pola P-1).
+ * ProfilePages «utility» — class-UC-11 (semula class-UC-02 revisi; design D-9 UC-02, pola P-1).
  * AccountPage disuntikkan lapisan app sebagai interface struktural (features tidak mengimpor pages).
  */
 import type { UserProfile } from '#entities/user';

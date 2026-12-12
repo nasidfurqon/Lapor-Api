@@ -135,8 +135,9 @@
 | UC-08 | Melihat kejadian yang ditugaskan | Petugas | FR-20, FR-24 | Termasuk panduan lokasi; Petugas Instansi hanya melihat |
 | UC-09 | Memperbarui status penanganan | Petugas Polres | FR-21, FR-22 | Assigned → In Progress → Resolved |
 | UC-10 | Menyatakan pemadaman selesai | Warga | FR-23 | Resolved → Closed; otomatis setelah 3 hari |
+| UC-11 | Keluar dari aplikasi | Warga, Petugas | — (NFR-06) | Ditambahkan 2026-12-12: dipisah dari UC-02 saat *Code Review and Model Update*; halaman Akun lalu keluar akun; UC-02 «precedes» UC-11 |
 
-"Petugas" adalah aktor induk. Petugas Polres dan Petugas Instansi (termasuk personel Polsek) adalah turunannya, sehingga keduanya dapat menjalankan UC-02, UC-07, dan UC-08.
+"Petugas" adalah aktor induk. Petugas Polres dan Petugas Instansi (termasuk personel Polsek) adalah turunannya, sehingga keduanya dapat menjalankan UC-02, UC-07, UC-08, dan UC-11.
 
 UC yang dihapus dari v0.6: "Melihat laporan baru di wilayah" dan "Mencatat pengerahan personel" (pindah ke Admin Polsek di web), serta "Mengonfirmasi disposisi" (penugasan kini dilakukan Admin Polres di web).
 

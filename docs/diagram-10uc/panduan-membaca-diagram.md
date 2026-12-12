@@ -1,6 +1,6 @@
 # Panduan Membaca Robustness dan Class Diagram Lapor Api
 
-Dokumen ini menjelaskan cara membaca robustness diagram dan class diagram untuk setiap use case dari 10 use case aplikasi mobile.
+Dokumen ini menjelaskan cara membaca robustness diagram dan class diagram untuk setiap use case dari 11 use case aplikasi mobile.
 Isi per use case disusun langsung dari berkas `robustness.puml`, `class-UC-xx.puml`, dan `teks-use-case.md`.
 Acuan teori adalah Rosenberg dan Stephens (2007).
 
@@ -234,7 +234,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 
 ---
 
-## UC-02 Masuk dan keluar aplikasi
+## UC-02 Masuk ke aplikasi
 
 - Aktor: Warga, Petugas Polres, Petugas Instansi
 - Prasyarat: pengguna sudah punya akun.
@@ -267,29 +267,6 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Buka beranda sesuai peran** (control) → **Pengguna** (entity)
     - **Buka beranda sesuai peran** (control) → **Layar Beranda Warga** (boundary) — label "6 Warga"
     - **Buka beranda sesuai peran** (control) → **Layar Daftar Tugas** (boundary) — label "6 Petugas"
-7. Pengguna menekan tab Akun.
-    - **Warga** (aktor) → **Layar Beranda Warga** (boundary)
-    - **Petugas** (aktor) → **Layar Daftar Tugas** (boundary)
-    - **Layar Beranda Warga** (boundary) → **Tampilkan profil** (control) — label "7 tab Akun"
-    - **Layar Daftar Tugas** (boundary) → **Tampilkan profil** (control) — label "7 tab Akun"
-8. Aplikasi mengambil profil dari server setiap kali halaman Akun dibuka, lalu menampilkan nama, nomor HP, dan peran. Warga juga melihat alamatnya, sedangkan Petugas Instansi melihat instansi atau Polseknya.
-    - **Tampilkan profil** (control) → **Sesi** (entity) — label "8 token"
-    - **Tampilkan profil** (control) → **API Lapor Api** (boundary)
-    - **Tampilkan profil** (control) → **Pengguna** (entity) — label "8 nama, HP, peran, alamat / instansi"
-    - **Tampilkan profil** (control) → **Layar Akun** (boundary)
-    - **Layar Akun** (boundary) → **Warga** (aktor)
-    - **Layar Akun** (boundary) → **Petugas** (aktor)
-9. Pengguna menekan Keluar, lalu menekan Ya pada dialog "Keluar dari akun?".
-    - **Warga** (aktor) → **Layar Akun** (boundary)
-    - **Petugas** (aktor) → **Layar Akun** (boundary)
-    - **Layar Akun** (boundary) → **Tampilkan konfirmasi keluar** (control)
-    - **Tampilkan konfirmasi keluar** (control) → **Dialog Keluar Akun** (boundary)
-    - **Warga** (aktor) → **Dialog Keluar Akun** (boundary)
-    - **Petugas** (aktor) → **Dialog Keluar Akun** (boundary)
-    - **Dialog Keluar Akun** (boundary) → **Keluar akun** (control) — label "9 Ya"
-10. Aplikasi menghapus sesi dan membuka layar Masuk. Draf milik Warga tidak ikut terhapus.
-    - **Keluar akun** (control) → **Sesi** (entity) — label "10 hapus sesi"
-    - **Keluar akun** (control) → **Layar Masuk** (boundary)
 
 **Alur alternatif** — mulai dari elemen tempat cabang keluar, ikuti panah berlabel sama sampai kembali ke layar.
 
@@ -322,22 +299,13 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Kirim data masuk** (control) → **4d Tampilkan gagal masuk** (control)
     - **Periksa peran pengguna** (control) → **4d Tampilkan gagal masuk** (control) — label "4d peran tidak dikenal"
     - **4d Tampilkan gagal masuk** (control) → **Layar Masuk** (boundary)
-- **8a**: Profil gagal dimuat: aplikasi menampilkan "Profil tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol Coba Lagi. Tombol Keluar tetap dapat dipakai.
-    - **Tampilkan profil** (control) → **8a Tampilkan profil gagal dimuat** (control)
-    - **8a Tampilkan profil gagal dimuat** (control) → **Layar Akun** (boundary)
-    - **Layar Akun** (boundary) → **Tampilkan profil** (control) — label "8a Coba Lagi"
-- **9a**: Pengguna menekan Tidak pada dialog: dialog tertutup dan pengguna tetap di halaman Akun.
-    - **Dialog Keluar Akun** (boundary) → **Tampilkan konfirmasi keluar** (control) — label "9a Tidak"
-    - **Tampilkan konfirmasi keluar** (control) → **Layar Akun** (boundary)
-- ***a**: Sesi berakhir saat aplikasi dipakai: aplikasi menghapus sesi dan kembali ke layar Masuk dengan pesan "Sesi Anda telah berakhir. Silakan masuk kembali."
-    - **API Lapor Api** (boundary) → **Hapus token sesi** (control) — label "*a sesi berakhir"
-    - **Hapus token sesi** (control) → **Sesi** (entity) — label "*a sesi berakhir"
-    - **Hapus token sesi** (control) → **Kembali ke layar masuk** (control) — label "*a sesi berakhir"
-    - **Kembali ke layar masuk** (control) → **Layar Masuk** (boundary) — label "*a sesi berakhir"
-    - **Kembali ke layar masuk** (control) → **Tampilkan sesi berakhir** (control) — label "*a sesi berakhir"
-    - **Tampilkan sesi berakhir** (control) → **Layar Masuk** (boundary) — label "*a sesi berakhir"
-    - **Tampilkan profil** (control) → **Akhiri sesi dan buka layar Masuk** (control) — label "*a sesi berakhir"
-    - **Akhiri sesi dan buka layar Masuk** (control) → **Hapus token sesi** (control)
+- **sesi berakhir**: aplikasi menghapus sesi dan kembali ke layar Masuk dengan pesan "Sesi Anda telah berakhir. Silakan masuk kembali."
+    - **API Lapor Api** (boundary) → **Hapus token sesi** (control)
+    - **Hapus token sesi** (control) → **Sesi** (entity)
+    - **Hapus token sesi** (control) → **Kembali ke layar masuk** (control)
+    - **Kembali ke layar masuk** (control) → **Layar Masuk** (boundary)
+    - **Kembali ke layar masuk** (control) → **Tampilkan sesi berakhir** (control)
+    - **Tampilkan sesi berakhir** (control) → **Layar Masuk** (boundary)
 
 **Panah tanpa label** — panah pendukung yang berlaku pada langkah di sekitarnya, misalnya layar yang menampilkan hasil kepada aktor.
 
@@ -348,10 +316,10 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 
 | Lapisan | Kelas |
 | --- | --- |
-| Boundary (layar dan penghubung keluar) | `LoginPage`, `CitizenHomePage`, `TaskListPage`, `ApiClient`, `AccountPage`, `LogoutDialog` |
-| Control (pengatur alur) | `AuthService`, `ProfileService` |
-| Entity (objek data domain) | `User`, `Session`, `UserProfile` |
-| Interface (kontrak/tipe) | `AuthPages`, `PageNavigation`, `LoginPageNavigation`, `LoginRequestData`, `SessionData`, `UserProfileData`, `ProfilePages` |
+| Boundary (layar dan penghubung keluar) | `LoginPage`, `CitizenHomePage`, `TaskListPage`, `ApiClient` |
+| Control (pengatur alur) | `AuthService` |
+| Entity (objek data domain) | `User`, `Session` |
+| Interface (kontrak/tipe) | `AuthPages`, `PageNavigation`, `LoginPageNavigation`, `LoginRequestData`, `SessionData` |
 | Kelas pembantu | `LoginCredentials`, `SecureStorage`, `LoginResult`, `LoginOutcome`, `NetworkStatus`, `FieldError`, `ApiError`, `NetworkError` |
 
 **Cara membaca relasinya** (urut seperti di diagram). Setiap relasi dijelaskan alasannya dan kapan dipakai menurut sequence diagram:
@@ -469,69 +437,6 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Kenapa:** `LoginOutcome` (hasil proses masuk untuk ditampilkan di layar) mengumpulkan `FieldError` (kesalahan pada satu isian beserta pesannya). `FieldError` tetap bisa ada tanpa `LoginOutcome`. Satu `LoginOutcome` berisi nol atau banyak `FieldError`.
     - **Kenapa memakai relasi ini:** Agregasi dipakai karena `LoginOutcome` berisi kumpulan `FieldError` (nol atau banyak), tetapi `FieldError` adalah objek mandiri. `FieldError` dibuat lebih dulu atau di tempat lain, lalu dimasukkan ke `LoginOutcome`. Bukan komposisi, karena `FieldError` tidak ikut hilang bila `LoginOutcome` hilang.
     - **Dipakai kapan:** saat `LoginOutcome` dibuat, misalnya ketika hasil proses atau jawaban server disusun.
-- **`CitizenHomePage` → `ProfileService`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `CitizenHomePage` (layar Beranda Warga) memakai `ProfileService` (pengatur alur melihat profil akun) untuk memanggil `openAccount()`.
-    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `CitizenHomePage` hanya memanggil method `ProfileService` saat method berjalan. `CitizenHomePage` tidak menyimpan `ProfileService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ProfileService` berubah, `CitizenHomePage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `CitizenHomePage` membutuhkan `ProfileService` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `openAccount()` — [7 Warga: tab Akun di navigasi bawah Warga]; setelah aktor: ketuk tab "Akun".
-- **`TaskListPage` → `ProfileService`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `TaskListPage` (layar Daftar Tugas) memakai `ProfileService` (pengatur alur melihat profil akun) untuk memanggil `openAccount()`.
-    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `TaskListPage` hanya memanggil method `ProfileService` saat method berjalan. `TaskListPage` tidak menyimpan `ProfileService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ProfileService` berubah, `TaskListPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `TaskListPage` membutuhkan `ProfileService` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `openAccount()` — [7 Petugas: tab Akun di navigasi bawah Petugas]; setelah aktor: ketuk tab "Akun".
-- **`AccountPage` → `ProfileService`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `AccountPage` (layar Akun yang menampilkan profil pengguna) memakai `ProfileService` (pengatur alur melihat profil akun) untuk memanggil `loadProfile()`.
-    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `AccountPage` hanya memanggil method `ProfileService` saat method berjalan. `AccountPage` tidak menyimpan `ProfileService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ProfileService` berubah, `AccountPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `AccountPage` membutuhkan `ProfileService` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `loadProfile()` — [8a gagal (NetworkError / galat server / respons tak terduga)] → [8a Coba Lagi]; setelah aktor: tekan "Coba Lagi".
-- **`AccountPage` → `LogoutDialog`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `AccountPage` (layar Akun yang menampilkan profil pengguna) memakai `LogoutDialog` (dialog konfirmasi keluar akun) untuk memanggil `open()`.
-    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `AccountPage` hanya memanggil method `LogoutDialog` saat method berjalan. `AccountPage` tidak menyimpan `LogoutDialog` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `LogoutDialog` berubah, `AccountPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `AccountPage` membutuhkan `LogoutDialog` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `open()` — alur utama; setelah aktor: tekan "Keluar".
-- **`LogoutDialog` → `AuthService`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `LogoutDialog` (dialog konfirmasi keluar akun) memakai `AuthService` (pengatur masuk, sesi, dan keluar akun) untuk memanggil `logout()`.
-    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `LogoutDialog` hanya memanggil method `AuthService` saat method berjalan. `LogoutDialog` tidak menyimpan `AuthService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `AuthService` berubah, `LogoutDialog` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `LogoutDialog` membutuhkan `AuthService` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `logout()` — [9 Ya]; setelah aktor: tekan "Ya".
-- **`ProfileService` → `ProfilePages`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `ProfilePages` (kumpulan layar yang dipakai saat melihat akun) diberikan kepada `ProfileService` (pengatur alur melihat profil akun) saat `ProfileService` dibuat. Lewat `ProfilePages`, `ProfileService` dapat membuka atau memperbarui layar `AccountPage` tanpa harus mengenal kelas layarnya secara langsung.
-    - **Kenapa memakai relasi ini:** Di kode, `ProfilePages` disimpan di field privat `pages` milik `ProfileService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `ProfileService` memakai layanan `ProfilePages`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ProfileService` membutuhkan `ProfilePages` untuk menjalankan tugasnya.
-    - **Dipakai kapan:**
-        - `open()` — alur utama; setelah aktor: ketuk tab "Akun"
-        - `showLoading()` — alur utama; setelah aktor: ketuk tab "Akun"
-        - `showProfile(profile)` — [8 profil diterima]; setelah aktor: ketuk tab "Akun"
-- **`ProfileService` → `ApiClient`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `ProfileService` (pengatur alur melihat profil akun) memakai `ApiClient` (penghubung aplikasi dengan server API Lapor Api) untuk memanggil `getCurrentUser()`.
-    - **Kenapa memakai relasi ini:** Di kode, `ApiClient` disimpan di field privat `api` milik `ProfileService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `ProfileService` memakai layanan `ApiClient`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ProfileService` membutuhkan `ApiClient` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `getCurrentUser()` — alur utama; setelah aktor: ketuk tab "Akun".
-- **`ProfileService` → `UserProfile`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `ProfileService` (pengatur alur melihat profil akun) membuat objek `UserProfile` (profil pengguna) baru dari data yang ada.
-    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `UserProfile` hanya dibuat di dalam method, lalu diteruskan ke kelas lain. `ProfileService` tidak menyimpan `UserProfile` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `UserProfile` berubah, `ProfileService` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «create», yang menyatakan `ProfileService` membuat objek baru `UserProfile`.
-    - **Dipakai kapan:** `UserProfile.fromData(data)` — [8 profil diterima]; setelah aktor: ketuk tab "Akun".
-- **`ProfilePages` → `AccountPage`** — asosiasi berarah (garis lurus, panah terbuka)
-    - **Kenapa:** `ProfilePages` (kumpulan layar yang dipakai saat melihat akun) menyimpan rujukan ke `AccountPage` (layar Akun yang menampilkan profil pengguna) di atribut `accountPage: AccountPageView`. `ProfileService` memakai rujukan ini untuk membuka atau memperbarui `AccountPage`.
-    - **Kenapa memakai relasi ini:** Asosiasi berarah dipakai karena `ProfilePages` menyimpan rujukan ke `AccountPage` sebagai atribut dan memakainya selama `ProfilePages` hidup. Panah menunjuk ke `AccountPage` karena hanya `ProfilePages` yang mengenal `AccountPage`; `AccountPage` tidak menyimpan rujukan balik. Bukan ketergantungan, karena hubungannya tetap, bukan hanya saat method berjalan.
-    - **Dipakai kapan:**
-        - `open()` — alur utama; setelah aktor: ketuk tab "Akun"
-        - `showLoading()` — alur utama; setelah aktor: ketuk tab "Akun"
-        - `showProfile(profile)` — [8 profil diterima]; setelah aktor: ketuk tab "Akun"
-- **`UserProfile` → `UserProfileData`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `UserProfile` (profil pengguna) dibentuk dari `UserProfileData` (bentuk data profil dari server).
-    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `UserProfileData` hanya diterima atau dikirim sebagai parameter method. `UserProfile` tidak menyimpan `UserProfileData` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `UserProfileData` berubah, `UserProfile` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), dengan nama ketergantungan "dari" di bawahnya untuk menjelaskan bentuk pemakaiannya.
-    - **Dipakai kapan:** saat `fromData()` milik `UserProfile` berjalan.
-- **`ApiClient` → `UserProfileData`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `ApiClient` (penghubung aplikasi dengan server API Lapor Api) mengembalikan `UserProfileData` (bentuk data profil dari server) sebagai hasil kerjanya lewat `getCurrentUser()`. Pemanggil lalu memakai hasil itu untuk langkah berikutnya, misalnya menampilkan pesan atau mengirim data.
-    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `UserProfileData` hanya menjadi nilai kembalian method, lalu langsung diserahkan ke pemanggil. `ApiClient` tidak menyimpan `UserProfileData` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `UserProfileData` berubah, `ApiClient` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), dengan nama ketergantungan "menghasilkan" di bawahnya untuk menjelaskan bentuk pemakaiannya.
-    - **Dipakai kapan:** `getCurrentUser()` — alur utama; setelah aktor: ketuk tab "Akun".
-- **`ApiClient` → `AuthService`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `ApiClient` (penghubung aplikasi dengan server API Lapor Api) memakai `AuthService` (pengatur masuk, sesi, dan keluar akun) untuk memanggil `handleSessionExpired()`.
-    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `ApiClient` hanya memanggil method `AuthService` saat method berjalan. `ApiClient` tidak menyimpan `AuthService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `AuthService` berubah, `ApiClient` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ApiClient` membutuhkan `AuthService` untuk menjalankan tugasnya.
-    - **Dipakai kapan:**
-        - `handleSessionExpired()` — alur utama; setelah aktor: tekan "Masuk"
-        - `handleSessionExpired()` — [*a sesi berakhir]; setelah aktor: tekan "Coba Lagi"
-- **`AuthService` → `LoginPage`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `AuthService` (pengatur masuk, sesi, dan keluar akun) memakai `LoginPage` (layar Masuk) untuk memanggil `open()`, `openAfterSessionExpired()`.
-    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `AuthService` hanya memanggil method `LoginPage` saat method berjalan. `AuthService` tidak menyimpan `LoginPage` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `LoginPage` berubah, `AuthService` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `AuthService` membutuhkan `LoginPage` untuk menjalankan tugasnya.
-    - **Dipakai kapan:**
-        - `open()` — [aplikasi dibuka tanpa token (termasuk sesi tanpa userId)]
-        - `openAfterSessionExpired()` — alur utama; setelah aktor: tekan "Masuk"
-        - `open()` — [9 Ya]; setelah aktor: tekan "Ya"
 
 ---
 
@@ -2703,3 +2608,148 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Kenapa:** `ReportDetailPage` (layar Detail Laporan) memakai `ApiClient` (penghubung aplikasi dengan server API Lapor Api) untuk memanggil `loadPhoto()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `ReportDetailPage` hanya memanggil method `ApiClient` saat method berjalan. `ReportDetailPage` tidak menyimpan `ApiClient` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ApiClient` berubah, `ReportDetailPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ReportDetailPage` membutuhkan `ApiClient` untuk menjalankan tugasnya.
     - **Dipakai kapan:** `loadPhoto(url)` — alur utama.
+
+---
+
+## UC-11 Keluar dari aplikasi
+
+- Aktor: Warga, Petugas Polres, Petugas Instansi
+- Prasyarat: pengguna sudah masuk (UC-02).
+
+### Robustness diagram
+
+**Alur utama** — ikuti panah berlabel angka secara berurutan.
+
+1. Pengguna menekan tab Akun di navigasi bawah.
+    - **Warga** (aktor) → **Layar Beranda Warga** (boundary)
+    - **Petugas** (aktor) → **Layar Daftar Tugas** (boundary)
+    - **Layar Beranda Warga** (boundary) → **Tampilkan profil** (control) — label "1 tab Akun"
+    - **Layar Daftar Tugas** (boundary) → **Tampilkan profil** (control) — label "1 tab Akun"
+2. Aplikasi mengambil data profil pengguna dari server.
+    - **Tampilkan profil** (control) → **Sesi** (entity) — label "2 token"
+    - **Tampilkan profil** (control) → **API Lapor Api** (boundary)
+3. Aplikasi menampilkan nama, nomor HP, dan peran. Warga juga melihat alamatnya, sedangkan Petugas Instansi melihat instansi atau Polseknya.
+    - **Tampilkan profil** (control) → **Pengguna** (entity) — label "3 nama, HP, peran, alamat / instansi"
+    - **Tampilkan profil** (control) → **Layar Akun** (boundary)
+    - **Layar Akun** (boundary) → **Warga** (aktor)
+    - **Layar Akun** (boundary) → **Petugas** (aktor)
+4. Pengguna menekan Keluar.
+    - **Warga** (aktor) → **Layar Akun** (boundary)
+    - **Petugas** (aktor) → **Layar Akun** (boundary)
+    - **Layar Akun** (boundary) → **Tampilkan konfirmasi keluar** (control)
+5. Aplikasi bertanya "Keluar dari akun?".
+    - **Tampilkan konfirmasi keluar** (control) → **Dialog Keluar Akun** (boundary)
+6. Pengguna menekan Ya.
+    - **Warga** (aktor) → **Dialog Keluar Akun** (boundary)
+    - **Petugas** (aktor) → **Dialog Keluar Akun** (boundary)
+    - **Dialog Keluar Akun** (boundary) → **Keluar akun** (control) — label "6 Ya"
+7. Aplikasi menghapus sesi dari perangkat dan membuka layar Masuk. Draf milik Warga tidak ikut terhapus.
+    - **Keluar akun** (control) → **Sesi** (entity) — label "7 hapus sesi"
+    - **Keluar akun** (control) → **Layar Masuk** (boundary)
+
+**Alur alternatif** — mulai dari elemen tempat cabang keluar, ikuti panah berlabel sama sampai kembali ke layar.
+
+- **2a**: Profil gagal dimuat: aplikasi menampilkan "Profil tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol Coba Lagi. Tombol Keluar tetap dapat dipakai.
+    - **Tampilkan profil** (control) → **2a Tampilkan profil gagal dimuat** (control)
+    - **2a Tampilkan profil gagal dimuat** (control) → **Layar Akun** (boundary)
+    - **Layar Akun** (boundary) → **Tampilkan profil** (control) — label "2a Coba Lagi"
+- **3a**: Pengguna menarik halaman Akun ke bawah: aplikasi mengambil profil lagi dari server (kembali ke langkah 2).
+    - **Warga** (aktor) → **Layar Akun** (boundary)
+    - **Petugas** (aktor) → **Layar Akun** (boundary)
+    - **Layar Akun** (boundary) → **Tampilkan profil** (control) — label "3a tarik ke bawah"
+- **6a**: Pengguna menekan Tidak: dialog ditutup dan pengguna tetap di halaman Akun.
+    - **Dialog Keluar Akun** (boundary) → **Tampilkan konfirmasi keluar** (control) — label "6a Tidak"
+    - **Tampilkan konfirmasi keluar** (control) → **Layar Akun** (boundary)
+- **sesi berakhir**: aplikasi menghapus sesi dan kembali ke layar Masuk dengan pesan "Sesi Anda telah berakhir. Silakan masuk kembali."
+    - **Tampilkan profil** (control) → **Akhiri sesi dan buka layar Masuk** (control)
+    - **Akhiri sesi dan buka layar Masuk** (control) → **Sesi** (entity)
+    - **Akhiri sesi dan buka layar Masuk** (control) → **Layar Masuk** (boundary)
+
+### Class diagram
+
+| Lapisan | Kelas |
+| --- | --- |
+| Boundary (layar dan penghubung keluar) | `CitizenHomePage`, `TaskListPage`, `AccountPage`, `LogoutDialog`, `LoginPage`, `ApiClient` |
+| Control (pengatur alur) | `ProfileService`, `AuthService` |
+| Entity (objek data domain) | `UserProfile` |
+| Interface (kontrak/tipe) | `UserProfileData`, `ProfilePages` |
+| Kelas pembantu | `SecureStorage`, `ApiError`, `NetworkError` |
+
+**Cara membaca relasinya** (urut seperti di diagram). Setiap relasi dijelaskan alasannya dan kapan dipakai menurut sequence diagram:
+
+- **`CitizenHomePage` → `ProfileService`** — ketergantungan (garis putus-putus)
+    - **Kenapa:** `CitizenHomePage` (layar Beranda Warga) memakai `ProfileService` (pengatur alur melihat profil akun) untuk memanggil `openAccount()`.
+    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `CitizenHomePage` hanya memanggil method `ProfileService` saat method berjalan. `CitizenHomePage` tidak menyimpan `ProfileService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ProfileService` berubah, `CitizenHomePage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `CitizenHomePage` membutuhkan `ProfileService` untuk menjalankan tugasnya.
+    - **Dipakai kapan:** `openAccount()` — [Warga: tab Akun di navigasi bawah Warga]; setelah aktor: ketuk tab "Akun".
+- **`TaskListPage` → `ProfileService`** — ketergantungan (garis putus-putus)
+    - **Kenapa:** `TaskListPage` (layar Daftar Tugas) memakai `ProfileService` (pengatur alur melihat profil akun) untuk memanggil `openAccount()`.
+    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `TaskListPage` hanya memanggil method `ProfileService` saat method berjalan. `TaskListPage` tidak menyimpan `ProfileService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ProfileService` berubah, `TaskListPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `TaskListPage` membutuhkan `ProfileService` untuk menjalankan tugasnya.
+    - **Dipakai kapan:** `openAccount()` — [Petugas: tab Akun di navigasi bawah Petugas]; setelah aktor: ketuk tab "Akun".
+- **`AccountPage` → `ProfileService`** — ketergantungan (garis putus-putus)
+    - **Kenapa:** `AccountPage` (layar Akun yang menampilkan profil pengguna) memakai `ProfileService` (pengatur alur melihat profil akun) untuk memanggil `loadProfile()`.
+    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `AccountPage` hanya memanggil method `ProfileService` saat method berjalan. `AccountPage` tidak menyimpan `ProfileService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ProfileService` berubah, `AccountPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `AccountPage` membutuhkan `ProfileService` untuk menjalankan tugasnya.
+    - **Dipakai kapan:**
+        - `loadProfile()` — [2a gagal (NetworkError / galat server / respons tak terduga)] → [Coba Lagi]; setelah aktor: tekan "Coba Lagi"
+        - `loadProfile()` — [3a tarik ke bawah]; setelah aktor: tarik halaman ke bawah
+- **`AccountPage` → `LogoutDialog`** — ketergantungan (garis putus-putus)
+    - **Kenapa:** `AccountPage` (layar Akun yang menampilkan profil pengguna) memakai `LogoutDialog` (dialog konfirmasi keluar akun) untuk memanggil `open()`.
+    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `AccountPage` hanya memanggil method `LogoutDialog` saat method berjalan. `AccountPage` tidak menyimpan `LogoutDialog` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `LogoutDialog` berubah, `AccountPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `AccountPage` membutuhkan `LogoutDialog` untuk menjalankan tugasnya.
+    - **Dipakai kapan:** `open()` — alur utama; setelah aktor: tekan "Keluar".
+- **`LogoutDialog` → `AuthService`** — ketergantungan (garis putus-putus)
+    - **Kenapa:** `LogoutDialog` (dialog konfirmasi keluar akun) memakai `AuthService` (pengatur masuk, sesi, dan keluar akun) untuk memanggil `logout()`.
+    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `LogoutDialog` hanya memanggil method `AuthService` saat method berjalan. `LogoutDialog` tidak menyimpan `AuthService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `AuthService` berubah, `LogoutDialog` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `LogoutDialog` membutuhkan `AuthService` untuk menjalankan tugasnya.
+    - **Dipakai kapan:** `logout()` — [6 Ya]; setelah aktor: tekan "Ya".
+- **`ProfileService` → `ProfilePages`** — ketergantungan (garis putus-putus)
+    - **Kenapa:** `ProfilePages` (kumpulan layar yang dipakai saat melihat akun) diberikan kepada `ProfileService` (pengatur alur melihat profil akun) saat `ProfileService` dibuat. Lewat `ProfilePages`, `ProfileService` dapat membuka atau memperbarui layar `AccountPage` tanpa harus mengenal kelas layarnya secara langsung.
+    - **Kenapa memakai relasi ini:** Di kode, `ProfilePages` disimpan di field privat `pages` milik `ProfileService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `ProfileService` memakai layanan `ProfilePages`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ProfileService` membutuhkan `ProfilePages` untuk menjalankan tugasnya.
+    - **Dipakai kapan:**
+        - `open()` — alur utama; setelah aktor: ketuk tab "Akun"
+        - `showLoading()` — alur utama; setelah aktor: ketuk tab "Akun"
+        - `showProfile(profile)` — [profil diterima]; setelah aktor: ketuk tab "Akun"
+- **`ProfileService` → `ApiClient`** — ketergantungan (garis putus-putus)
+    - **Kenapa:** `ProfileService` (pengatur alur melihat profil akun) memakai `ApiClient` (penghubung aplikasi dengan server API Lapor Api) untuk memanggil `getCurrentUser()`.
+    - **Kenapa memakai relasi ini:** Di kode, `ApiClient` disimpan di field privat `api` milik `ProfileService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `ProfileService` memakai layanan `ApiClient`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ProfileService` membutuhkan `ApiClient` untuk menjalankan tugasnya.
+    - **Dipakai kapan:** `getCurrentUser()` — alur utama; setelah aktor: ketuk tab "Akun".
+- **`ProfileService` → `UserProfile`** — ketergantungan (garis putus-putus)
+    - **Kenapa:** `ProfileService` (pengatur alur melihat profil akun) membuat objek `UserProfile` (profil pengguna) baru dari data yang ada.
+    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `UserProfile` hanya dibuat di dalam method, lalu diteruskan ke kelas lain. `ProfileService` tidak menyimpan `UserProfile` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `UserProfile` berubah, `ProfileService` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «create», yang menyatakan `ProfileService` membuat objek baru `UserProfile`.
+    - **Dipakai kapan:** `UserProfile.fromData(data)` — [profil diterima]; setelah aktor: ketuk tab "Akun".
+- **`ProfilePages` → `AccountPage`** — asosiasi berarah (garis lurus, panah terbuka)
+    - **Kenapa:** `ProfilePages` (kumpulan layar yang dipakai saat melihat akun) menyimpan rujukan ke `AccountPage` (layar Akun yang menampilkan profil pengguna) di atribut `accountPage: AccountPageView`. `ProfileService` memakai rujukan ini untuk membuka atau memperbarui `AccountPage`.
+    - **Kenapa memakai relasi ini:** Asosiasi berarah dipakai karena `ProfilePages` menyimpan rujukan ke `AccountPage` sebagai atribut dan memakainya selama `ProfilePages` hidup. Panah menunjuk ke `AccountPage` karena hanya `ProfilePages` yang mengenal `AccountPage`; `AccountPage` tidak menyimpan rujukan balik. Bukan ketergantungan, karena hubungannya tetap, bukan hanya saat method berjalan.
+    - **Dipakai kapan:**
+        - `open()` — alur utama; setelah aktor: ketuk tab "Akun"
+        - `showLoading()` — alur utama; setelah aktor: ketuk tab "Akun"
+        - `showProfile(profile)` — [profil diterima]; setelah aktor: ketuk tab "Akun"
+- **`UserProfile` → `UserProfileData`** — ketergantungan (garis putus-putus)
+    - **Kenapa:** `UserProfile` (profil pengguna) dibentuk dari `UserProfileData` (bentuk data profil dari server).
+    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `UserProfileData` hanya diterima atau dikirim sebagai parameter method. `UserProfile` tidak menyimpan `UserProfileData` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `UserProfileData` berubah, `UserProfile` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), dengan nama ketergantungan "dari" di bawahnya untuk menjelaskan bentuk pemakaiannya.
+    - **Dipakai kapan:** saat `fromData()` milik `UserProfile` berjalan.
+- **`ApiClient` → `UserProfileData`** — ketergantungan (garis putus-putus)
+    - **Kenapa:** `ApiClient` (penghubung aplikasi dengan server API Lapor Api) mengembalikan `UserProfileData` (bentuk data profil dari server) sebagai hasil kerjanya lewat `getCurrentUser()`. Pemanggil lalu memakai hasil itu untuk langkah berikutnya, misalnya menampilkan pesan atau mengirim data.
+    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `UserProfileData` hanya menjadi nilai kembalian method, lalu langsung diserahkan ke pemanggil. `ApiClient` tidak menyimpan `UserProfileData` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `UserProfileData` berubah, `ApiClient` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), dengan nama ketergantungan "menghasilkan" di bawahnya untuk menjelaskan bentuk pemakaiannya.
+    - **Dipakai kapan:** `getCurrentUser()` — alur utama; setelah aktor: ketuk tab "Akun".
+- **`ApiClient` → `ApiError`** — ketergantungan (garis putus-putus)
+    - **Kenapa:** `ApiClient` (penghubung aplikasi dengan server API Lapor Api) menghasilkan kesalahan `ApiError` (kesalahan yang dikirim server, misalnya data ditolak atau server bermasalah) supaya kelas pemanggil tahu ada masalah dan dapat menampilkan pesan yang sesuai.
+    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `ApiError` hanya dibuat lalu dilempar (*throw*) saat terjadi masalah. `ApiClient` tidak menyimpan `ApiError` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ApiError` berubah, `ApiClient` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), dengan nama ketergantungan "melempar" di bawahnya untuk menjelaskan bentuk pemakaiannya.
+    - **Dipakai kapan:** saat server menolak permintaan atau sedang bermasalah.
+- **`ApiClient` → `NetworkError`** — ketergantungan (garis putus-putus)
+    - **Kenapa:** `ApiClient` (penghubung aplikasi dengan server API Lapor Api) menghasilkan kesalahan `NetworkError` (kesalahan jaringan: tidak terhubung, terputus, atau waktu tunggu habis) supaya kelas pemanggil tahu ada masalah dan dapat menampilkan pesan yang sesuai.
+    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `NetworkError` hanya dibuat lalu dilempar (*throw*) saat terjadi masalah. `ApiClient` tidak menyimpan `NetworkError` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `NetworkError` berubah, `ApiClient` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), dengan nama ketergantungan "melempar" di bawahnya untuk menjelaskan bentuk pemakaiannya.
+    - **Dipakai kapan:** saat perangkat tidak terhubung, koneksi terputus, atau waktu tunggu habis.
+- **`ApiClient` → `AuthService`** — ketergantungan (garis putus-putus)
+    - **Kenapa:** `ApiClient` (penghubung aplikasi dengan server API Lapor Api) memakai `AuthService` (pengatur masuk, sesi, dan keluar akun) untuk memanggil `handleSessionExpired()`.
+    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `ApiClient` hanya memanggil method `AuthService` saat method berjalan. `ApiClient` tidak menyimpan `AuthService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `AuthService` berubah, `ApiClient` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ApiClient` membutuhkan `AuthService` untuk menjalankan tugasnya.
+    - **Dipakai kapan:** `handleSessionExpired()` — [sesi berakhir]; setelah aktor: tekan "Coba Lagi".
+- **`AuthService` → `SecureStorage`** — ketergantungan (garis putus-putus)
+    - **Kenapa:** `AuthService` (pengatur masuk, sesi, dan keluar akun) memakai `SecureStorage` (penyimpanan aman sesi di perangkat) untuk memanggil `clearSession()`.
+    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `AuthService` hanya memanggil method `SecureStorage` saat method berjalan. `AuthService` tidak menyimpan `SecureStorage` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `SecureStorage` berubah, `AuthService` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `AuthService` membutuhkan `SecureStorage` untuk menjalankan tugasnya.
+    - **Dipakai kapan:**
+        - `clearSession()` — [sesi berakhir]; setelah aktor: tekan "Coba Lagi"
+        - `clearSession()` — [6 Ya]; setelah aktor: tekan "Ya"
+- **`AuthService` → `LoginPage`** — ketergantungan (garis putus-putus)
+    - **Kenapa:** `AuthService` (pengatur masuk, sesi, dan keluar akun) memakai `LoginPage` (layar Masuk) untuk memanggil `open()`, `openAfterSessionExpired()`.
+    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `AuthService` hanya memanggil method `LoginPage` saat method berjalan. `AuthService` tidak menyimpan `LoginPage` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `LoginPage` berubah, `AuthService` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `AuthService` membutuhkan `LoginPage` untuk menjalankan tugasnya.
+    - **Dipakai kapan:**
+        - `openAfterSessionExpired()` — [sesi berakhir]; setelah aktor: tekan "Coba Lagi"
+        - `open()` — [6 Ya]; setelah aktor: tekan "Ya"
