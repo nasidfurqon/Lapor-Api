@@ -108,3 +108,11 @@ Jalur langkah 7 memakai panah yang sudah ada (`C7s → C1`, `C1 → C6af`, `C6af
 - [x] Setiap langkah alur utama dan alternatif terpetakan (13/13, §1).
 - [x] Nama boundary sesuai storyboard (S15, S15d, S15c, S15t; Layar Beranda Warga dari UC-03) dan nama entity sesuai *domain model*.
 - [x] Tidak ada perilaku di luar spec.md; 6b dan 6c berasal dari clarify yang tercatat di spec.md.
+
+## PERLU TINJAU ULANG · koreksi prasyarat/pascakondisi (clarify 2026-12-13) · DIPUTUSKAN 2026-12-13
+
+Prasyarat belum menyebut Warga sudah masuk, berbeda dengan UC Warga lainnya.
+
+Hanya catatan teks use case di robustness dan sequence yang berubah. Objek, pesan, dan hubungan tetap.
+
+**Keputusan peneliti (2026-12-13):** disetujui ("langsung sesuaikan semua").

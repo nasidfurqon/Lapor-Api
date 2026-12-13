@@ -17,7 +17,7 @@
 | **Tujuan** | Petugas Polres yang ditugaskan mencatat kemajuan penanganan kejadian: tiba di lokasi dan mulai memadamkan (Pemadaman Berlangsung), lalu pemadaman selesai (Pemadaman Selesai), sehingga status kejadian maju satu tahap sesuai urutan (FR-21, BR-05). |
 | **Aktor** | Petugas Polres |
 | **Pemicu** | Petugas Polres menekan **Tiba di lokasi · mulai pemadaman** (langkah 1) atau **Pemadaman selesai** (langkah 4) pada detail kejadian. |
-| **Prasyarat** | Petugas Polres ditugaskan pada kejadian berstatus Petugas Ditugaskan (assigned). |
+| **Prasyarat** | Petugas Polres ditugaskan pada kejadian berstatus Petugas Ditugaskan (assigned), atau Pemadaman Berlangsung (in_progress) sehingga alur dimulai dari langkah 4. |
 | **Layar storyboard** | P2 Detail Kejadian (Petugas Polres), P3 Pemadaman Berlangsung, P4 Pemadaman Selesai, P3e Status Sudah Berubah |
 | **Rujukan** | FR-21, FR-22 · BR-05, BR-06 (juga BR-07, BR-16, BR-17 sebagai rujukan) · NFR-02, NFR-08 |
 | **Use case terkait** | UC-08 (alternatif 4a: detail kejadian Petugas Polres menampilkan tombol perubahan status dan berlanjut ke UC-09), UC-07 (notifikasi perubahan status kepada pelapor, dikirim API), UC-10 (konfirmasi pelapor setelah Pemadaman Selesai), UC-02 (alur \*a sesi berakhir) |
@@ -55,11 +55,11 @@
 - *Selama mengirim (langkah 2 dan 5; clarify 2026-12-02, T-07):* tombol perubahan status nonaktif dengan indikator memuat sampai jawaban API diterima, sehingga ketukan ganda tidak mengirim permintaan kedua.
 - **\*a.** *(rujukan UC-02, bukan perilaku baru)* API menjawab 401 karena sesi kedaluwarsa saat mengirim perubahan status: berlaku alur \*a UC-02 ("Sesi Anda telah berakhir. Silakan masuk kembali.", token dihapus, kembali ke layar Masuk); status tidak berubah.
 
-> Kalimat alur utama, alternatif 2a–2c/5a–5c, dan pascakondisi sama persis dengan `UC-09.md` v0.7. \*a adalah rujukan UC-02. Semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-12-02 (5 jawaban). Semua temuan `robustness-notes.md` §3 (T-01–T-07) sudah terjawab; tidak ada perilaku lain yang ditebak.
+> Kalimat alur utama, alternatif 2a–2c/5a–5c, dan pascakondisi sama persis dengan `UC-09.md` v0.7. \*a adalah rujukan UC-02. Semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-12-02 (5 jawaban). Semua temuan `robustness-notes.md` §3 (T-01–T-07) sudah terjawab; tidak ada perilaku lain yang ditebak. Prasyarat/pascakondisi dikoreksi lewat clarify 2026-12-13.
 
 ### Pascakondisi
 
-Status kejadian maju satu tahap sesuai urutan.
+Status kejadian menjadi Pemadaman Selesai (resolved); setiap perubahan hanya maju satu tahap sesuai urutan.
 
 ### Aturan bisnis dan kebutuhan
 
@@ -82,6 +82,12 @@ Status kejadian maju satu tahap sesuai urutan.
 - Q: Bila perubahan status gagal terkirim karena jaringan, bagaimana Petugas mengirim ulang, dan apakah batas waktu habis serta galat server diperlakukan sama? (T-06, T-07) → A: Kirim ulang manual. Selama mengirim tombol nonaktif + indikator memuat. Gagal (tidak terhubung, batas waktu, 5xx, respons tak terduga): Kotak Info Galat "Status belum terkirim. Periksa jaringan lalu coba lagi."; status dan tombol tetap; Petugas menekan tombol yang sama lagi (dialog muncul lagi).
 - Q: Bila API menolak karena status kejadian sudah diubah pengguna lain (409), pesan apa yang tampil, apa isi layar P3e, dan bagaimana status terbaru dimuat? (T-04) → A: P3e = layar detail dengan Kotak Info Peringatan "Status kejadian sudah berubah. Status terbaru ditampilkan."; seluruh detail dimuat ulang dan lencana, linimasa, tombol mengikuti status terbaru; bila pemuatan ulang gagal berlaku pesan 4d UC-08 + Coba Lagi.
 - Q: Bila API menolak karena akun tidak berwenang (403), pesan apa yang tampil, dan apakah aplikasi hanya menyembunyikan tombol atau juga memuat ulang detail kejadian? (T-05) → A: Kotak Info Galat "Anda tidak berwenang mengubah status kejadian ini."; tombol disembunyikan selama layar itu terbuka; status tidak berubah dan detail tidak dimuat ulang; saat dibuka ulang tombol mengikuti data API.
+
+### Session 2026-12-13 (koreksi teks prasyarat/pascakondisi)
+
+- Alasan: Pascakondisi "maju satu tahap" bertentangan dengan alur utama yang memajukan status dua tahap; prasyarat belum mencakup petugas yang membuka aplikasi lagi saat status sudah Pemadaman Berlangsung. Kalimat lama berasal dari `UC-09.md` v0.7. Perilaku aplikasi, kode, dan skenario penerimaan tidak berubah.
+- Q: Apakah kalimat prasyarat perlu dikoreksi? → A: Ya. Prasyarat menjadi "Petugas Polres ditugaskan pada kejadian berstatus Petugas Ditugaskan (assigned), atau Pemadaman Berlangsung (in_progress) sehingga alur dimulai dari langkah 4."
+- Q: Apakah kalimat pascakondisi perlu dikoreksi? → A: Ya. Pascakondisi menjadi "Status kejadian menjadi Pemadaman Selesai (resolved); setiap perubahan hanya maju satu tahap sesuai urutan."
 
 ## User Scenarios & Testing *(mandatory)*
 

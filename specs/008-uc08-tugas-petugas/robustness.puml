@@ -4,6 +4,7 @@
 ' Disinkronkan dengan clarify 2026-12-02 sesi 1: T-01, T-02, T-03, T-04, T-05,
 '               T-07, T-08, T-09, T-11; sesi 2: T-06, T-10, T-12, T-13
 ' SUMBER: specs/008-uc08-tugas-petugas/spec.md
+' PERLU TINJAU ULANG (2026-12-13): prasyarat/pascakondisi di catatan teks dikoreksi (clarify 2026-12-13); objek, pesan, dan hubungan tetap
 !include ../../docs/model/gaya.puml
 left to right direction
 title UC-08 · Melihat kejadian yang ditugaskan — Robustness Diagram
@@ -64,8 +65,8 @@ note as UCT
       koordinat yang sama; peramban pun gagal: "Lokasi tidak
       dapat dibuka di aplikasi peta.", detail tetap [T-10]
   ~*a. (rujukan UC-02) API menjawab 401: sesi berakhir.
-  <b>Pascakondisi:</b> Petugas mengetahui kejadian dan
-  lokasinya.
+  <b>Pascakondisi:</b> Detail kejadian tampil beserta lokasinya, dan
+  lokasi dapat dibuka di aplikasi peta.
   <i>Tidak ada temuan terbuka (robustness-notes.md §3)</i>
 end note
 

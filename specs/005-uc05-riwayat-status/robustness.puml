@@ -2,6 +2,7 @@
 ' UC-05 · Memantau status dan riwayat laporan
 ' STATUS: FIX (PDR-UC-05, 2026-12-01)
 ' SUMBER: specs/005-uc05-riwayat-status/spec.md
+' PERLU TINJAU ULANG (2026-12-13): prasyarat/pascakondisi di catatan teks dikoreksi (clarify 2026-12-13); objek, pesan, dan hubungan tetap
 ' PERLU TINJAU ULANG (2026-12-13): bagian Laporan Terakhir di Beranda menjadi alternatif 1a (penyuntingan teks, bukan perubahan perilaku); hanya label dan catatan yang berubah, objek dan hubungan tetap
 !include ../../docs/model/gaya.puml
 left to right direction
@@ -9,7 +10,7 @@ title UC-05 · Memantau status dan riwayat laporan — Robustness Diagram
 
 note as UCT
   <b>UC-05 Memantau status dan riwayat laporan</b>
-  Prasyarat: Warga sudah masuk dan pernah mengirim laporan.
+  Prasyarat: Warga sudah masuk (UC-02).
   <b>Alur utama</b>
   1. Warga membuka tab Riwayat.
      (= tab Laporan di navigasi bawah Warga [Beranda, Laporan];
@@ -62,9 +63,10 @@ note as UCT
   5c. Status Pemadaman Selesai: lanjut ke UC-10.
       (layar Detail Laporan yang sama; bagian konfirmasi milik UC-10)
   ~*a. 401 saat meminta daftar/detail: alur ~*a UC-02 (rujukan).
-  <b>Pascakondisi:</b> Warga mengetahui perkembangan laporannya
-  tanpa melihat posisi petugas. (BR-14: hanya nama petugas;
-  peta hanya menandai lokasi laporan)
+  <b>Pascakondisi:</b> Detail laporan yang dipilih tampil dengan
+  status kejadian, riwayat status bertanggal, dan nama Petugas
+  Polres bila sudah ditugaskan; aplikasi tidak menampilkan posisi
+  petugas.
 end note
 
 actor "Warga" as A

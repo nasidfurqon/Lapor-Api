@@ -1,6 +1,7 @@
 @startuml robustness-UC-07
 ' UC-07 · Menerima notifikasi
 ' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-13, UC-14, UC-15); nomor langkah mengikuti spec lama specs/007-…/spec.md.
+' PENYUNTINGAN 2026-12-13: prasyarat/pascakondisi teks use case dikoreksi (clarify spec 2026-12-13). Objek dan hubungan tetap.
 !include ../model/gaya.puml
 left to right direction
 title UC-07 · Menerima notifikasi — Robustness Diagram
@@ -9,10 +10,11 @@ note as UCT
   <b>UC-07 Menerima notifikasi</b>
   Aktor: Warga, Petugas Polres, Petugas Instansi (termasuk personel
     Polsek)
-  Prasyarat: pengguna sudah masuk dan mengizinkan notifikasi. Izin
-    diminta sekali di setiap perangkat saat pengguna pertama kali tiba
-    di halaman awal: aplikasi menampilkan penjelasan dengan tombol
-    Lanjutkan, lalu permintaan izin dari sistem perangkat.
+  Prasyarat: pengguna sudah masuk (UC-02). Izin notifikasi diminta
+    sekali di setiap perangkat saat pengguna pertama kali tiba di
+    halaman awal: aplikasi menampilkan penjelasan dengan tombol
+    Lanjutkan, lalu permintaan izin dari sistem perangkat. Jika izin
+    ditolak, berlaku alternatif 1d.
   <b>Alur utama</b>
   1. Server mengirim notifikasi saat terjadi peristiwa yang berkaitan
      dengan pengguna. Server yang menentukan peristiwa dan
@@ -53,8 +55,9 @@ note as UCT
       sedang masuk: aplikasi terbuka di layar Masuk atau halaman awal
       akun itu tanpa membuka detail.
   *a. Sesi berakhir: aplikasi kembali ke layar Masuk.
-  <b>Pascakondisi:</b> pengguna mengetahui peristiwa baru dan dapat
-    membuka detailnya.
+  <b>Pascakondisi:</b> notifikasi tersimpan di daftar Notifikasi, dan
+    detail laporan atau kejadian terkait terbuka saat notifikasi
+    diketuk.
 end note
 
 actor "Warga" as A1

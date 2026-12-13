@@ -2,6 +2,7 @@
 ' UC-07 · Menerima notifikasi
 ' STATUS: FIX (CDR-UC-07, 2026-12-01) — termasuk revisi plan P-2, P-3, P-4
 ' SUMBER: specs/007-uc07-notifikasi/spec.md, robustness.puml (FIX, PDR-UC-07)
+' PERLU TINJAU ULANG (2026-12-13): prasyarat/pascakondisi di catatan teks dikoreksi (clarify 2026-12-13); objek, pesan, dan hubungan tetap
 !include ../../docs/model/gaya.puml
 title UC-07 · Menerima notifikasi — Sequence Diagram
 
@@ -35,9 +36,10 @@ boundary "ApiClient" as API
 
 note left of A
   <b>UC-07 Menerima notifikasi</b>
-  Prasyarat: Pengguna sudah masuk dan mengizinkan notifikasi.
-  (izin diminta sekali per perangkat saat pertama tiba di beranda
-  sesuai peran: penjelasan + Lanjutkan, lalu dialog izin sistem [T-05];
+  Prasyarat: Pengguna sudah masuk (UC-02). Izin notifikasi diminta
+  sekali per perangkat saat pertama tiba di beranda sesuai peran;
+  bila izin ditolak, berlaku alternatif 1d.
+  (penjelasan + Lanjutkan, lalu dialog izin sistem [T-05];
   perangkat didaftarkan setiap masuk dan setiap aplikasi dibuka,
   apa pun izinnya; gagal tanpa pesan [T-06])
   1. API mengirim notifikasi push saat terjadi peristiwa yang relevan
@@ -63,8 +65,9 @@ note left of A
   2b. Daftar gagal dimuat: pesan + Coba Lagi, tanpa entri lama [T-03]
   3a. Ketukan tanpa sesi / akun lain masuk: tanpa detail [T-11]
   ~*a. 401: alur ~*a UC-02.
-  Pascakondisi: Pengguna mengetahui peristiwa baru dan dapat
-  membuka detailnya.
+  Pascakondisi: Notifikasi tersimpan di daftar Notifikasi, dan
+  detail laporan atau kejadian terkait terbuka saat notifikasi
+  diketuk.
 end note
 
 note over PNS

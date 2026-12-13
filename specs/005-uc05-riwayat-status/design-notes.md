@@ -228,3 +228,11 @@ Bagian itu kini menjadi alternatif **1a**: Warga membuka Beranda Warga, memilih 
 Di `robustness.puml` label panah bagian itu diberi awalan `1a` dan catatan teks use case diperbarui. Di `sequence-UC-05.puml` judul bagian, label `alt`, dan catatan diperbarui. Objek, pesan, dan hubungan tidak berubah.
 
 **Keputusan peneliti (2026-12-13):** dipilih lewat dialog ("Alternatif 1a").
+
+## PERLU TINJAU ULANG · koreksi prasyarat/pascakondisi (clarify 2026-12-13) · DIPUTUSKAN 2026-12-13
+
+Prasyarat "pernah mengirim laporan" bertentangan dengan alternatif 2a dan 1a (Warga belum punya laporan); pascakondisi "mengetahui" tidak dapat diamati.
+
+Hanya catatan teks use case di robustness dan sequence yang berubah. Objek, pesan, dan hubungan tetap.
+
+**Keputusan peneliti (2026-12-13):** disetujui ("langsung sesuaikan semua").

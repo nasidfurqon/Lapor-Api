@@ -3,6 +3,7 @@
 ' STATUS: FIX (PDR-UC-09, 2026-12-02) — revisi pemeriksaan diagram peneliti 2026-12-03: P3, P4, P3e digabung ke satu boundary P2 (keadaan layar, clarify T-01, T-02, T-04); label kode HTTP diganti alasan
 ' Disinkronkan dengan clarify 2026-12-02: T-01, T-02, T-03, T-04, T-05, T-06, T-07
 ' SUMBER: specs/009-uc09-ubah-status/spec.md
+' PERLU TINJAU ULANG (2026-12-13): prasyarat/pascakondisi di catatan teks dikoreksi (clarify 2026-12-13); objek, pesan, dan hubungan tetap
 !include ../../docs/model/gaya.puml
 left to right direction
 title UC-09 · Memperbarui status penanganan — Robustness Diagram
@@ -10,8 +11,9 @@ title UC-09 · Memperbarui status penanganan — Robustness Diagram
 note as UCT
   <b>UC-09 Memperbarui status penanganan</b>
   Aktor: Petugas Polres
-  Prasyarat: Petugas Polres ditugaskan pada kejadian
-  berstatus Petugas Ditugaskan (assigned).
+  Prasyarat: Petugas Polres ditugaskan pada kejadian berstatus
+  Petugas Ditugaskan (assigned), atau Pemadaman Berlangsung
+  (in_progress) sehingga alur dimulai dari langkah 4.
   (tombol hanya bagi Petugas Polres yang ditugaskan dan
   sesuai urutan status [FR-22]; detail P2 dari UC-08 4a;
   P3/P4/P3e = P2 pada status/keadaan itu [T-02])
@@ -53,8 +55,8 @@ note as UCT
          (termasuk batas waktu, 5xx; Kotak Info Galat "Status
          belum terkirim. ..."; kirim ulang manual [T-06])
   ~*a. (rujukan UC-02) API menjawab 401: sesi berakhir.
-  <b>Pascakondisi:</b> Status kejadian maju satu tahap
-  sesuai urutan.
+  <b>Pascakondisi:</b> Status kejadian menjadi Pemadaman Selesai
+  (resolved); setiap perubahan hanya maju satu tahap sesuai urutan.
   <i>Tidak ada temuan terbuka (robustness-notes.md §3)</i>
 end note
 

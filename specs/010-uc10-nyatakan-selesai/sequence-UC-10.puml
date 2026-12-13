@@ -2,6 +2,7 @@
 ' UC-10 · Menyatakan pemadaman selesai
 ' STATUS: FIX (CDR-UC-10, 2026-12-02)
 ' SUMBER: specs/010-uc10-nyatakan-selesai/spec.md, robustness.puml (FIX, PDR-UC-10)
+' PERLU TINJAU ULANG (2026-12-13): prasyarat/pascakondisi di catatan teks dikoreksi (clarify 2026-12-13); objek, pesan, dan hubungan tetap
 ' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
 title UC-10 · Menyatakan pemadaman selesai — Sequence Diagram
@@ -26,8 +27,8 @@ boundary "ApiClient" as API
 
 note left of A
   <b>UC-10 Menyatakan pemadaman selesai</b>
-  Prasyarat: Kejadian milik warga berstatus Pemadaman Selesai
-  (resolved). (detail = layar Detail Laporan UC-05, 5c;
+  Prasyarat: Warga sudah masuk (UC-02), dan kejadian miliknya
+  berstatus Pemadaman Selesai (resolved). (detail = layar Detail Laporan UC-05, 5c;
   S15/S15c/S15t = keadaan layar itu [T-04, T-05])
   1. Warga membuka detail laporan berstatus Pemadaman Selesai.
   2. Aplikasi menampilkan permintaan konfirmasi dan batas

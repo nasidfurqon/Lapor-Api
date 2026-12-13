@@ -1230,7 +1230,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 ## UC-05 Memantau status dan riwayat laporan
 
 - Aktor: Warga
-- Prasyarat: Warga sudah masuk dan pernah mengirim laporan.
+- Prasyarat: Warga sudah masuk (UC-02).
 
 ### Robustness diagram
 
@@ -1618,7 +1618,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 ## UC-07 Menerima notifikasi
 
 - Aktor: Warga, Petugas Polres, Petugas Instansi (termasuk personel Polsek)
-- Prasyarat: pengguna sudah masuk dan mengizinkan notifikasi. Izin diminta sekali di setiap perangkat saat pengguna pertama kali tiba di halaman awal: aplikasi menampilkan penjelasan dengan tombol Lanjutkan, lalu permintaan izin dari sistem perangkat.
+- Prasyarat: pengguna sudah masuk (UC-02). Izin notifikasi diminta sekali di setiap perangkat saat pengguna pertama kali tiba di halaman awal: aplikasi menampilkan penjelasan dengan tombol Lanjutkan, lalu permintaan izin dari sistem perangkat. Jika izin ditolak, berlaku alternatif 1d.
 
 ### Robustness diagram
 
@@ -1713,7 +1713,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 
 **Bagian di luar langkah bernomor** — panah berawalan nama bagian menggambarkan paragraf bernama sama di teks use case.
 
-- **prasyarat izin** (paragraf "Prasyarat"): pengguna sudah masuk dan mengizinkan notifikasi. Izin diminta sekali di setiap perangkat saat pengguna pertama kali tiba di halaman awal: aplikasi menampilkan penjelasan dengan tombol Lanjutkan, lalu permintaan izin dari sistem perangkat.
+- **prasyarat izin** (paragraf "Prasyarat"): pengguna sudah masuk (UC-02). Izin notifikasi diminta sekali di setiap perangkat saat pengguna pertama kali tiba di halaman awal: aplikasi menampilkan penjelasan dengan tombol Lanjutkan, lalu permintaan izin dari sistem perangkat. Jika izin ditolak, berlaku alternatif 1d.
     - **Warga** (aktor) → **Layar Beranda Warga** (boundary)
     - **Petugas Polres** (aktor) → **Layar Daftar Tugas** (boundary)
     - **Petugas Instansi** (aktor) → **Layar Daftar Tugas** (boundary)
@@ -2200,7 +2200,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 ## UC-09 Memperbarui status penanganan
 
 - Aktor: Petugas Polres
-- Prasyarat: Petugas Polres ditugaskan pada kejadian berstatus Petugas Ditugaskan dan membuka detail kejadiannya. Tombol hanya tampil bagi Petugas Polres yang ditugaskan dan sesuai urutan status.
+- Prasyarat: Petugas Polres ditugaskan pada kejadian berstatus Petugas Ditugaskan, atau Pemadaman Berlangsung sehingga alur dimulai dari langkah 4, dan membuka detail kejadiannya. Tombol hanya tampil bagi Petugas Polres yang ditugaskan dan sesuai urutan status.
 
 ### Robustness diagram
 
@@ -2397,7 +2397,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 ## UC-10 Menyatakan pemadaman selesai
 
 - Aktor: Warga
-- Prasyarat: kejadian milik Warga berstatus Pemadaman Selesai.
+- Prasyarat: Warga sudah masuk (UC-02), dan kejadian miliknya berstatus Pemadaman Selesai.
 
 ### Robustness diagram
 

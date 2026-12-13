@@ -1,6 +1,7 @@
 @startuml sequence-UC-10
 ' UC-10 · Menyatakan pemadaman selesai
 ' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-12); nomor langkah mengikuti spec lama.
+' PENYUNTINGAN 2026-12-13: prasyarat/pascakondisi teks use case dikoreksi (clarify spec 2026-12-13). Objek dan hubungan tetap.
 !include ../model/gaya.puml
 title UC-10 · Menyatakan pemadaman selesai — Sequence Diagram
 
@@ -20,7 +21,8 @@ boundary "ApiClient" as API
 note left of A
   <b>UC-10 Menyatakan pemadaman selesai</b>
   Aktor: Warga
-  Prasyarat: kejadian milik Warga berstatus Pemadaman Selesai.
+  Prasyarat: Warga sudah masuk (UC-02), dan kejadian miliknya
+    berstatus Pemadaman Selesai.
   <b>Alur utama</b>
   1. Warga membuka detail laporan yang berstatus Pemadaman Selesai.
   2. Aplikasi menampilkan permintaan konfirmasi dan batas waktunya,

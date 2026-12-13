@@ -180,3 +180,11 @@ Detail kode yang tidak mengubah diagram FIX dan tidak menambah perilaku yang ter
 Perubahan yang sama diterapkan pada salinan versi R&S di `docs/diagram-rs/`.
 
 **Keputusan peneliti (2026-12-05): diterima** (dipilih peneliti lewat dialog keputusan).
+
+## PERLU TINJAU ULANG · koreksi prasyarat/pascakondisi (clarify 2026-12-13) · DIPUTUSKAN 2026-12-13
+
+Prasyarat belum menyebut Warga sudah masuk, berbeda dengan UC Warga lainnya.
+
+Hanya catatan teks use case di robustness dan sequence yang berubah. Objek, pesan, dan hubungan tetap.
+
+**Keputusan peneliti (2026-12-13):** disetujui ("langsung sesuaikan semua").

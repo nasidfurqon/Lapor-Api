@@ -4,6 +4,7 @@
 ' Disinkronkan dengan clarify 2026-12-02: T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-08;
 '   usulan atribut cara penutupan ditolak (penutupan otomatis = Ditutup tanpa Konfirmasi Selesai)
 ' SUMBER: specs/010-uc10-nyatakan-selesai/spec.md
+' PERLU TINJAU ULANG (2026-12-13): prasyarat/pascakondisi di catatan teks dikoreksi (clarify 2026-12-13); objek, pesan, dan hubungan tetap
 !include ../../docs/model/gaya.puml
 left to right direction
 title UC-10 · Menyatakan pemadaman selesai — Robustness Diagram
@@ -11,8 +12,8 @@ title UC-10 · Menyatakan pemadaman selesai — Robustness Diagram
 note as UCT
   <b>UC-10 Menyatakan pemadaman selesai</b>
   Aktor: Warga
-  Prasyarat: Kejadian milik warga berstatus
-  Pemadaman Selesai (resolved).
+  Prasyarat: Warga sudah masuk (UC-02), dan kejadian miliknya
+  berstatus Pemadaman Selesai (resolved).
   (detail = layar Detail Laporan UC-05, alternatif 5c;
   S15/S15c/S15t = keadaan layar itu [T-04, T-05])
   <b>Alur utama</b>

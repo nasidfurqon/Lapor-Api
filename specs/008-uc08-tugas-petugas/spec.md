@@ -70,11 +70,11 @@
 - **5a.** Tidak ada aplikasi peta di perangkat yang dapat membuka koordinat: lokasi dibuka di **peta web melalui peramban** pada koordinat laporan utama yang sama. Bila peramban pun tidak dapat dibuka, layar detail menampilkan pesan "Lokasi tidak dapat dibuka di aplikasi peta."; detail (termasuk koordinat) tetap tampil. *(clarify 2026-12-02 sesi 2, T-10)*
 - **\*a.** *(rujukan UC-02, bukan perilaku baru)* API menjawab 401 karena sesi kedaluwarsa saat meminta daftar atau detail: berlaku alur \*a UC-02 ("Sesi Anda telah berakhir. Silakan masuk kembali.", token dihapus, kembali ke layar Masuk).
 
-> Kalimat alur utama, alternatif 4a–4c, dan pascakondisi sama persis dengan `UC-08.md` v0.7. Alternatif 2a, 2b, 4d, 5a dan semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-12-02 (sesi 1 dan 2). \*a adalah rujukan UC-02. Semua temuan `robustness-notes.md` §3 (T-01–T-13) sudah terjawab; tidak ada perilaku lain yang ditebak.
+> Kalimat alur utama, alternatif 4a–4c, dan pascakondisi sama persis dengan `UC-08.md` v0.7. Alternatif 2a, 2b, 4d, 5a dan semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-12-02 (sesi 1 dan 2). \*a adalah rujukan UC-02. Semua temuan `robustness-notes.md` §3 (T-01–T-13) sudah terjawab; tidak ada perilaku lain yang ditebak. Prasyarat/pascakondisi dikoreksi lewat clarify 2026-12-13.
 
 ### Pascakondisi
 
-Petugas mengetahui kejadian dan lokasinya.
+Detail kejadian tampil beserta lokasinya, dan lokasi dapat dibuka di aplikasi peta.
 
 ### Aturan bisnis dan kebutuhan
 
@@ -108,6 +108,11 @@ Petugas mengetahui kejadian dan lokasinya.
 ### Session 2026-12-02 (sesi 3)
 
 - Q: Apakah Detail Laporan / Detail Kejadian menampilkan lebih dari satu foto? → A: Tidak. Satu laporan berisi satu foto (UC-03 rincian langkah 2; API web menyimpan satu foto per laporan). Foto ditampilkan tunggal, tanpa geser dan tanpa penanda "1 / N". Menggantikan jawaban T-09 tentang foto > 1. (keputusan peneliti)
+
+### Session 2026-12-13 (koreksi teks prasyarat/pascakondisi)
+
+- Alasan: Pascakondisi "mengetahui" tidak dapat diamati. Kalimat lama berasal dari `UC-08.md` v0.7. Perilaku aplikasi, kode, dan skenario penerimaan tidak berubah.
+- Q: Apakah kalimat pascakondisi perlu dikoreksi? → A: Ya. Pascakondisi menjadi "Detail kejadian tampil beserta lokasinya, dan lokasi dapat dibuka di aplikasi peta."
 
 ## User Scenarios & Testing *(mandatory)*
 

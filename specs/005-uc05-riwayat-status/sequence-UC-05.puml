@@ -2,6 +2,7 @@
 ' UC-05 · Memantau status dan riwayat laporan
 ' STATUS: FIX (CDR-UC-05, 2026-12-01) — revisi cabang render() saat 2b (clarify sesi 5, U2) diterima CDR revisi 2026-12-01 (design-notes.md §8)
 ' SUMBER: specs/005-uc05-riwayat-status/spec.md, robustness.puml (FIX, PDR-UC-05)
+' PERLU TINJAU ULANG (2026-12-13): prasyarat/pascakondisi di catatan teks dikoreksi (clarify 2026-12-13); objek, pesan, dan hubungan tetap
 ' PERLU TINJAU ULANG (2026-12-13): bagian Laporan Terakhir di Beranda menjadi alternatif 1a (penyuntingan teks, bukan perubahan perilaku); hanya label dan catatan yang berubah, objek dan hubungan tetap
 ' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
@@ -31,7 +32,7 @@ boundary "ApiClient" as API
 
 note left of A
   <b>UC-05 Memantau status dan riwayat laporan</b>
-  Prasyarat: Warga sudah masuk dan pernah mengirim laporan.
+  Prasyarat: Warga sudah masuk (UC-02).
   1. Warga membuka tab Riwayat. (= tab Laporan)
   2. Aplikasi meminta daftar laporan milik warga dari API dan
      menampilkannya, termasuk draf lokal. (bercampur, terbaru di atas;
@@ -52,8 +53,9 @@ note left of A
   5b. Laporan ganda: nomor laporan utama; status mengikuti utama.
   5c. Status Pemadaman Selesai: lanjut ke UC-10.
   ~*a. 401: alur ~*a UC-02.
-  Pascakondisi: Warga mengetahui perkembangan laporannya
-  tanpa melihat posisi petugas.
+  Pascakondisi: Detail laporan yang dipilih tampil dengan status
+  kejadian, riwayat status bertanggal, dan nama Petugas Polres bila
+  sudah ditugaskan; aplikasi tidak menampilkan posisi petugas.
 end note
 
 note over RHS

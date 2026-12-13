@@ -2,6 +2,7 @@
 ' UC-09 · Memperbarui status penanganan
 ' STATUS: FIX (CDR-UC-09, 2026-12-02)
 ' SUMBER: specs/009-uc09-ubah-status/spec.md, robustness.puml (FIX, PDR-UC-09)
+' PERLU TINJAU ULANG (2026-12-13): prasyarat/pascakondisi di catatan teks dikoreksi (clarify 2026-12-13); objek, pesan, dan hubungan tetap
 !include ../../docs/model/gaya.puml
 title UC-09 · Memperbarui status penanganan — Sequence Diagram
 
@@ -20,7 +21,8 @@ boundary "ApiClient" as API
 note left of A
   <b>UC-09 Memperbarui status penanganan</b>
   Prasyarat: Petugas Polres ditugaskan pada kejadian berstatus
-  Petugas Ditugaskan (assigned). (tombol hanya bagi Petugas Polres
+  Petugas Ditugaskan (assigned), atau Pemadaman Berlangsung
+  (in_progress) sehingga alur dimulai dari langkah 4. (tombol hanya bagi Petugas Polres
   yang ditugaskan dan sesuai urutan status [FR-22]; P3/P4/P3e = P2
   pada status/keadaan itu [T-02])
   1. Setelah tiba di lokasi, Petugas Polres menekan Tiba di lokasi ·
@@ -46,7 +48,8 @@ note left of A
      tidak berubah sampai berhasil terkirim. (termasuk batas waktu,
      5xx, respons tak terduga; kirim ulang manual [T-06])
   ~*a. 401: alur ~*a UC-02.
-  Pascakondisi: Status kejadian maju satu tahap sesuai urutan.
+  Pascakondisi: Status kejadian menjadi Pemadaman Selesai
+  (resolved); setiap perubahan hanya maju satu tahap sesuai urutan.
 end note
 
 == Prasyarat: detail kejadian Petugas Polres dibuka (UC-08 langkah 3–4, alternatif 4a) ==

@@ -17,7 +17,7 @@
 | **Tujuan** | Pengguna (Warga atau Petugas) mengetahui peristiwa baru yang relevan baginya dan dapat langsung membuka detail laporan atau kejadian terkait (FR-17, FR-18, FR-19). |
 | **Aktor** | Warga, Petugas (Petugas Polres; Petugas Instansi, termasuk personel Polsek) |
 | **Pemicu** | API mengirim notifikasi push saat terjadi peristiwa yang relevan bagi pengguna (langkah 1). |
-| **Prasyarat** | Pengguna sudah masuk dan mengizinkan notifikasi. (Bila izin ditolak, berlaku alternatif 1d.) |
+| **Prasyarat** | Pengguna sudah masuk (UC-02). Izin notifikasi diminta sekali per perangkat saat pertama tiba di beranda sesuai peran; bila izin ditolak, berlaku alternatif 1d. |
 | **Layar storyboard** | S11 Notifikasi Warga, P0 Notifikasi Petugas. Layar tujuan ketukan dari UC lain: S9 Detail Laporan (UC-05) untuk Warga; P2 Detail Kejadian (Petugas Polres) dan P2i Detail Kejadian (Petugas Instansi) (UC-08) untuk Petugas; P2t Penugasan Ditarik (UC-08) untuk notifikasi penarikan (clarify T-08) |
 | **Rujukan** | FR-17, FR-18, FR-19 · BR-06, BR-09, BR-10, BR-11, BR-16, BR-18 · FR-24 · NFR-02, NFR-06, NFR-07, NFR-08 |
 | **Use case terkait** | UC-02 (peran pengguna dan alur \*a sesi berakhir), UC-05 (Detail Laporan sebagai tujuan Warga), UC-08 (Detail Kejadian sebagai tujuan Petugas), UC-10 (permintaan konfirmasi Pemadaman Selesai) |
@@ -62,11 +62,11 @@
 - **3a.** *(clarify 2026-12-01 sesi 2, T-11)* Notifikasi di perangkat diketuk saat tidak ada sesi (pengguna sudah keluar atau sesi berakhir) atau saat akun lain sedang masuk di perangkat itu: aplikasi dibuka seperti biasa **tanpa** membuka detail. Tanpa sesi → layar Masuk; akun lain sedang masuk → beranda sesuai peran akun itu. Setelah pengguna masuk, beranda sesuai peran terbuka (UC-02 langkah 6), tidak dilanjutkan ke tujuan notifikasi.
 - **\*a.** *(rujukan UC-02, bukan perilaku baru)* API menjawab 401 karena sesi kedaluwarsa pada panggilan API selama UC-07: berlaku alur \*a UC-02 ("Sesi Anda telah berakhir. Silakan masuk kembali.", token dihapus, kembali ke layar Masuk).
 
-> Kalimat alur utama, alternatif 1a–1d, dan pascakondisi sama persis dengan `UC-07.md` v0.7. \*a adalah rujukan UC-02. Semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-12-01 (sesi 1: T-01, T-02, T-05, T-08, T-12; sesi 2: T-03, T-06, T-07, T-10, T-11; lihat Clarifications). Alternatif 2a, 2b, dan 3a berasal dari clarify sesi 2. Jawaban sesi 3: T-04, T-09. Tidak ada lagi temuan terbuka; hal lain yang tidak dijelaskan teks tidak ditebak dan akan dicatat sebagai *temuan* di `robustness-notes.md` §3.
+> Kalimat alur utama, alternatif 1a–1d, dan pascakondisi sama persis dengan `UC-07.md` v0.7. \*a adalah rujukan UC-02. Semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-12-01 (sesi 1: T-01, T-02, T-05, T-08, T-12; sesi 2: T-03, T-06, T-07, T-10, T-11; lihat Clarifications). Alternatif 2a, 2b, dan 3a berasal dari clarify sesi 2. Jawaban sesi 3: T-04, T-09. Tidak ada lagi temuan terbuka; hal lain yang tidak dijelaskan teks tidak ditebak dan akan dicatat sebagai *temuan* di `robustness-notes.md` §3. Prasyarat/pascakondisi dikoreksi lewat clarify 2026-12-13.
 
 ### Pascakondisi
 
-Pengguna mengetahui peristiwa baru dan dapat membuka detailnya.
+Notifikasi tersimpan di daftar Notifikasi, dan detail laporan atau kejadian terkait terbuka saat notifikasi diketuk.
 
 ### Aturan bisnis dan kebutuhan
 
@@ -107,6 +107,12 @@ Pengguna mengetahui peristiwa baru dan dapat membuka detailnya.
 ### Session 2026-12-01 (sesi 4, dari temuan design DT-1)
 
 - Q: Saat UC-07 sudah dipasang tetapi layar UC-08 (P2/P2i/P2t) belum dibuat, apa yang terjadi bila Petugas mengetuk notifikasinya? (DT-1) → A: Sampai UC-08 selesai, ketukan notifikasi Petugas (di perangkat atau di daftar) membuka Daftar Tugas (P1). Setelah UC-08 selesai, tujuannya P2/P2i/P2t sesuai T-08. BBT UC-07 untuk Petugas memeriksa Daftar Tugas; tujuan akhir diuji di BBT UC-08.
+
+### Session 2026-12-13 (koreksi teks prasyarat/pascakondisi)
+
+- Alasan: Prasyarat "mengizinkan notifikasi" bertentangan dengan alternatif 1d (izin ditolak); pascakondisi "mengetahui" tidak dapat diamati. Kalimat lama berasal dari `UC-07.md` v0.7. Perilaku aplikasi, kode, dan skenario penerimaan tidak berubah.
+- Q: Apakah kalimat prasyarat perlu dikoreksi? → A: Ya. Prasyarat menjadi "Pengguna sudah masuk (UC-02). Izin notifikasi diminta sekali per perangkat saat pertama tiba di beranda sesuai peran; bila izin ditolak, berlaku alternatif 1d."
+- Q: Apakah kalimat pascakondisi perlu dikoreksi? → A: Ya. Pascakondisi menjadi "Notifikasi tersimpan di daftar Notifikasi, dan detail laporan atau kejadian terkait terbuka saat notifikasi diketuk."
 
 ## User Scenarios & Testing *(mandatory)*
 

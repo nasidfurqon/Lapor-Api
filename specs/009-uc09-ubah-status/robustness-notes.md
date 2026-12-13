@@ -90,3 +90,11 @@ Tidak ada. Semua entity yang dibutuhkan sudah ada di `docs/01-requirements/domai
 - [x] Tidak ada perilaku di luar spec.md; tidak ada temuan terbuka.
 
 > Diagram sudah dirender dengan PlantUML (`plantuml.jar` dari ekstensi VS Code jebbs 2.18.1, `-charset UTF-8`) tanpa galat; gambar 4073 × 2022 px.
+
+## PERLU TINJAU ULANG · koreksi prasyarat/pascakondisi (clarify 2026-12-13) · DIPUTUSKAN 2026-12-13
+
+Pascakondisi "maju satu tahap" bertentangan dengan alur utama yang memajukan status dua tahap; prasyarat belum mencakup petugas yang membuka aplikasi lagi saat status sudah Pemadaman Berlangsung.
+
+Hanya catatan teks use case di robustness dan sequence yang berubah. Objek, pesan, dan hubungan tetap.
+
+**Keputusan peneliti (2026-12-13):** disetujui ("langsung sesuaikan semua").

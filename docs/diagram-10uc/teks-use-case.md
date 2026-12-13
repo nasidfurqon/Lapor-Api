@@ -1,6 +1,6 @@
 # Teks use case — 11 use case (2026-12-12)
 
-Teks ini sama dengan catatan di robustness, sequence, dan draw.io. UC-01 sampai UC-10 mengikuti teks diagram 10 use case sebelumnya (docs/diagram-rs, sesuai specs/0xx/spec.md) dengan bahasa yang diparafrase. UC-11 dipisah dari UC-02 pada 2026-12-12 (Code Review and Model Update). Nomor langkah UC-03 disunting pada 2026-12-13: bagian lokasi di Beranda menjadi langkah 1–2 dan alternatif 1a, 2a–2d, 3a, 3b. Pada tanggal yang sama, paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari teks UC-04 karena bukan langkah alur. Paragraf Laporan Terakhir di Beranda di UC-05 menjadi alternatif 1a.
+Teks ini sama dengan catatan di robustness, sequence, dan draw.io. UC-01 sampai UC-10 mengikuti teks diagram 10 use case sebelumnya (docs/diagram-rs, sesuai specs/0xx/spec.md) dengan bahasa yang diparafrase. UC-11 dipisah dari UC-02 pada 2026-12-12 (Code Review and Model Update). Nomor langkah UC-03 disunting pada 2026-12-13: bagian lokasi di Beranda menjadi langkah 1–2 dan alternatif 1a, 2a–2d, 3a, 3b. Pada tanggal yang sama, paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari teks UC-04 karena bukan langkah alur. Paragraf Laporan Terakhir di Beranda di UC-05 menjadi alternatif 1a. Prasyarat atau pascakondisi UC-05, UC-07, UC-08, UC-09, dan UC-10 juga dikoreksi agar tidak bertentangan dengan alurnya dan dapat diamati.
 
 ## UC-01
 
@@ -224,7 +224,7 @@ Prasyarat: Warga sedang mengirim laporan (UC-03), tetapi koneksi
 ```
 **UC-05 Memantau status dan riwayat laporan**
 Aktor: Warga
-Prasyarat: Warga sudah masuk dan pernah mengirim laporan.
+Prasyarat: Warga sudah masuk (UC-02).
 **Alur utama**
 1. Warga membuka tab Riwayat, yaitu tab Laporan di navigasi bawah,
    sehingga layar Riwayat Laporan terbuka.
@@ -271,8 +271,9 @@ Prasyarat: Warga sudah masuk dan pernah mengirim laporan.
     permintaan agar Warga mengonfirmasi bahwa api sudah padam.
 *a. Sesi berakhir saat mengambil daftar atau detail: aplikasi
     kembali ke layar Masuk.
-**Pascakondisi:** Warga mengetahui perkembangan laporannya tanpa
-  melihat posisi petugas; peta hanya menandai lokasi laporan.
+**Pascakondisi:** detail laporan yang dipilih tampil dengan status
+  kejadian, riwayat status bertanggal, dan nama Petugas Polres bila
+  sudah ditugaskan; aplikasi tidak menampilkan posisi petugas.
 ```
 
 ## UC-06
@@ -304,10 +305,11 @@ Prasyarat: aplikasi terbuka di Beranda Warga, popup Di Luar Wilayah,
 **UC-07 Menerima notifikasi**
 Aktor: Warga, Petugas Polres, Petugas Instansi (termasuk personel
   Polsek)
-Prasyarat: pengguna sudah masuk dan mengizinkan notifikasi. Izin
-  diminta sekali di setiap perangkat saat pengguna pertama kali tiba
-  di halaman awal: aplikasi menampilkan penjelasan dengan tombol
-  Lanjutkan, lalu permintaan izin dari sistem perangkat.
+Prasyarat: pengguna sudah masuk (UC-02). Izin notifikasi diminta
+  sekali di setiap perangkat saat pengguna pertama kali tiba di
+  halaman awal: aplikasi menampilkan penjelasan dengan tombol
+  Lanjutkan, lalu permintaan izin dari sistem perangkat. Jika izin
+  ditolak, berlaku alternatif 1d.
 **Alur utama**
 1. Server mengirim notifikasi saat terjadi peristiwa yang berkaitan
    dengan pengguna. Server yang menentukan peristiwa dan
@@ -348,8 +350,9 @@ Prasyarat: pengguna sudah masuk dan mengizinkan notifikasi. Izin
     sedang masuk: aplikasi terbuka di layar Masuk atau halaman awal
     akun itu tanpa membuka detail.
 *a. Sesi berakhir: aplikasi kembali ke layar Masuk.
-**Pascakondisi:** pengguna mengetahui peristiwa baru dan dapat
-  membuka detailnya.
+**Pascakondisi:** notifikasi tersimpan di daftar Notifikasi, dan
+  detail laporan atau kejadian terkait terbuka saat notifikasi
+  diketuk.
 ```
 
 ## UC-08
@@ -395,7 +398,8 @@ Prasyarat: Petugas sudah masuk.
     peramban. Jika peramban juga gagal, aplikasi menampilkan "Lokasi
     tidak dapat dibuka di aplikasi peta." dan detail tetap tampil.
 *a. Sesi berakhir: aplikasi kembali ke layar Masuk.
-**Pascakondisi:** Petugas mengetahui kejadian dan lokasinya.
+**Pascakondisi:** detail kejadian tampil beserta lokasinya, dan
+  lokasi dapat dibuka di aplikasi peta.
 ```
 
 ## UC-09
@@ -404,7 +408,8 @@ Prasyarat: Petugas sudah masuk.
 **UC-09 Memperbarui status penanganan**
 Aktor: Petugas Polres
 Prasyarat: Petugas Polres ditugaskan pada kejadian berstatus Petugas
-  Ditugaskan dan membuka detail kejadiannya. Tombol hanya tampil
+  Ditugaskan, atau Pemadaman Berlangsung sehingga alur dimulai dari
+  langkah 4, dan membuka detail kejadiannya. Tombol hanya tampil
   bagi Petugas Polres yang ditugaskan dan sesuai urutan status.
 **Alur utama**
 1. Setelah tiba di lokasi, Petugas Polres menekan "Tiba di lokasi ·
@@ -439,7 +444,8 @@ Prasyarat: Petugas Polres ditugaskan pada kejadian berstatus Petugas
        tidak berubah sampai berhasil terkirim, dan Petugas dapat
        mencoba lagi.
 *a. Sesi berakhir: aplikasi kembali ke layar Masuk.
-**Pascakondisi:** status kejadian maju satu tahap sesuai urutan.
+**Pascakondisi:** status kejadian menjadi Pemadaman Selesai; setiap
+  perubahan hanya maju satu tahap sesuai urutan.
 ```
 
 ## UC-10
@@ -447,7 +453,8 @@ Prasyarat: Petugas Polres ditugaskan pada kejadian berstatus Petugas
 ```
 **UC-10 Menyatakan pemadaman selesai**
 Aktor: Warga
-Prasyarat: kejadian milik Warga berstatus Pemadaman Selesai.
+Prasyarat: Warga sudah masuk (UC-02), dan kejadian miliknya
+  berstatus Pemadaman Selesai.
 **Alur utama**
 1. Warga membuka detail laporan yang berstatus Pemadaman Selesai.
 2. Aplikasi menampilkan permintaan konfirmasi dan batas waktunya,

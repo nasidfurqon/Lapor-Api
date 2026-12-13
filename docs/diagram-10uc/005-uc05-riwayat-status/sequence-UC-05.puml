@@ -2,6 +2,7 @@
 ' UC-05 · Memantau status dan riwayat laporan
 ' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-09, UC-11, UC-10); nomor langkah mengikuti spec lama.
 ' PENYUNTINGAN 2026-12-13: paragraf Laporan Terakhir di Beranda menjadi alternatif 1a; label diganti dari "Laporan Terakhir" ke "1a". Objek dan hubungan tetap.
+' PENYUNTINGAN 2026-12-13: prasyarat/pascakondisi teks use case dikoreksi (clarify spec 2026-12-13). Objek dan hubungan tetap.
 !include ../model/gaya.puml
 title UC-05 · Memantau status dan riwayat laporan — Sequence Diagram
 
@@ -25,7 +26,7 @@ entity "PoliceOfficer" as PO
 note left of A
   <b>UC-05 Memantau status dan riwayat laporan</b>
   Aktor: Warga
-  Prasyarat: Warga sudah masuk dan pernah mengirim laporan.
+  Prasyarat: Warga sudah masuk (UC-02).
   <b>Alur utama</b>
   1. Warga membuka tab Riwayat, yaitu tab Laporan di navigasi bawah,
      sehingga layar Riwayat Laporan terbuka.
@@ -72,8 +73,9 @@ note left of A
       permintaan agar Warga mengonfirmasi bahwa api sudah padam.
   *a. Sesi berakhir saat mengambil daftar atau detail: aplikasi
       kembali ke layar Masuk.
-  <b>Pascakondisi:</b> Warga mengetahui perkembangan laporannya tanpa
-    melihat posisi petugas; peta hanya menandai lokasi laporan.
+  <b>Pascakondisi:</b> detail laporan yang dipilih tampil dengan status
+    kejadian, riwayat status bertanggal, dan nama Petugas Polres bila
+    sudah ditugaskan; aplikasi tidak menampilkan posisi petugas.
 end note
 
 A -> CH : tekan tab "Laporan"

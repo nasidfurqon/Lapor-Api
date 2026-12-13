@@ -2,6 +2,7 @@
 ' UC-08 · Melihat kejadian yang ditugaskan
 ' STATUS: FIX (CDR-UC-08, 2026-12-02) — termasuk revisi plan P-1
 ' SUMBER: specs/008-uc08-tugas-petugas/spec.md, robustness.puml (FIX, PDR-UC-08)
+' PERLU TINJAU ULANG (2026-12-13): prasyarat/pascakondisi di catatan teks dikoreksi (clarify 2026-12-13); objek, pesan, dan hubungan tetap
 ' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
 title UC-08 · Melihat kejadian yang ditugaskan — Sequence Diagram
@@ -60,7 +61,8 @@ note left of A
   5a. Tanpa aplikasi peta: peta web di peramban; peramban gagal:
       "Lokasi tidak dapat dibuka di aplikasi peta." [T-10]
   ~*a. 401: alur ~*a UC-02.
-  Pascakondisi: Petugas mengetahui kejadian dan lokasinya.
+  Pascakondisi: Detail kejadian tampil beserta lokasinya, dan lokasi
+  dapat dibuka di aplikasi peta.
 end note
 
 == 1. Petugas membuka tab Tugas ==

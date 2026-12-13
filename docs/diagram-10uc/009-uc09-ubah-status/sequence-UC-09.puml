@@ -1,6 +1,7 @@
 @startuml sequence-UC-09
 ' UC-09 · Memperbarui status penanganan
 ' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-18); nomor langkah mengikuti spec lama.
+' PENYUNTINGAN 2026-12-13: prasyarat/pascakondisi teks use case dikoreksi (clarify spec 2026-12-13). Objek dan hubungan tetap.
 !include ../model/gaya.puml
 title UC-09 · Memperbarui status penanganan — Sequence Diagram
 
@@ -16,7 +17,8 @@ note left of A
   <b>UC-09 Memperbarui status penanganan</b>
   Aktor: Petugas Polres
   Prasyarat: Petugas Polres ditugaskan pada kejadian berstatus Petugas
-    Ditugaskan dan membuka detail kejadiannya. Tombol hanya tampil
+    Ditugaskan, atau Pemadaman Berlangsung sehingga alur dimulai dari
+    langkah 4, dan membuka detail kejadiannya. Tombol hanya tampil
     bagi Petugas Polres yang ditugaskan dan sesuai urutan status.
   <b>Alur utama</b>
   1. Setelah tiba di lokasi, Petugas Polres menekan "Tiba di lokasi ·
@@ -51,7 +53,8 @@ note left of A
          tidak berubah sampai berhasil terkirim, dan Petugas dapat
          mencoba lagi.
   *a. Sesi berakhir: aplikasi kembali ke layar Masuk.
-  <b>Pascakondisi:</b> status kejadian maju satu tahap sesuai urutan.
+  <b>Pascakondisi:</b> status kejadian menjadi Pemadaman Selesai; setiap
+    perubahan hanya maju satu tahap sesuai urutan.
 end note
 
 [-> IDS : openDetail(incidentId)

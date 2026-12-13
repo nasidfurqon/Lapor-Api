@@ -17,7 +17,7 @@
 | **Tujuan** | Warga pelapor menyatakan bahwa api sudah benar-benar padam setelah kejadian berstatus Pemadaman Selesai, sehingga kejadian berstatus Ditutup (status akhir). Bila Warga tidak mengonfirmasi dalam 3 hari, API menutupnya otomatis (FR-23, BR-16). |
 | **Aktor** | Warga |
 | **Pemicu** | Warga membuka detail laporan berstatus Pemadaman Selesai (langkah 1), lalu menekan **Nyatakan pemadaman selesai** (langkah 3). |
-| **Prasyarat** | Kejadian milik warga berstatus Pemadaman Selesai (resolved). |
+| **Prasyarat** | Warga sudah masuk (UC-02), dan kejadian miliknya berstatus Pemadaman Selesai (resolved). |
 | **Layar storyboard** | S15 Detail Pemadaman Selesai, S15d Konfirmasi Selesai, S15c Laporan Ditutup, S15t Ditutup Otomatis |
 | **Rujukan** | FR-23 · BR-16, BR-17 (juga BR-05, BR-07, BR-09 sebagai rujukan) · NFR-02, NFR-08 |
 | **Use case terkait** | UC-05 (alternatif 5c: laporan Pemadaman Selesai dibuka di layar Detail Laporan yang sama dan berlanjut ke UC-10), UC-07 (notifikasi permintaan konfirmasi membuka Detail Laporan), UC-09 (Petugas Polres mengubah status menjadi Pemadaman Selesai), UC-03 (alternatif \*b: laporan baru), UC-02 (alur sesi berakhir) |
@@ -62,7 +62,7 @@
   *Rincian (clarify 2026-12-02, T-08):* layar Detail Laporan berstatus Ditutup (S15c/S15t) **tidak** memuat ajakan atau tombol membuat laporan baru. Warga memulai UC-03 seperti biasa lewat tombol LAPOR di Beranda Warga.
 - *(rujukan UC-02, bukan perilaku baru)* API menjawab 401 karena sesi kedaluwarsa saat memuat detail atau mengirim penutupan: berlaku alur \*a UC-02 ("Sesi Anda telah berakhir. Silakan masuk kembali.", token dihapus, kembali ke layar Masuk); status tidak berubah.
 
-> Kalimat alur utama, alternatif 5a, \*a, 6a, \*b, dan pascakondisi sama persis dengan `UC-10.md` v0.7. Alternatif 6b, 6c, dan semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-12-02. Alur sesi berakhir adalah rujukan UC-02. Semua temuan `robustness-notes.md` §3 (T-01–T-08) sudah terjawab lewat clarify 2026-12-02 (5 jawaban); temuan design DT-1 (`design-notes.md` §5) terjawab lewat clarify 2026-12-02 berikutnya; tidak ada perilaku lain yang ditebak.
+> Kalimat alur utama, alternatif 5a, \*a, 6a, \*b, dan pascakondisi sama persis dengan `UC-10.md` v0.7. Alternatif 6b, 6c, dan semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-12-02. Alur sesi berakhir adalah rujukan UC-02. Semua temuan `robustness-notes.md` §3 (T-01–T-08) sudah terjawab lewat clarify 2026-12-02 (5 jawaban); temuan design DT-1 (`design-notes.md` §5) terjawab lewat clarify 2026-12-02 berikutnya; tidak ada perilaku lain yang ditebak. Prasyarat/pascakondisi dikoreksi lewat clarify 2026-12-13.
 
 ### Pascakondisi
 
@@ -93,6 +93,11 @@ Kejadian berstatus Ditutup (status akhir).
 - Q: Berapa lama Kotak Info Sukses "Laporan ditutup. Terima kasih atas konfirmasi Anda." tetap tampil setelah Warga menutup laporan? → A: Hilang otomatis setelah 4 detik (durasi Toast `docs/design.md`) atau saat layar ditinggalkan; tidak tampil saat detail dibuka ulang.
 - Q: Bila API sudah menyimpan penutupan tetapi pemuatan ulang detail sesudahnya gagal, apa yang tampil di layar? (DT-1, langkah 7; temuan `design-notes.md` §5) → A: Dialog tertutup; tampil pesan 4a UC-05 "Detail laporan tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol **Coba Lagi**, tanpa Kotak Info Sukses. Coba Lagi memuat detail terbaru (status Ditutup), juga tanpa Kotak Info Sukses.
 - Q: Bila data detail dari API tidak lengkap untuk bagian UC-10 (tanpa id kejadian atau tanpa waktu Pemadaman Selesai pada status Pemadaman Selesai; tanpa keterangan ada/tidaknya Konfirmasi Selesai pada status Ditutup), apa yang tampil? (keputusan plan 2026-12-02) → A: Longgar: detail UC-05 tetap tampil tanpa bagian UC-10. Pada Pemadaman Selesai, Kotak Info permintaan dan tombol tidak tampil; pada Ditutup, Kotak Info ditutup otomatis hanya tampil bila API menyatakan secara eksplisit bahwa tidak ada Konfirmasi Selesai.
+
+### Session 2026-12-13 (koreksi teks prasyarat/pascakondisi)
+
+- Alasan: Prasyarat belum menyebut Warga sudah masuk, berbeda dengan UC Warga lainnya. Kalimat lama berasal dari `UC-10.md` v0.7. Perilaku aplikasi, kode, dan skenario penerimaan tidak berubah.
+- Q: Apakah kalimat prasyarat perlu dikoreksi? → A: Ya. Prasyarat menjadi "Warga sudah masuk (UC-02), dan kejadian miliknya berstatus Pemadaman Selesai (resolved)."
 
 ## User Scenarios & Testing *(mandatory)*
 

@@ -1,6 +1,7 @@
 @startuml robustness-UC-08
 ' UC-08 · Melihat kejadian yang ditugaskan
 ' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-16, UC-17); nomor langkah mengikuti spec lama specs/008-…/spec.md.
+' PENYUNTINGAN 2026-12-13: prasyarat/pascakondisi teks use case dikoreksi (clarify spec 2026-12-13). Objek dan hubungan tetap.
 !include ../model/gaya.puml
 left to right direction
 title UC-08 · Melihat kejadian yang ditugaskan — Robustness Diagram
@@ -46,7 +47,8 @@ note as UCT
       peramban. Jika peramban juga gagal, aplikasi menampilkan "Lokasi
       tidak dapat dibuka di aplikasi peta." dan detail tetap tampil.
   *a. Sesi berakhir: aplikasi kembali ke layar Masuk.
-  <b>Pascakondisi:</b> Petugas mengetahui kejadian dan lokasinya.
+  <b>Pascakondisi:</b> detail kejadian tampil beserta lokasinya, dan
+    lokasi dapat dibuka di aplikasi peta.
 end note
 
 actor "Petugas Polres" as A1

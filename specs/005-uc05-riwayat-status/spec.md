@@ -17,7 +17,7 @@
 | **Tujuan** | Warga mengetahui perkembangan penanganan laporannya (status, riwayat status bertanggal, dan petugas yang menangani) tanpa melihat posisi petugas (FR-14, FR-15, BR-14). |
 | **Aktor** | Warga |
 | **Pemicu** | Warga membuka tab Riwayat (atau membuka Beranda Warga, alternatif 1a). |
-| **Prasyarat** | Warga sudah masuk dan pernah mengirim laporan. |
+| **Prasyarat** | Warga sudah masuk (UC-02). |
 | **Layar storyboard** | S8 Riwayat Laporan, S9 Detail Laporan. S9b Detail Ditolak dan S9c Detail Laporan Ganda adalah **keadaan** layar S9, bukan layar terpisah (clarify 2026-12-01). Layar UC lain yang dirujuk: S7 Daftar Draf (UC-04 FR-012); S15 Detail Pemadaman Selesai (UC-10) adalah keadaan layar S9 yang sama (alternatif 5c) |
 | **Rujukan** | FR-11, FR-14, FR-15 · BR-09, BR-13, BR-14 · NFR-02, NFR-08 |
 | **Use case terkait** | UC-03 (laporan yang dipantau; laporan ganda 10b), UC-04 (draf tampil di Riwayat Laporan, FR-012 UC-04), UC-10 (lanjutan alternatif 5c), UC-02 (alur \*a sesi berakhir) |
@@ -68,13 +68,13 @@
   *Rincian (clarify 2026-12-01):* laporan Pemadaman Selesai dibuka di layar Detail Laporan yang sama (UC-10 langkah 1 "Warga membuka detail laporan berstatus Pemadaman Selesai"). Isi UC-05 tetap tampil; Kotak Info permintaan konfirmasi dan tombol konfirmasi diatur dan diuji di UC-10.
 - **\*a.** *(rujukan UC-02, bukan perilaku baru)* API menjawab 401 karena sesi kedaluwarsa saat meminta daftar atau detail: berlaku alur \*a UC-02 ("Sesi Anda telah berakhir. Silakan masuk kembali.", token dihapus, kembali ke layar Masuk). Alur \*a UC-02 berlaku untuk setiap panggilan API selama aplikasi dipakai.
 
-> Kalimat alur utama, alternatif 2a, 5a, 5b, 5c, dan pascakondisi sama persis dengan `UC-05.md` v0.7. Alternatif diurutkan menurut nomor langkah. Alternatif 2b dan 4a serta semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-12-01 (lihat Clarifications); \*a adalah rujukan UC-02. Hal lain yang tidak dijelaskan teks **tidak ditebak**; semuanya dicatat sebagai *temuan* di `robustness-notes.md` §3.
+> Kalimat alur utama, alternatif 2a, 5a, 5b, 5c, dan pascakondisi sama persis dengan `UC-05.md` v0.7. Alternatif diurutkan menurut nomor langkah. Alternatif 2b dan 4a serta semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-12-01 (lihat Clarifications); \*a adalah rujukan UC-02. Hal lain yang tidak dijelaskan teks **tidak ditebak**; semuanya dicatat sebagai *temuan* di `robustness-notes.md` §3. Prasyarat/pascakondisi dikoreksi lewat clarify 2026-12-13.
 
 > **Penyuntingan 2026-12-13 (bukan perubahan perilaku):** bagian "Tambahan hasil clarify: Laporan Terakhir di Beranda Warga" (clarify 2026-12-01 sesi 2, T-15) dipindah menjadi alternatif **1a**, karena Beranda adalah jalan masuk lain menuju detail laporan. Isi, FR-012c, dan US8 tidak berubah; nomor langkah lain tidak bergeser.
 
 ### Pascakondisi
 
-Warga mengetahui perkembangan laporannya tanpa melihat posisi petugas.
+Detail laporan yang dipilih tampil dengan status kejadian, riwayat status bertanggal, dan nama Petugas Polres bila sudah ditugaskan; aplikasi tidak menampilkan posisi petugas.
 
 ### Aturan bisnis dan kebutuhan
 
@@ -123,6 +123,12 @@ Warga mengetahui perkembangan laporannya tanpa melihat posisi petugas.
 ### Session 2026-12-02
 
 - Q: Apakah Detail Laporan / Detail Kejadian menampilkan lebih dari satu foto? → A: Tidak. Satu laporan berisi satu foto (UC-03 rincian langkah 2; API web menyimpan satu foto per laporan). Foto ditampilkan tunggal, tanpa geser dan tanpa penanda "1 / N". Menggantikan jawaban T-09 tentang foto > 1. (keputusan peneliti)
+
+### Session 2026-12-13 (koreksi teks prasyarat/pascakondisi)
+
+- Alasan: Prasyarat "pernah mengirim laporan" bertentangan dengan alternatif 2a dan 1a (Warga belum punya laporan); pascakondisi "mengetahui" tidak dapat diamati. Kalimat lama berasal dari `UC-05.md` v0.7. Perilaku aplikasi, kode, dan skenario penerimaan tidak berubah.
+- Q: Apakah kalimat prasyarat perlu dikoreksi? → A: Ya. Prasyarat menjadi "Warga sudah masuk (UC-02)."
+- Q: Apakah kalimat pascakondisi perlu dikoreksi? → A: Ya. Pascakondisi menjadi "Detail laporan yang dipilih tampil dengan status kejadian, riwayat status bertanggal, dan nama Petugas Polres bila sudah ditugaskan; aplikasi tidak menampilkan posisi petugas."
 
 ## User Scenarios & Testing *(mandatory)*
 

@@ -132,3 +132,11 @@ Tidak ada kelas baru. Ketiga usulan di bawah **disetujui peneliti 2026-12-01** (
 - [x] Tidak ada perilaku di luar spec.md. Tidak ada temuan terbuka.
 
 > Diagram sudah dirender dengan PlantUML dari ekstensi VS Code (`plantuml.jar`, jebbs 2.18.1) tanpa galat; gambar 4096 × 2960 px. Gambarnya padat (43 objek, `note` 64 baris), tetapi semua label terbaca. Panah ganda `BNW/BNP → C2l` digabung menjadi satu panah berlabel "2, 1d, 2b Coba Lagi"; `*a` di `note` ditulis `~*a` agar tidak dirender sebagai butir daftar.
+
+## PERLU TINJAU ULANG · koreksi prasyarat/pascakondisi (clarify 2026-12-13) · DIPUTUSKAN 2026-12-13
+
+Prasyarat "mengizinkan notifikasi" bertentangan dengan alternatif 1d (izin ditolak); pascakondisi "mengetahui" tidak dapat diamati.
+
+Hanya catatan teks use case di robustness dan sequence yang berubah. Objek, pesan, dan hubungan tetap.
+
+**Keputusan peneliti (2026-12-13):** disetujui ("langsung sesuaikan semua").
