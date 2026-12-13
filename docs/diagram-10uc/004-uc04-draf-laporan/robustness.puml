@@ -1,6 +1,7 @@
 @startuml robustness-UC-04
 ' UC-04 · Menyimpan dan mengirim ulang draf laporan
 ' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-06, UC-07); nomor langkah mengikuti spec lama specs/004-…/spec.md.
+' PENYUNTINGAN 2026-12-13: sisa keluar akun (milik UC-11) dihapus; paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari teks use case.
 !include ../model/gaya.puml
 left to right direction
 title UC-04 · Menyimpan dan mengirim ulang draf laporan — Robustness Diagram
@@ -53,10 +54,6 @@ note as UCT
       lagi" dan draf tetap tersimpan.
   *a. Sesi berakhir saat kirim ulang: aplikasi kembali ke layar Masuk;
       draf tetap tersimpan di perangkat.
-  <b>Keluar akun:</b> tombol Keluar ada di halaman Akun. Draf tidak
-    terhapus saat Warga keluar dari akunnya.
-  <b>Kriteria penerimaan:</b> di Riwayat Laporan, draf dibedakan dari
-    laporan terkirim dengan tanda "Draf", tanpa nomor dan status.
   <b>Pascakondisi:</b> draf terkirim tanpa tersimpan dua kali di server.
 end note
 

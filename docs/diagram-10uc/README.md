@@ -43,6 +43,7 @@ Nomor langkah pada label sudah disesuaikan dengan nomor langkah teks 10 use case
 ## UC-11 Keluar dari aplikasi (2026-12-12)
 
 - Halaman Akun dan keluar akun semula ada di UC-02 (clarify spec 002, 2026-12-02).
+- Penyuntingan UC-04 (2026-12-13): sisa keluar akun (`LogoutDialog`, `AuthService.logout()`, blok keluar di sequence) dihapus karena sudah digambar di UC-11. Paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari teks UC-04.
 - Pada tahap *Code Review and Model Update*, bagian itu dipisah menjadi UC-11 dengan spec sendiri (`specs/011-uc11-keluar/`), karena UC-02 memuat dua tujuan dengan pemicu berbeda dan contoh studi kasus R&S (Gambar 3-6) memodelkan Login dan Logout sebagai dua use case.
 - Di use case diagram, UC-02 «precedes» UC-11.
 - Kode tidak diubah.

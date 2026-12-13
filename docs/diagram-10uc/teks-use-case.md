@@ -1,6 +1,6 @@
 # Teks use case — 11 use case (2026-12-12)
 
-Teks ini sama dengan catatan di robustness, sequence, dan draw.io. UC-01 sampai UC-10 mengikuti teks diagram 10 use case sebelumnya (docs/diagram-rs, sesuai specs/0xx/spec.md) dengan bahasa yang diparafrase. UC-11 dipisah dari UC-02 pada 2026-12-12 (Code Review and Model Update). Nomor langkah UC-03 disunting pada 2026-12-13: bagian lokasi di Beranda menjadi langkah 1–2 dan alternatif 1a, 2a–2d, 3a, 3b.
+Teks ini sama dengan catatan di robustness, sequence, dan draw.io. UC-01 sampai UC-10 mengikuti teks diagram 10 use case sebelumnya (docs/diagram-rs, sesuai specs/0xx/spec.md) dengan bahasa yang diparafrase. UC-11 dipisah dari UC-02 pada 2026-12-12 (Code Review and Model Update). Nomor langkah UC-03 disunting pada 2026-12-13: bagian lokasi di Beranda menjadi langkah 1–2 dan alternatif 1a, 2a–2d, 3a, 3b. Pada tanggal yang sama, paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari teks UC-04 karena bukan langkah alur.
 
 ## UC-01
 
@@ -216,10 +216,6 @@ Prasyarat: Warga sedang mengirim laporan (UC-03), tetapi koneksi
     lagi" dan draf tetap tersimpan.
 *a. Sesi berakhir saat kirim ulang: aplikasi kembali ke layar Masuk;
     draf tetap tersimpan di perangkat.
-**Keluar akun:** tombol Keluar ada di halaman Akun. Draf tidak
-  terhapus saat Warga keluar dari akunnya.
-**Kriteria penerimaan:** di Riwayat Laporan, draf dibedakan dari
-  laporan terkirim dengan tanda "Draf", tanpa nomor dan status.
 **Pascakondisi:** draf terkirim tanpa tersimpan dua kali di server.
 ```
 

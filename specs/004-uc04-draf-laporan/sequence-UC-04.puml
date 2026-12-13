@@ -4,6 +4,7 @@
 ' revisi bagian Draf Laporan di Beranda (FR-005b, clarify 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §9);
 ' keluar akun dipindah ke AccountPage UC-02 (clarify UC-02 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §10)
 ' SUMBER: specs/004-uc04-draf-laporan/spec.md, robustness.puml (FIX, PDR-UC-04)
+' PERLU TINJAU ULANG (2026-12-13): sisa keluar akun dihapus karena keluar akun kini milik UC-11; paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari catatan teks (design-notes.md §13)
 ' penyuntingan 2026-12-13: rujukan nomor langkah UC-03 diperbarui mengikuti penomoran baru UC-03 (teks dan label saja; objek, pesan, dan hubungan tetap)
 !include ../../docs/model/gaya.puml
 title UC-04 · Menyimpan dan mengirim ulang draf laporan — Sequence Diagram
@@ -14,7 +15,6 @@ boundary "ReportFormPage" as RF
 boundary "DraftSavedPage" as DSP
 ' Layar Disimpan sebagai Draf (S6)
 boundary "CitizenHomePage" as CH
-boundary "LoginPage" as LP
 ' Layar Masuk (S2) — dari UC-02
 ' Layar Beranda Warga (S3) — dari UC-02
 boundary "DraftListPage" as DL
@@ -34,7 +34,6 @@ control "ReportSubmissionService" as SS
 control "AuthService" as AS
 participant "DraftRepository" as DR <<utility>>
 participant "DraftStore" as ST <<utility>>
-participant "SecureStorage" as SST <<utility>>
 entity "ReportDraft" as D
 entity "Report" as R
 entity "Photo" as P
@@ -86,10 +85,6 @@ note left of A
       "Gagal mengirim laporan, coba lagi" di Daftar Draf /
       Beranda; draf tetap.
   ~*a. 401 saat kirim ulang: alur ~*a UC-02; draf tetap.
-  <b>Keluar akun</b>: dipindah ke halaman Akun (UC-02 FR-014,
-  clarify 2026-12-02); draf tidak dihapus (FR-004a).
-  <b>Kriteria penerimaan:</b> draf tampil di Riwayat Laporan
-  dengan lencana "Draf", tanpa nomor dan status (UC-05).
   <b>Pascakondisi:</b> draf terkirim tanpa tersimpan dua
   kali di API.
 end note
@@ -301,7 +296,7 @@ else tersimpan, atau laporan lama dengan nomor unik sama dikembalikan (201/200)
   end note
 end
 
-== Kriteria penerimaan (FR-012): draf di Riwayat Laporan (S8, UC-05) ==
+== Draf di Riwayat Laporan (FR-012, US7; layar S8 dari UC-05) ==
 ref over A, RH : UC-05 Warga membuka Riwayat Laporan
 RH -> DR : listDrafts(ownerId)
 note right of DR
@@ -314,10 +309,6 @@ note right of RH
   lencana "Draf", tanpa nomor laporan dan status;
   ketuk kartu → openDraftList() (langkah 4)
 end note
-
-== Keluar akun: dipindah ke halaman Akun (UC-02 FR-014, clarify 2026-12-02) ==
-ref over A, AS, SST, LP : sequence-UC-02 "Keluar akun dari halaman Akun" (AccountPage -> LogoutDialog -> AuthService.logout(); clearSession(); LoginPage.open())
-note right of AS : DraftStore tidak dipanggil: draf TIDAK dihapus (FR-004a)
 
 == Kembali ke Beranda dari layar hasil (7, 6a) ==
 ref over A, SP, OA, DP, CH : sequence-UC-03 "Kembali ke Beranda dari layar hasil" (open())

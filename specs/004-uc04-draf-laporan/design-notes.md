@@ -378,3 +378,18 @@ Rujukan ke UC-03 di `spec.md` dan di `sequence-UC-04.puml` diganti ke nomor baru
 Objek, pesan, dan hubungan tidak berubah. Bagian Clarifications dan catatan lama di berkas ini tetap memakai nomor lama.
 
 **Keputusan peneliti (2026-12-13):** disetujui bersama penyuntingan UC-03 ("Catatan penyuntingan", langsung di `main`).
+
+## 13. PERLU TINJAU ULANG · sisa keluar akun dan paragraf bukan langkah (2026-12-13, setelah CDR) · DITERIMA 2026-12-13
+
+Sejak 2026-12-12 keluar akun milik UC-11, tetapi diagram UC-04 masih memuat sisanya.
+
+- `sequence-UC-04.puml`: bagian "Keluar akun" (`ref` ke sequence UC-02 dan catatan `DraftStore` tidak dipanggil) dihapus, beserta peserta `LoginPage` dan `SecureStorage` yang hanya dipakai di bagian itu.
+- `class-UC-04.puml`: kelas `LogoutDialog`, operasi `AuthService.logout()`, dan hubungan `LogoutDialog ..> AuthService` dihapus. Ketiganya ada di `class-UC-11.puml`. `LoginPage` dan `SecureStorage` tetap karena dipakai `handleSessionExpired()` (\*a).
+- Catatan teks use case: paragraf **Keluar akun** dan **Kriteria penerimaan** dihapus. Aturan FR-004a tetap di spec; kriteria Riwayat Laporan tetap sebagai US7.
+- `spec.md`: rincian "Keluar akun" diperbarui; tombol tidak lagi disebut ada di Beranda Warga.
+
+Tabel cek §8 yang memuat `LogoutDialog` adalah catatan lama dan tidak lagi berlaku.
+
+Kode tidak berubah. Satu komentar di `src/pages/akun/model/logout-dialog.svelte.ts` diperbarui dari class-UC-04 ke class-UC-11.
+
+**Keputusan peneliti (2026-12-13): diterima** ("sesuaikan supaya lebih rapi").

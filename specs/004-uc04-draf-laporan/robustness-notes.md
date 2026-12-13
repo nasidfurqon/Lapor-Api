@@ -198,3 +198,13 @@ Rujukan ke UC-03 di `spec.md` dan di `robustness.puml` diganti ke nomor baru: la
 Objek, pesan, dan hubungan tidak berubah. Bagian Clarifications dan catatan lama di berkas ini tetap memakai nomor lama.
 
 **Keputusan peneliti (2026-12-13):** disetujui bersama penyuntingan UC-03 ("Catatan penyuntingan", langsung di `main`).
+
+## PERLU TINJAU ULANG · paragraf Keluar akun dan Kriteria penerimaan (2026-12-13) · DIPUTUSKAN 2026-12-13
+
+Catatan teks use case di `robustness.puml` memuat dua paragraf yang bukan langkah UC-04: **Keluar akun** dan **Kriteria penerimaan**. R&S (2007) menulis teks use case sebagai alur utama dan alur alternatif saja.
+
+- **Keluar akun** dihapus dari catatan karena keluar akun kini milik UC-11. Aturan draf tidak dihapus tetap di spec (FR-004a) dan di teks UC-11 langkah 7.
+- **Kriteria penerimaan** (draf dibedakan di Riwayat Laporan) dihapus dari catatan karena sudah ada di spec sebagai US7.
+- Komentar penutup tentang keluar akun diperbarui. Objek dan hubungan tidak berubah.
+
+**Keputusan peneliti (2026-12-13):** disetujui ("sesuaikan supaya lebih rapi").

@@ -4,6 +4,7 @@
 ' revisi bagian Draf Laporan di Beranda (FR-005b, clarify 2026-12-02) disetujui peneliti 2026-12-02;
 ' keluar akun dipindah ke halaman Akun UC-02 (FR-014, clarify UC-02 2026-12-02) disetujui peneliti 2026-12-02; sejak 2026-12-12 halaman Akun dan keluar akun diatur UC-11
 ' SUMBER: specs/004-uc04-draf-laporan/spec.md
+' PERLU TINJAU ULANG (2026-12-13): paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari catatan teks; objek dan hubungan tetap (robustness-notes.md, bagian terakhir)
 ' penyuntingan 2026-12-13: rujukan nomor langkah UC-03 diperbarui mengikuti penomoran baru UC-03 (teks dan label saja; objek, pesan, dan hubungan tetap)
 !include ../../docs/model/gaya.puml
 left to right direction
@@ -56,10 +57,6 @@ note as UCT
       draf tetap.
   ~*a. 401 saat kirim ulang: alur ~*a UC-02 (sesi berakhir);
       draf tetap tersimpan di perangkat.
-  <b>Keluar akun</b>: dipindah ke halaman Akun (UC-11 FR-004;
-  semula UC-02 FR-014, clarify 2026-12-02). Draf tidak dihapus.
-  <b>Kriteria penerimaan:</b> draf dibedakan dari laporan terkirim
-  di Riwayat Laporan (lencana "Draf", tanpa nomor dan status; UC-05).
   <b>Pascakondisi:</b> draf terkirim tanpa tersimpan dua kali di API.
 end note
 
@@ -144,7 +141,7 @@ A --> BD : "4"
 BD --> C5 : "4 Kirim ulang"
 BB --> C5 : "4 Kirim ulang dari Beranda"
 
-' Kriteria penerimaan (FR-012): draf tampil di Riwayat Laporan (S8, UC-05)
+' Draf di Riwayat Laporan (FR-012, US7; layar S8 dari UC-05)
 A --> BR : "FR-012"
 CR --> EW : "FR-012"
 CR --> ED : "FR-012 baca"
@@ -198,5 +195,5 @@ C5 --> CXa : "*a"
 ' Kembali ke beranda
 CB --> BB
 
-' Keluar akun dipindah ke halaman Akun (UC-02 FR-014, clarify 2026-12-02; sejak 2026-12-12 UC-11 FR-004): draf tidak dihapus (FR-004a)
+' Keluar akun digambar di UC-11 (FR-004); UC-04 hanya mengatur bahwa draf tidak dihapus saat keluar (FR-004a)
 @enduml

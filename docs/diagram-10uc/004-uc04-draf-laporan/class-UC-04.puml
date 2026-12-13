@@ -1,6 +1,7 @@
 @startuml class-UC-04
 ' UC-04 · Menyimpan dan mengirim ulang draf laporan
 ' GABUNGAN 10 USE CASE (2026-12-12): kelas, anggota, dan relasi digabung dari class diagram revisi-pemecahan-uc (UC-06, UC-07); catatan asal-usul kelas tidak dibawa.
+' PENYUNTINGAN 2026-12-13: sisa keluar akun (milik UC-11) dihapus; paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari teks use case.
 !include ../model/gaya.puml
 title UC-04 · Menyimpan dan mengirim ulang draf laporan — Class Diagram
 
@@ -17,13 +18,6 @@ class CitizenHomePage <<boundary>> {
   + showOffline(): void
   + showSendFailed(): void
 }
-class LogoutDialog <<boundary>> {
-  + open(): void
-  + close(): void
-}
-class LoginPage <<boundary>> {
-  + open(): void
-}
 class ReportService <<control>> {
   - offlineHandler: ((report: Report) => void) | null
   + setOfflineHandler(handler: (report: Report) => void): void
@@ -34,7 +28,6 @@ class DraftSaveService <<control>> {
 }
 class AuthService <<control>> {
   + currentUserId(): string | null
-  + logout(): Promise<void>
   + handleSessionExpired(): Promise<void>
 }
 class ReportDraft <<entity>> {
@@ -98,9 +91,6 @@ interface ReportDraftData {
   + {readOnly} description: string
 }
 class DraftStorageError
-class SecureStorage {
-  + clearSession(): Promise<void>
-}
 class DraftListPage <<boundary>> {
   + show(drafts: ReportDraft[]): void
   + showSending(deviceReportId: string): void
@@ -160,9 +150,6 @@ DraftRepository ..> DraftStore : <<use>>
 DraftStore ..> ReportDraftData : <<use>>\nmenyimpan
 DraftStore ..> DraftStorageError : <<use>>\nmelempar
 AuthService ..> Session : <<use>>\nmembaca
-LogoutDialog ..> AuthService : <<use>>
-AuthService ..> SecureStorage : <<use>>
-AuthService ..> LoginPage : <<use>>
 DraftSavePages --> DraftSavedPage
 DraftSavePages --> ReportFormPage
 ReportDraft ..> Report : <<use>>\ndikirim menjadi

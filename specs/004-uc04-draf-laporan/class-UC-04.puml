@@ -5,6 +5,7 @@
 ' keluar akun dipindah ke AccountPage UC-02 (clarify UC-02 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §10)
 ' SUMBER: specs/004-uc04-draf-laporan/sequence-UC-04.puml, robustness.puml (FIX, PDR-UC-04)
 ' PERLU TINJAU ULANG (2026-12-04): stereotip <<utility>> dihapus; kelas pembantu ditulis tanpa stereotip [R&S hlm. 29, 211; aturan-diagram §4.3 butir 1].
+' PERLU TINJAU ULANG (2026-12-13): sisa keluar akun dihapus karena keluar akun kini milik UC-11; paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari catatan teks (design-notes.md §13)
 ' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
 title UC-04 · Menyimpan dan mengirim ulang draf laporan — Class Diagram
@@ -34,11 +35,6 @@ note right of CitizenHomePage
   Lihat Semua / ketuk kartu → openDraftList();
   Kirim ulang → resendFromHome()
 end note
-
-class LogoutDialog <<boundary>> {
-  + open(): void
-  + close(): void
-}
 
 class LoginPage <<boundary>> {
   + open(): void
@@ -101,10 +97,9 @@ note right of ReportSubmissionService : dari UC-03, tanpa perubahan
 
 class AuthService <<control>> {
   + currentUserId(): string | null
-  + logout(): Promise<void>
   + handleSessionExpired(): Promise<void>
 }
-note right of AuthService : dari UC-02; UC-04 menambah\ncurrentUserId() (D-1) dan logout() (FR-004b)
+note right of AuthService : dari UC-02; UC-04 menambah\ncurrentUserId() (D-1)
 
 ' ---------- Entity ----------
 class ReportDraft <<entity>> {
@@ -254,8 +249,6 @@ ReportSubmissionService ..> ApiClient : memakai >
 ReportSubmissionService ..> SubmitOutcome : menghasilkan >
 SubmitOutcome --> SubmitOutcomeKind
 AuthService ..> Session : membaca >
-' keluar akun: AccountPage ..> LogoutDialog (UC-02 revisi FR-014, clarify 2026-12-02)
-LogoutDialog ..> AuthService : memakai >
 AuthService ..> SecureStorage : memakai >
 AuthService ..> LoginPage : membuka >
 DraftSavePages --> DraftSavedPage

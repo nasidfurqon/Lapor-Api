@@ -1,6 +1,7 @@
 @startuml sequence-UC-04
 ' UC-04 · Menyimpan dan mengirim ulang draf laporan
 ' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-06, UC-07); nomor langkah mengikuti spec lama.
+' PENYUNTINGAN 2026-12-13: sisa keluar akun (milik UC-11) dihapus; paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari teks use case.
 !include ../model/gaya.puml
 title UC-04 · Menyimpan dan mengirim ulang draf laporan — Sequence Diagram
 
@@ -8,15 +9,12 @@ actor "Warga" as A
 boundary "ReportFormPage" as RF
 boundary "DraftSavedPage" as DSP
 boundary "CitizenHomePage" as CH
-boundary "LogoutDialog" as LD
-boundary "LoginPage" as LP
 control "ReportService" as RS
 control "DraftSaveService" as DSS
 control "ReportSubmissionService" as SS
 control "AuthService" as AS
 participant "DraftRepository" as DR
 participant "DraftStore" as ST
-participant "SecureStorage" as SST
 entity "ReportDraft" as D
 boundary "ApiClient" as API
 boundary "DraftListPage" as DL
@@ -77,10 +75,6 @@ note left of A
       lagi" dan draf tetap tersimpan.
   *a. Sesi berakhir saat kirim ulang: aplikasi kembali ke layar Masuk;
       draf tetap tersimpan di perangkat.
-  <b>Keluar akun:</b> tombol Keluar ada di halaman Akun. Draf tidak
-    terhapus saat Warga keluar dari akunnya.
-  <b>Kriteria penerimaan:</b> di Riwayat Laporan, draf dibedakan dari
-    laporan terkirim dengan tanda "Draf", tanpa nomor dan status.
   <b>Pascakondisi:</b> draf terkirim tanpa tersimpan dua kali di server.
 end note
 
@@ -107,12 +101,6 @@ else tersimpan (bertahan setelah aplikasi ditutup / HP dinyalakan ulang)
     A -> DSP : tekan "Kembali ke Beranda"
     DSP -> CH : open()
   end
-end
-opt Warga keluar dari akun (draf tidak dihapus)
-  A -> LD : tekan "Keluar"
-  LD -> AS : logout()
-  AS -> SST : clearSession()
-  AS -> LP : open()
 end
 A -> CH : buka Beranda Warga
 CH -> DRS : loadHomeDrafts()

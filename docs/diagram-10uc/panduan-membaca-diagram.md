@@ -1025,11 +1025,11 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 
 | Lapisan | Kelas |
 | --- | --- |
-| Boundary (layar dan penghubung keluar) | `ReportFormPage`, `DraftSavedPage`, `CitizenHomePage`, `LogoutDialog`, `LoginPage`, `DraftListPage`, `ReportHistoryPage`, `ReportSentPage`, `OutOfAreaPage`, `DuplicateReportPage`, `ApiClient` |
+| Boundary (layar dan penghubung keluar) | `ReportFormPage`, `DraftSavedPage`, `CitizenHomePage`, `DraftListPage`, `ReportHistoryPage`, `ReportSentPage`, `OutOfAreaPage`, `DuplicateReportPage`, `ApiClient` |
 | Control (pengatur alur) | `ReportService`, `DraftSaveService`, `AuthService`, `DraftResendService`, `ReportSubmissionService` |
 | Entity (objek data domain) | `ReportDraft`, `Report`, `Photo`, `GeoLocation`, `Session`, `Citizen` |
 | Interface (kontrak/tipe) | `DraftSavePages`, `ReportDraftData`, `DraftResendPages` |
-| Kelas pembantu | `DraftRepository`, `DraftStore`, `DraftStorageError`, `SecureStorage`, `SubmitOutcome` |
+| Kelas pembantu | `DraftRepository`, `DraftStore`, `DraftStorageError`, `SubmitOutcome` |
 
 **Cara membaca relasinya** (urut seperti di diagram). Setiap relasi dijelaskan alasannya dan kapan dipakai menurut sequence diagram:
 
@@ -1101,18 +1101,6 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Kenapa:** `AuthService` (pengatur masuk, sesi, dan keluar akun) membaca `Session` (sesi masuk berisi token, peran, dan id pengguna).
     - **Kenapa memakai relasi ini:** Di kode, `Session` disimpan di field privat `currentSession` milik `AuthService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `AuthService` memakai layanan `Session`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), dengan nama ketergantungan "membaca" di bawahnya untuk menjelaskan bentuk pemakaiannya.
     - **Dipakai kapan:** tidak ada pesan khusus di sequence diagram use case ini; hubungan ini berlaku saat `AuthService` menjalankan method yang memakai `Session`.
-- **`LogoutDialog` → `AuthService`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `LogoutDialog` (dialog konfirmasi keluar akun) memakai `AuthService` (pengatur masuk, sesi, dan keluar akun) untuk memanggil `logout()`.
-    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `LogoutDialog` hanya memanggil method `AuthService` saat method berjalan. `LogoutDialog` tidak menyimpan `AuthService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `AuthService` berubah, `LogoutDialog` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `LogoutDialog` membutuhkan `AuthService` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `logout()` — [Warga keluar dari akun (draf tidak dihapus)]; setelah aktor: tekan "Keluar".
-- **`AuthService` → `SecureStorage`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `AuthService` (pengatur masuk, sesi, dan keluar akun) memakai `SecureStorage` (penyimpanan aman sesi di perangkat) untuk memanggil `clearSession()`.
-    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `AuthService` hanya memanggil method `SecureStorage` saat method berjalan. `AuthService` tidak menyimpan `SecureStorage` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `SecureStorage` berubah, `AuthService` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `AuthService` membutuhkan `SecureStorage` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `clearSession()` — [Warga keluar dari akun (draf tidak dihapus)]; setelah aktor: tekan "Keluar".
-- **`AuthService` → `LoginPage`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `AuthService` (pengatur masuk, sesi, dan keluar akun) memakai `LoginPage` (layar Masuk) untuk memanggil `open()`.
-    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `AuthService` hanya memanggil method `LoginPage` saat method berjalan. `AuthService` tidak menyimpan `LoginPage` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `LoginPage` berubah, `AuthService` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `AuthService` membutuhkan `LoginPage` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `open()` — [Warga keluar dari akun (draf tidak dihapus)]; setelah aktor: tekan "Keluar".
 - **`DraftSavePages` → `DraftSavedPage`** — asosiasi berarah (garis lurus, panah terbuka)
     - **Kenapa:** `DraftSavePages` (kumpulan layar yang dipakai saat menyimpan draf) menyimpan rujukan ke `DraftSavedPage` (layar Disimpan sebagai Draf) di atribut `draftSavedPage: DraftSavedPageView`. `DraftSaveService` memakai rujukan ini untuk membuka atau memperbarui `DraftSavedPage`.
     - **Kenapa memakai relasi ini:** Asosiasi berarah dipakai karena `DraftSavePages` menyimpan rujukan ke `DraftSavedPage` sebagai atribut dan memakainya selama `DraftSavePages` hidup. Panah menunjuk ke `DraftSavedPage` karena hanya `DraftSavePages` yang mengenal `DraftSavedPage`; `DraftSavedPage` tidak menyimpan rujukan balik. Bukan ketergantungan, karena hubungannya tetap, bukan hanya saat method berjalan.
