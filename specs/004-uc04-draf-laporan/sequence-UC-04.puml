@@ -4,6 +4,7 @@
 ' revisi bagian Draf Laporan di Beranda (FR-005b, clarify 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §9);
 ' keluar akun dipindah ke AccountPage UC-02 (clarify UC-02 2026-12-02) diterima CDR revisi 2026-12-02 (design-notes.md §10)
 ' SUMBER: specs/004-uc04-draf-laporan/spec.md, robustness.puml (FIX, PDR-UC-04)
+' penyuntingan 2026-12-13: rujukan nomor langkah UC-03 diperbarui mengikuti penomoran baru UC-03 (teks dan label saja; objek, pesan, dan hubungan tetap)
 !include ../../docs/model/gaya.puml
 title UC-04 · Menyimpan dan mengirim ulang draf laporan — Sequence Diagram
 
@@ -46,7 +47,7 @@ note left of A
   jaringan tidak tersedia. UC ini memperluas UC-03.
   <b>Alur utama</b>
   1. Aplikasi mendeteksi pengiriman gagal karena jaringan
-     tidak tersedia. (UC-03 7a: tidak terhubung, gagal
+     tidak tersedia. (UC-03 9a: tidak terhubung, gagal
      terhubung, atau batas waktu habis)
   2. Aplikasi menyimpan laporan sebagai draf di perangkat
      beserta foto, lokasi, waktu, keterangan, dan nomor
@@ -69,7 +70,7 @@ note left of A
   6. API menyimpan laporan, atau mengembalikan laporan
      yang sudah pernah tersimpan dengan nomor unik tersebut.
   7. Aplikasi menghapus draf dari perangkat dan menampilkan
-     hasil seperti UC-03 langkah 9.
+     hasil seperti UC-03 langkah 11.
   <b>Alur alternatif</b>
   2a. Draf gagal disimpan: "Draf tidak dapat disimpan.
       Kosongkan ruang penyimpanan perangkat lalu coba
@@ -79,7 +80,7 @@ note left of A
       tersedia. Draf tetap tersimpan, coba kirim ulang nanti."
       di Daftar Draf / Beranda)
   6a. Hasilnya di luar wilayah atau laporan ganda: aplikasi
-      mengikuti alternatif 8a atau 8b pada UC-03.
+      mengikuti alternatif 10a atau 10b pada UC-03.
       (draf dihapus pada keduanya)
   6b. Galat validasi API / server / respons tak terduga:
       "Gagal mengirim laporan, coba lagi" di Daftar Draf /
@@ -102,7 +103,7 @@ note over RS, DRS
     reportSubmissionService, () => authService.currentUserId())
 end note
 
-== Perangkaian saat aplikasi dibuka (titik sambung 7a UC-03) ==
+== Perangkaian saat aplikasi dibuka (titik sambung 9a UC-03) ==
 [-> RS : setOfflineHandler(handler)
 note right of RS
   dipanggil lapisan app (app/providers/draft.ts):
@@ -110,13 +111,13 @@ note right of RS
   dipakai di langkah 1 (RS -> DSS : saveDraft(report))
 end note
 
-== Titik perluasan: UC-03 langkah 5–7 (Warga menekan Kirim Laporan) ==
-ref over A, RF, RS, SS, API : sequence-UC-03 langkah 5–7 (submit, validate, isOnline, postReport)
+== Titik perluasan: UC-03 langkah 7–9 (Warga menekan Kirim Laporan) ==
+ref over A, RF, RS, SS, API : sequence-UC-03 langkah 7–9 (submit, validate, isOnline, postReport)
 
 == 1. Aplikasi mendeteksi pengiriman gagal karena jaringan tidak tersedia ==
 SS --> RS : SubmitOutcome(offline)
 note right of SS
-  sequence-UC-03 7a: isOnline() = false,
+  sequence-UC-03 9a: isOnline() = false,
   atau NetworkError (gagal terhubung /
   batas waktu habis)
 end note
@@ -233,7 +234,7 @@ D -> R : Report.restore(deviceReportId, photo, location, description)
 R --> D : report
 D --> DRS : report
 DRS -> SS : submit(report)
-ref over SS, API : sequence-UC-03 langkah 6–8: validate(), isOnline(), compress(photo), postReport(data)
+ref over SS, API : sequence-UC-03 langkah 8–10: validate(), isOnline(), compress(photo), postReport(data)
 note right of API
   POST /reports dengan device_report_id
   yang sama dengan kiriman awal (FR-13)
@@ -252,22 +253,22 @@ alt 5a jaringan masih belum tersedia (tidak terhubung / gagal terhubung / batas 
     coba kirim ulang nanti." Draf tidak diubah;
     tombol Kirim ulang aktif kembali.
   end note
-else 6a di luar Kabupaten Sekadau (UC-03 8a)
+else 6a di luar Kabupaten Sekadau (UC-03 10a)
   SS --> DRS : SubmitOutcome(outOfArea)
   DRS -> DR : remove(deviceReportId)
   DR -> ST : remove(deviceReportId)
   DRS -> OA : open()
   note right of OA
-    seperti UC-03 8a: pesan + Telepon 110
+    seperti UC-03 10a: pesan + Telepon 110
     (UC-06) + Kembali ke Beranda
   end note
-else 6a laporan ganda (UC-03 8b)
+else 6a laporan ganda (UC-03 10b)
   SS --> DRS : SubmitOutcome(duplicate, report)
   DRS -> DR : remove(deviceReportId)
   DR -> ST : remove(deviceReportId)
   DRS -> DP : open(report)
   note right of DP
-    seperti UC-03 8b: nomor laporan Warga,
+    seperti UC-03 10b: nomor laporan Warga,
     nomor laporan utama, status yang diikuti
   end note
 else 6b galat validasi API / galat server / respons tak terduga
@@ -289,7 +290,7 @@ else ~*a sesi kedaluwarsa (401)
   note right of DRS : tidak ada tindakan lain; draf tetap (FR-010b)
 else tersimpan, atau laporan lama dengan nomor unik sama dikembalikan (201/200)
   SS --> DRS : SubmitOutcome(sent, report)
-  == 7. Aplikasi menghapus draf lalu menampilkan hasil seperti UC-03 langkah 9 ==
+  == 7. Aplikasi menghapus draf lalu menampilkan hasil seperti UC-03 langkah 11 ==
   DRS -> DR : remove(deviceReportId)
   DR -> ST : remove(deviceReportId)
   note right of ST : hanya draf ini; draf lain tidak berubah (FR-008)

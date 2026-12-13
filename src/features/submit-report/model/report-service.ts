@@ -1,6 +1,6 @@
 /**
- * ReportService «control» — class-UC-03 (robustness C1, CI, C2, CP, CF, C3, CH, CX, 2a, 2b, 3a,
- * 4a, C9, 8a, 8b, 8c, 7a). Memegang laporan yang sedang dibuat dan memanggil halaman lewat
+ * ReportService «control» — class-UC-03 (robustness C1, CI, C2, CP, CF, C3, CH, CX, 4a, 4b, 5a,
+ * 6a, C9, 10a, 10b, 10c, 9a). Memegang laporan yang sedang dibuat dan memanggil halaman lewat
  * ReportPages yang disuntikkan dari lapisan app. Urutan = sequence-UC-03.
  */
 import { GeoLocation, Photo, Report, ReportField, SubmitOutcomeKind } from '#entities/report';
@@ -14,7 +14,7 @@ import {
 import type { HomeLocationCheck, ReportPages } from './report-pages';
 import type { ReportSubmissionService } from './report-submission-service';
 
-/** Batas pencarian lokasi (clarify Q3, 3a). */
+/** Batas pencarian lokasi (clarify Q3, 5a). */
 const LOCATION_TIMEOUT_MS = 30000;
 
 export class ReportService {
@@ -33,7 +33,7 @@ export class ReportService {
 		private readonly homeLocation?: HomeLocationCheck
 	) {}
 
-	/** Langkah 1: LAPOR ditekan; izin diperiksa (2a). */
+	/** Langkah 3: LAPOR ditekan; izin diperiksa (4a). */
 	async startReport(): Promise<void> {
 		this.discardReport();
 		if (this.homeLocation) {
@@ -45,11 +45,11 @@ export class ReportService {
 				return;
 			}
 			if (readiness === 'outsideArea') {
-				// RS -> OAD : open() — popup teks 8a + Hubungi 110 / Tutup; laporan tidak dimulai
+				// RS -> OAD : open() — popup teks 10a + Hubungi 110 / Tutup; laporan tidak dimulai
 				this.pages.outOfAreaDialog.open();
 				return;
 			}
-			// ready / permissionDenied → pemeriksaan izin 2a di bawah (izin lokasi diminta lagi)
+			// ready / permissionDenied → pemeriksaan izin 4a di bawah (izin lokasi diminta lagi)
 		}
 		const state = await this.permissions.checkCameraAndLocation();
 		if (state === PermissionState.granted) {
@@ -61,7 +61,7 @@ export class ReportService {
 		}
 	}
 
-	/** 2a: Lanjutkan pada penjelasan; kamera lalu lokasi diminta berurutan. */
+	/** 4a: Lanjutkan pada penjelasan; kamera lalu lokasi diminta berurutan. */
 	async requestPermissions(): Promise<void> {
 		const state = await this.permissions.requestCameraAndLocation();
 		if (state === PermissionState.granted) {
@@ -71,11 +71,11 @@ export class ReportService {
 		}
 	}
 
-	/** Langkah 2 / 2b. */
+	/** Langkah 4 / 4b. */
 	async openCamera(): Promise<void> {
 		const image = await this.camera.takePhoto();
 		if (image === null) {
-			// 2b (juga galat kamera apa pun, keputusan CDR P-5)
+			// 4b (juga galat kamera apa pun, keputusan CDR P-5)
 			this.pages.citizenHomePage.open();
 			return;
 		}
@@ -84,12 +84,12 @@ export class ReportService {
 		this.pages.photoPreviewPage.show(photo);
 	}
 
-	/** Langkah 2: Ulangi; foto lama diganti. */
+	/** Langkah 4: Ulangi; foto lama diganti. */
 	async retakePhoto(): Promise<void> {
 		await this.openCamera();
 	}
 
-	/** Langkah 2: Lanjutkan → layar Isi Laporan, lalu langkah 3. */
+	/** Langkah 4: Lanjutkan → layar Isi Laporan, lalu langkah 5. */
 	async acceptPhoto(): Promise<void> {
 		if (this.currentPhoto === null) return;
 		const report = new Report(this.currentPhoto);
@@ -98,7 +98,7 @@ export class ReportService {
 		await this.locate();
 	}
 
-	/** Langkah 3 / 3a (juga Coba Lagi). */
+	/** Langkah 5 / 5a (juga Coba Lagi). */
 	async locate(): Promise<void> {
 		const report = this.currentReport;
 		if (report === null) return;
@@ -115,25 +115,25 @@ export class ReportService {
 		}
 	}
 
-	/** Langkah 4: keterangan; balikan = panjang untuk penghitung "n/300". */
+	/** Langkah 6: keterangan; balikan = panjang untuk penghitung "n/300". */
 	updateDescription(text: string): number {
 		if (this.currentReport === null) return 0;
 		this.currentReport.setDescription(text);
 		return this.currentReport.descriptionLength();
 	}
 
-	/** UC-04: titik sambung 7a diisi lapisan app (note over RS, DRS); cabang offline di submit() tetap. */
+	/** UC-04: titik sambung 9a diisi lapisan app (note over RS, DRS); cabang offline di submit() tetap. */
 	setOfflineHandler(handler: (report: Report) => void): void {
 		this.offlineHandler = handler;
 	}
 
-	/** 4a dan 8a: isian dibuang; tanpa navigasi (P-1d). */
+	/** 6a dan 10a: isian dibuang; tanpa navigasi (P-1d). */
 	discardReport(): void {
 		this.currentReport = null;
 		this.currentPhoto = null;
 	}
 
-	/** Langkah 5–9 beserta 6a, 7a, 8a, 8b, 8c, *a. */
+	/** Langkah 7–11 beserta 8a, 9a, 10a, 10b, 10c, *a. */
 	async submit(): Promise<void> {
 		const report = this.currentReport;
 		if (report === null) return;

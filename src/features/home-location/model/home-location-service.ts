@@ -1,7 +1,7 @@
 /**
  * HomeLocationService «control» — class-UC-03 revisi (robustness: Tampilkan penjelasan izin lokasi,
  * Ambil lokasi beranda, Periksa wilayah; clarify 2026-12-02; design D-11 s.d. D-16).
- * Urutan = sequence-UC-03 bagian "Lokasi dan wilayah di Beranda Warga" dan langkah 1 (checkBeforeReport).
+ * Urutan = sequence-UC-03 langkah 1–2 (lokasi dan wilayah di Beranda Warga) dan langkah 3 (checkBeforeReport).
  * Wilayah hanya dari API (FR-016). Lokasi hanya di memori; koordinat tidak ditulis ke log (constitution VI).
  */
 import { GeoLocation } from '#entities/report';
@@ -15,7 +15,7 @@ import {
 import type { HomeLocationPages } from './home-location-pages';
 import { ReportReadiness } from './report-readiness';
 
-/** Batas waktu pencarian lokasi Beranda, sama dengan 3a (30 detik). */
+/** Batas waktu pencarian lokasi Beranda, sama dengan 5a (30 detik). */
 const LOCATION_TIMEOUT_MS = 30000;
 
 export class HomeLocationService {

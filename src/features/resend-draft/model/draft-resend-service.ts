@@ -88,12 +88,12 @@ export class DraftResendService {
 					this.pages.reportSentPage.open(outcome.report ?? report);
 					break;
 				case SubmitOutcomeKind.duplicate:
-					// 6a (8b): hapus draf lalu S5c
+					// 6a (10b): hapus draf lalu S5c
 					await this.repository.remove(deviceReportId);
 					this.pages.duplicateReportPage.open(outcome.report ?? report);
 					break;
 				case SubmitOutcomeKind.outOfArea:
-					// 6a (8a): hapus draf lalu S5b
+					// 6a (10a): hapus draf lalu S5b
 					await this.repository.remove(deviceReportId);
 					this.pages.outOfAreaPage.open();
 					break;

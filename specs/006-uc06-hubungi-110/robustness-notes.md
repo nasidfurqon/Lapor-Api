@@ -72,3 +72,13 @@ Tidak ada usulan objek baru. UC-06 tidak memerlukan konsep atau atribut baru di 
 - [x] Tidak ada perilaku di luar spec.md. Tidak ada temuan terbuka.
 
 > Diagram belum dirender karena PlantUML tidak terpasang di lingkungan ini (Java ada, `plantuml.jar` tidak). Cek render sebelum PDR.
+
+## PERLU TINJAU ULANG · rujukan nomor langkah UC-03 (penyuntingan UC-03 2026-12-13) · DIPUTUSKAN 2026-12-13
+
+> Bukan sesi clarify: UC-03 hanya menggeser nomor langkah, alurnya tetap (lihat tabel di `specs/003-uc03-kirim-laporan/spec.md`, "Penyuntingan 2026-12-13").
+
+Rujukan ke UC-03 di `spec.md` dan di `robustness.puml` diganti ke nomor baru: langkah 1–9 → 3–11, 2a → 4a, 2b → 4b, 3a → 5a, 4a → 6a, 6a → 8a, 7a → 9a, 8a/8b/8c → 10a/10b/10c.
+
+Objek, pesan, dan hubungan tidak berubah. Bagian Clarifications dan catatan lama di berkas ini tetap memakai nomor lama.
+
+**Keputusan peneliti (2026-12-13):** disetujui bersama penyuntingan UC-03 ("Catatan penyuntingan", langsung di `main`).

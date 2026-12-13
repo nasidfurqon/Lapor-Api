@@ -1,5 +1,5 @@
 /**
- * DevicePermissions «utility» — class-UC-03 (robustness CI dan 2a; research R-03, NFR-07).
+ * DevicePermissions «utility» — class-UC-03 (robustness CI dan 4a; research R-03, NFR-07).
  * Izin kamera dan lokasi diperiksa saat LAPOR ditekan dan diminta berurutan (kamera, lalu lokasi).
  * Capacitor Android mengembalikan 'denied' hanya bila sistem tidak akan menampilkan dialog lagi,
  * sehingga 'denied' saat pemeriksaan = ditolak permanen.

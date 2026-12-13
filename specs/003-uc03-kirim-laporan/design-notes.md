@@ -351,3 +351,26 @@ Tidak ada temuan untuk `/speckit-clarify`. Satu ketergantungan luar: endpoint wi
 Perubahan yang sama diterapkan pada salinan versi R&S di `docs/diagram-rs/`.
 
 **Keputusan peneliti (2026-12-05): diterima** (dipilih peneliti lewat dialog keputusan).
+
+## 11. PERLU TINJAU ULANG · penyuntingan nomor langkah (2026-12-13, setelah CDR) · DITERIMA 2026-12-13
+
+> Ini catatan penyuntingan, bukan sesi clarify, karena alur dan perilaku tidak berubah.
+
+Bagian Beranda di teks UC-03 dijadikan langkah awal alur utama, sehingga nomor langkah lain bergeser.
+
+| Lama | Baru |
+|---|---|
+| bagian "Lokasi dan wilayah di Beranda Warga" (di luar langkah) | langkah 1–2; alternatif 1a, 2a, 2b, 2c, 2d, 3a, 3b |
+| langkah 1–9 | langkah 3–11 |
+| 2a, 2b, 3a, 4a | 4a, 4b, 5a, 6a |
+| 6a, 7a | 8a, 9a |
+| 8a, 8b, 8c | 10a, 10b, 10c |
+| `~*a` | `~*a` (tetap) |
+
+Perubahan di `sequence-UC-03.puml` hanya catatan teks use case, judul pemisah (`== N. … ==`), label `alt`/`opt`/`else`, dan catatan yang menyebut nomor langkah.
+
+Pesan, peserta, dan urutannya tidak berubah. `class-UC-03.puml` tidak berubah.
+
+Bagian sebelumnya di berkas ini (termasuk tabel §8.4) memakai nomor lama; bacalah dengan tabel ini.
+
+**Keputusan peneliti (2026-12-13): diterima** (dialog "Catatan penyuntingan", langsung di `main`).

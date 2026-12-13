@@ -6,7 +6,7 @@
  * - batas waktu REQUEST_TIMEOUT_MS (research R-07)
  * - non-2xx → ApiError(status, fieldErrors, message, code); gagal terhubung / batas waktu → NetworkError
  * - UC-02: token sesi lewat setTokenProvider(); 401 pada path selain login → handler setUnauthorizedHandler() (*a)
- * - UC-03: POST /api/reports multipart; 422 OUTSIDE_SERVICE_AREA → OutOfAreaError (8a)
+ * - UC-03: POST /api/reports multipart; 422 OUTSIDE_SERVICE_AREA → OutOfAreaError (10a)
  * - UC-05/UC-10: GET /api/reports/mine, GET /api/reports/:id, POST /api/reports/:id/close.
  *   Kunci di aplikasi tetap nomor laporan; ApiClient memetakan nomor → id (UUID) API.
  * - UC-07: GET /api/notifications; POST /api/devices belum ada di API web (temuan C1)
@@ -174,9 +174,9 @@ export class ApiClient {
 	}
 
 	/**
-	 * UC-03 langkah 7–8 dan UC-04 kirim ulang: POST /api/reports multipart (kesesuaian B.3).
+	 * UC-03 langkah 9–10 dan UC-04 kirim ulang: POST /api/reports multipart (kesesuaian B.3).
 	 * `clientId` = deviceReportId → kiriman ulang dibalas 200 dengan laporan lama (FR-13).
-	 * 2xx tanpa nomor laporan atau dengan status tidak dikenal → ApiError (8c, respons tak terduga).
+	 * 2xx tanpa nomor laporan atau dengan status tidak dikenal → ApiError (10c, respons tak terduga).
 	 */
 	async postReport(data: ReportSubmissionData): Promise<ReportResult> {
 		const form = new FormData();

@@ -20,7 +20,7 @@
 | **Prasyarat** | Warga sudah masuk dan pernah mengirim laporan. |
 | **Layar storyboard** | S8 Riwayat Laporan, S9 Detail Laporan. S9b Detail Ditolak dan S9c Detail Laporan Ganda adalah **keadaan** layar S9, bukan layar terpisah (clarify 2026-12-01). Layar UC lain yang dirujuk: S7 Daftar Draf (UC-04 FR-012); S15 Detail Pemadaman Selesai (UC-10) adalah keadaan layar S9 yang sama (alternatif 5c) |
 | **Rujukan** | FR-11, FR-14, FR-15 · BR-09, BR-13, BR-14 · NFR-02, NFR-08 |
-| **Use case terkait** | UC-03 (laporan yang dipantau; laporan ganda 8b), UC-04 (draf tampil di Riwayat Laporan, FR-012 UC-04), UC-10 (lanjutan alternatif 5c), UC-02 (alur \*a sesi berakhir) |
+| **Use case terkait** | UC-03 (laporan yang dipantau; laporan ganda 10b), UC-04 (draf tampil di Riwayat Laporan, FR-012 UC-04), UC-10 (lanjutan alternatif 5c), UC-02 (alur \*a sesi berakhir) |
 
 ### Alur utama (*sunny day*)
 

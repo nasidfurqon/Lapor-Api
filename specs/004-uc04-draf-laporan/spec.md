@@ -16,11 +16,11 @@
 | **Nama** | Menyimpan dan mengirim ulang draf laporan |
 | **Tujuan** | Laporan yang gagal dikirim karena jaringan tidak tersedia tidak hilang: laporan disimpan sebagai draf di perangkat, lalu dapat dikirim ulang oleh Warga tanpa tersimpan dua kali di API (FR-12, FR-13, NFR-03). |
 | **Aktor** | Warga |
-| **Pemicu** | Pengiriman laporan pada UC-03 gagal karena jaringan tidak tersedia (UC-03 alternatif 7a). |
+| **Pemicu** | Pengiriman laporan pada UC-03 gagal karena jaringan tidak tersedia (UC-03 alternatif 9a). |
 | **Prasyarat** | Warga sedang mengirim laporan (UC-03) dan jaringan tidak tersedia. UC ini memperluas (`<<extend>>`) UC-03. |
 | **Layar storyboard** | S6 Disimpan sebagai Draf, S7 Daftar Draf; dialog S3c Keluar dari Akun di atas S3 Beranda Warga (clarify 2026-11-30; usulan storyboard, diputuskan 2026-12-01). Hasil kirim ulang memakai layar UC-03: S5 Laporan Terkirim, S5b Di Luar Wilayah, S5c Laporan Ganda |
-| **Rujukan** | FR-12, FR-13 · NFR-03 · BR-02, BR-04 (lewat UC-03 8a/8b) |
-| **Use case terkait** | UC-03 (`<<extend>>` dari langkah 7a; hasil kirim ulang mengikuti langkah 9, 8a, 8b) |
+| **Rujukan** | FR-12, FR-13 · NFR-03 · BR-02, BR-04 (lewat UC-03 10a/10b) |
+| **Use case terkait** | UC-03 (`<<extend>>` dari langkah 9a; hasil kirim ulang mengikuti langkah 11, 10a, 10b) |
 
 ### Alur utama (*sunny day*)
 
@@ -30,27 +30,27 @@
 4. Saat jaringan tersedia, warga membuka Daftar Draf dan menekan Kirim ulang.
 5. Aplikasi mengirim draf ke API dengan nomor unik yang sama.
 6. API menyimpan laporan, atau mengembalikan laporan yang sudah pernah tersimpan dengan nomor unik tersebut.
-7. Aplikasi menghapus draf dari perangkat dan menampilkan hasil seperti UC-03 langkah 9.
+7. Aplikasi menghapus draf dari perangkat dan menampilkan hasil seperti UC-03 langkah 11.
 
 **Rujukan alur utama** *(dari spec UC-03 yang sudah FIX, bukan perilaku baru)*:
 
-- *Langkah 1:* "jaringan tidak tersedia" pada UC-03 alternatif 7a mencakup perangkat tidak terhubung sebelum mengirim, aplikasi gagal terhubung ke API, atau batas waktu habis tanpa respons (`specs/003-uc03-kirim-laporan/spec.md` rincian 7a).
-- *Langkah 2:* "lokasi" adalah koordinat GPS beserta akurasinya (BR-01); "waktu" adalah waktu lapor = waktu foto diambil (UC-03 rincian langkah 3). Nomor unik perangkat adalah nomor yang sama yang dipakai pada kiriman UC-03 yang gagal.
+- *Langkah 1:* "jaringan tidak tersedia" pada UC-03 alternatif 9a mencakup perangkat tidak terhubung sebelum mengirim, aplikasi gagal terhubung ke API, atau batas waktu habis tanpa respons (`specs/003-uc03-kirim-laporan/spec.md` rincian 9a).
+- *Langkah 2:* "lokasi" adalah koordinat GPS beserta akurasinya (BR-01); "waktu" adalah waktu lapor = waktu foto diambil (UC-03 rincian langkah 5). Nomor unik perangkat adalah nomor yang sama yang dipakai pada kiriman UC-03 yang gagal.
 - *Langkah 3 (clarify 2026-11-30):* layar Disimpan sebagai Draf menampilkan "Laporan disimpan sebagai draf. Kirim ulang dari Daftar Draf saat jaringan tersedia." dengan tombol **Lihat Daftar Draf** (membuka Daftar Draf) dan **Kembali ke Beranda**.
 - *Langkah 4 (clarify 2026-11-30):* Daftar Draf dibuka dari tombol Lihat Daftar Draf di layar Disimpan sebagai Draf, atau dari bagian **Draf Laporan** di Beranda Warga (tautan **Lihat Semua** atau mengetuk kartu draf; clarify 2026-12-02). Setiap draf tampil sebagai kartu berisi foto mini, waktu lapor, potongan keterangan (bila ada), dan tombol **Kirim ulang**, terbaru di atas. Bila Warga tidak punya draf, Daftar Draf menampilkan "Tidak ada draf laporan."
 - *Langkah 4, Beranda (clarify 2026-12-02):* Beranda Warga menampilkan bagian **Draf Laporan** tepat di bawah bagian Laporan Terakhir (UC-05), menggantikan tombol Draf. Bagian ini berisi paling banyak **3** kartu draf terbaru milik Warga yang sedang masuk (isi kartu sama dengan Daftar Draf: foto mini, waktu lapor, potongan keterangan bila ada, tombol Kirim ulang) dan tautan **Lihat Semua** yang membuka Daftar Draf. Mengetuk kartu di luar tombol Kirim ulang membuka Daftar Draf. Bila Warga tidak punya draf, bagian tetap tampil dengan teks "Tidak ada draf laporan." Isi bagian dimuat ulang dari perangkat setiap Beranda Warga dibuka.
 - *Langkah 5 (clarify 2026-11-30; Beranda: clarify 2026-12-02):* Kirim ulang dapat ditekan di Daftar Draf maupun di bagian Draf Laporan Beranda; alurnya sama (langkah 5–7, 5a, 6a, 6b, \*a). Selama kiriman berjalan, tombol Kirim ulang pada draf yang dikirim berubah menjadi "Mengirim…" dan semua tombol Kirim ulang di layar itu nonaktif sampai hasil keluar. Satu draf dikirim dalam satu waktu.
-- *Langkah 7:* UC-03 langkah 9 = layar Laporan Terkirim berisi "Laporan terkirim", nomor laporan, status Diterima, dan tombol Kembali ke Beranda (UC-03 rincian langkah 9).
+- *Langkah 7:* UC-03 langkah 11 = layar Laporan Terkirim berisi "Laporan terkirim", nomor laporan, status Diterima, dan tombol Kembali ke Beranda (UC-03 rincian langkah 11).
 - *Keluar akun (clarify 2026-11-30):* Beranda Warga menyediakan tombol **Keluar**. Menekannya membuka dialog "Keluar dari akun?" dengan tombol **Ya** dan **Tidak**. Ya → sesi (token) dihapus dari perangkat dan layar Masuk terbuka; draf **tidak** dihapus (FR-004a). Tidak → dialog tertutup, Warga tetap di Beranda Warga. Tombol ini menjadi cara keluar akun untuk kriteria draf per akun (US2-5 sampai US2-7).
 
 ### Alur alternatif (*rainy day*)
 
 - **2a.** Draf gagal disimpan di perangkat (misalnya memori penuh): aplikasi menampilkan "Draf tidak dapat disimpan. Kosongkan ruang penyimpanan perangkat lalu coba lagi."; Warga tetap di layar Isi Laporan dengan isian (foto, lokasi, keterangan) utuh, dan layar Disimpan sebagai Draf tidak tampil. *(clarify 2026-11-30)*
 - **5a.** Jaringan masih belum tersedia: draf tetap tersimpan dan aplikasi menampilkan pesan.
-  *Rincian (clarify 2026-11-30):* "belum tersedia" memakai definisi 7a UC-03: perangkat tidak terhubung, gagal terhubung ke API, atau batas waktu habis tanpa respons. Pesan di layar tempat Kirim ulang ditekan (Daftar Draf, atau bagian Draf Laporan di Beranda; clarify 2026-12-02): "Jaringan belum tersedia. Draf tetap tersimpan, coba kirim ulang nanti."
-- **6a.** Hasilnya di luar wilayah atau laporan ganda: aplikasi mengikuti alternatif 8a atau 8b pada UC-03.
+  *Rincian (clarify 2026-11-30):* "belum tersedia" memakai definisi 9a UC-03: perangkat tidak terhubung, gagal terhubung ke API, atau batas waktu habis tanpa respons. Pesan di layar tempat Kirim ulang ditekan (Daftar Draf, atau bagian Draf Laporan di Beranda; clarify 2026-12-02): "Jaringan belum tersedia. Draf tetap tersimpan, coba kirim ulang nanti."
+- **6a.** Hasilnya di luar wilayah atau laporan ganda: aplikasi mengikuti alternatif 10a atau 10b pada UC-03.
   *Rincian (clarify 2026-11-30):* pada 8a maupun 8b, aplikasi menghapus draf dari perangkat (sama seperti langkah 7), lalu menampilkan layar Di Luar Wilayah atau Laporan Ganda.
-- **6b.** API menolak isi kiriman (validasi), mengalami galat server, atau memberi respons tak terduga: aplikasi menampilkan pesan "Gagal mengirim laporan, coba lagi" di layar tempat Kirim ulang ditekan (Daftar Draf atau bagian Draf Laporan di Beranda); draf tetap tersimpan tanpa perubahan. *(clarify 2026-11-30; tempat pesan: clarify 2026-12-02; setara UC-03 8c)*
+- **6b.** API menolak isi kiriman (validasi), mengalami galat server, atau memberi respons tak terduga: aplikasi menampilkan pesan "Gagal mengirim laporan, coba lagi" di layar tempat Kirim ulang ditekan (Daftar Draf atau bagian Draf Laporan di Beranda); draf tetap tersimpan tanpa perubahan. *(clarify 2026-11-30; tempat pesan: clarify 2026-12-02; setara UC-03 10c)*
 - **\*a.** API menjawab 401 karena sesi kedaluwarsa saat kirim ulang: berlaku alur \*a UC-02 (token dihapus, kembali ke layar Masuk dengan pesan "Sesi Anda telah berakhir. Silakan masuk kembali."); draf tetap tersimpan di perangkat. *(clarify 2026-11-30)*
 
 > Kalimat alur utama, alternatif 5a dan 6a, serta pascakondisi sama persis dengan `UC-04.md` v0.7. Alternatif 2a, 6b, dan \*a serta rincian bertanda *clarify* ditambahkan lewat clarify 2026-11-30 (lihat Clarifications). Bagian lain yang tidak dijelaskan teks **tidak ditebak**; semuanya dicatat sebagai *temuan* di `robustness-notes.md` §3.
@@ -67,7 +67,7 @@ Draf terkirim tanpa tersimpan dua kali di API.
 - **FR-13**: Warga dapat melihat draf dan mengirimnya ulang saat jaringan tersedia. Karena memakai nomor unik yang sama, draf yang sudah tersimpan di API tidak tersimpan dua kali.
 - **NFR-03**: Draf laporan tetap tersimpan meskipun aplikasi ditutup atau perangkat dinyalakan ulang.
 - **BR-01**: Isi draf sama dengan isi laporan: foto, koordinat GPS beserta akurasinya, waktu lapor, dan keterangan opsional ≤ 300 karakter.
-- **BR-02, BR-04** *(diperiksa API)*: berlaku pada hasil kirim ulang lewat alternatif 6a (UC-03 8a dan 8b).
+- **BR-02, BR-04** *(diperiksa API)*: berlaku pada hasil kirim ulang lewat alternatif 6a (UC-03 10a dan 10b).
 
 ## Clarifications
 
@@ -117,14 +117,14 @@ Saat Warga mengirim laporan (UC-03) dan jaringan tidak tersedia, aplikasi menyim
 **Acceptance Scenarios**:
 
 1. **Given** laporan valid di layar Isi Laporan dan perangkat dalam mode pesawat, **When** Warga menekan Kirim Laporan, **Then** layar Disimpan sebagai Draf tampil dengan "Laporan disimpan sebagai draf. Kirim ulang dari Daftar Draf saat jaringan tersedia.", tombol Lihat Daftar Draf, dan tombol Kembali ke Beranda. *(langkah 1–3; FR-12; clarify 2026-11-30)*
-2. **Given** perangkat terhubung ke jaringan tetapi API tidak dapat dijangkau, **When** Warga menekan Kirim Laporan, **Then** hasilnya sama dengan skenario 1. *(langkah 1; definisi 7a UC-03)*
-3. **Given** API tiruan tidak menjawab sampai batas waktu kirim UC-03 habis, **When** Warga menekan Kirim Laporan, **Then** hasilnya sama dengan skenario 1. *(langkah 1; definisi 7a UC-03; kondisi batas waktu)*
+2. **Given** perangkat terhubung ke jaringan tetapi API tidak dapat dijangkau, **When** Warga menekan Kirim Laporan, **Then** hasilnya sama dengan skenario 1. *(langkah 1; definisi 9a UC-03)*
+3. **Given** API tiruan tidak menjawab sampai batas waktu kirim UC-03 habis, **When** Warga menekan Kirim Laporan, **Then** hasilnya sama dengan skenario 1. *(langkah 1; definisi 9a UC-03; kondisi batas waktu)*
 4. **Given** draf baru saja tersimpan, **When** draf dibuka di Daftar Draf, **Then** foto, waktu lapor, dan keterangan di kartu draf sama dengan isian laporan yang gagal dikirim; koordinat beserta akurasi dibuktikan saat draf dikirim ulang, yaitu nilai lintang, bujur, dan akurasi yang diterima API sama dengan kiriman awal yang gagal. *(langkah 2; FR-12, BR-01; clarify 2026-12-01)*
 5. **Given** keterangan laporan kosong, **When** laporan disimpan sebagai draf, **Then** draf tersimpan dengan keterangan kosong. *(langkah 2; keterangan opsional BR-01)*
 6. **Given** keterangan laporan tepat 300 karakter, **When** laporan disimpan sebagai draf, **Then** keterangan di draf tetap 300 karakter, tidak terpotong. *(langkah 2; kondisi batas)*
 7. **Given** layar Disimpan sebagai Draf tampil, **When** Warga menekan Lihat Daftar Draf, **Then** Daftar Draf terbuka dan draf yang baru tersimpan ada di dalamnya. *(langkah 3–4; clarify 2026-11-30)*
 8. **Given** layar Disimpan sebagai Draf tampil, **When** Warga menekan Kembali ke Beranda, **Then** Beranda Warga tampil. *(langkah 3; clarify 2026-11-30)*
-9. **Given** pengiriman UC-03 gagal karena alasan selain jaringan (8a di luar wilayah, 8c galat API, \*a sesi berakhir), **When** Daftar Draf diperiksa, **Then** tidak ada draf baru. *(prasyarat: draf hanya lewat 7a UC-03)*
+9. **Given** pengiriman UC-03 gagal karena alasan selain jaringan (10a di luar wilayah, 10c galat API, \*a sesi berakhir), **When** Daftar Draf diperiksa, **Then** tidak ada draf baru. *(prasyarat: draf hanya lewat 9a UC-03)*
 10. **Given** ruang penyimpanan perangkat penuh sehingga draf tidak dapat disimpan, **When** Warga menekan Kirim Laporan tanpa jaringan, **Then** tampil "Draf tidak dapat disimpan. Kosongkan ruang penyimpanan perangkat lalu coba lagi.", layar Disimpan sebagai Draf tidak tampil, dan Warga tetap di layar Isi Laporan dengan foto, lokasi, serta keterangan utuh. *(2a; clarify 2026-11-30)*
 11. **Given** 2a terjadi, **When** Warga mengosongkan ruang penyimpanan lalu menekan Kirim Laporan lagi tanpa jaringan, **Then** draf tersimpan dan layar Disimpan sebagai Draf tampil. *(2a lalu langkah 2–3; clarify 2026-11-30)*
 
@@ -169,7 +169,7 @@ Saat jaringan tersedia, Warga membuka Daftar Draf dan menekan Kirim ulang. Aplik
 4. **Given** dua draf dengan waktu lapor berbeda, **When** Daftar Draf dibuka, **Then** draf dengan waktu lapor terbaru tampil paling atas. *(langkah 4; clarify 2026-11-30)*
 5. **Given** Warga tidak punya draf (termasuk setelah draf terakhir terkirim), **When** Daftar Draf dibuka, **Then** tampil "Tidak ada draf laporan." *(langkah 4; clarify 2026-11-30)*
 6. **Given** Daftar Draf terbuka dan jaringan tersedia, **When** Warga menekan Kirim ulang, **Then** kiriman yang diterima API memuat foto, koordinat, akurasi, waktu lapor, keterangan, dan nomor unik perangkat yang sama dengan draf. *(langkah 5; FR-13)*
-7. **Given** API menyimpan laporan dari draf, **When** jawaban API diterima, **Then** layar Laporan Terkirim tampil dengan "Laporan terkirim", nomor laporan, status Diterima, dan tombol Kembali ke Beranda. *(langkah 6–7; UC-03 langkah 9)*
+7. **Given** API menyimpan laporan dari draf, **When** jawaban API diterima, **Then** layar Laporan Terkirim tampil dengan "Laporan terkirim", nomor laporan, status Diterima, dan tombol Kembali ke Beranda. *(langkah 6–7; UC-03 langkah 11)*
 8. **Given** layar Laporan Terkirim tampil setelah kirim ulang, **When** Warga membuka Daftar Draf lagi, **Then** draf tersebut sudah tidak ada. *(langkah 7)*
 9. **Given** ada dua draf dan Warga mengirim ulang salah satunya sampai berhasil, **When** Daftar Draf dibuka, **Then** draf yang lain masih ada dan isinya tidak berubah. *(langkah 7; hanya draf yang terkirim yang dihapus)*
 10. **Given** dua draf berasal dari dua laporan berbeda, **When** keduanya dikirim ulang, **Then** API menerima dua nomor unik perangkat yang berbeda dan menyimpan dua laporan. *(langkah 2, 5; nomor unik per laporan)*
@@ -213,7 +213,7 @@ Bila Warga menekan Kirim ulang tetapi jaringan masih belum tersedia, draf tetap 
 **Acceptance Scenarios**:
 
 1. **Given** ada draf dan perangkat dalam mode pesawat, **When** Warga menekan Kirim ulang, **Then** Daftar Draf menampilkan "Jaringan belum tersedia. Draf tetap tersimpan, coba kirim ulang nanti." dan draf tetap ada dengan isi yang sama. *(5a; clarify 2026-11-30)*
-2. **Given** perangkat terhubung tetapi API tidak dapat dijangkau, atau API tiruan tidak menjawab sampai batas waktu habis, **When** Warga menekan Kirim ulang, **Then** hasilnya sama dengan skenario 1, bukan pesan 6b. *(5a; definisi 7a UC-03; clarify 2026-11-30)*
+2. **Given** perangkat terhubung tetapi API tidak dapat dijangkau, atau API tiruan tidak menjawab sampai batas waktu habis, **When** Warga menekan Kirim ulang, **Then** hasilnya sama dengan skenario 1, bukan pesan 6b. *(5a; definisi 9a UC-03; clarify 2026-11-30)*
 3. **Given** 5a terjadi, **When** log API tiruan diperiksa, **Then** tidak ada laporan yang tersimpan dari draf tersebut. *(5a)*
 4. **Given** 5a sudah terjadi, **When** jaringan tersedia lalu Warga menekan Kirim ulang lagi, **Then** hasilnya sama dengan US3 skenario 3 dan nomor unik perangkat yang dikirim tetap sama. *(5a lalu langkah 5–7; FR-13)*
 5. **Given** 5a sudah terjadi, **When** aplikasi ditutup paksa lalu dibuka lagi, **Then** draf tetap ada. *(5a, NFR-03)*
@@ -222,7 +222,7 @@ Bila Warga menekan Kirim ulang tetapi jaringan masih belum tersedia, draf tetap 
 
 ### User Story 6 - Hasil kirim ulang di luar wilayah atau laporan ganda (Priority: P2)
 
-Bila API menilai draf yang dikirim ulang berada di luar Kabupaten Sekadau atau merupakan laporan ganda, aplikasi mengikuti alternatif 8a atau 8b UC-03.
+Bila API menilai draf yang dikirim ulang berada di luar Kabupaten Sekadau atau merupakan laporan ganda, aplikasi mengikuti alternatif 10a atau 10b UC-03.
 
 **Why this priority**: Alternatif 6a; BR-02 dan BR-04 tetap berlaku pada laporan yang tertunda.
 
@@ -230,9 +230,9 @@ Bila API menilai draf yang dikirim ulang berada di luar Kabupaten Sekadau atau m
 
 **Acceptance Scenarios**:
 
-1. **Given** API menolak draf karena lokasinya di luar Kabupaten Sekadau, **When** Warga menekan Kirim ulang, **Then** layar Di Luar Wilayah tampil seperti UC-03 8a: "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110.", tombol Telepon 110, dan tombol Kembali ke Beranda. *(6a → UC-03 8a)*
-2. **Given** layar Di Luar Wilayah tampil setelah kirim ulang, **When** daftar laporan Warga di API diperiksa, **Then** laporan tersebut tidak tersimpan. *(6a → UC-03 8a; BR-02)*
-3. **Given** API mengaitkan draf sebagai laporan ganda, **When** Warga menekan Kirim ulang, **Then** layar Laporan Ganda tampil seperti UC-03 8b: "Kejadian ini sudah dilaporkan. Laporan Anda digabungkan dengan laporan utama.", nomor laporan Warga, nomor laporan utama, status yang diikuti, dan tombol Kembali ke Beranda. *(6a → UC-03 8b; BR-04)*
+1. **Given** API menolak draf karena lokasinya di luar Kabupaten Sekadau, **When** Warga menekan Kirim ulang, **Then** layar Di Luar Wilayah tampil seperti UC-03 10a: "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110.", tombol Telepon 110, dan tombol Kembali ke Beranda. *(6a → UC-03 10a)*
+2. **Given** layar Di Luar Wilayah tampil setelah kirim ulang, **When** daftar laporan Warga di API diperiksa, **Then** laporan tersebut tidak tersimpan. *(6a → UC-03 10a; BR-02)*
+3. **Given** API mengaitkan draf sebagai laporan ganda, **When** Warga menekan Kirim ulang, **Then** layar Laporan Ganda tampil seperti UC-03 10b: "Kejadian ini sudah dilaporkan. Laporan Anda digabungkan dengan laporan utama.", nomor laporan Warga, nomor laporan utama, status yang diikuti, dan tombol Kembali ke Beranda. *(6a → UC-03 10b; BR-04)*
 4. **Given** layar Di Luar Wilayah tampil setelah kirim ulang (skenario 1), **When** Daftar Draf dibuka, **Then** draf tersebut sudah tidak ada. *(6a → 8a; clarify 2026-11-30)*
 5. **Given** layar Laporan Ganda tampil setelah kirim ulang (skenario 3), **When** Daftar Draf dibuka, **Then** draf tersebut sudah tidak ada. *(6a → 8b; clarify 2026-11-30)*
 6. **Given** ada dua draf dan salah satunya berakhir di 8a atau 8b, **When** Daftar Draf dibuka, **Then** draf yang lain masih ada dan isinya tidak berubah. *(6a; clarify 2026-11-30)*
@@ -275,14 +275,14 @@ Di layar Riwayat Laporan (S8), draf ikut tampil dengan lencana "Draf", tanpa nom
 
 ### Edge Cases
 
-- **Definisi jaringan tidak tersedia:** mengikuti UC-03 7a (tidak terhubung, gagal terhubung, batas waktu habis), baik saat menyimpan draf (langkah 1) maupun saat kirim ulang (5a; clarify 2026-11-30). Batas waktu habis saat kirim ulang aman karena kiriman berikutnya memakai nomor unik yang sama (US4).
+- **Definisi jaringan tidak tersedia:** mengikuti UC-03 9a (tidak terhubung, gagal terhubung, batas waktu habis), baik saat menyimpan draf (langkah 1) maupun saat kirim ulang (5a; clarify 2026-11-30). Batas waktu habis saat kirim ulang aman karena kiriman berikutnya memakai nomor unik yang sama (US4).
 - **Kiriman awal sebenarnya sampai:** batas waktu habis padahal API sudah menyimpan; draf tetap terbentuk, dan kirim ulang mengembalikan laporan yang sama (US4-1). Ini kondisi batas utama FR-13.
 - **Kirim ulang dua kali:** hanya satu laporan di API (US4-2). Selama kiriman berjalan, Kirim ulang tidak dapat ditekan lagi (US3-13, US3-14; clarify 2026-11-30), jadi kirim ulang dua kali hanya terjadi setelah hasil sebelumnya keluar.
 - **Nomor unik tidak berubah:** setelah aplikasi ditutup, perangkat dinyalakan ulang, atau 5a berulang kali, nomor yang dikirim tetap sama (US2-3, US5-3).
 - **Lebih dari satu draf:** setiap draf punya nomor unik sendiri; menghapus satu draf yang terkirim tidak mengubah draf lain (US3-9, US3-10). Jumlah draf tidak dibatasi (clarify 2026-11-30).
-- **Batas keterangan:** keterangan 0 dan 300 karakter tersimpan utuh di draf (US1-5, US1-6). Keterangan > 300 tidak pernah sampai ke draf karena ditolak lebih dulu di UC-03 6a.
+- **Batas keterangan:** keterangan 0 dan 300 karakter tersimpan utuh di draf (US1-5, US1-6). Keterangan > 300 tidak pernah sampai ke draf karena ditolak lebih dulu di UC-03 8a.
 - **Draf gagal disimpan:** laporan tidak hilang; Warga tetap di Isi Laporan dengan isian utuh dan dapat mencoba lagi (US1-10, US1-11; clarify 2026-11-30).
-- **Draf hanya dari 7a:** pembatalan (UC-03 2b, 4a), di luar wilayah (8a), galat API (8c), dan sesi berakhir (\*a) tidak membuat draf (US1-7).
+- **Draf hanya dari 9a:** pembatalan (UC-03 4b, 6a), di luar wilayah (10a), galat API (10c), dan sesi berakhir (\*a) tidak membuat draf (US1-7).
 - **Aplikasi tidak menentukan wilayah atau laporan ganda:** hasil 6a diambil dari API (NFR-02).
 - **Draf pada 6a dihapus:** di luar wilayah (8a) maupun laporan ganda (8b) menghapus draf, sehingga draf yang ditolak wilayah tidak dapat dikirim ulang terus (US6-4, US6-5; clarify 2026-11-30).
 - **Galat lain saat kirim ulang tidak menghapus draf:** 6b (validasi/server/tak terduga) dan \*a (401) mempertahankan draf; hanya langkah 7 dan 6a yang menghapus (US6b; clarify 2026-11-30).
@@ -295,7 +295,7 @@ Di layar Riwayat Laporan (S8), draf ikut tampil dengan lencana "Draf", tanpa nom
 
 ### Functional Requirements
 
-- **FR-001**: Saat pengiriman laporan UC-03 gagal karena jaringan tidak tersedia (UC-03 7a: tidak terhubung, gagal terhubung ke API, atau batas waktu habis), aplikasi MUST menjalankan UC-04. *(langkah 1)*
+- **FR-001**: Saat pengiriman laporan UC-03 gagal karena jaringan tidak tersedia (UC-03 9a: tidak terhubung, gagal terhubung ke API, atau batas waktu habis), aplikasi MUST menjalankan UC-04. *(langkah 1)*
 - **FR-002**: Aplikasi MUST menyimpan laporan sebagai draf di perangkat berisi foto, lokasi (koordinat dan akurasi), waktu lapor, keterangan, dan nomor unik perangkat yang sama dengan kiriman yang gagal. *(langkah 2; FR-12, BR-01)*
 - **FR-002a**: Jika draf gagal disimpan di perangkat, aplikasi MUST menampilkan "Draf tidak dapat disimpan. Kosongkan ruang penyimpanan perangkat lalu coba lagi.", MUST NOT menampilkan layar Disimpan sebagai Draf, dan MUST mempertahankan Warga di layar Isi Laporan dengan isian utuh. Aplikasi MUST NOT membatasi jumlah draf. *(2a; clarify 2026-11-30, T-10)*
 - **FR-003**: Setelah draf tersimpan, aplikasi MUST menampilkan layar Disimpan sebagai Draf berisi "Laporan disimpan sebagai draf. Kirim ulang dari Daftar Draf saat jaringan tersedia.", tombol Lihat Daftar Draf (membuka Daftar Draf), dan tombol Kembali ke Beranda. *(langkah 3; clarify 2026-11-30)*
@@ -307,15 +307,15 @@ Di layar Riwayat Laporan (S8), draf ikut tampil dengan lencana "Draf", tanpa nom
 - **FR-005a**: Draf MUST hanya dikirim ulang ketika Warga menekan Kirim ulang pada draf tersebut. Aplikasi MUST NOT mengirim draf secara otomatis, dan MUST NOT menyediakan tombol hapus atau ubah draf. *(clarify 2026-11-30, T-08; teks UC-04 langkah 4)*
 - **FR-006**: Saat Kirim ulang ditekan, aplikasi MUST mengirim isi draf ke API dengan nomor unik perangkat yang tersimpan di draf, tanpa membuat nomor baru. *(langkah 5; FR-13)*
 - **FR-006a**: Kirim ulang dari bagian Draf Laporan di Beranda MUST mengikuti alur yang sama dengan Daftar Draf (FR-006 sampai FR-010b). Selama kiriman ulang berjalan, aplikasi MUST menampilkan "Mengirim…" pada tombol draf yang dikirim dan MUST menonaktifkan semua tombol Kirim ulang di layar tempat kiriman dimulai sampai hasil keluar; hanya satu draf MUST dikirim dalam satu waktu. *(langkah 5; clarify 2026-11-30, T-11; Beranda: clarify 2026-12-02)*
-- **FR-007**: Jika API menyimpan laporan atau mengembalikan laporan yang sudah pernah tersimpan dengan nomor unik tersebut, aplikasi MUST menghapus draf itu dari perangkat dan MUST menampilkan layar Laporan Terkirim seperti UC-03 langkah 9 dengan nomor laporan dan status dari jawaban API. *(langkah 6–7)*
+- **FR-007**: Jika API menyimpan laporan atau mengembalikan laporan yang sudah pernah tersimpan dengan nomor unik tersebut, aplikasi MUST menghapus draf itu dari perangkat dan MUST menampilkan layar Laporan Terkirim seperti UC-03 langkah 11 dengan nomor laporan dan status dari jawaban API. *(langkah 6–7)*
 - **FR-008**: Penghapusan pada FR-007 MUST hanya mengenai draf yang dikirim ulang; draf lain MUST tidak berubah. *(langkah 7)*
 - **FR-009**: Jika jaringan masih belum tersedia saat Kirim ulang (perangkat tidak terhubung, gagal terhubung ke API, atau batas waktu habis tanpa respons), aplikasi MUST tetap menyimpan draf tanpa perubahan dan MUST menampilkan "Jaringan belum tersedia. Draf tetap tersimpan, coba kirim ulang nanti." di layar tempat Kirim ulang ditekan (Daftar Draf atau bagian Draf Laporan di Beranda). *(5a; clarify 2026-11-30, 2026-12-02)*
-- **FR-010**: Jika API menolak draf karena di luar wilayah, aplikasi MUST menampilkan layar Di Luar Wilayah seperti UC-03 8a; jika API mengaitkannya sebagai laporan ganda, aplikasi MUST menampilkan layar Laporan Ganda seperti UC-03 8b. Pada kedua hasil itu aplikasi MUST menghapus draf yang dikirim ulang (hanya draf itu, seperti FR-008). *(6a; BR-02, BR-04; penghapusan: clarify 2026-11-30)*
+- **FR-010**: Jika API menolak draf karena di luar wilayah, aplikasi MUST menampilkan layar Di Luar Wilayah seperti UC-03 10a; jika API mengaitkannya sebagai laporan ganda, aplikasi MUST menampilkan layar Laporan Ganda seperti UC-03 10b. Pada kedua hasil itu aplikasi MUST menghapus draf yang dikirim ulang (hanya draf itu, seperti FR-008). *(6a; BR-02, BR-04; penghapusan: clarify 2026-11-30)*
 - **FR-010a**: Jika API menolak isi kiriman ulang (validasi), mengalami galat server, atau memberi respons tak terduga, aplikasi MUST menampilkan "Gagal mengirim laporan, coba lagi" di layar tempat Kirim ulang ditekan (Daftar Draf atau bagian Draf Laporan di Beranda) dan MUST mempertahankan draf tanpa perubahan. *(6b; clarify 2026-11-30, 2026-12-02)*
 - **FR-010b**: Jika API menjawab 401 saat kirim ulang, aplikasi MUST menjalankan alur \*a UC-02 dan MUST mempertahankan draf di perangkat. *(\*a; clarify 2026-11-30)*
 - **FR-011**: Aplikasi MUST NOT menentukan sendiri wilayah Sekadau, jarak 50 m, maupun apakah laporan sudah pernah tersimpan; ketiganya MUST diambil dari jawaban API. *(NFR-02; CLAUDE.md §1)*
 - **FR-012**: Di layar Riwayat Laporan (S8), draf milik Warga yang sedang masuk MUST tampil dengan lencana "Draf", tanpa nomor laporan dan status penanganan; mengetuk kartu draf MUST membuka Daftar Draf. *(kriteria penerimaan UC-04; clarify 2026-11-30, T-07; layar S8 dibangun di UC-05)*
-- **FR-013**: Aplikasi MUST NOT membuat draf dari kegagalan selain jaringan tidak tersedia (UC-03 2b, 4a, 8a, 8c, \*a). *(prasyarat UC-04)*
+- **FR-013**: Aplikasi MUST NOT membuat draf dari kegagalan selain jaringan tidak tersedia (UC-03 4b, 6a, 10a, 10c, \*a). *(prasyarat UC-04)*
 - **FR-014**: Nomor HP dan token MUST NOT ditulis ke log, termasuk saat menyimpan dan mengirim ulang draf. *(CLAUDE.md §6.9; batasan, bukan perilaku baru)*
 - **FR-015**: Teks antarmuka MUST berbahasa Indonesia; label status mengikuti `docs/design.md` §2.3. *(NFR-08)*
 
@@ -339,7 +339,7 @@ Di layar Riwayat Laporan (S8), draf ikut tampil dengan lencana "Draf", tanpa nom
 
 ## Assumptions
 
-- Sumber perilaku adalah teks `UC-04.md` v0.7 ditambah perilaku UC-03 yang sudah FIX dan dirujuk langsung oleh teks UC-04 (7a, langkah 9, 8a, 8b), ditambah jawaban clarify sesi 2026-11-30. Hal yang tidak diatur dicatat sebagai temuan di `robustness-notes.md`, bukan diasumsikan di sini (CLAUDE.md §6.2).
+- Sumber perilaku adalah teks `UC-04.md` v0.7 ditambah perilaku UC-03 yang sudah FIX dan dirujuk langsung oleh teks UC-04 (9a, langkah 11, 10a, 10b), ditambah jawaban clarify sesi 2026-11-30. Hal yang tidak diatur dicatat sebagai temuan di `robustness-notes.md`, bukan diasumsikan di sini (CLAUDE.md §6.2).
 - Nama layar S6 "Disimpan sebagai Draf" dan S7 "Daftar Draf" diambil dari storyboard. Isi dan tombol S6 serta titik masuk S7 ditetapkan lewat clarify 2026-11-30. Isi kartu draf, urutan, dan keadaan kosong S7 juga ditetapkan lewat clarify 2026-11-30. Bagian Draf Laporan di Beranda Warga (FR-005b, clarify 2026-12-02) perlu ditambahkan ke storyboard S3, di bawah Laporan Terakhir.
 - Nomor unik perangkat dibuat di UC-03 (design-notes UC-03, keputusan T-08: dibuat sekali per laporan) dan dipakai ulang tanpa diubah oleh UC-04.
 - Pengenalan laporan yang sudah pernah tersimpan berdasarkan nomor unik perangkat dikerjakan API (FR-13, `docs/03-api/kebutuhan-api-mobile.md`, katalog Bagian 7 butir 10). Sampai kontrak final ada, dipakai API tiruan yang dapat diatur menyimpan laporan tetapi menahan jawabannya.

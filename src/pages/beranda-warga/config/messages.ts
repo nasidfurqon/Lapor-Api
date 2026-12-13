@@ -26,7 +26,7 @@ export const LOCATION_UNAVAILABLE_MESSAGE = 'Lokasi tidak ditemukan. Aktifkan GP
 export const LOCATION_REQUIRED_MESSAGE =
 	'Lokasi tidak ditemukan. Aktifkan GPS lalu tekan LAPOR lagi.';
 export const OUTSIDE_AREA_BADGE = 'Di luar wilayah Sekadau';
-/** Popup Di Luar Wilayah: teks sama dengan layar 8a (clarify 2026-12-02). */
+/** Popup Di Luar Wilayah: teks sama dengan layar 10a (clarify 2026-12-02). */
 export const OUT_OF_AREA_MESSAGE =
 	'Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110.';
 export const CALL_110_SHORT_LABEL = 'Hubungi 110';

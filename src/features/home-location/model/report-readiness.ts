@@ -5,7 +5,7 @@
 export enum ReportReadiness {
 	/** di dalam wilayah, atau wilayah tidak dapat diperiksa (jaringan/galat) */
 	ready = 'ready',
-	/** izin lokasi belum ada → alur 2a meminta lagi */
+	/** izin lokasi belum ada → alur 4a meminta lagi */
 	permissionDenied = 'permissionDenied',
 	/** lokasi tetap tidak didapat setelah dicoba sekali lagi */
 	locationUnavailable = 'locationUnavailable',

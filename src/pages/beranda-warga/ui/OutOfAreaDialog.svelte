@@ -1,6 +1,6 @@
 <!--
 	OutOfAreaDialog «boundary» — class-UC-03 revisi; Popup Di Luar Wilayah (usulan S3d; FR-021, clarify
-	2026-12-02). Teks sama dengan layar 8a; Hubungi 110 memakai Call110Button (UC-06); Tutup → close().
+	2026-12-02). Teks sama dengan layar 10a; Hubungi 110 memakai Call110Button (UC-06); Tutup → close().
 	Laporan tidak dimulai. Pola Dialog design.md §7.12.
 -->
 <script lang="ts">

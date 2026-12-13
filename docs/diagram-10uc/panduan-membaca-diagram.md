@@ -449,140 +449,143 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 
 **Alur utama** — ikuti panah berlabel angka secara berurutan.
 
-1. Warga menekan tombol LAPOR di Beranda.
+1. Warga membuka Beranda Warga.
+    - **Warga** (aktor) → **Layar Beranda Warga** (boundary)
+2. Aplikasi mengambil lokasi Warga, menampilkan koordinat dan ketepatannya di atas tombol LAPOR, lalu menanyakan ke server apakah lokasi itu berada di Kabupaten Sekadau. Lokasi diambil setiap Beranda dibuka atau ditarik ke bawah.
+    - **Layar Beranda Warga** (boundary) → **Ambil lokasi beranda** (control) — label "2 Beranda dibuka / ditarik"
+    - **Ambil lokasi beranda** (control) → **Lokasi** (entity) — label "2 koordinat + akurasi"
+    - **Ambil lokasi beranda** (control) → **Layar Beranda Warga** (boundary)
+    - **Layar Beranda Warga** (boundary) → **Warga** (aktor)
+    - **Ambil lokasi beranda** (control) → **Periksa wilayah** (control)
+    - **Periksa wilayah** (control) → **API Lapor Api** (boundary)
+3. Warga menekan tombol LAPOR di Beranda.
     - **Warga** (aktor) → **Layar Beranda Warga** (boundary)
     - **Layar Beranda Warga** (boundary) → **Mulai laporan** (control)
     - **Mulai laporan** (control) → **Periksa kesiapan lokasi** (control)
-    - **Periksa kesiapan lokasi** (control) → **Lokasi** (entity) — label "1 lokasi Beranda"
-    - **Periksa kesiapan lokasi** (control) → **Periksa izin kamera dan lokasi** (control) — label "1 siap"
-2. Aplikasi membuka kamera, lalu Warga memotret titik api. Setelah memotret, aplikasi menampilkan pratinjau foto dengan pilihan Ulangi atau Lanjutkan. Satu laporan berisi satu foto.
+    - **Periksa kesiapan lokasi** (control) → **Lokasi** (entity) — label "3 lokasi Beranda"
+    - **Periksa kesiapan lokasi** (control) → **Periksa izin kamera dan lokasi** (control) — label "3 siap"
+4. Aplikasi membuka kamera, lalu Warga memotret titik api. Setelah memotret, aplikasi menampilkan pratinjau foto dengan pilihan Ulangi atau Lanjutkan. Satu laporan berisi satu foto.
     - **Periksa izin kamera dan lokasi** (control) → **Buka kamera** (control)
     - **Buka kamera** (control) → **Kamera Perangkat** (boundary)
     - **Warga** (aktor) → **Kamera Perangkat** (boundary)
     - **Kamera Perangkat** (boundary) → **Tampilkan pratinjau foto** (control)
     - **Tampilkan pratinjau foto** (control) → **Layar Pratinjau Foto** (boundary)
     - **Warga** (aktor) → **Layar Pratinjau Foto** (boundary)
-    - **Layar Pratinjau Foto** (boundary) → **Buka kamera** (control) — label "2 Ulangi"
-    - **Layar Pratinjau Foto** (boundary) → **Simpan foto dan waktu lapor** (control) — label "2 Lanjutkan"
+    - **Layar Pratinjau Foto** (boundary) → **Buka kamera** (control) — label "4 Ulangi"
+    - **Layar Pratinjau Foto** (boundary) → **Simpan foto dan waktu lapor** (control) — label "4 Lanjutkan"
     - **Simpan foto dan waktu lapor** (control) → **Foto** (entity)
-    - **Simpan foto dan waktu lapor** (control) → **Laporan** (entity) — label "2, 3 waktu"
+    - **Simpan foto dan waktu lapor** (control) → **Laporan** (entity) — label "4, 5 waktu"
     - **Simpan foto dan waktu lapor** (control) → **Layar Isi Laporan** (boundary)
-3. Aplikasi mengambil lokasi GPS beserta ketepatannya dan waktu secara otomatis. Lokasi diambil saat layar Isi Laporan terbuka, dan waktu lapor sama dengan waktu foto diambil.
-    - **Simpan foto dan waktu lapor** (control) → **Laporan** (entity) — label "2, 3 waktu"
+5. Aplikasi mengambil lokasi GPS beserta ketepatannya dan waktu secara otomatis. Lokasi diambil ulang saat layar Isi Laporan terbuka, dan waktu lapor sama dengan waktu foto diambil.
+    - **Simpan foto dan waktu lapor** (control) → **Laporan** (entity) — label "4, 5 waktu"
     - **Simpan foto dan waktu lapor** (control) → **Ambil lokasi GPS** (control)
     - **Ambil lokasi GPS** (control) → **Lokasi** (entity)
     - **Ambil lokasi GPS** (control) → **Layar Isi Laporan** (boundary)
-4. Warga dapat menulis keterangan paling banyak 300 karakter tanpa memilih kategori. Jumlah karakter tampil di bawah isian.
-    - **Warga** (aktor) → **Layar Isi Laporan** (boundary) — label "4, 5"
+6. Warga dapat menulis keterangan paling banyak 300 karakter tanpa memilih kategori. Jumlah karakter tampil di bawah isian.
+    - **Warga** (aktor) → **Layar Isi Laporan** (boundary) — label "6, 7"
     - **Layar Isi Laporan** (boundary) → **Hitung karakter keterangan** (control)
     - **Hitung karakter keterangan** (control) → **Layar Isi Laporan** (boundary)
-5. Warga menekan Kirim Laporan.
-    - **Warga** (aktor) → **Layar Isi Laporan** (boundary) — label "4, 5"
+7. Warga menekan Kirim Laporan.
+    - **Warga** (aktor) → **Layar Isi Laporan** (boundary) — label "6, 7"
     - **Layar Isi Laporan** (boundary) → **Periksa isian laporan** (control)
-6. Aplikasi memeriksa bahwa foto dan lokasi sudah ada dan keterangan tidak lebih dari 300 karakter.
+8. Aplikasi memeriksa bahwa foto dan lokasi sudah ada dan keterangan tidak lebih dari 300 karakter.
     - **Periksa isian laporan** (control) → **Laporan** (entity)
     - **Periksa isian laporan** (control) → **Foto** (entity)
     - **Periksa isian laporan** (control) → **Lokasi** (entity)
-7. Aplikasi memperkecil ukuran foto tanpa menghapus data lokasi di dalamnya, lalu mengirim laporan beserta kode unik laporan ke server.
+9. Aplikasi memperkecil ukuran foto tanpa menghapus data lokasi di dalamnya, lalu mengirim laporan beserta kode unik laporan ke server.
     - **Periksa isian laporan** (control) → **Perkecil foto** (control)
     - **Perkecil foto** (control) → **Foto** (entity)
     - **Perkecil foto** (control) → **Kirim laporan** (control)
     - **Kirim laporan** (control) → **Laporan** (entity)
-    - **Kirim laporan** (control) → **API Lapor Api** (boundary) — label "7, 8"
-8. Server menyimpan laporan sebagai kejadian baru berstatus Diterima dan mengirim nomor laporan.
-    - **Kirim laporan** (control) → **API Lapor Api** (boundary) — label "7, 8"
+    - **Kirim laporan** (control) → **API Lapor Api** (boundary) — label "9, 10"
+10. Server menyimpan laporan sebagai kejadian baru berstatus Diterima dan mengirim nomor laporan.
+    - **Kirim laporan** (control) → **API Lapor Api** (boundary) — label "9, 10"
     - **Kirim laporan** (control) → **Tampilkan laporan terkirim** (control)
-9. Aplikasi menampilkan layar Laporan Terkirim berisi nomor laporan dan status Diterima, dengan tombol Kembali ke Beranda.
+11. Aplikasi menampilkan layar Laporan Terkirim berisi nomor laporan dan status Diterima, dengan tombol Kembali ke Beranda.
     - **Tampilkan laporan terkirim** (control) → **Laporan** (entity)
     - **Tampilkan laporan terkirim** (control) → **Kejadian** (entity)
     - **Tampilkan laporan terkirim** (control) → **Status Penanganan** (entity)
     - **Tampilkan laporan terkirim** (control) → **Layar Laporan Terkirim** (boundary)
-    - **Layar Laporan Terkirim** (boundary) → **Kembali ke beranda** (control) — label "9 Kembali ke Beranda"
+    - **Layar Laporan Terkirim** (boundary) → **Kembali ke beranda** (control) — label "11 Kembali ke Beranda"
 
 **Alur alternatif** — mulai dari elemen tempat cabang keluar, ikuti panah berlabel sama sampai kembali ke layar.
 
-- **2a**: Izin kamera atau lokasi belum diberikan saat LAPOR ditekan: aplikasi menjelaskan mengapa izin diperlukan, lalu memintanya. Jika Warga menolak, laporan tidak dapat dibuat dan aplikasi menjelaskan cara mengaktifkan izin, dengan tombol Buka Pengaturan dan Kembali.
-    - **Periksa izin kamera dan lokasi** (control) → **2a Tampilkan penjelasan izin** (control)
-    - **2a Tampilkan penjelasan izin** (control) → **Layar Izin Kamera dan Lokasi** (boundary)
+- **1a**: Warga pertama kali tiba di Beranda di perangkat ini: aplikasi menjelaskan mengapa izin lokasi diperlukan, lalu memintanya.
+    - **Layar Beranda Warga** (boundary) → **1a Tampilkan penjelasan izin lokasi** (control) — label "1a pertama tiba"
+    - **1a Tampilkan penjelasan izin lokasi** (control) → **Layar Beranda Warga** (boundary) — label "1a penjelasan izin lokasi"
+    - **Warga** (aktor) → **Layar Beranda Warga** (boundary) — label "1a Lanjutkan"
+    - **Layar Beranda Warga** (boundary) → **1a Minta izin lokasi** (control) — label "1a Lanjutkan"
+    - **1a Minta izin lokasi** (control) → **Ambil lokasi beranda** (control)
+- **2a**: Izin lokasi belum diberikan: aplikasi menampilkan "Izin lokasi belum diberikan."
+    - **Ambil lokasi beranda** (control) → **2a Tampilkan izin lokasi belum diberikan** (control)
+    - **2a Tampilkan izin lokasi belum diberikan** (control) → **Layar Beranda Warga** (boundary)
+- **2b**: Lokasi tidak didapat: aplikasi menampilkan "Lokasi tidak ditemukan. Aktifkan GPS."
+    - **Ambil lokasi beranda** (control) → **2b Tampilkan GPS gagal** (control)
+    - **2b Tampilkan GPS gagal** (control) → **Layar Beranda Warga** (boundary)
+- **2c**: Server menyatakan lokasi di luar Kabupaten Sekadau: aplikasi menampilkan tanda "Di luar wilayah Sekadau" di samping koordinat.
+    - **Periksa wilayah** (control) → **2c Tampilkan lencana di luar wilayah** (control)
+    - **2c Tampilkan lencana di luar wilayah** (control) → **Layar Beranda Warga** (boundary) — label "2c lencana Di luar wilayah Sekadau"
+- **3a**: LAPOR ditekan saat lokasi di luar wilayah: aplikasi menampilkan popup berisi pesan yang sama dengan 10a beserta tombol Hubungi 110 dan Tutup. Laporan tidak dimulai.
+    - **Periksa kesiapan lokasi** (control) → **3a Tampilkan popup di luar wilayah** (control)
+    - **3a Tampilkan popup di luar wilayah** (control) → **Popup Di Luar Wilayah** (boundary)
+    - **Warga** (aktor) → **Popup Di Luar Wilayah** (boundary) — label "3a Hubungi 110 / Tutup"
+    - **Popup Di Luar Wilayah** (boundary) → **Kembali ke beranda** (control) — label "3a Tutup"
+- **3b**: LAPOR ditekan saat lokasi belum didapat: aplikasi mencoba mengambil lokasi sekali lagi. Jika tetap gagal, aplikasi menampilkan "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan LAPOR lagi." dan kamera tidak dibuka.
+    - **Periksa kesiapan lokasi** (control) → **3b Tampilkan lokasi diperlukan** (control)
+    - **3b Tampilkan lokasi diperlukan** (control) → **Layar Beranda Warga** (boundary)
+- **4a**: Izin kamera atau lokasi belum diberikan saat LAPOR ditekan: aplikasi menjelaskan mengapa izin diperlukan, lalu memintanya. Jika Warga menolak, laporan tidak dapat dibuat dan aplikasi menjelaskan cara mengaktifkan izin, dengan tombol Buka Pengaturan dan Kembali.
+    - **Periksa izin kamera dan lokasi** (control) → **4a Tampilkan penjelasan izin** (control)
+    - **4a Tampilkan penjelasan izin** (control) → **Layar Izin Kamera dan Lokasi** (boundary)
     - **Warga** (aktor) → **Layar Izin Kamera dan Lokasi** (boundary)
-    - **Layar Izin Kamera dan Lokasi** (boundary) → **2a Minta izin** (control) — label "2a Lanjutkan"
-    - **2a Minta izin** (control) → **Buka kamera** (control) — label "2a diizinkan"
-    - **2a Minta izin** (control) → **2a Tampilkan cara mengaktifkan izin** (control) — label "2a ditolak"
-    - **Periksa izin kamera dan lokasi** (control) → **2a Tampilkan cara mengaktifkan izin** (control) — label "2a ditolak permanen"
-    - **2a Tampilkan cara mengaktifkan izin** (control) → **Layar Izin Kamera dan Lokasi** (boundary)
-    - **Layar Izin Kamera dan Lokasi** (boundary) → **2a Buka pengaturan izin** (control) — label "2a Buka Pengaturan"
-    - **2a Buka pengaturan izin** (control) → **Pengaturan Perangkat** (boundary)
-    - **Layar Izin Kamera dan Lokasi** (boundary) → **Kembali ke beranda** (control) — label "2a Kembali"
-- **2b**: Warga menutup kamera sebelum memotret: aplikasi kembali ke Beranda Warga.
+    - **Layar Izin Kamera dan Lokasi** (boundary) → **4a Minta izin** (control) — label "4a Lanjutkan"
+    - **4a Minta izin** (control) → **Buka kamera** (control) — label "4a diizinkan"
+    - **4a Minta izin** (control) → **4a Tampilkan cara mengaktifkan izin** (control) — label "4a ditolak"
+    - **Periksa izin kamera dan lokasi** (control) → **4a Tampilkan cara mengaktifkan izin** (control) — label "4a ditolak permanen"
+    - **4a Tampilkan cara mengaktifkan izin** (control) → **Layar Izin Kamera dan Lokasi** (boundary)
+    - **Layar Izin Kamera dan Lokasi** (boundary) → **4a Buka pengaturan izin** (control) — label "4a Buka Pengaturan"
+    - **4a Buka pengaturan izin** (control) → **Pengaturan Perangkat** (boundary)
+    - **Layar Izin Kamera dan Lokasi** (boundary) → **Kembali ke beranda** (control) — label "4a Kembali"
+- **4b**: Warga menutup kamera sebelum memotret: aplikasi kembali ke Beranda Warga.
     - **Kamera Perangkat** (boundary) → **Kembali ke beranda** (control)
-- **3a**: GPS mati atau lokasi tidak ditemukan dalam 30 detik: aplikasi menampilkan "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan Coba Lagi." dengan tombol Coba Lagi.
-    - **Ambil lokasi GPS** (control) → **3a Tampilkan aktifkan GPS** (control)
-    - **3a Tampilkan aktifkan GPS** (control) → **Layar Isi Laporan** (boundary)
-    - **Layar Isi Laporan** (boundary) → **Ambil lokasi GPS** (control) — label "3a Coba Lagi"
-- **4a**: Warga keluar dari layar Isi Laporan sebelum mengirim: aplikasi bertanya "Batalkan laporan?". Jika Warga memilih Ya, isian dibuang dan aplikasi kembali ke Beranda.
-    - **Layar Isi Laporan** (boundary) → **4a Tampilkan konfirmasi batal** (control)
-    - **4a Tampilkan konfirmasi batal** (control) → **Dialog Batalkan Laporan** (boundary)
+- **5a**: GPS mati atau lokasi tidak ditemukan dalam 30 detik: aplikasi menampilkan "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan Coba Lagi." dengan tombol Coba Lagi.
+    - **Ambil lokasi GPS** (control) → **5a Tampilkan aktifkan GPS** (control)
+    - **5a Tampilkan aktifkan GPS** (control) → **Layar Isi Laporan** (boundary)
+    - **Layar Isi Laporan** (boundary) → **Ambil lokasi GPS** (control) — label "5a Coba Lagi"
+- **6a**: Warga keluar dari layar Isi Laporan sebelum mengirim: aplikasi bertanya "Batalkan laporan?". Jika Warga memilih Ya, isian dibuang dan aplikasi kembali ke Beranda.
+    - **Layar Isi Laporan** (boundary) → **6a Tampilkan konfirmasi batal** (control)
+    - **6a Tampilkan konfirmasi batal** (control) → **Dialog Batalkan Laporan** (boundary)
     - **Warga** (aktor) → **Dialog Batalkan Laporan** (boundary)
-    - **Dialog Batalkan Laporan** (boundary) → **Buang isian laporan** (control) — label "4a ya"
-    - **Dialog Batalkan Laporan** (boundary) → **4a Lanjutkan mengisi** (control) — label "4a tidak"
-    - **4a Lanjutkan mengisi** (control) → **Layar Isi Laporan** (boundary)
-    - **Buang isian laporan** (control) → **Laporan** (entity) — label "4a, 8a"
+    - **Dialog Batalkan Laporan** (boundary) → **Buang isian laporan** (control) — label "6a ya"
+    - **Dialog Batalkan Laporan** (boundary) → **6a Lanjutkan mengisi** (control) — label "6a tidak"
+    - **6a Lanjutkan mengisi** (control) → **Layar Isi Laporan** (boundary)
+    - **Buang isian laporan** (control) → **Laporan** (entity) — label "6a, 10a"
     - **Buang isian laporan** (control) → **Kembali ke beranda** (control)
-- **6a**: Foto belum ada atau keterangan lebih dari 300 karakter: aplikasi menampilkan pesan pada bagian yang salah, misalnya "Keterangan paling banyak 300 karakter.", dan laporan tidak dikirim.
-    - **Periksa isian laporan** (control) → **6a Tandai bagian yang salah** (control)
-    - **6a Tandai bagian yang salah** (control) → **Layar Isi Laporan** (boundary)
-    - **Periksa isian laporan** (control) → **6a Tampilkan aktifkan GPS** (control) — label "6a tanpa lokasi"
-    - **6a Tampilkan aktifkan GPS** (control) → **Layar Isi Laporan** (boundary)
-- **7a**: Tidak ada koneksi internet, atau pengiriman terputus atau terlalu lama: aplikasi menyimpan laporan sebagai draf.
-    - **Kirim laporan** (control) → **7a Simpan laporan sebagai draf** (control)
-    - **7a Simpan laporan sebagai draf** (control) → **Laporan** (entity) — label "7a simpan sebagai draf"
-- **8a**: Lokasi berada di luar Kabupaten Sekadau: server tidak menyimpan laporan. Aplikasi membuang isian dan menampilkan layar Di Luar Wilayah berisi "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110." dengan tombol Telepon 110 dan Kembali ke Beranda.
-    - **Buang isian laporan** (control) → **Laporan** (entity) — label "4a, 8a"
-    - **Kirim laporan** (control) → **8a Tampilkan di luar wilayah** (control)
-    - **8a Tampilkan di luar wilayah** (control) → **Layar Di Luar Wilayah** (boundary)
-    - **8a Tampilkan di luar wilayah** (control) → **Buang isian laporan** (control)
-    - **Layar Di Luar Wilayah** (boundary) → **Kembali ke beranda** (control) — label "8a Kembali ke Beranda"
-- **8b**: Sudah ada kejadian yang masih ditangani dalam jarak 50 m: server mencatat laporan ini sebagai laporan ganda. Aplikasi menampilkan nomor laporan Warga, nomor laporan utama, dan status kejadian yang diikuti, dengan tombol Kembali ke Beranda.
-    - **Kirim laporan** (control) → **8b Tampilkan laporan ganda** (control)
-    - **8b Tampilkan laporan ganda** (control) → **Laporan** (entity)
-    - **8b Tampilkan laporan ganda** (control) → **Kejadian** (entity)
-    - **8b Tampilkan laporan ganda** (control) → **Status Penanganan** (entity)
-    - **8b Tampilkan laporan ganda** (control) → **Layar Laporan Ganda** (boundary)
-    - **Layar Laporan Ganda** (boundary) → **Kembali ke beranda** (control) — label "8b Kembali ke Beranda"
-- **8c**: Server menolak laporan, sedang bermasalah, atau jawabannya tidak dikenali: aplikasi menampilkan "Gagal mengirim laporan, coba lagi". Isian tetap.
-    - **Kirim laporan** (control) → **8c Tampilkan gagal mengirim** (control)
-    - **8c Tampilkan gagal mengirim** (control) → **Layar Isi Laporan** (boundary)
+- **8a**: Foto belum ada atau keterangan lebih dari 300 karakter: aplikasi menampilkan pesan pada bagian yang salah, misalnya "Keterangan paling banyak 300 karakter.", dan laporan tidak dikirim.
+    - **Periksa isian laporan** (control) → **8a Tandai bagian yang salah** (control)
+    - **8a Tandai bagian yang salah** (control) → **Layar Isi Laporan** (boundary)
+    - **Periksa isian laporan** (control) → **8a Tampilkan aktifkan GPS** (control) — label "8a tanpa lokasi"
+    - **8a Tampilkan aktifkan GPS** (control) → **Layar Isi Laporan** (boundary)
+- **9a**: Tidak ada koneksi internet, atau pengiriman terputus atau terlalu lama: aplikasi menyimpan laporan sebagai draf.
+    - **Kirim laporan** (control) → **9a Simpan laporan sebagai draf** (control)
+    - **9a Simpan laporan sebagai draf** (control) → **Laporan** (entity) — label "9a simpan sebagai draf"
+- **10a**: Lokasi berada di luar Kabupaten Sekadau: server tidak menyimpan laporan. Aplikasi membuang isian dan menampilkan layar Di Luar Wilayah berisi "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak dapat diproses. Hubungi Call Center 110." dengan tombol Telepon 110 dan Kembali ke Beranda.
+    - **Buang isian laporan** (control) → **Laporan** (entity) — label "6a, 10a"
+    - **Kirim laporan** (control) → **10a Tampilkan di luar wilayah** (control)
+    - **10a Tampilkan di luar wilayah** (control) → **Layar Di Luar Wilayah** (boundary)
+    - **10a Tampilkan di luar wilayah** (control) → **Buang isian laporan** (control)
+    - **Layar Di Luar Wilayah** (boundary) → **Kembali ke beranda** (control) — label "10a Kembali ke Beranda"
+- **10b**: Sudah ada kejadian yang masih ditangani dalam jarak 50 m: server mencatat laporan ini sebagai laporan ganda. Aplikasi menampilkan nomor laporan Warga, nomor laporan utama, dan status kejadian yang diikuti, dengan tombol Kembali ke Beranda.
+    - **Kirim laporan** (control) → **10b Tampilkan laporan ganda** (control)
+    - **10b Tampilkan laporan ganda** (control) → **Laporan** (entity)
+    - **10b Tampilkan laporan ganda** (control) → **Kejadian** (entity)
+    - **10b Tampilkan laporan ganda** (control) → **Status Penanganan** (entity)
+    - **10b Tampilkan laporan ganda** (control) → **Layar Laporan Ganda** (boundary)
+    - **Layar Laporan Ganda** (boundary) → **Kembali ke beranda** (control) — label "10b Kembali ke Beranda"
+- **10c**: Server menolak laporan, sedang bermasalah, atau jawabannya tidak dikenali: aplikasi menampilkan "Gagal mengirim laporan, coba lagi". Isian tetap.
+    - **Kirim laporan** (control) → **10c Tampilkan gagal mengirim** (control)
+    - **10c Tampilkan gagal mengirim** (control) → **Layar Isi Laporan** (boundary)
 - ***a**: Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk.
     - **Kirim laporan** (control) → **Akhiri sesi dan buka layar Masuk** (control) — label "*a sesi berakhir"
-
-**Bagian di luar langkah bernomor** — panah berawalan nama bagian menggambarkan paragraf bernama sama di teks use case.
-
-- **Beranda** (paragraf "Lokasi di Beranda"): saat pertama tiba di Beranda, aplikasi meminta izin lokasi. Setiap Beranda dibuka atau ditarik ke bawah, aplikasi menampilkan koordinat dan ketepatan lokasi di atas tombol LAPOR, lalu menanyakan ke server apakah lokasi itu di Kabupaten Sekadau; jika tidak, tampil tanda "Di luar wilayah Sekadau". Saat LAPOR ditekan: jika izin lokasi ditolak, aplikasi memintanya lagi; jika GPS gagal, aplikasi mencoba sekali lagi lalu menampilkan pesan; jika lokasi di luar wilayah, tampil popup berisi pesan yang sama dengan 8a beserta tombol Hubungi 110 dan Tutup; jika wilayah tidak dapat diperiksa, laporan tetap dapat dibuat.
-    - **Warga** (aktor) → **Layar Beranda Warga** (boundary)
-    - **Layar Beranda Warga** (boundary) → **Tampilkan penjelasan izin lokasi** (control) — label "Beranda: pertama tiba"
-    - **Tampilkan penjelasan izin lokasi** (control) → **Layar Beranda Warga** (boundary) — label "Beranda: penjelasan izin lokasi"
-    - **Warga** (aktor) → **Layar Beranda Warga** (boundary) — label "Beranda: Lanjutkan"
-    - **Layar Beranda Warga** (boundary) → **Minta izin lokasi** (control) — label "Beranda: Lanjutkan"
-    - **Minta izin lokasi** (control) → **Ambil lokasi beranda** (control)
-    - **Layar Beranda Warga** (boundary) → **Ambil lokasi beranda** (control) — label "Beranda: Beranda dibuka / ditarik"
-    - **Ambil lokasi beranda** (control) → **Lokasi** (entity) — label "Beranda: koordinat + akurasi"
-    - **Ambil lokasi beranda** (control) → **Layar Beranda Warga** (boundary)
-    - **Layar Beranda Warga** (boundary) → **Warga** (aktor)
-    - **Ambil lokasi beranda** (control) → **Tampilkan izin lokasi belum diberikan** (control)
-    - **Tampilkan izin lokasi belum diberikan** (control) → **Layar Beranda Warga** (boundary)
-    - **Ambil lokasi beranda** (control) → **Tampilkan GPS gagal** (control)
-    - **Tampilkan GPS gagal** (control) → **Layar Beranda Warga** (boundary)
-    - **Ambil lokasi beranda** (control) → **Periksa wilayah** (control)
-    - **Periksa wilayah** (control) → **API Lapor Api** (boundary)
-    - **Periksa wilayah** (control) → **Tampilkan lencana di luar wilayah** (control)
-    - **Tampilkan lencana di luar wilayah** (control) → **Layar Beranda Warga** (boundary) — label "Beranda: lencana Di luar wilayah Sekadau"
-- **LAPOR** (paragraf "Lokasi di Beranda"): saat pertama tiba di Beranda, aplikasi meminta izin lokasi. Setiap Beranda dibuka atau ditarik ke bawah, aplikasi menampilkan koordinat dan ketepatan lokasi di atas tombol LAPOR, lalu menanyakan ke server apakah lokasi itu di Kabupaten Sekadau; jika tidak, tampil tanda "Di luar wilayah Sekadau". Saat LAPOR ditekan: jika izin lokasi ditolak, aplikasi memintanya lagi; jika GPS gagal, aplikasi mencoba sekali lagi lalu menampilkan pesan; jika lokasi di luar wilayah, tampil popup berisi pesan yang sama dengan 8a beserta tombol Hubungi 110 dan Tutup; jika wilayah tidak dapat diperiksa, laporan tetap dapat dibuat.
-    - **Periksa kesiapan lokasi** (control) → **LAPOR Tampilkan lokasi diperlukan** (control)
-    - **LAPOR Tampilkan lokasi diperlukan** (control) → **Layar Beranda Warga** (boundary)
-    - **Periksa kesiapan lokasi** (control) → **LAPOR Tampilkan popup di luar wilayah** (control)
-    - **LAPOR Tampilkan popup di luar wilayah** (control) → **Popup Di Luar Wilayah** (boundary)
-    - **Warga** (aktor) → **Popup Di Luar Wilayah** (boundary) — label "LAPOR: Hubungi 110 / Tutup"
-    - **Popup Di Luar Wilayah** (boundary) → **Kembali ke beranda** (control) — label "LAPOR: Tutup"
 
 **Panah tanpa label** — panah pendukung yang berlaku pada langkah di sekitarnya, misalnya layar yang menampilkan hasil kepada aktor.
 
@@ -608,51 +611,51 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `CitizenHomePage` hanya memanggil method `HomeLocationService` saat method berjalan. `CitizenHomePage` tidak menyimpan `HomeLocationService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `HomeLocationService` berubah, `CitizenHomePage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `CitizenHomePage` membutuhkan `HomeLocationService` untuk menjalankan tugasnya.
     - **Dipakai kapan:**
         - `promptIfFirstTime()` — alur utama; setelah aktor: buka Beranda
-        - `continueRequest()` — [Beranda: belum pernah diminta di perangkat ini]; setelah aktor: tekan "Lanjutkan"
+        - `continueRequest()` — [1a belum pernah diminta di perangkat ini]; setelah aktor: tekan "Lanjutkan"
         - `loadLocation()` — alur utama; setelah aktor: tekan "Lanjutkan"
 - **`HomeLocationService` → `HomeLocationPages`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `HomeLocationPages` (kumpulan layar yang dipakai saat memeriksa lokasi di Beranda) diberikan kepada `HomeLocationService` (pengatur pengambilan lokasi dan pemeriksaan wilayah di Beranda) saat `HomeLocationService` dibuat. Lewat `HomeLocationPages`, `HomeLocationService` dapat membuka atau memperbarui layar `CitizenHomePage` tanpa harus mengenal kelas layarnya secara langsung.
     - **Kenapa memakai relasi ini:** Di kode, `HomeLocationPages` disimpan di field privat `pages` milik `HomeLocationService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `HomeLocationService` memakai layanan `HomeLocationPages`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `HomeLocationService` membutuhkan `HomeLocationPages` untuk menjalankan tugasnya.
     - **Dipakai kapan:**
-        - `showLocationPrompt()` — [Beranda: belum pernah diminta di perangkat ini]; setelah aktor: buka Beranda
-        - `hideLocationPrompt()` — [Beranda: belum pernah diminta di perangkat ini]; setelah aktor: tekan "Lanjutkan"
-        - `showLocationDenied()` — [Beranda: izin lokasi ditolak]; setelah aktor: tekan "Lanjutkan"
+        - `showLocationPrompt()` — [1a belum pernah diminta di perangkat ini]; setelah aktor: buka Beranda
+        - `hideLocationPrompt()` — [1a belum pernah diminta di perangkat ini]; setelah aktor: tekan "Lanjutkan"
+        - `showLocationDenied()` — [2a izin lokasi ditolak]; setelah aktor: tekan "Lanjutkan"
 - **`HomeLocationPages` → `CitizenHomePage`** — asosiasi berarah (garis lurus, panah terbuka)
     - **Kenapa:** `HomeLocationPages` (kumpulan layar yang dipakai saat memeriksa lokasi di Beranda) menyimpan rujukan ke `CitizenHomePage` (layar Beranda Warga) di atribut `citizenHomePage: CitizenHomeLocationView`. `HomeLocationService` memakai rujukan ini untuk membuka atau memperbarui `CitizenHomePage`.
     - **Kenapa memakai relasi ini:** Asosiasi berarah dipakai karena `HomeLocationPages` menyimpan rujukan ke `CitizenHomePage` sebagai atribut dan memakainya selama `HomeLocationPages` hidup. Panah menunjuk ke `CitizenHomePage` karena hanya `HomeLocationPages` yang mengenal `CitizenHomePage`; `CitizenHomePage` tidak menyimpan rujukan balik. Bukan ketergantungan, karena hubungannya tetap, bukan hanya saat method berjalan.
     - **Dipakai kapan:**
-        - `showLocationPrompt()` — [Beranda: belum pernah diminta di perangkat ini]; setelah aktor: buka Beranda
-        - `hideLocationPrompt()` — [Beranda: belum pernah diminta di perangkat ini]; setelah aktor: tekan "Lanjutkan"
-        - `showLocationDenied()` — [Beranda: izin lokasi ditolak]; setelah aktor: tekan "Lanjutkan"
+        - `showLocationPrompt()` — [1a belum pernah diminta di perangkat ini]; setelah aktor: buka Beranda
+        - `hideLocationPrompt()` — [1a belum pernah diminta di perangkat ini]; setelah aktor: tekan "Lanjutkan"
+        - `showLocationDenied()` — [2a izin lokasi ditolak]; setelah aktor: tekan "Lanjutkan"
 - **`HomeLocationService` → `DevicePermissions`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `HomeLocationService` (pengatur pengambilan lokasi dan pemeriksaan wilayah di Beranda) memakai `DevicePermissions` (pemeriksa dan peminta izin perangkat) untuk memanggil `checkLocation()`, `requestLocation()`.
     - **Kenapa memakai relasi ini:** Di kode, `DevicePermissions` disimpan di field privat `permissions` milik `HomeLocationService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `HomeLocationService` memakai layanan `DevicePermissions`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `HomeLocationService` membutuhkan `DevicePermissions` untuk menjalankan tugasnya.
     - **Dipakai kapan:**
-        - `requestLocation()` — [Beranda: belum pernah diminta di perangkat ini]; setelah aktor: tekan "Lanjutkan"
+        - `requestLocation()` — [1a belum pernah diminta di perangkat ini]; setelah aktor: tekan "Lanjutkan"
         - `checkLocation()` — alur utama; setelah aktor: tekan "Lanjutkan"
 - **`HomeLocationService` → `PermissionPromptStore`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `HomeLocationService` (pengatur pengambilan lokasi dan pemeriksaan wilayah di Beranda) memakai `PermissionPromptStore` (catatan apakah izin sudah pernah diminta di perangkat ini) untuk memanggil `markAsked()`, `wasAsked()`.
     - **Kenapa memakai relasi ini:** Di kode, `PermissionPromptStore` disimpan di field privat `store` milik `HomeLocationService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `HomeLocationService` memakai layanan `PermissionPromptStore`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `HomeLocationService` membutuhkan `PermissionPromptStore` untuk menjalankan tugasnya.
     - **Dipakai kapan:**
         - `wasAsked()` — alur utama; setelah aktor: buka Beranda
-        - `markAsked()` — [Beranda: belum pernah diminta di perangkat ini]; setelah aktor: tekan "Lanjutkan"
+        - `markAsked()` — [1a belum pernah diminta di perangkat ini]; setelah aktor: tekan "Lanjutkan"
 - **`HomeLocationService` → `LocationProvider`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `HomeLocationService` (pengatur pengambilan lokasi dan pemeriksaan wilayah di Beranda) memakai `LocationProvider` (pembaca lokasi GPS perangkat) untuk memanggil `getCurrentLocation()`.
     - **Kenapa memakai relasi ini:** Di kode, `LocationProvider` disimpan di field privat `locationProvider` milik `HomeLocationService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `HomeLocationService` memakai layanan `LocationProvider`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `HomeLocationService` membutuhkan `LocationProvider` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `getCurrentLocation(30000)` — [Beranda: izin ada]; setelah aktor: tekan "Lanjutkan".
+    - **Dipakai kapan:** `getCurrentLocation(30000)` — [izin ada]; setelah aktor: tekan "Lanjutkan".
 - **`HomeLocationService` → `GeoLocation`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `HomeLocationService` (pengatur pengambilan lokasi dan pemeriksaan wilayah di Beranda) membuat objek `GeoLocation` (lokasi berupa lintang, bujur, dan ketepatan) baru dari data yang ada.
     - **Kenapa memakai relasi ini:** Garis ini digambar sebagai ketergantungan, padahal class diagram juga mencatat atribut `location: GeoLocation | null` di `HomeLocationService`. Menurut UML, atribut yang bertipe kelas lain menandakan hubungan tetap, sehingga relasi ini lebih tepat digambar sebagai asosiasi berarah (garis lurus).
-    - **Dipakai kapan:** `new GeoLocation(latitude, longitude, accuracyM)` — [Beranda: izin ada] → [Beranda: lokasi didapat]; setelah aktor: tekan "Lanjutkan".
+    - **Dipakai kapan:** `new GeoLocation(latitude, longitude, accuracyM)` — [izin ada] → [lokasi didapat]; setelah aktor: tekan "Lanjutkan".
 - **`HomeLocationService` → `ApiClient`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `HomeLocationService` (pengatur pengambilan lokasi dan pemeriksaan wilayah di Beranda) memakai `ApiClient` (penghubung aplikasi dengan server API Lapor Api) untuk memanggil `checkArea()`.
     - **Kenapa memakai relasi ini:** Di kode, `ApiClient` disimpan di field privat `api` milik `HomeLocationService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `HomeLocationService` memakai layanan `ApiClient`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `HomeLocationService` membutuhkan `ApiClient` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `checkArea(location)` — [Beranda: izin ada] → [Beranda: lokasi didapat]; setelah aktor: tekan "Lanjutkan".
+    - **Dipakai kapan:** `checkArea(location)` — [izin ada] → [lokasi didapat]; setelah aktor: tekan "Lanjutkan".
 - **`LocationProvider` → `LocationReading`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `LocationProvider` (pembaca lokasi GPS perangkat) mengembalikan `LocationReading` (hasil bacaan GPS mentah) sebagai hasil kerjanya lewat `getCurrentLocation()`. Pemanggil lalu memakai hasil itu untuk langkah berikutnya, misalnya menampilkan pesan atau mengirim data.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `LocationReading` hanya menjadi nilai kembalian method, lalu langsung diserahkan ke pemanggil. `LocationProvider` tidak menyimpan `LocationReading` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `LocationReading` berubah, `LocationProvider` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), dengan nama ketergantungan "menghasilkan" di bawahnya untuk menjelaskan bentuk pemakaiannya.
     - **Dipakai kapan:**
-        - `getCurrentLocation(30000)` — [Beranda: izin ada]; setelah aktor: tekan "Lanjutkan"
+        - `getCurrentLocation(30000)` — [izin ada]; setelah aktor: tekan "Lanjutkan"
         - `getCurrentLocation(30000)` — [foto diambil] → [Warga menekan Lanjutkan]; setelah aktor: tekan "Lanjutkan"
 - **`LocationProvider` → `LocationUnavailableError`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `LocationProvider` (pembaca lokasi GPS perangkat) menghasilkan kesalahan `LocationUnavailableError` (kesalahan saat lokasi GPS tidak didapat) supaya kelas pemanggil tahu ada masalah dan dapat menampilkan pesan yang sesuai.
@@ -661,7 +664,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 - **`ApiClient` → `AreaCheckData`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `ApiClient` (penghubung aplikasi dengan server API Lapor Api) mengembalikan `AreaCheckData` (data hasil pemeriksaan wilayah dari server) sebagai hasil kerjanya lewat `checkArea()`. Pemanggil lalu memakai hasil itu untuk langkah berikutnya, misalnya menampilkan pesan atau mengirim data.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `AreaCheckData` hanya menjadi nilai kembalian method, lalu langsung diserahkan ke pemanggil. `ApiClient` tidak menyimpan `AreaCheckData` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `AreaCheckData` berubah, `ApiClient` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), dengan nama ketergantungan "menghasilkan" di bawahnya untuk menjelaskan bentuk pemakaiannya.
-    - **Dipakai kapan:** `checkArea(location)` — [Beranda: izin ada] → [Beranda: lokasi didapat]; setelah aktor: tekan "Lanjutkan".
+    - **Dipakai kapan:** `checkArea(location)` — [izin ada] → [lokasi didapat]; setelah aktor: tekan "Lanjutkan".
 - **`ApiClient` → `ApiError`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `ApiClient` (penghubung aplikasi dengan server API Lapor Api) menghasilkan kesalahan `ApiError` (kesalahan yang dikirim server, misalnya data ditolak atau server bermasalah) supaya kelas pemanggil tahu ada masalah dan dapat menampilkan pesan yang sesuai.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `ApiError` hanya dibuat lalu dilempar (*throw*) saat terjadi masalah. `ApiClient` tidak menyimpan `ApiError` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ApiError` berubah, `ApiClient` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), dengan nama ketergantungan "melempar" di bawahnya untuk menjelaskan bentuk pemakaiannya.
@@ -692,21 +695,21 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Kenapa:** `PageNavigation` adalah kontrak umum untuk membuka sebuah layar. `CitizenHomePage` (layar Beranda Warga) mengisi kontrak itu, sehingga kelas lain cukup mengenal `PageNavigation` tanpa harus bergantung langsung pada `CitizenHomePage`.
     - **Kenapa memakai relasi ini:** Realisasi dipakai karena `PageNavigation` adalah interface, yaitu kontrak yang hanya berisi daftar anggota tanpa isi. `CitizenHomePage` tidak mewarisi isi apa pun dari `PageNavigation`; ia hanya berjanji menyediakan anggota yang sama. Bukan generalisasi, karena `PageNavigation` bukan kelas biasa yang bisa diwarisi.
     - **Dipakai kapan:**
-        - `open()` — [2a pesan penolakan tampil] → [Warga menekan Kembali]; setelah aktor: tekan "Kembali"
-        - `open()` — [2b kamera dibatalkan (null)]; setelah aktor: memotret / membatalkan
-        - `open()` — [Warga menekan kembali] → [4a ya]; setelah aktor: tekan "Ya"
+        - `open()` — [4a pesan penolakan tampil] → [Warga menekan Kembali]; setelah aktor: tekan "Kembali"
+        - `open()` — [4b kamera dibatalkan (null)]; setelah aktor: memotret / membatalkan
+        - `open()` — [Warga menekan kembali] → [6a ya]; setelah aktor: tekan "Ya"
 - **`PermissionPage` → `ReportService`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `PermissionPage` (layar penjelasan izin kamera dan lokasi) memakai `ReportService` (pengatur alur membuat dan mengirim laporan) untuk memanggil `requestPermissions()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `PermissionPage` hanya memanggil method `ReportService` saat method berjalan. `PermissionPage` tidak menyimpan `ReportService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ReportService` berubah, `PermissionPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `PermissionPage` membutuhkan `ReportService` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `requestPermissions()` — [2a izin belum diberikan (prompt)]; setelah aktor: tekan "Lanjutkan".
+    - **Dipakai kapan:** `requestPermissions()` — [4a izin belum diberikan (prompt)]; setelah aktor: tekan "Lanjutkan".
 - **`PermissionPage` → `DeviceSettings`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `PermissionPage` (layar penjelasan izin kamera dan lokasi) memakai `DeviceSettings` (halaman pengaturan perangkat) untuk memanggil `openAppPermissionSettings()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `PermissionPage` hanya memanggil method `DeviceSettings` saat method berjalan. `PermissionPage` tidak menyimpan `DeviceSettings` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `DeviceSettings` berubah, `PermissionPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `PermissionPage` membutuhkan `DeviceSettings` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `openAppPermissionSettings()` — [2a pesan penolakan tampil] → [Warga menekan Buka Pengaturan]; setelah aktor: tekan "Buka Pengaturan".
+    - **Dipakai kapan:** `openAppPermissionSettings()` — [4a pesan penolakan tampil] → [Warga menekan Buka Pengaturan]; setelah aktor: tekan "Buka Pengaturan".
 - **`PermissionPage` → `CitizenHomePage`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `PermissionPage` (layar penjelasan izin kamera dan lokasi) memakai `CitizenHomePage` (layar Beranda Warga) untuk memanggil `open()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `PermissionPage` hanya memanggil method `CitizenHomePage` saat method berjalan. `PermissionPage` tidak menyimpan `CitizenHomePage` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `CitizenHomePage` berubah, `PermissionPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `PermissionPage` membutuhkan `CitizenHomePage` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `open()` — [2a pesan penolakan tampil] → [Warga menekan Kembali]; setelah aktor: tekan "Kembali".
+    - **Dipakai kapan:** `open()` — [4a pesan penolakan tampil] → [Warga menekan Kembali]; setelah aktor: tekan "Kembali".
 - **`PhotoPreviewPage` → `ReportService`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `PhotoPreviewPage` (layar pratinjau foto) memakai `ReportService` (pengatur alur membuat dan mengirim laporan) untuk memanggil `acceptPhoto()`, `retakePhoto()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `PhotoPreviewPage` hanya memanggil method `ReportService` saat method berjalan. `PhotoPreviewPage` tidak menyimpan `ReportService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ReportService` berubah, `PhotoPreviewPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `PhotoPreviewPage` membutuhkan `ReportService` untuk menjalankan tugasnya.
@@ -717,16 +720,16 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Kenapa:** `ReportFormPage` (layar Isi Laporan) memakai `ReportService` (pengatur alur membuat dan mengirim laporan) untuk memanggil `locate()`, `submit()`, `updateDescription()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `ReportFormPage` hanya memanggil method `ReportService` saat method berjalan. `ReportFormPage` tidak menyimpan `ReportService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ReportService` berubah, `ReportFormPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ReportFormPage` membutuhkan `ReportService` untuk menjalankan tugasnya.
     - **Dipakai kapan:**
-        - `locate()` — [foto diambil] → [Warga menekan Lanjutkan] → [3a lokasi tidak didapat dalam 30 detik / layanan lokasi mati] → [Warga menekan Coba Lagi]; setelah aktor: tekan "Coba Lagi"
+        - `locate()` — [foto diambil] → [Warga menekan Lanjutkan] → [5a lokasi tidak didapat dalam 30 detik / layanan lokasi mati] → [Warga menekan Coba Lagi]; setelah aktor: tekan "Coba Lagi"
         - `updateDescription(text)` — alur utama; setelah aktor: ketik keterangan
         - `submit()` — alur utama; setelah aktor: tekan "Kirim Laporan"
 - **`ReportService` → `ReportPages`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `ReportPages` (kumpulan layar yang dipakai saat membuat dan mengirim laporan) diberikan kepada `ReportService` (pengatur alur membuat dan mengirim laporan) saat `ReportService` dibuat. Lewat `ReportPages`, `ReportService` dapat membuka atau memperbarui layar `CitizenHomePage`, `PermissionPage`, `PhotoPreviewPage`, `ReportFormPage`, `OutOfAreaDialog`, `ReportSentPage`, `OutOfAreaPage`, `DuplicateReportPage` tanpa harus mengenal kelas layarnya secara langsung.
     - **Kenapa memakai relasi ini:** Di kode, `ReportPages` disimpan di field privat `pages` milik `ReportService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `ReportService` memakai layanan `ReportPages`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ReportService` membutuhkan `ReportPages` untuk menjalankan tugasnya.
     - **Dipakai kapan:**
-        - `showLocationRequired()` — [LAPOR: locationUnavailable (lokasi tetap tidak didapat)]; setelah aktor: tekan "LAPOR"
-        - `open()` — [LAPOR: outsideArea (API: di luar Kabupaten Sekadau)]; setelah aktor: tekan "LAPOR"
-        - `showExplanation()` — [2a izin belum diberikan (prompt)]; setelah aktor: tekan "Tutup"
+        - `showLocationRequired()` — [3b locationUnavailable (lokasi tetap tidak didapat)]; setelah aktor: tekan "LAPOR"
+        - `open()` — [3a outsideArea (API: di luar Kabupaten Sekadau)]; setelah aktor: tekan "LAPOR"
+        - `showExplanation()` — [4a izin belum diberikan (prompt)]; setelah aktor: tekan "Tutup"
 - **`ReportService` → `DeviceCamera`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `ReportService` (pengatur alur membuat dan mengirim laporan) memakai `DeviceCamera` (kamera perangkat) untuk memanggil `takePhoto()`.
     - **Kenapa memakai relasi ini:** Di kode, `DeviceCamera` disimpan di field privat `camera` milik `ReportService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `ReportService` memakai layanan `DeviceCamera`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ReportService` membutuhkan `DeviceCamera` untuk menjalankan tugasnya.
@@ -736,7 +739,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Kenapa memakai relasi ini:** Di kode, `DevicePermissions` disimpan di field privat `permissions` milik `ReportService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `ReportService` memakai layanan `DevicePermissions`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ReportService` membutuhkan `DevicePermissions` untuk menjalankan tugasnya.
     - **Dipakai kapan:**
         - `checkCameraAndLocation()` — alur utama; setelah aktor: tekan "Tutup"
-        - `requestCameraAndLocation()` — [2a izin belum diberikan (prompt)]; setelah aktor: tekan "Lanjutkan"
+        - `requestCameraAndLocation()` — [4a izin belum diberikan (prompt)]; setelah aktor: tekan "Lanjutkan"
 - **`ReportService` → `LocationProvider`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `ReportService` (pengatur alur membuat dan mengirim laporan) memakai `LocationProvider` (pembaca lokasi GPS perangkat) untuk memanggil `getCurrentLocation()`.
     - **Kenapa memakai relasi ini:** Di kode, `LocationProvider` disimpan di field privat `locationProvider` milik `ReportService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `ReportService` memakai layanan `LocationProvider`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ReportService` membutuhkan `LocationProvider` untuk menjalankan tugasnya.
@@ -775,20 +778,20 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 - **`ReportService` → `OutOfAreaDialog`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `ReportService` (pengatur alur membuat dan mengirim laporan) memakai `OutOfAreaDialog` (popup bahwa lokasi di luar Kabupaten Sekadau) untuk memanggil `open()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `ReportService` hanya memanggil method `OutOfAreaDialog` saat method berjalan. `ReportService` tidak menyimpan `OutOfAreaDialog` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `OutOfAreaDialog` berubah, `ReportService` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ReportService` membutuhkan `OutOfAreaDialog` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `open()` — [LAPOR: outsideArea (API: di luar Kabupaten Sekadau)]; setelah aktor: tekan "LAPOR".
+    - **Dipakai kapan:** `open()` — [3a outsideArea (API: di luar Kabupaten Sekadau)]; setelah aktor: tekan "LAPOR".
 - **`ReportPages` → `CitizenHomePage`** — asosiasi berarah (garis lurus, panah terbuka)
     - **Kenapa:** `ReportPages` (kumpulan layar yang dipakai saat membuat dan mengirim laporan) menyimpan rujukan ke `CitizenHomePage` (layar Beranda Warga) di atribut `citizenHomePage: CitizenHomePageView`. `ReportService` memakai rujukan ini untuk membuka atau memperbarui `CitizenHomePage`.
     - **Kenapa memakai relasi ini:** Asosiasi berarah dipakai karena `ReportPages` menyimpan rujukan ke `CitizenHomePage` sebagai atribut dan memakainya selama `ReportPages` hidup. Panah menunjuk ke `CitizenHomePage` karena hanya `ReportPages` yang mengenal `CitizenHomePage`; `CitizenHomePage` tidak menyimpan rujukan balik. Bukan ketergantungan, karena hubungannya tetap, bukan hanya saat method berjalan.
     - **Dipakai kapan:**
-        - `showLocationRequired()` — [LAPOR: locationUnavailable (lokasi tetap tidak didapat)]; setelah aktor: tekan "LAPOR"
-        - `open()` — [2b kamera dibatalkan (null)]; setelah aktor: memotret / membatalkan
+        - `showLocationRequired()` — [3b locationUnavailable (lokasi tetap tidak didapat)]; setelah aktor: tekan "LAPOR"
+        - `open()` — [4b kamera dibatalkan (null)]; setelah aktor: memotret / membatalkan
 - **`ReportPages` → `PermissionPage`** — asosiasi berarah (garis lurus, panah terbuka)
     - **Kenapa:** `ReportPages` (kumpulan layar yang dipakai saat membuat dan mengirim laporan) menyimpan rujukan ke `PermissionPage` (layar penjelasan izin kamera dan lokasi) di atribut `permissionPage: PermissionPageView`. `ReportService` memakai rujukan ini untuk membuka atau memperbarui `PermissionPage`.
     - **Kenapa memakai relasi ini:** Asosiasi berarah dipakai karena `ReportPages` menyimpan rujukan ke `PermissionPage` sebagai atribut dan memakainya selama `ReportPages` hidup. Panah menunjuk ke `PermissionPage` karena hanya `ReportPages` yang mengenal `PermissionPage`; `PermissionPage` tidak menyimpan rujukan balik. Bukan ketergantungan, karena hubungannya tetap, bukan hanya saat method berjalan.
     - **Dipakai kapan:**
-        - `showExplanation()` — [2a izin belum diberikan (prompt)]; setelah aktor: tekan "Tutup"
-        - `showDenied()` — [2a izin belum diberikan (prompt)] → [2a salah satu ditolak]; setelah aktor: tekan "Lanjutkan"
-        - `showDenied()` — [2a ditolak permanen]; setelah aktor: tekan "Lanjutkan"
+        - `showExplanation()` — [4a izin belum diberikan (prompt)]; setelah aktor: tekan "Tutup"
+        - `showDenied()` — [4a izin belum diberikan (prompt)] → [4a salah satu ditolak]; setelah aktor: tekan "Lanjutkan"
+        - `showDenied()` — [4a ditolak permanen]; setelah aktor: tekan "Lanjutkan"
 - **`ReportPages` → `PhotoPreviewPage`** — asosiasi berarah (garis lurus, panah terbuka)
     - **Kenapa:** `ReportPages` (kumpulan layar yang dipakai saat membuat dan mengirim laporan) menyimpan rujukan ke `PhotoPreviewPage` (layar pratinjau foto) di atribut `photoPreviewPage: PhotoPreviewPageView`. `ReportService` memakai rujukan ini untuk membuka atau memperbarui `PhotoPreviewPage`.
     - **Kenapa memakai relasi ini:** Asosiasi berarah dipakai karena `ReportPages` menyimpan rujukan ke `PhotoPreviewPage` sebagai atribut dan memakainya selama `ReportPages` hidup. Panah menunjuk ke `PhotoPreviewPage` karena hanya `ReportPages` yang mengenal `PhotoPreviewPage`; `PhotoPreviewPage` tidak menyimpan rujukan balik. Bukan ketergantungan, karena hubungannya tetap, bukan hanya saat method berjalan.
@@ -799,11 +802,11 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Dipakai kapan:**
         - `open(report)` — [foto diambil] → [Warga menekan Lanjutkan]; setelah aktor: tekan "Lanjutkan"
         - `showLocating()` — [foto diambil] → [Warga menekan Lanjutkan]; setelah aktor: tekan "Lanjutkan"
-        - `showLocationError()` — [foto diambil] → [Warga menekan Lanjutkan] → [3a lokasi tidak didapat dalam 30 detik / layanan lokasi mati]; setelah aktor: tekan "Lanjutkan"
+        - `showLocationError()` — [foto diambil] → [Warga menekan Lanjutkan] → [5a lokasi tidak didapat dalam 30 detik / layanan lokasi mati]; setelah aktor: tekan "Lanjutkan"
 - **`ReportPages` → `OutOfAreaDialog`** — asosiasi berarah (garis lurus, panah terbuka)
     - **Kenapa:** `ReportPages` (kumpulan layar yang dipakai saat membuat dan mengirim laporan) menyimpan rujukan ke `OutOfAreaDialog` (popup bahwa lokasi di luar Kabupaten Sekadau) di atribut `outOfAreaDialog: OutOfAreaDialogView`. `ReportService` memakai rujukan ini untuk membuka atau memperbarui `OutOfAreaDialog`.
     - **Kenapa memakai relasi ini:** Asosiasi berarah dipakai karena `ReportPages` menyimpan rujukan ke `OutOfAreaDialog` sebagai atribut dan memakainya selama `ReportPages` hidup. Panah menunjuk ke `OutOfAreaDialog` karena hanya `ReportPages` yang mengenal `OutOfAreaDialog`; `OutOfAreaDialog` tidak menyimpan rujukan balik. Bukan ketergantungan, karena hubungannya tetap, bukan hanya saat method berjalan.
-    - **Dipakai kapan:** `open()` — [LAPOR: outsideArea (API: di luar Kabupaten Sekadau)]; setelah aktor: tekan "LAPOR".
+    - **Dipakai kapan:** `open()` — [3a outsideArea (API: di luar Kabupaten Sekadau)]; setelah aktor: tekan "LAPOR".
 - **`Report` → `Incident`** — asosiasi berarah (garis lurus, panah terbuka)
     - **Kenapa:** `Report` (laporan kebakaran yang sedang dibuat atau sudah dikirim) dikelompokkan dalam `Incident` (data kejadian kebakaran beserta statusnya). Rujukan itu tercatat di atribut `incident: Incident | null`. Satu `Report` berhubungan dengan satu `Incident`.
     - **Kenapa memakai relasi ini:** Asosiasi berarah dipakai karena `Report` menyimpan rujukan ke `Incident` sebagai atribut dan memakainya selama `Report` hidup. Panah menunjuk ke `Incident` karena hanya `Report` yang mengenal `Incident`; `Incident` tidak menyimpan rujukan balik. Bukan ketergantungan, karena hubungannya tetap, bukan hanya saat method berjalan.
@@ -825,23 +828,23 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 - **`CancelReportDialog` → `ReportService`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `CancelReportDialog` (dialog "Batalkan laporan?") memakai `ReportService` (pengatur alur membuat dan mengirim laporan) untuk memanggil `discardReport()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `CancelReportDialog` hanya memanggil method `ReportService` saat method berjalan. `CancelReportDialog` tidak menyimpan `ReportService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ReportService` berubah, `CancelReportDialog` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `CancelReportDialog` membutuhkan `ReportService` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `discardReport()` — [Warga menekan kembali] → [4a ya]; setelah aktor: tekan "Ya".
+    - **Dipakai kapan:** `discardReport()` — [Warga menekan kembali] → [6a ya]; setelah aktor: tekan "Ya".
 - **`CancelReportDialog` → `ReportFormPage`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `CancelReportDialog` (dialog "Batalkan laporan?") memakai `ReportFormPage` (layar Isi Laporan) untuk memanggil `resumeEditing()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `CancelReportDialog` hanya memanggil method `ReportFormPage` saat method berjalan. `CancelReportDialog` tidak menyimpan `ReportFormPage` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ReportFormPage` berubah, `CancelReportDialog` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `CancelReportDialog` membutuhkan `ReportFormPage` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `resumeEditing()` — [Warga menekan kembali] → [4a tidak]; setelah aktor: tekan "Tidak".
+    - **Dipakai kapan:** `resumeEditing()` — [Warga menekan kembali] → [6a tidak]; setelah aktor: tekan "Tidak".
 - **`ReportSentPage` → `CitizenHomePage`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `ReportSentPage` (layar Laporan Terkirim) memakai `CitizenHomePage` (layar Beranda Warga) untuk memanggil `open()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `ReportSentPage` hanya memanggil method `CitizenHomePage` saat method berjalan. `ReportSentPage` tidak menyimpan `CitizenHomePage` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `CitizenHomePage` berubah, `ReportSentPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ReportSentPage` membutuhkan `CitizenHomePage` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `open()` — [dari Laporan Terkirim (9)]; setelah aktor: tekan "Kembali ke Beranda".
+    - **Dipakai kapan:** `open()` — [dari Laporan Terkirim (11)]; setelah aktor: tekan "Kembali ke Beranda".
 - **`OutOfAreaPage` → `CitizenHomePage`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `OutOfAreaPage` (layar Di Luar Wilayah) memakai `CitizenHomePage` (layar Beranda Warga) untuk memanggil `open()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `OutOfAreaPage` hanya memanggil method `CitizenHomePage` saat method berjalan. `OutOfAreaPage` tidak menyimpan `CitizenHomePage` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `CitizenHomePage` berubah, `OutOfAreaPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `OutOfAreaPage` membutuhkan `CitizenHomePage` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `open()` — [dari Di Luar Wilayah (8a)]; setelah aktor: tekan "Kembali ke Beranda".
+    - **Dipakai kapan:** `open()` — [dari Di Luar Wilayah (10a)]; setelah aktor: tekan "Kembali ke Beranda".
 - **`DuplicateReportPage` → `CitizenHomePage`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `DuplicateReportPage` (layar Laporan Ganda) memakai `CitizenHomePage` (layar Beranda Warga) untuk memanggil `open()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `DuplicateReportPage` hanya memanggil method `CitizenHomePage` saat method berjalan. `DuplicateReportPage` tidak menyimpan `CitizenHomePage` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `CitizenHomePage` berubah, `DuplicateReportPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `DuplicateReportPage` membutuhkan `CitizenHomePage` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `open()` — [dari Laporan Ganda (8b)]; setelah aktor: tekan "Kembali ke Beranda".
+    - **Dipakai kapan:** `open()` — [dari Laporan Ganda (10b)]; setelah aktor: tekan "Kembali ke Beranda".
 - **`ReportService` → `ReportSubmissionService`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `ReportService` (pengatur alur membuat dan mengirim laporan) memakai `ReportSubmissionService` (pengatur proses mengirim laporan ke server) untuk memanggil `submit()`.
     - **Kenapa memakai relasi ini:** Di kode, `ReportSubmissionService` disimpan di field privat `submission` milik `ReportService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `ReportService` memakai layanan `ReportSubmissionService`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ReportService` membutuhkan `ReportSubmissionService` untuk menjalankan tugasnya.
@@ -853,7 +856,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 - **`CancelReportDialog` → `CitizenHomePage`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `CancelReportDialog` (dialog "Batalkan laporan?") memakai `CitizenHomePage` (layar Beranda Warga) untuk memanggil `open()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `CancelReportDialog` hanya memanggil method `CitizenHomePage` saat method berjalan. `CancelReportDialog` tidak menyimpan `CitizenHomePage` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `CitizenHomePage` berubah, `CancelReportDialog` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `CancelReportDialog` membutuhkan `CitizenHomePage` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `open()` — [Warga menekan kembali] → [4a ya]; setelah aktor: tekan "Ya".
+    - **Dipakai kapan:** `open()` — [Warga menekan kembali] → [6a ya]; setelah aktor: tekan "Ya".
 - **`ReportSubmissionService` → `Report`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `ReportSubmissionService` (pengatur proses mengirim laporan ke server) memeriksa `Report` (laporan kebakaran yang sedang dibuat atau sudah dikirim) untuk memanggil `markSent()`, `toSubmissionData()`, `validate()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `ReportSubmissionService` hanya memanggil method `Report` saat method berjalan. `ReportSubmissionService` tidak menyimpan `Report` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `Report` berubah, `ReportSubmissionService` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), dengan nama ketergantungan "memeriksa" di bawahnya untuk menjelaskan bentuk pemakaiannya.
@@ -889,7 +892,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Kenapa:** `ApiClient` (penghubung aplikasi dengan server API Lapor Api) mengirim data berbentuk `ReportSubmissionData` (bentuk data laporan yang dikirim ke server). Bentuk ini menentukan isian yang dikirim.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `ReportSubmissionData` hanya diterima atau dikirim sebagai parameter method. `ApiClient` tidak menyimpan `ReportSubmissionData` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ReportSubmissionData` berubah, `ApiClient` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), dengan nama ketergantungan "mengirim" di bawahnya untuk menjelaskan bentuk pemakaiannya.
     - **Dipakai kapan:**
-        - `checkArea(location)` — [Beranda: izin ada] → [Beranda: lokasi didapat]; setelah aktor: tekan "Lanjutkan"
+        - `checkArea(location)` — [izin ada] → [lokasi didapat]; setelah aktor: tekan "Lanjutkan"
         - `postReport(data)` — [isian benar] → [terhubung]; setelah aktor: tekan "Kirim Laporan"
 - **`ApiClient` → `ReportResult`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `ApiClient` (penghubung aplikasi dengan server API Lapor Api) mengembalikan `ReportResult` (jawaban server setelah laporan dikirim) sebagai hasil kerjanya lewat `postReport()`. Pemanggil lalu memakai hasil itu untuk langkah berikutnya, misalnya menampilkan pesan atau mengirim data.
@@ -910,11 +913,11 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 - **`ReportPages` → `OutOfAreaPage`** — asosiasi berarah (garis lurus, panah terbuka)
     - **Kenapa:** `ReportPages` (kumpulan layar yang dipakai saat membuat dan mengirim laporan) menyimpan rujukan ke `OutOfAreaPage` (layar Di Luar Wilayah) di atribut `outOfAreaPage: OutOfAreaPageView`. `ReportService` memakai rujukan ini untuk membuka atau memperbarui `OutOfAreaPage`.
     - **Kenapa memakai relasi ini:** Asosiasi berarah dipakai karena `ReportPages` menyimpan rujukan ke `OutOfAreaPage` sebagai atribut dan memakainya selama `ReportPages` hidup. Panah menunjuk ke `OutOfAreaPage` karena hanya `ReportPages` yang mengenal `OutOfAreaPage`; `OutOfAreaPage` tidak menyimpan rujukan balik. Bukan ketergantungan, karena hubungannya tetap, bukan hanya saat method berjalan.
-    - **Dipakai kapan:** `open()` — [isian benar] → [terhubung] → [8a di luar Kabupaten Sekadau]; setelah aktor: tekan "Kirim Laporan".
+    - **Dipakai kapan:** `open()` — [isian benar] → [terhubung] → [10a di luar Kabupaten Sekadau]; setelah aktor: tekan "Kirim Laporan".
 - **`ReportPages` → `DuplicateReportPage`** — asosiasi berarah (garis lurus, panah terbuka)
     - **Kenapa:** `ReportPages` (kumpulan layar yang dipakai saat membuat dan mengirim laporan) menyimpan rujukan ke `DuplicateReportPage` (layar Laporan Ganda) di atribut `duplicateReportPage: ReportResultPageView`. `ReportService` memakai rujukan ini untuk membuka atau memperbarui `DuplicateReportPage`.
     - **Kenapa memakai relasi ini:** Asosiasi berarah dipakai karena `ReportPages` menyimpan rujukan ke `DuplicateReportPage` sebagai atribut dan memakainya selama `ReportPages` hidup. Panah menunjuk ke `DuplicateReportPage` karena hanya `ReportPages` yang mengenal `DuplicateReportPage`; `DuplicateReportPage` tidak menyimpan rujukan balik. Bukan ketergantungan, karena hubungannya tetap, bukan hanya saat method berjalan.
-    - **Dipakai kapan:** `open(report)` — [isian benar] → [terhubung] → [berhasil] → [8b laporan ganda (isDuplicate)]; setelah aktor: tekan "Kirim Laporan".
+    - **Dipakai kapan:** `open(report)` — [isian benar] → [terhubung] → [berhasil] → [10b laporan ganda (isDuplicate)]; setelah aktor: tekan "Kirim Laporan".
 
 ---
 

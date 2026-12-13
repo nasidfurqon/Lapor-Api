@@ -186,7 +186,7 @@ function storage(key: string): string | null {
 
 /**
  * GET /api/areas/check tiruan (UC-03 revisi, tasks T073). Memakai SEKADAU_BOUNDS yang sama dengan
- * mock POST /reports, sehingga lencana Beranda konsisten dengan 8a mock.
+ * mock POST /reports, sehingga lencana Beranda konsisten dengan 10a mock.
  * Skenario localStorage["mock-wilayah"]: (kosong) normal | gagal → 500 | lambat → tidak menjawab.
  */
 export async function mockAreaCheck(

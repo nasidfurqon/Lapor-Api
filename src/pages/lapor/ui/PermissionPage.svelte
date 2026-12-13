@@ -1,5 +1,5 @@
 <!--
-	PermissionPage «boundary» — class-UC-03; layar storyboard S3a Izin Kamera dan Lokasi (spec 2a).
+	PermissionPage «boundary» — class-UC-03; layar storyboard S3a Izin Kamera dan Lokasi (spec 4a).
 	Tampilan: isi Dialog Izin DS Mobile v0.7 (wadah ikon info, isi Isi/M, Kotak Info Peringatan bila ditolak).
 	Keadaan dari permissionView; tindakan diteruskan ke rute (PP -> RS, PP -> DS, PP -> CH).
 -->

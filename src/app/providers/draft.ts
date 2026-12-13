@@ -18,7 +18,7 @@ export const draftRepository = new DraftRepository(draftStore);
 /** ownerProvider: pemilik draf = Warga yang sedang masuk (D-1). */
 const ownerProvider = (): string | null => authService.currentUserId();
 
-/** UC-04 US1: simpan draf saat 7a UC-03 (DSS), dirangkai ke titik sambung ReportService. */
+/** UC-04 US1: simpan draf saat 9a UC-03 (DSS), dirangkai ke titik sambung ReportService. */
 export const draftSaveService = new DraftSaveService(
 	{ reportFormPage, draftSavedPage },
 	draftRepository,

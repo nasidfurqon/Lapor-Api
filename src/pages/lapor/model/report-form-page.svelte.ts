@@ -56,7 +56,7 @@ export const reportFormPage = {
 		reportFormView.location = location;
 		reportFormView.locationStatus = 'found';
 	},
-	/** RS -> RF : showLocationError() — pesan 3a + Coba Lagi */
+	/** RS -> RF : showLocationError() — pesan 5a + Coba Lagi */
 	showLocationError(): void {
 		if (reportFormView.location === null) reportFormView.locationStatus = 'error';
 	},
@@ -64,11 +64,11 @@ export const reportFormPage = {
 	showCharCount(length: number): void {
 		reportFormView.charCount = length;
 	},
-	/** RS -> RF : showFieldErrors(fieldErrors) — 6a */
+	/** RS -> RF : showFieldErrors(fieldErrors) — 8a */
 	showFieldErrors(fieldErrors: ReportFieldError[]): void {
 		reportFormView.fieldErrors = fieldErrors;
 	},
-	/** RS -> RF : showSendFailed() — 8c */
+	/** RS -> RF : showSendFailed() — 10c */
 	showSendFailed(): void {
 		reportFormView.sendFailed = true;
 	},
@@ -76,7 +76,7 @@ export const reportFormPage = {
 	showDraftSaveFailed(): void {
 		reportFormView.draftSaveFailed = true;
 	},
-	/** CD -> RF : resumeEditing() — 4a Tidak; isian tetap */
+	/** CD -> RF : resumeEditing() — 6a Tidak; isian tetap */
 	resumeEditing(): void {
 		reportFormView.dialogOpen = false;
 	}

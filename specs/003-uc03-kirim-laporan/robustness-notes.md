@@ -156,3 +156,26 @@ Temuan T-01 sampai T-07, T-09, T-11 sampai T-13 sudah terjawab lewat `/speckit-c
 - `docs/design.md` §8 Beranda; storyboard S3/S3d.
 
 **Keputusan peneliti (2026-12-02):** usulan disetujui dan diterapkan di `robustness.puml`: boundary `Popup Di Luar Wilayah`, control `Tampilkan penjelasan izin lokasi`, `Ambil lokasi beranda`, `Periksa wilayah`, `Tampilkan popup di luar wilayah`. Semua panah baru boundary↔control, control→entity, atau control→control (matriks §2.2). Tombol Hubungi 110 di popup memakai UC-06 (tidak digambar, pola 8a). Berikutnya: `/speckit-design` → CDR revisi → `/speckit-tasks` → `/speckit-implement`.
+
+## 6. Penyuntingan nomor langkah (2026-12-13) · DIPUTUSKAN PENELITI 2026-12-13
+
+> Ini catatan penyuntingan, bukan sesi clarify, karena alur dan perilaku tidak berubah.
+
+Bagian Beranda di teks UC-03 dijadikan langkah awal alur utama, sehingga nomor langkah lain bergeser.
+
+| Lama | Baru |
+|---|---|
+| bagian "Lokasi dan wilayah di Beranda Warga" (di luar langkah) | langkah 1–2; alternatif 1a, 2a, 2b, 2c, 2d, 3a, 3b |
+| langkah 1–9 | langkah 3–11 |
+| 2a, 2b, 3a, 4a | 4a, 4b, 5a, 6a |
+| 6a, 7a | 8a, 9a |
+| 8a, 8b, 8c | 10a, 10b, 10c |
+| `~*a` | `~*a` (tetap) |
+
+Perubahan di `robustness.puml` hanya label panah, awalan nama control (mis. `2a …` → `4a …`), komentar, catatan teks use case, dan baris STATUS.
+
+Objek, alias, dan hubungan tidak berubah, jadi cek §2.6 tetap berlaku.
+
+§1–§5 di atas memakai nomor lama; bacalah dengan tabel ini.
+
+**Keputusan peneliti (2026-12-13):** disetujui lewat dialog ("Catatan penyuntingan", langsung di `main`).

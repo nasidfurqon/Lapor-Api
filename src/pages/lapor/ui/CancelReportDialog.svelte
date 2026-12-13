@@ -1,5 +1,5 @@
 <!--
-	CancelReportDialog «boundary» — class-UC-03; S4c Konfirmasi Batal (spec 4a), design.md §7.12 (DS Mobile v0.7: tombol Tidak gaya Teks, Ya gaya Bahaya, rata kanan).
+	CancelReportDialog «boundary» — class-UC-03; S4c Konfirmasi Batal (spec 6a), design.md §7.12 (DS Mobile v0.7: tombol Tidak gaya Teks, Ya gaya Bahaya, rata kanan).
 	Ya → CD -> RS : discardReport() lalu CD -> CH : open() (P-1d); Tidak → CD -> RF : resumeEditing().
 -->
 <script lang="ts">

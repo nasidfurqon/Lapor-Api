@@ -20,7 +20,7 @@
 | **Prasyarat** | Aplikasi terbuka di beranda atau di layar lokasi di luar wilayah. |
 | **Layar storyboard** | S3 Beranda Warga, S5b Di Luar Wilayah (keduanya tempat tombol), S10 Panggilan 110. S10 adalah gambar aplikasi telepon bawaan dengan 110 terisi (ilustrasi pascakondisi); Lapor Api tidak punya layar S10 sendiri (clarify 2026-12-01, T-04). |
 | **Rujukan** | FR-10, FR-16 · BR-02 · NFR-07, NFR-08 |
-| **Use case terkait** | UC-03 (alternatif 8a menampilkan layar Di Luar Wilayah dengan tombol 110), UC-04 (alternatif 6a menampilkan layar yang sama seperti UC-03 8a) |
+| **Use case terkait** | UC-03 (alternatif 10a menampilkan layar Di Luar Wilayah dengan tombol 110), UC-04 (alternatif 6a menampilkan layar yang sama seperti UC-03 10a) |
 
 ### Alur utama (*sunny day*)
 
@@ -90,12 +90,12 @@ Laporan Warga ditolak karena lokasinya di luar Kabupaten Sekadau, sehingga layar
 
 **Why this priority**: FR-10 dan BR-02. Bagi laporan di luar wilayah, tombol ini adalah satu-satunya jalan lanjut yang diberikan aplikasi.
 
-**Independent Test**: Dengan API tiruan yang menolak lokasi di luar Sekadau (UC-03 8a), kirim laporan hingga layar Di Luar Wilayah tampil, lalu tekan tombol 110.
+**Independent Test**: Dengan API tiruan yang menolak lokasi di luar Sekadau (UC-03 10a), kirim laporan hingga layar Di Luar Wilayah tampil, lalu tekan tombol 110.
 
 **Acceptance Scenarios**:
 
-1. **Given** layar Di Luar Wilayah tampil setelah Warga mengirim laporan (UC-03 8a), **When** Warga menekan tombol berlabel "Telepon 110", **Then** aplikasi telepon bawaan terbuka dengan nomor `110` terisi. *(langkah 1–2; FR-10, FR-16; sama dengan UC-03 US3-3)*
-2. **Given** layar Di Luar Wilayah tampil setelah Warga menekan Kirim ulang pada draf (UC-04 6a), **When** Warga menekan tombol 110, **Then** aplikasi telepon bawaan terbuka dengan nomor `110` terisi. *(langkah 1–2; UC-04 6a → UC-03 8a)*
+1. **Given** layar Di Luar Wilayah tampil setelah Warga mengirim laporan (UC-03 10a), **When** Warga menekan tombol berlabel "Telepon 110", **Then** aplikasi telepon bawaan terbuka dengan nomor `110` terisi. *(langkah 1–2; FR-10, FR-16; sama dengan UC-03 US3-3)*
+2. **Given** layar Di Luar Wilayah tampil setelah Warga menekan Kirim ulang pada draf (UC-04 6a), **When** Warga menekan tombol 110, **Then** aplikasi telepon bawaan terbuka dengan nomor `110` terisi. *(langkah 1–2; UC-04 6a → UC-03 10a)*
 3. **Given** aplikasi telepon terbuka dari layar Di Luar Wilayah, **When** Warga tidak menekan tombol panggil selama 30 detik, **Then** tidak ada panggilan keluar dan riwayat panggilan tidak mencatat panggilan baru ke 110. *(kriteria penerimaan UC-06)*
 4. **Given** Warga membuka aplikasi telepon dari layar Di Luar Wilayah lalu kembali ke Lapor Api tanpa menelepon, **When** layar Lapor Api diperiksa, **Then** layar Di Luar Wilayah masih tampil dengan tombol 110 dan tombol Kembali ke Beranda, sehingga Warga dapat menekan tombol 110 lagi. *(prasyarat; UC-03 FR-014 tetap berlaku)*
 
@@ -122,7 +122,7 @@ Warga memakai perangkat yang aplikasi teleponnya tidak dapat dibuka (perangkat t
 
 ### Edge Cases
 
-- **Tanpa panggilan otomatis:** pada semua jalur (Beranda Warga, Di Luar Wilayah dari UC-03 8a, Di Luar Wilayah dari UC-04 6a), panggilan hanya dimulai oleh Warga di aplikasi telepon (US1-2, US2-3).
+- **Tanpa panggilan otomatis:** pada semua jalur (Beranda Warga, Di Luar Wilayah dari UC-03 10a, Di Luar Wilayah dari UC-04 6a), panggilan hanya dimulai oleh Warga di aplikasi telepon (US1-2, US2-3).
 - **Isi nomor:** tepat `110`, pada penekanan pertama maupun berulang (US1-3, US1-5, US3-3).
 - **Penekanan pertama:** tidak ada izin telepon yang diminta dan tidak ada dialog konfirmasi (US1-4).
 - **Jaringan dan mode pesawat:** UC-06 tidak memanggil API dan tidak memeriksa SIM atau sinyal, sehingga aplikasi telepon tetap terbuka berisi 110 baik mode pesawat menyala maupun mati (US1-6). Karena tidak ada panggilan API, alur \*a UC-02 (sesi berakhir) tidak berlaku di UC-06.

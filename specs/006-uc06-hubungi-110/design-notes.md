@@ -87,3 +87,13 @@ Pesan `A -> CB : tekan tombol 110` dan `PD -> A : aplikasi telepon tampil berisi
 - [x] Stereotip lengkap (`<<boundary>>`); tidak ada kelas ganda di model bersama (`CitizenHomePage` dan `OutOfAreaPage` hanya dirujuk, tidak dideklarasikan ulang di bagian UC-06).
 - [x] Hubungan entity sesuai *domain model*: tidak berlaku (tanpa entity).
 - [ ] Nama kelas dan metode dapat ditemukan di kode: dicek saat CDR dan converge.
+
+## PERLU TINJAU ULANG · rujukan nomor langkah UC-03 (penyuntingan UC-03 2026-12-13) · DIPUTUSKAN 2026-12-13
+
+> Bukan sesi clarify: UC-03 hanya menggeser nomor langkah, alurnya tetap (lihat tabel di `specs/003-uc03-kirim-laporan/spec.md`, "Penyuntingan 2026-12-13").
+
+Rujukan ke UC-03 di `spec.md` dan di `sequence-UC-06.puml` diganti ke nomor baru: langkah 1–9 → 3–11, 2a → 4a, 2b → 4b, 3a → 5a, 4a → 6a, 6a → 8a, 7a → 9a, 8a/8b/8c → 10a/10b/10c.
+
+Objek, pesan, dan hubungan tidak berubah. Bagian Clarifications dan catatan lama di berkas ini tetap memakai nomor lama.
+
+**Keputusan peneliti (2026-12-13):** disetujui bersama penyuntingan UC-03 ("Catatan penyuntingan", langsung di `main`).

@@ -88,7 +88,7 @@ export class Report {
 		return Array.from(this.#description).length;
 	}
 
-	/** Langkah 6: foto (pengaman), lokasi, keterangan ≤ 300. */
+	/** Langkah 8: foto (pengaman), lokasi, keterangan ≤ 300. */
 	validate(): ReportFieldError[] {
 		const errors: ReportFieldError[] = [];
 		if (this.photo === null || this.photo.blob.size === 0) {
@@ -103,7 +103,7 @@ export class Report {
 		return errors;
 	}
 
-	/** Langkah 7: hanya dipanggil bila validate() kosong (lokasi sudah ada). */
+	/** Langkah 9: hanya dipanggil bila validate() kosong (lokasi sudah ada). */
 	toSubmissionData(compressedPhoto: Blob): ReportSubmissionData {
 		const location = this.#location;
 		return {

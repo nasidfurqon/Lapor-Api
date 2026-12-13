@@ -2,6 +2,7 @@
 ' UC-06 · Menghubungi Call Center 110
 ' STATUS: FIX (PDR-UC-06, 2026-12-01)
 ' SUMBER: specs/006-uc06-hubungi-110/spec.md
+' penyuntingan 2026-12-13: rujukan nomor langkah UC-03 diperbarui mengikuti penomoran baru UC-03 (teks dan label saja; objek, pesan, dan hubungan tetap)
 !include ../../docs/model/gaya.puml
 left to right direction
 title UC-06 · Menghubungi Call Center 110 — Robustness Diagram
@@ -10,7 +11,7 @@ note as UCT
   <b>UC-06 Menghubungi Call Center 110</b>
   Prasyarat: Aplikasi terbuka di beranda atau di layar lokasi
   di luar wilayah. (S3 Beranda Warga; S5b Di Luar Wilayah,
-  dari UC-03 8a / UC-04 6a)
+  dari UC-03 10a / UC-04 6a)
   <b>Alur utama</b>
   1. Warga menekan tombol Hubungi 110.
      (label: Beranda "Hubungi Call Center 110";

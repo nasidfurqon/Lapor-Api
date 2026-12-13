@@ -2,7 +2,7 @@
  * DeviceCamera «boundary» — class-UC-03 (robustness "Kamera Perangkat").
  * Kamera saja, tanpa galeri (FR-05): memakai Camera.takePhoto (plugin 8.1+), bukan API lama yang juga membuka galeri.
  * Berkas asli tidak di-encode ulang oleh plugin agar EXIF asli tetap utuh (research R-01).
- * Promise yang ditolak (dibatalkan atau galat kamera apa pun) → null = 2b (research R-02, P-5).
+ * Promise yang ditolak (dibatalkan atau galat kamera apa pun) → null = 4b (research R-02, P-5).
  */
 import { Camera } from '@capacitor/camera';
 

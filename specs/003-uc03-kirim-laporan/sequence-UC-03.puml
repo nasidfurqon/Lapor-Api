@@ -48,59 +48,69 @@ boundary "ApiClient" as API
 note left of A
   <b>UC-03 Mengirim laporan karhutla</b>
   <b>Alur utama</b>
-  1. Warga menekan tombol LAPOR di beranda.
-  2. Aplikasi membuka kamera; warga memotret
-     titik api. (pratinjau: Ulangi / Lanjutkan;
-     satu laporan satu foto)
-  3. Aplikasi mengambil koordinat GPS beserta
-     akurasinya dan waktu secara otomatis.
-     (saat layar Isi Laporan terbuka; waktu lapor
-     = waktu foto; akurasi tanpa ambang)
-  4. Warga dapat menulis keterangan paling banyak
-     300 karakter, tanpa memilih kategori. ("n/300")
-  5. Warga menekan Kirim Laporan.
-  6. Aplikasi memeriksa foto sudah ada dan
-     keterangan tidak melebihi 300 karakter.
-     (juga lokasi sudah didapat)
-  7. Aplikasi memperkecil foto tanpa menghapus
-     EXIF lokasi, lalu mengirim laporan beserta
-     nomor unik perangkat ke API.
-  8. API menyimpan laporan sebagai kejadian baru
-     berstatus Diterima (received) dan
-     mengembalikan nomor laporan.
-  9. Aplikasi menampilkan layar Laporan Terkirim
-     dengan nomor laporan dan status Diterima.
-     (+ Kembali ke Beranda)
+  1. Warga membuka Beranda Warga.
+  2. Aplikasi mengambil lokasi Warga, menampilkan koordinat dan
+     akurasinya di atas tombol LAPOR, lalu menanyakan ke API apakah
+     lokasi itu berada di Kabupaten Sekadau.
+     (setiap Beranda dibuka / ditarik; wilayah dari API)
+  3. Warga menekan tombol LAPOR di beranda.
+  4. Aplikasi membuka kamera; warga memotret titik api.
+     (pratinjau foto: Ulangi / Lanjutkan; satu laporan satu foto)
+  5. Aplikasi mengambil koordinat GPS beserta akurasinya
+     dan waktu secara otomatis.
+     (lokasi diambil ulang saat layar Isi Laporan terbuka;
+     waktu lapor = waktu foto; akurasi tanpa ambang)
+  6. Warga dapat menulis keterangan paling banyak
+     300 karakter, tanpa memilih kategori. (penghitung "n/300")
+  7. Warga menekan Kirim Laporan.
+  8. Aplikasi memeriksa foto sudah ada dan keterangan
+     tidak melebihi 300 karakter. (juga lokasi sudah didapat)
+  9. Aplikasi memperkecil foto tanpa menghapus EXIF lokasi,
+     lalu mengirim laporan beserta nomor unik perangkat ke API.
+  10. API menyimpan laporan sebagai kejadian baru berstatus
+      Diterima (received) dan mengembalikan nomor laporan.
+  11. Aplikasi menampilkan layar Laporan Terkirim dengan
+      nomor laporan dan status Diterima. (+ Kembali ke Beranda)
   <b>Alur alternatif</b>
-  2a. Izin kamera/lokasi belum ada: penjelasan,
-      Lanjutkan, minta izin; ditolak (atau permanen):
-      "Izin kamera dan lokasi diperlukan …" +
-      Buka Pengaturan / Kembali.
-  2b. Kamera dibatalkan: kembali ke Beranda Warga.
-  3a. GPS gagal (30 detik / layanan mati):
-      "Lokasi tidak ditemukan. Aktifkan GPS lalu
-      tekan Coba Lagi." + Coba Lagi.
-  4a. Keluar sebelum Kirim: "Batalkan laporan?";
-      ya = isian dibuang, ke Beranda.
-  6a. Foto belum ada / keterangan > 300: pesan pada
-      bagian yang salah, tidak dikirim. ("Keterangan
-      paling banyak 300 karakter."; lokasi belum
-      ada = pesan 3a)
-  7a. Jaringan tidak tersedia (termasuk gagal
-      terhubung / batas waktu habis): lanjut ke UC-04.
-  8a. Di luar Kabupaten Sekadau: tidak disimpan;
-      pesan + Telepon 110 + Kembali ke Beranda;
-      isian dibuang.
-  8b. <= 50 m dari kejadian terbuka: laporan ganda;
-      pesan + nomor laporan Warga + nomor laporan
-      utama + status yang diikuti + Kembali ke Beranda.
-  8c. Galat validasi API / server / respons tak
-      terduga: "Gagal mengirim laporan, coba lagi";
-      isian tetap.
-  ~*a. 401 saat mengirim: alur ~*a UC-02.
-  <b>Pascakondisi:</b> laporan tersimpan di API dan
-  dikirim ke Admin Polres serta Admin Polsek
-  wilayah, atau dikaitkan sebagai laporan ganda.
+  1a. Pertama tiba di Beranda: penjelasan izin lokasi + Lanjutkan,
+      lalu dialog izin lokasi (sekali per perangkat).
+  2a. Izin lokasi belum diberikan: "Izin lokasi belum diberikan."
+  2b. Lokasi tidak didapat: "Lokasi tidak ditemukan. Aktifkan GPS."
+  2c. API: di luar Kabupaten Sekadau → lencana "Di luar wilayah Sekadau".
+  2d. Wilayah tak dapat diperiksa → koordinat tanpa lencana.
+  3a. LAPOR saat di luar wilayah: popup teks 10a + Hubungi 110 / Tutup;
+      laporan tidak dimulai.
+  3b. LAPOR saat lokasi belum didapat: tunggu / coba sekali lagi; gagal →
+      "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan LAPOR lagi."
+  4a. Izin kamera atau lokasi belum diberikan: aplikasi menampilkan
+      penjelasan singkat lalu meminta izin; jika ditolak, laporan
+      tidak dapat dibuat dan aplikasi menjelaskan cara mengaktifkannya.
+      (diperiksa saat LAPOR; tombol Buka Pengaturan dan Kembali)
+  4b. Kamera dibatalkan sebelum ada foto: kembali ke Beranda Warga.
+  5a. GPS gagal didapat: aplikasi menampilkan pesan untuk
+      mengaktifkan GPS dan mencoba lagi (EXIF menunggu P-13).
+      (gagal 30 detik / layanan lokasi mati; tombol Coba Lagi)
+  6a. Keluar dari Isi Laporan sebelum Kirim: konfirmasi
+      "Batalkan laporan?"; disetujui = isian dibuang, ke Beranda.
+  8a. Foto belum ada atau keterangan lebih dari 300 karakter:
+      aplikasi menampilkan pesan pada bagian yang salah,
+      laporan tidak dikirim. ("Keterangan paling banyak 300 karakter.";
+      lokasi belum ada = pesan 5a)
+  9a. Jaringan tidak tersedia: lanjut ke UC-04.
+      (termasuk gagal terhubung dan batas waktu habis)
+  10a. Lokasi di luar Kabupaten Sekadau: API tidak menyimpan
+       laporan; aplikasi menampilkan pesan dan tombol Telepon 110.
+       (+ Kembali ke Beranda; isian dibuang)
+  10b. Lokasi <= 50 m dari kejadian yang masih terbuka: API
+       mengaitkannya sebagai laporan ganda; aplikasi menampilkan
+       nomor laporan utama dan status yang diikuti.
+       (+ nomor laporan Warga; Kembali ke Beranda)
+  10c. Galat validasi API / galat server / respons tak terduga:
+       "Gagal mengirim laporan, coba lagi"; isian tetap.
+  ~*a. 401 saat mengirim: alur ~*a UC-02 (sesi berakhir).
+  <b>Pascakondisi:</b> laporan tersimpan di API dan dikirim bersamaan
+  ke Admin Polres serta Admin Polsek wilayah, atau dikaitkan
+  sebagai laporan ganda.
 end note
 
 note over RS, SS
@@ -112,7 +122,7 @@ note over RS, SS
   ReportSentPage, OutOfAreaPage, DuplicateReportPage (pola P-1 UC-02)
 end note
 
-== Lokasi dan wilayah di Beranda Warga (FR-019, FR-020; clarify 2026-12-02) ==
+== 1–2. Warga membuka Beranda Warga; aplikasi menampilkan lokasi dan memeriksa wilayah (FR-019, FR-020) ==
 note over CH, HLS
   Rute Beranda: onMount → await HLS.promptIfFirstTime(),
   lalu NPS.promptIfFirstTime() (UC-07): penjelasan izin
@@ -121,7 +131,7 @@ end note
 CH -> HLS : promptIfFirstTime()
 HLS -> PPL : wasAsked()
 PPL --> HLS : boolean
-opt belum pernah diminta di perangkat ini
+opt 1a belum pernah diminta di perangkat ini
   HLS -> CH : showLocationPrompt()
   note right of CH
     "Izinkan lokasi agar Lapor Api dapat menandai
@@ -139,14 +149,14 @@ CH -> HLS : loadLocation()
 note right of CH : juga saat Beranda ditarik ke bawah (FR-019)
 HLS -> PM : checkLocation()
 PM --> HLS : PermissionState
-alt izin lokasi ditolak
+alt 2a izin lokasi ditolak
   HLS -> CH : showLocationDenied()
   note right of CH : "Izin lokasi belum diberikan."
 else izin ada
   HLS -> CH : showLocating()
   note right of CH : "Mencari lokasi…"
   HLS -> LOC : getCurrentLocation(30000)
-  alt lokasi tidak didapat (GPS mati / 30 detik)
+  alt 2b lokasi tidak didapat (GPS mati / 30 detik)
     LOC --> HLS : LocationUnavailableError
     HLS -> CH : showLocationUnavailable()
     note right of CH : "Lokasi tidak ditemukan. Aktifkan GPS."
@@ -157,20 +167,20 @@ else izin ada
     note right of CH : ikon lokasi + Mono/S 5 desimal + "±N m"
     HLS -> API : checkArea(location)
     note right of API : endpoint wilayah API (FR-016, FR-020)
-    alt API: di luar Kabupaten Sekadau
+    alt 2c API: di luar Kabupaten Sekadau
       API --> HLS : AreaCheckData(inside = false)
       HLS -> CH : showOutsideArea()
       note right of CH : lencana "Di luar wilayah Sekadau"
     else di dalam wilayah
       API --> HLS : AreaCheckData(inside = true)
-    else gagal (jaringan / galat API / 401)
+    else 2d gagal (jaringan / galat API / 401)
       API --> HLS : NetworkError / ApiError
       note right of HLS : tanpa lencana (FR-020); 401 → ~*a UC-02
     end
   end
 end
 
-== 1. Warga menekan tombol LAPOR di beranda ==
+== 3. Warga menekan tombol LAPOR di beranda ==
 A -> CH : tekan "LAPOR"
 CH -> RS : startReport()
 RS -> HLS : checkBeforeReport()
@@ -179,21 +189,21 @@ note right of HLS
   didapat → loadLocation() sekali lagi (FR-021)
 end note
 HLS --> RS : ReportReadiness
-alt locationUnavailable (lokasi tetap tidak didapat)
+alt 3b locationUnavailable (lokasi tetap tidak didapat)
   RS -> CH : showLocationRequired()
   note right of CH : "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan LAPOR lagi."; kamera tidak dibuka
-else outsideArea (API: di luar Kabupaten Sekadau)
+else 3a outsideArea (API: di luar Kabupaten Sekadau)
   RS -> OAD : open()
   note right of OAD
     "Lokasi Anda di luar Kabupaten Sekadau. Laporan tidak
-    dapat diproses. Hubungi Call Center 110." (teks 8a)
+    dapat diproses. Hubungi Call Center 110." (teks 10a)
     + Hubungi 110 (UC-06) + Tutup; laporan tidak dimulai
   end note
-  opt Tutup
+  opt 3a Tutup
     A -> OAD : tekan "Tutup"
     OAD -> OAD : close()
   end
-else ready / permissionDenied (izin lokasi ditolak → 2a meminta lagi)
+else ready / permissionDenied (izin lokasi ditolak → 4a meminta lagi)
   note right of RS : wilayah tidak dapat diperiksa → ready (FR-021, draf UC-04 tetap mungkin)
 end
 RS -> PM : checkCameraAndLocation()
@@ -201,26 +211,26 @@ PM --> RS : PermissionState
 
 alt izin kamera dan lokasi sudah diberikan
   RS -> RS : openCamera()
-  note right of RS : lihat langkah 2
-else 2a izin belum diberikan (prompt)
-  == 2a. Penjelasan singkat lalu meminta izin ==
+  note right of RS : lihat langkah 4
+else 4a izin belum diberikan (prompt)
+  == 4a. Penjelasan singkat lalu meminta izin ==
   RS -> PP : showExplanation()
   A -> PP : tekan "Lanjutkan"
   PP -> RS : requestPermissions()
   RS -> PM : requestCameraAndLocation()
   note right of PM : kamera lalu lokasi, berurutan
   PM --> RS : PermissionState
-  alt 2a diizinkan keduanya
+  alt 4a diizinkan keduanya
     RS -> RS : openCamera()
-  else 2a salah satu ditolak
+  else 4a salah satu ditolak
     RS -> PP : showDenied()
   end
-else 2a ditolak permanen
+else 4a ditolak permanen
   RS -> PP : showDenied()
   note right of PP : permintaan sistem tidak muncul
 end
 
-opt 2a pesan penolakan tampil
+opt 4a pesan penolakan tampil
   alt Warga menekan Buka Pengaturan
     A -> PP : tekan "Buka Pengaturan"
     PP -> DS : openAppPermissionSettings()
@@ -231,12 +241,12 @@ opt 2a pesan penolakan tampil
   end
 end
 
-== 2. Aplikasi membuka kamera; Warga memotret titik api ==
+== 4. Aplikasi membuka kamera; Warga memotret titik api ==
 RS -> CAM : takePhoto()
 note right of CAM : hanya kamera, bukan galeri (FR-05)
 A -> CAM : memotret / membatalkan
 CAM --> RS : CapturedImage | null
-alt 2b kamera dibatalkan (null)
+alt 4b kamera dibatalkan (null)
   RS -> CH : open()
   note right of CH : laporan tidak dibuat
 else foto diambil
@@ -246,7 +256,7 @@ else foto diambil
     A -> PV : tekan "Ulangi"
     PV -> RS : retakePhoto()
     RS -> RS : openCamera()
-    note right of RS : kembali ke awal langkah 2; foto lama diganti
+    note right of RS : kembali ke awal langkah 4; foto lama diganti
   else Warga menekan Lanjutkan
     A -> PV : tekan "Lanjutkan"
     PV -> RS : acceptPhoto()
@@ -257,12 +267,12 @@ else foto diambil
     end note
     RS -> RF : open(report)
 
-    == 3. Aplikasi mengambil koordinat GPS, akurasi, dan waktu ==
+    == 5. Aplikasi mengambil koordinat GPS, akurasi, dan waktu ==
     RS -> RS : locate()
     RS -> RF : showLocating()
     note right of RF : "Mencari lokasi…"
     RS -> LOC : getCurrentLocation(30000)
-    alt 3a lokasi tidak didapat dalam 30 detik / layanan lokasi mati
+    alt 5a lokasi tidak didapat dalam 30 detik / layanan lokasi mati
       LOC --> RS : LocationUnavailableError
       RS -> RF : showLocationError()
       note right of RF
@@ -272,7 +282,7 @@ else foto diambil
       opt Warga menekan Coba Lagi
         A -> RF : tekan "Coba Lagi"
         RF -> RS : locate()
-        note right of RS : ulangi langkah 3
+        note right of RS : ulangi langkah 5
       end
     else lokasi didapat
       LOC --> RS : LocationReading
@@ -285,7 +295,7 @@ else foto diambil
   end
 end
 
-== 4. Warga menulis keterangan (paling banyak 300 karakter, tanpa kategori) ==
+== 6. Warga menulis keterangan (paling banyak 300 karakter, tanpa kategori) ==
 A -> RF : ketik keterangan
 RF -> RS : updateDescription(text)
 RS -> R : setDescription(text)
@@ -295,34 +305,34 @@ RS --> RF : number
 RF -> RF : showCharCount(length)
 note right of RF : "n/300"; ketikan > 300 tidak dipotong
 
-== 4a. Warga keluar dari layar Isi Laporan sebelum Kirim Laporan ==
+== 6a. Warga keluar dari layar Isi Laporan sebelum Kirim Laporan ==
 opt Warga menekan kembali
   A -> RF : tekan kembali
   RF -> CD : open()
   note right of CD : "Batalkan laporan?"
-  alt 4a ya
+  alt 6a ya
     A -> CD : tekan "Ya"
     CD -> RS : discardReport()
     note right of RS : currentReport = null (isian dibuang)
     CD -> CH : open()
-    note right of CD : P-1d: discardReport() tidak membuka Beranda (dipakai juga di 8a)
-  else 4a tidak
+    note right of CD : P-1d: discardReport() tidak membuka Beranda (dipakai juga di 10a)
+  else 6a tidak
     A -> CD : tekan "Tidak"
     CD -> RF : resumeEditing()
     note right of RF : isian tetap
   end
 end
 
-== 5. Warga menekan Kirim Laporan ==
+== 7. Warga menekan Kirim Laporan ==
 A -> RF : tekan "Kirim Laporan"
 RF -> RS : submit()
 RS -> SS : submit(report)
 
-== 6. Aplikasi memeriksa foto, lokasi, dan keterangan ==
+== 8. Aplikasi memeriksa foto, lokasi, dan keterangan ==
 SS -> R : validate()
 R --> SS : ReportFieldError[]
 
-alt 6a ada isian yang salah
+alt 8a ada isian yang salah
   SS --> RS : SubmitOutcome(invalid, fieldErrors)
   RS -> RF : showFieldErrors(fieldErrors)
   note right of RF
@@ -330,15 +340,15 @@ alt 6a ada isian yang salah
     300 karakter."; foto belum ada (pengaman).
     Laporan tidak dikirim.
   end note
-  opt 6a lokasi belum didapat
+  opt 8a lokasi belum didapat
     RS -> RF : showLocationError()
-    note right of RF : pesan 3a
+    note right of RF : pesan 5a
   end
 else isian benar
-  == 7. Aplikasi memperkecil foto lalu mengirim laporan beserta nomor unik perangkat ==
+  == 9. Aplikasi memperkecil foto lalu mengirim laporan beserta nomor unik perangkat ==
   SS -> N : isOnline()
   N --> SS : boolean
-  alt 7a perangkat tidak terhubung (sebelum mengirim)
+  alt 9a perangkat tidak terhubung (sebelum mengirim)
     SS --> RS : SubmitOutcome(offline)
     ref over RS : UC-04 Menyimpan dan mengirim ulang draf laporan
     note right of RS : P-1c: offlineHandler?.(report); kosong sampai UC-04
@@ -359,13 +369,13 @@ else isian benar
       keterangan, device_report_id
     end note
 
-    == 8. API menyimpan laporan dan mengembalikan nomor laporan ==
-    alt 7a gagal terhubung / batas waktu habis
+    == 10. API menyimpan laporan dan mengembalikan nomor laporan ==
+    alt 9a gagal terhubung / batas waktu habis
       API --> SS : NetworkError
       SS --> RS : SubmitOutcome(offline)
       ref over RS : UC-04 Menyimpan dan mengirim ulang draf laporan
       note right of RS : nomor unik sama, aman dari laporan ganda (FR-13)
-    else 8a di luar Kabupaten Sekadau (422 out_of_area)
+    else 10a di luar Kabupaten Sekadau (422 out_of_area)
       API --> SS : OutOfAreaError
       SS --> RS : SubmitOutcome(outOfArea)
       RS -> RS : discardReport()
@@ -382,7 +392,7 @@ else isian benar
       API --> SS : ApiError(401)
       SS --> RS : SubmitOutcome(sessionExpired)
       note right of RS : tidak ada tindakan lain; layar Masuk sudah dibuka
-    else 8c galat validasi API / galat server / respons tak terduga
+    else 10c galat validasi API / galat server / respons tak terduga
       API --> SS : ApiError(status)
       SS --> RS : SubmitOutcome(failed)
       RS -> RF : showSendFailed()
@@ -392,7 +402,7 @@ else isian benar
       SS -> I : new Incident(status, mainReportNumber)
       note right of I : laporan baru: mainReportNumber = reportNumber
       SS -> R : markSent(reportNumber, incident)
-      alt 8b laporan ganda (isDuplicate)
+      alt 10b laporan ganda (isDuplicate)
         SS --> RS : SubmitOutcome(duplicate, report)
         RS -> DP : open(report)
         note right of DP
@@ -402,7 +412,7 @@ else isian benar
           yang diikuti + Kembali ke Beranda
         end note
       else kejadian baru
-        == 9. Aplikasi menampilkan layar Laporan Terkirim ==
+        == 11. Aplikasi menampilkan layar Laporan Terkirim ==
         SS --> RS : SubmitOutcome(sent, report)
         RS -> SP : open(report)
         note right of SP
@@ -414,14 +424,14 @@ else isian benar
   end
 end
 
-== Kembali ke Beranda dari layar hasil (9, 8a, 8b) ==
-alt dari Laporan Terkirim (9)
+== Kembali ke Beranda dari layar hasil (11, 10a, 10b) ==
+alt dari Laporan Terkirim (11)
   A -> SP : tekan "Kembali ke Beranda"
   SP -> CH : open()
-else dari Di Luar Wilayah (8a)
+else dari Di Luar Wilayah (10a)
   A -> OA : tekan "Kembali ke Beranda"
   OA -> CH : open()
-else dari Laporan Ganda (8b)
+else dari Laporan Ganda (10b)
   A -> DP : tekan "Kembali ke Beranda"
   DP -> CH : open()
 end

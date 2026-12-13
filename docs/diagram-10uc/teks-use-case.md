@@ -1,6 +1,6 @@
 # Teks use case — 11 use case (2026-12-12)
 
-Teks ini sama dengan catatan di robustness, sequence, dan draw.io. UC-01 sampai UC-10 mengikuti teks diagram 10 use case sebelumnya (docs/diagram-rs, sesuai specs/0xx/spec.md) dengan bahasa yang diparafrase. UC-11 dipisah dari UC-02 pada 2026-12-12 (Code Review and Model Update).
+Teks ini sama dengan catatan di robustness, sequence, dan draw.io. UC-01 sampai UC-10 mengikuti teks diagram 10 use case sebelumnya (docs/diagram-rs, sesuai specs/0xx/spec.md) dengan bahasa yang diparafrase. UC-11 dipisah dari UC-02 pada 2026-12-12 (Code Review and Model Update). Nomor langkah UC-03 disunting pada 2026-12-13: bagian lokasi di Beranda menjadi langkah 1–2 dan alternatif 1a, 2a–2d, 3a, 3b.
 
 ## UC-01
 
@@ -87,67 +87,80 @@ Sesi berakhir saat aplikasi dipakai: aplikasi menghapus sesi dan
 Aktor: Warga
 Prasyarat: Warga sudah masuk (UC-02).
 **Alur utama**
-1. Warga menekan tombol LAPOR di Beranda.
-2. Aplikasi membuka kamera, lalu Warga memotret titik api. Setelah
+1. Warga membuka Beranda Warga.
+2. Aplikasi mengambil lokasi Warga, menampilkan koordinat dan
+   ketepatannya di atas tombol LAPOR, lalu menanyakan ke server
+   apakah lokasi itu berada di Kabupaten Sekadau. Lokasi diambil
+   setiap Beranda dibuka atau ditarik ke bawah.
+3. Warga menekan tombol LAPOR di Beranda.
+4. Aplikasi membuka kamera, lalu Warga memotret titik api. Setelah
    memotret, aplikasi menampilkan pratinjau foto dengan pilihan
    Ulangi atau Lanjutkan. Satu laporan berisi satu foto.
-3. Aplikasi mengambil lokasi GPS beserta ketepatannya dan waktu
-   secara otomatis. Lokasi diambil saat layar Isi Laporan terbuka,
-   dan waktu lapor sama dengan waktu foto diambil.
-4. Warga dapat menulis keterangan paling banyak 300 karakter tanpa
+5. Aplikasi mengambil lokasi GPS beserta ketepatannya dan waktu
+   secara otomatis. Lokasi diambil ulang saat layar Isi Laporan
+   terbuka, dan waktu lapor sama dengan waktu foto diambil.
+6. Warga dapat menulis keterangan paling banyak 300 karakter tanpa
    memilih kategori. Jumlah karakter tampil di bawah isian.
-5. Warga menekan Kirim Laporan.
-6. Aplikasi memeriksa bahwa foto dan lokasi sudah ada dan keterangan
+7. Warga menekan Kirim Laporan.
+8. Aplikasi memeriksa bahwa foto dan lokasi sudah ada dan keterangan
    tidak lebih dari 300 karakter.
-7. Aplikasi memperkecil ukuran foto tanpa menghapus data lokasi di
+9. Aplikasi memperkecil ukuran foto tanpa menghapus data lokasi di
    dalamnya, lalu mengirim laporan beserta kode unik laporan ke
    server.
-8. Server menyimpan laporan sebagai kejadian baru berstatus Diterima
-   dan mengirim nomor laporan.
-9. Aplikasi menampilkan layar Laporan Terkirim berisi nomor laporan
-   dan status Diterima, dengan tombol Kembali ke Beranda.
+10. Server menyimpan laporan sebagai kejadian baru berstatus
+    Diterima dan mengirim nomor laporan.
+11. Aplikasi menampilkan layar Laporan Terkirim berisi nomor laporan
+    dan status Diterima, dengan tombol Kembali ke Beranda.
 **Alur alternatif**
-2a. Izin kamera atau lokasi belum diberikan saat LAPOR ditekan:
+1a. Warga pertama kali tiba di Beranda di perangkat ini: aplikasi
+    menjelaskan mengapa izin lokasi diperlukan, lalu memintanya.
+2a. Izin lokasi belum diberikan: aplikasi menampilkan "Izin lokasi
+    belum diberikan."
+2b. Lokasi tidak didapat: aplikasi menampilkan "Lokasi tidak
+    ditemukan. Aktifkan GPS."
+2c. Server menyatakan lokasi di luar Kabupaten Sekadau: aplikasi
+    menampilkan tanda "Di luar wilayah Sekadau" di samping
+    koordinat.
+2d. Wilayah tidak dapat diperiksa: koordinat tampil tanpa tanda
+    wilayah, dan laporan tetap dapat dibuat.
+3a. LAPOR ditekan saat lokasi di luar wilayah: aplikasi menampilkan
+    popup berisi pesan yang sama dengan 10a beserta tombol Hubungi
+    110 dan Tutup. Laporan tidak dimulai.
+3b. LAPOR ditekan saat lokasi belum didapat: aplikasi mencoba
+    mengambil lokasi sekali lagi. Jika tetap gagal, aplikasi
+    menampilkan "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan
+    LAPOR lagi." dan kamera tidak dibuka.
+4a. Izin kamera atau lokasi belum diberikan saat LAPOR ditekan:
     aplikasi menjelaskan mengapa izin diperlukan, lalu memintanya.
     Jika Warga menolak, laporan tidak dapat dibuat dan aplikasi
     menjelaskan cara mengaktifkan izin, dengan tombol Buka
     Pengaturan dan Kembali.
-2b. Warga menutup kamera sebelum memotret: aplikasi kembali ke
+4b. Warga menutup kamera sebelum memotret: aplikasi kembali ke
     Beranda Warga.
-3a. GPS mati atau lokasi tidak ditemukan dalam 30 detik: aplikasi
+5a. GPS mati atau lokasi tidak ditemukan dalam 30 detik: aplikasi
     menampilkan "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan
     Coba Lagi." dengan tombol Coba Lagi.
-4a. Warga keluar dari layar Isi Laporan sebelum mengirim: aplikasi
+6a. Warga keluar dari layar Isi Laporan sebelum mengirim: aplikasi
     bertanya "Batalkan laporan?". Jika Warga memilih Ya, isian
     dibuang dan aplikasi kembali ke Beranda.
-6a. Foto belum ada atau keterangan lebih dari 300 karakter: aplikasi
+8a. Foto belum ada atau keterangan lebih dari 300 karakter: aplikasi
     menampilkan pesan pada bagian yang salah, misalnya "Keterangan
     paling banyak 300 karakter.", dan laporan tidak dikirim.
-7a. Tidak ada koneksi internet, atau pengiriman terputus atau
+9a. Tidak ada koneksi internet, atau pengiriman terputus atau
     terlalu lama: aplikasi menyimpan laporan sebagai draf.
-8a. Lokasi berada di luar Kabupaten Sekadau: server tidak menyimpan
-    laporan. Aplikasi membuang isian dan menampilkan layar Di Luar
-    Wilayah berisi "Lokasi Anda di luar Kabupaten Sekadau. Laporan
-    tidak dapat diproses. Hubungi Call Center 110." dengan tombol
-    Telepon 110 dan Kembali ke Beranda.
-8b. Sudah ada kejadian yang masih ditangani dalam jarak 50 m: server
-    mencatat laporan ini sebagai laporan ganda. Aplikasi menampilkan
-    nomor laporan Warga, nomor laporan utama, dan status kejadian
-    yang diikuti, dengan tombol Kembali ke Beranda.
-8c. Server menolak laporan, sedang bermasalah, atau jawabannya tidak
-    dikenali: aplikasi menampilkan "Gagal mengirim laporan, coba
-    lagi". Isian tetap.
+10a. Lokasi berada di luar Kabupaten Sekadau: server tidak menyimpan
+     laporan. Aplikasi membuang isian dan menampilkan layar Di Luar
+     Wilayah berisi "Lokasi Anda di luar Kabupaten Sekadau. Laporan
+     tidak dapat diproses. Hubungi Call Center 110." dengan tombol
+     Telepon 110 dan Kembali ke Beranda.
+10b. Sudah ada kejadian yang masih ditangani dalam jarak 50 m:
+     server mencatat laporan ini sebagai laporan ganda. Aplikasi
+     menampilkan nomor laporan Warga, nomor laporan utama, dan
+     status kejadian yang diikuti, dengan tombol Kembali ke Beranda.
+10c. Server menolak laporan, sedang bermasalah, atau jawabannya
+     tidak dikenali: aplikasi menampilkan "Gagal mengirim laporan,
+     coba lagi". Isian tetap.
 *a. Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk.
-**Lokasi di Beranda:** saat pertama tiba di Beranda, aplikasi
-  meminta izin lokasi. Setiap Beranda dibuka atau ditarik ke bawah,
-  aplikasi menampilkan koordinat dan ketepatan lokasi di atas tombol
-  LAPOR, lalu menanyakan ke server apakah lokasi itu di Kabupaten
-  Sekadau; jika tidak, tampil tanda "Di luar wilayah Sekadau". Saat
-  LAPOR ditekan: jika izin lokasi ditolak, aplikasi memintanya lagi;
-  jika GPS gagal, aplikasi mencoba sekali lagi lalu menampilkan
-  pesan; jika lokasi di luar wilayah, tampil popup berisi pesan yang
-  sama dengan 8a beserta tombol Hubungi 110 dan Tutup; jika wilayah
-  tidak dapat diperiksa, laporan tetap dapat dibuat.
 **Pascakondisi:** laporan tersimpan di server dan diteruskan ke
   Admin Polres serta Admin Polsek wilayah, atau dicatat sebagai
   laporan ganda.

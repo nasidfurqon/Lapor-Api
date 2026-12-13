@@ -4,6 +4,7 @@
 ' revisi bagian Draf Laporan di Beranda (FR-005b, clarify 2026-12-02) disetujui peneliti 2026-12-02;
 ' keluar akun dipindah ke halaman Akun UC-02 (FR-014, clarify UC-02 2026-12-02) disetujui peneliti 2026-12-02; sejak 2026-12-12 halaman Akun dan keluar akun diatur UC-11
 ' SUMBER: specs/004-uc04-draf-laporan/spec.md
+' penyuntingan 2026-12-13: rujukan nomor langkah UC-03 diperbarui mengikuti penomoran baru UC-03 (teks dan label saja; objek, pesan, dan hubungan tetap)
 !include ../../docs/model/gaya.puml
 left to right direction
 title UC-04 · Menyimpan dan mengirim ulang draf laporan — Robustness Diagram
@@ -14,7 +15,7 @@ note as UCT
   tidak tersedia. UC ini memperluas (extend) UC-03.
   <b>Alur utama</b>
   1. Aplikasi mendeteksi pengiriman gagal karena jaringan
-     tidak tersedia. (UC-03 7a: tidak terhubung, gagal
+     tidak tersedia. (UC-03 9a: tidak terhubung, gagal
      terhubung, atau batas waktu habis)
   2. Aplikasi menyimpan laporan sebagai draf di perangkat beserta
      foto, lokasi, waktu, keterangan, dan nomor unik perangkat.
@@ -38,17 +39,17 @@ note as UCT
   6. API menyimpan laporan, atau mengembalikan laporan yang sudah
      pernah tersimpan dengan nomor unik tersebut.
   7. Aplikasi menghapus draf dari perangkat dan menampilkan hasil
-     seperti UC-03 langkah 9. (Laporan Terkirim + Kembali ke Beranda)
+     seperti UC-03 langkah 11. (Laporan Terkirim + Kembali ke Beranda)
   <b>Alur alternatif</b>
   2a. Draf gagal disimpan (mis. memori penuh): "Draf tidak dapat
       disimpan. Kosongkan ruang penyimpanan perangkat lalu coba lagi.";
       tetap di Isi Laporan dengan isian utuh.
   5a. Jaringan masih belum tersedia: draf tetap tersimpan
       dan aplikasi menampilkan pesan.
-      (definisi 7a UC-03; "Jaringan belum tersedia. Draf tetap
+      (definisi 9a UC-03; "Jaringan belum tersedia. Draf tetap
       tersimpan, coba kirim ulang nanti." di Daftar Draf / Beranda)
   6a. Hasilnya di luar wilayah atau laporan ganda: aplikasi
-      mengikuti alternatif 8a atau 8b pada UC-03.
+      mengikuti alternatif 10a atau 10b pada UC-03.
       (draf dihapus pada 8a maupun 8b)
   6b. Galat validasi API / galat server / respons tak terduga:
       "Gagal mengirim laporan, coba lagi" di Daftar Draf / Beranda;
@@ -100,13 +101,13 @@ entity "Lokasi" as ELo
 entity "Kejadian" as EK
 entity "Status Penanganan" as ES
 
-' Titik perluasan: UC-03 langkah 5–7 (Kirim Laporan) gagal di 7a
-A --> BL : "UC-03 5"
-BL --> C0 : "UC-03 5"
-C0 --> API : "UC-03 7"
+' Titik perluasan: UC-03 langkah 7–9 (Kirim Laporan) gagal di 9a
+A --> BL : "UC-03 7"
+BL --> C0 : "UC-03 7"
+C0 --> API : "UC-03 9"
 
 ' 1. Pengiriman gagal karena jaringan tidak tersedia
-C0 --> C1 : "1 (UC-03 7a)"
+C0 --> C1 : "1 (UC-03 9a)"
 
 ' 2. Laporan disimpan sebagai draf milik Warga yang sedang masuk
 C1 --> C2 : "2"
@@ -156,7 +157,7 @@ C5 --> BD : "5 Mengirim…, Kirim ulang nonaktif"
 C5 --> BB : "5 Mengirim…, Kirim ulang nonaktif"
 C5 --> API : "5, 6"
 
-' 6–7. Tersimpan / laporan lama dikembalikan: draf dihapus, hasil seperti UC-03 langkah 9
+' 6–7. Tersimpan / laporan lama dikembalikan: draf dihapus, hasil seperti UC-03 langkah 11
 C5 --> C7 : "6, 6a"
 C7 --> ED : "7, 6a hapus"
 C7 --> C9 : "7"
@@ -172,7 +173,7 @@ C5 --> C5a : "5a"
 C5a --> BD : "5a"
 C5a --> BB : "5a"
 
-' 6a. Di luar wilayah (UC-03 8a) atau laporan ganda (UC-03 8b): draf dihapus lebih dulu
+' 6a. Di luar wilayah (UC-03 10a) atau laporan ganda (UC-03 10b): draf dihapus lebih dulu
 C7 --> C6a1 : "6a (8a)"
 C6a1 --> BW : "6a"
 BW --> A : "6a"

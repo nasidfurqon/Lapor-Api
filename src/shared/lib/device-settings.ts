@@ -1,5 +1,5 @@
 /**
- * DeviceSettings «boundary» — class-UC-03 (robustness "Pengaturan Perangkat"; 2a Buka Pengaturan).
+ * DeviceSettings «boundary» — class-UC-03 (robustness "Pengaturan Perangkat"; 4a Buka Pengaturan).
  * Memanggil plugin native lokal AppSettings (android/app/.../AppSettingsPlugin.java; research R-18,
  * constitution 1.1.0). Di peramban tidak ada tindakan.
  */

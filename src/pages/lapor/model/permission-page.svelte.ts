@@ -8,7 +8,7 @@ export type PermissionMode = 'explanation' | 'denied';
 /** Keadaan tampilan PermissionPage (S3a), dibaca PermissionPage.svelte (research R-09). */
 export const permissionView = $state<{ mode: PermissionMode }>({ mode: 'explanation' });
 
-/** PermissionPage «boundary» — class-UC-03; metode dipanggil ReportService (sequence 2a). */
+/** PermissionPage «boundary» — class-UC-03; metode dipanggil ReportService (sequence 4a). */
 export const permissionPage = {
 	/** RS -> PP : showExplanation() */
 	showExplanation(): void {

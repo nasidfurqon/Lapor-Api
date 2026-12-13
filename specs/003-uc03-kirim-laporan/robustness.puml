@@ -1,6 +1,6 @@
 @startuml robustness-UC-03
 ' UC-03 · Mengirim laporan karhutla
-' STATUS: FIX (PDR-UC-03, 2026-11-30) — revisi lokasi dan wilayah di Beranda (FR-019–FR-021, clarify 2026-12-02) disetujui peneliti 2026-12-02
+' STATUS: FIX (PDR-UC-03, 2026-11-30) — revisi lokasi dan wilayah di Beranda (FR-019–FR-021, clarify 2026-12-02) disetujui peneliti 2026-12-02; penyuntingan 2026-12-13: bagian Beranda menjadi langkah 1–2 dan 1a, 2a–2d, 3a, 3b, nomor langkah lain bergeser (label saja, objek dan hubungan tetap)
 ' SUMBER: specs/003-uc03-kirim-laporan/spec.md
 !include ../../docs/model/gaya.puml
 left to right direction
@@ -9,56 +9,66 @@ title UC-03 · Mengirim laporan karhutla — Robustness Diagram
 note as UCT
   <b>UC-03 Mengirim laporan karhutla</b>
   <b>Alur utama</b>
-  1. Warga menekan tombol LAPOR di beranda.
-  2. Aplikasi membuka kamera; warga memotret titik api.
+  1. Warga membuka Beranda Warga.
+  2. Aplikasi mengambil lokasi Warga, menampilkan koordinat dan
+     akurasinya di atas tombol LAPOR, lalu menanyakan ke API apakah
+     lokasi itu berada di Kabupaten Sekadau.
+     (setiap Beranda dibuka / ditarik; wilayah dari API)
+  3. Warga menekan tombol LAPOR di beranda.
+  4. Aplikasi membuka kamera; warga memotret titik api.
      (pratinjau foto: Ulangi / Lanjutkan; satu laporan satu foto)
-  3. Aplikasi mengambil koordinat GPS beserta akurasinya
+  5. Aplikasi mengambil koordinat GPS beserta akurasinya
      dan waktu secara otomatis.
-     (lokasi diambil saat layar Isi Laporan terbuka;
+     (lokasi diambil ulang saat layar Isi Laporan terbuka;
      waktu lapor = waktu foto; akurasi tanpa ambang)
-  4. Warga dapat menulis keterangan paling banyak
+  6. Warga dapat menulis keterangan paling banyak
      300 karakter, tanpa memilih kategori. (penghitung "n/300")
-  5. Warga menekan Kirim Laporan.
-  6. Aplikasi memeriksa foto sudah ada dan keterangan
+  7. Warga menekan Kirim Laporan.
+  8. Aplikasi memeriksa foto sudah ada dan keterangan
      tidak melebihi 300 karakter. (juga lokasi sudah didapat)
-  7. Aplikasi memperkecil foto tanpa menghapus EXIF lokasi,
+  9. Aplikasi memperkecil foto tanpa menghapus EXIF lokasi,
      lalu mengirim laporan beserta nomor unik perangkat ke API.
-  8. API menyimpan laporan sebagai kejadian baru berstatus
-     Diterima (received) dan mengembalikan nomor laporan.
-  9. Aplikasi menampilkan layar Laporan Terkirim dengan
-     nomor laporan dan status Diterima. (+ Kembali ke Beranda)
+  10. API menyimpan laporan sebagai kejadian baru berstatus
+      Diterima (received) dan mengembalikan nomor laporan.
+  11. Aplikasi menampilkan layar Laporan Terkirim dengan
+      nomor laporan dan status Diterima. (+ Kembali ke Beranda)
   <b>Alur alternatif</b>
-  2a. Izin kamera atau lokasi belum diberikan: aplikasi menampilkan
+  1a. Pertama tiba di Beranda: penjelasan izin lokasi + Lanjutkan,
+      lalu dialog izin lokasi (sekali per perangkat).
+  2a. Izin lokasi belum diberikan: "Izin lokasi belum diberikan."
+  2b. Lokasi tidak didapat: "Lokasi tidak ditemukan. Aktifkan GPS."
+  2c. API: di luar Kabupaten Sekadau → lencana "Di luar wilayah Sekadau".
+  2d. Wilayah tak dapat diperiksa → koordinat tanpa lencana.
+  3a. LAPOR saat di luar wilayah: popup teks 10a + Hubungi 110 / Tutup;
+      laporan tidak dimulai.
+  3b. LAPOR saat lokasi belum didapat: tunggu / coba sekali lagi; gagal →
+      "Lokasi tidak ditemukan. Aktifkan GPS lalu tekan LAPOR lagi."
+  4a. Izin kamera atau lokasi belum diberikan: aplikasi menampilkan
       penjelasan singkat lalu meminta izin; jika ditolak, laporan
       tidak dapat dibuat dan aplikasi menjelaskan cara mengaktifkannya.
       (diperiksa saat LAPOR; tombol Buka Pengaturan dan Kembali)
-  2b. Kamera dibatalkan sebelum ada foto: kembali ke Beranda Warga.
-  3a. GPS gagal didapat: aplikasi menampilkan pesan untuk
+  4b. Kamera dibatalkan sebelum ada foto: kembali ke Beranda Warga.
+  5a. GPS gagal didapat: aplikasi menampilkan pesan untuk
       mengaktifkan GPS dan mencoba lagi (EXIF menunggu P-13).
       (gagal 30 detik / layanan lokasi mati; tombol Coba Lagi)
-  4a. Keluar dari Isi Laporan sebelum Kirim: konfirmasi
+  6a. Keluar dari Isi Laporan sebelum Kirim: konfirmasi
       "Batalkan laporan?"; disetujui = isian dibuang, ke Beranda.
-  6a. Foto belum ada atau keterangan lebih dari 300 karakter:
+  8a. Foto belum ada atau keterangan lebih dari 300 karakter:
       aplikasi menampilkan pesan pada bagian yang salah,
-      laporan tidak dikirim. ("Keterangan paling banyak 300 karakter.")
-  7a. Jaringan tidak tersedia: lanjut ke UC-04.
+      laporan tidak dikirim. ("Keterangan paling banyak 300 karakter.";
+      lokasi belum ada = pesan 5a)
+  9a. Jaringan tidak tersedia: lanjut ke UC-04.
       (termasuk gagal terhubung dan batas waktu habis)
-  8a. Lokasi di luar Kabupaten Sekadau: API tidak menyimpan
-      laporan; aplikasi menampilkan pesan dan tombol Telepon 110.
-      (+ Kembali ke Beranda; isian dibuang)
-  8b. Lokasi <= 50 m dari kejadian yang masih terbuka: API
-      mengaitkannya sebagai laporan ganda; aplikasi menampilkan
-      nomor laporan utama dan status yang diikuti.
-      (+ nomor laporan Warga; Kembali ke Beranda)
-  8c. Galat validasi API / galat server / respons tak terduga:
-      "Gagal mengirim laporan, coba lagi"; isian tetap.
+  10a. Lokasi di luar Kabupaten Sekadau: API tidak menyimpan
+       laporan; aplikasi menampilkan pesan dan tombol Telepon 110.
+       (+ Kembali ke Beranda; isian dibuang)
+  10b. Lokasi <= 50 m dari kejadian yang masih terbuka: API
+       mengaitkannya sebagai laporan ganda; aplikasi menampilkan
+       nomor laporan utama dan status yang diikuti.
+       (+ nomor laporan Warga; Kembali ke Beranda)
+  10c. Galat validasi API / galat server / respons tak terduga:
+       "Gagal mengirim laporan, coba lagi"; isian tetap.
   ~*a. 401 saat mengirim: alur ~*a UC-02 (sesi berakhir).
-  <b>Lokasi di Beranda</b> (clarify 2026-12-02): izin lokasi diminta saat
-      pertama tiba di Beranda; koordinat + akurasi di atas LAPOR (dibuka /
-      ditarik); wilayah dari API → lencana "Di luar wilayah Sekadau".
-      LAPOR: izin ditolak → minta lagi; GPS gagal → coba sekali lagi lalu
-      pesan; di luar wilayah → popup teks 8a + Hubungi 110 / Tutup;
-      wilayah tak dapat dicek → laporan tetap jalan (8a di API, draf UC-04).
   <b>Pascakondisi:</b> laporan tersimpan di API dan dikirim bersamaan
   ke Admin Polres serta Admin Polsek wilayah, atau dikaitkan
   sebagai laporan ganda.
@@ -92,18 +102,18 @@ control "Kirim laporan" as C7k
 control "Tampilkan laporan terkirim" as C9
 control "Kembali ke beranda" as CB
 control "Buang isian laporan" as CX
-control "2a Tampilkan penjelasan izin" as C2a1
-control "2a Minta izin" as C2a2
-control "2a Tampilkan cara mengaktifkan izin" as C2a3
-control "2a Buka pengaturan izin" as C2a4
-control "3a Tampilkan aktifkan GPS" as C3a
-control "4a Tampilkan konfirmasi batal" as C4a
-control "4a Lanjutkan mengisi" as C4b
-control "6a Tandai bagian yang salah" as C6a
-control "7a Lanjut ke UC-04" as C7a
-control "8a Tampilkan di luar wilayah" as C8a
-control "8b Tampilkan laporan ganda" as C8b
-control "8c Tampilkan gagal mengirim" as C8c
+control "4a Tampilkan penjelasan izin" as C2a1
+control "4a Minta izin" as C2a2
+control "4a Tampilkan cara mengaktifkan izin" as C2a3
+control "4a Buka pengaturan izin" as C2a4
+control "5a Tampilkan aktifkan GPS" as C3a
+control "6a Tampilkan konfirmasi batal" as C4a
+control "6a Lanjutkan mengisi" as C4b
+control "8a Tandai bagian yang salah" as C6a
+control "9a Lanjut ke UC-04" as C7a
+control "10a Tampilkan di luar wilayah" as C8a
+control "10b Tampilkan laporan ganda" as C8b
+control "10c Tampilkan gagal mengirim" as C8c
 control "~*a Lanjut ke sesi berakhir UC-02" as CXa
 control "Tampilkan penjelasan izin lokasi" as CL1
 control "Ambil lokasi beranda" as CL2
@@ -117,113 +127,113 @@ entity "Kejadian" as EK
 entity "Status Penanganan" as ES
 
 ' 1. Warga menekan LAPOR di beranda; izin diperiksa
-A --> BB : "1"
-BB --> C1 : "1"
-C1 --> CI : "1"
+A --> BB : "3"
+BB --> C1 : "3"
+C1 --> CI : "3"
 
-' 2a. Izin belum ada: penjelasan, minta izin; ditolak: cara mengaktifkan
-CI --> C2a1 : "2a"
-C2a1 --> BI : "2a"
-A --> BI : "2a"
-BI --> C2a2 : "2a Lanjutkan"
-C2a2 --> C2 : "2a diizinkan"
-C2a2 --> C2a3 : "2a ditolak"
-CI --> C2a3 : "2a ditolak permanen"
-C2a3 --> BI : "2a"
-BI --> C2a4 : "2a Buka Pengaturan"
-C2a4 --> BS : "2a"
-BI --> CB : "2a Kembali"
+' 4a. Izin belum ada: penjelasan, minta izin; ditolak: cara mengaktifkan
+CI --> C2a1 : "4a"
+C2a1 --> BI : "4a"
+A --> BI : "4a"
+BI --> C2a2 : "4a Lanjutkan"
+C2a2 --> C2 : "4a diizinkan"
+C2a2 --> C2a3 : "4a ditolak"
+CI --> C2a3 : "4a ditolak permanen"
+C2a3 --> BI : "4a"
+BI --> C2a4 : "4a Buka Pengaturan"
+C2a4 --> BS : "4a"
+BI --> CB : "4a Kembali"
 
 ' 2. Membuka kamera; memotret; pratinjau Ulangi / Lanjutkan
-CI --> C2 : "2"
-C2 --> BK : "2"
-A --> BK : "2"
-BK --> CP : "2"
-CP --> BP : "2"
-A --> BP : "2"
-BP --> C2 : "2 Ulangi"
-BP --> CF : "2 Lanjutkan"
-CF --> EF : "2"
-CF --> EL : "2, 3 waktu"
-CF --> BL : "2"
+CI --> C2 : "4"
+C2 --> BK : "4"
+A --> BK : "4"
+BK --> CP : "4"
+CP --> BP : "4"
+A --> BP : "4"
+BP --> C2 : "4 Ulangi"
+BP --> CF : "4 Lanjutkan"
+CF --> EF : "4"
+CF --> EL : "4, 5 waktu"
+CF --> BL : "4"
 
-' 2b. Kamera dibatalkan
-BK --> CB : "2b"
+' 4b. Kamera dibatalkan
+BK --> CB : "4b"
 
 ' 3. Lokasi diambil saat layar Isi Laporan terbuka
-CF --> C3 : "3"
-C3 --> ELo : "3"
-C3 --> BL : "3"
+CF --> C3 : "5"
+C3 --> ELo : "5"
+C3 --> BL : "5"
 
-' 3a. GPS gagal; Coba Lagi
-C3 --> C3a : "3a"
-C3a --> BL : "3a"
-BL --> C3 : "3a Coba Lagi"
+' 5a. GPS gagal; Coba Lagi
+C3 --> C3a : "5a"
+C3a --> BL : "5a"
+BL --> C3 : "5a Coba Lagi"
 
 ' 4. Menulis keterangan (penghitung n/300)
-A --> BL : "4, 5"
-BL --> CH : "4"
-CH --> BL : "4"
+A --> BL : "6, 7"
+BL --> CH : "6"
+CH --> BL : "6"
 
-' 4a. Keluar sebelum Kirim: konfirmasi
-BL --> C4a : "4a"
-C4a --> BD : "4a"
-A --> BD : "4a"
-BD --> CX : "4a ya"
-BD --> C4b : "4a tidak"
-C4b --> BL : "4a"
-CX --> EL : "4a, 8a"
-CX --> CB : "4a"
+' 6a. Keluar sebelum Kirim: konfirmasi
+BL --> C4a : "6a"
+C4a --> BD : "6a"
+A --> BD : "6a"
+BD --> CX : "6a ya"
+BD --> C4b : "6a tidak"
+C4b --> BL : "6a"
+CX --> EL : "6a, 10a"
+CX --> CB : "6a"
 
 ' 5–6. Menekan Kirim Laporan; memeriksa foto, lokasi, keterangan
-BL --> C6 : "5"
-C6 --> EL : "6"
-C6 --> EF : "6"
-C6 --> ELo : "6"
+BL --> C6 : "7"
+C6 --> EL : "8"
+C6 --> EF : "8"
+C6 --> ELo : "8"
 
-' 6a. Bagian yang salah ditandai; lokasi belum ada = pesan 3a
-C6 --> C6a : "6a"
-C6a --> BL : "6a"
-C6 --> C3a : "6 tanpa lokasi"
+' 8a. Bagian yang salah ditandai; lokasi belum ada = pesan 5a
+C6 --> C6a : "8a"
+C6a --> BL : "8a"
+C6 --> C3a : "8 tanpa lokasi"
 
 ' 7. Memperkecil foto lalu mengirim beserta nomor unik perangkat
-C6 --> C7 : "7"
-C7 --> EF : "7"
-C7 --> C7k : "7"
-C7k --> EL : "7"
-C7k --> API : "7, 8"
+C6 --> C7 : "9"
+C7 --> EF : "9"
+C7 --> C7k : "9"
+C7k --> EL : "9"
+C7k --> API : "9, 10"
 
-' 7a. Jaringan tidak tersedia / gagal terhubung / batas waktu habis
-C7k --> C7a : "7a"
+' 9a. Jaringan tidak tersedia / gagal terhubung / batas waktu habis
+C7k --> C7a : "9a"
 
 ' 8–9. Tersimpan sebagai kejadian baru berstatus Diterima
-C7k --> C9 : "8"
-C9 --> EL : "9"
-C9 --> EK : "9"
-C9 --> ES : "9"
-C9 --> BT : "9"
+C7k --> C9 : "10"
+C9 --> EL : "11"
+C9 --> EK : "11"
+C9 --> ES : "11"
+C9 --> BT : "11"
 BT --> A
-BT --> CB : "9 Kembali ke Beranda"
+BT --> CB : "11 Kembali ke Beranda"
 
-' 8a. Di luar Kabupaten Sekadau
-C7k --> C8a : "8a"
-C8a --> BW : "8a"
+' 10a. Di luar Kabupaten Sekadau
+C7k --> C8a : "10a"
+C8a --> BW : "10a"
 BW --> A
-C8a --> CX : "8a"
-BW --> CB : "8a Kembali ke Beranda"
+C8a --> CX : "10a"
+BW --> CB : "10a Kembali ke Beranda"
 
-' 8b. Laporan ganda
-C7k --> C8b : "8b"
-C8b --> EL : "8b"
-C8b --> EK : "8b"
-C8b --> ES : "8b"
-C8b --> BG : "8b"
+' 10b. Laporan ganda
+C7k --> C8b : "10b"
+C8b --> EL : "10b"
+C8b --> EK : "10b"
+C8b --> ES : "10b"
+C8b --> BG : "10b"
 BG --> A
-BG --> CB : "8b Kembali ke Beranda"
+BG --> CB : "10b Kembali ke Beranda"
 
-' 8c. Galat validasi API / server / respons tak terduga
-C7k --> C8c : "8c"
-C8c --> BL : "8c"
+' 10c. Galat validasi API / server / respons tak terduga
+C7k --> C8c : "10c"
+C8c --> BL : "10c"
 
 ' *a. 401
 C7k --> CXa : "*a"
@@ -232,19 +242,19 @@ C7k --> CXa : "*a"
 CB --> BB
 
 ' Lokasi dan wilayah di Beranda Warga (FR-019–FR-021, clarify 2026-12-02)
-BB --> CL1 : "pertama tiba di Beranda"
-CL1 --> BB : "penjelasan izin lokasi"
-CL1 --> C2a2 : "minta izin lokasi"
-BB --> CL2 : "Beranda dibuka / ditarik"
-CL2 --> ELo : "koordinat + akurasi"
-CL2 --> BB : "koordinat / Mencari lokasi… / izin belum diberikan / GPS"
-CL2 --> CW : "koordinat"
-CW --> API : "periksa wilayah"
-CW --> BB : "lencana Di luar wilayah Sekadau"
-' LAPOR ditekan: izin ditolak → CI (2a); GPS gagal → ambil ulang lalu pesan; luar wilayah → popup
-C1 --> CL2 : "1 lokasi belum didapat"
-C1 --> CW2 : "1 di luar wilayah"
-CW2 --> BWP : "teks 8a + Hubungi 110 / Tutup"
-A --> BWP : "Hubungi 110 / Tutup"
-BWP --> CB : "Tutup"
+BB --> CL1 : "1a pertama tiba di Beranda"
+CL1 --> BB : "1a penjelasan izin lokasi"
+CL1 --> C2a2 : "1a minta izin lokasi"
+BB --> CL2 : "1 Beranda dibuka / ditarik"
+CL2 --> ELo : "2 koordinat + akurasi"
+CL2 --> BB : "2, 2a, 2b koordinat / Mencari lokasi… / izin belum diberikan / GPS"
+CL2 --> CW : "2 koordinat"
+CW --> API : "2 periksa wilayah"
+CW --> BB : "2c lencana Di luar wilayah Sekadau"
+' LAPOR ditekan: izin ditolak → CI (4a); GPS gagal → ambil ulang lalu pesan; luar wilayah → popup
+C1 --> CL2 : "3b lokasi belum didapat"
+C1 --> CW2 : "3a di luar wilayah"
+CW2 --> BWP : "3a teks 10a + Hubungi 110 / Tutup"
+A --> BWP : "3a Hubungi 110 / Tutup"
+BWP --> CB : "3a Tutup"
 @enduml

@@ -32,7 +32,7 @@ export class NetworkError extends Error {
 	}
 }
 
-/** OutOfAreaError «utility» — class-UC-03. Respons 422 dengan code OUTSIDE_SERVICE_AREA (spec 8a). */
+/** OutOfAreaError «utility» — class-UC-03. Respons 422 dengan code OUTSIDE_SERVICE_AREA (spec 10a). */
 export class OutOfAreaError extends Error {
 	constructor() {
 		super('');

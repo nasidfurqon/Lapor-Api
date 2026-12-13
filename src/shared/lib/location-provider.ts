@@ -1,7 +1,7 @@
 /**
  * LocationProvider «utility» — class-UC-03 (robustness C3 "Ambil lokasi GPS"; research R-05, R-06).
  * Lokasi diambil SEKALI saat laporan dibuat; tanpa pemantauan posisi terus-menerus dan tanpa izin latar belakang
- * (NFR-04). Kegagalan apa pun (batas waktu, layanan lokasi mati, izin dicabut) → 3a.
+ * (NFR-04). Kegagalan apa pun (batas waktu, layanan lokasi mati, izin dicabut) → 5a.
  * Mengembalikan data polos; entity GeoLocation dibuat ReportService (P-1a).
  */
 import { Geolocation } from '@capacitor/geolocation';
@@ -13,7 +13,7 @@ export interface LocationReading {
 	readonly accuracyM: number;
 }
 
-/** LocationUnavailableError «utility» — class-UC-03 (spec 3a). */
+/** LocationUnavailableError «utility» — class-UC-03 (spec 5a). */
 export class LocationUnavailableError extends Error {
 	constructor() {
 		super('');

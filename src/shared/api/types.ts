@@ -139,7 +139,7 @@ export interface ReportSubmissionData {
 	readonly description: string;
 }
 
-/** ReportResult «utility» — class-UC-03. Balikan POST /reports yang berhasil (langkah 8, 8b). */
+/** ReportResult «utility» — class-UC-03. Balikan POST /reports yang berhasil (langkah 10, 10b). */
 export class ReportResult {
 	constructor(
 		readonly reportNumber: string,

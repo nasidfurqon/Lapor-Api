@@ -46,7 +46,7 @@
 		reportFormView.fieldErrors.find((error) => error.field === ReportField.photo)?.message ?? ''
 	);
 
-	// 4a: tombol kembali Android/peramban dan tautan dicegat; goto dari control tidak (research R-11)
+	// 6a: tombol kembali Android/peramban dan tautan dicegat; goto dari control tidak (research R-11)
 	beforeNavigate((navigation) => {
 		if (navigation.type === 'popstate' || navigation.type === 'link') {
 			navigation.cancel();
