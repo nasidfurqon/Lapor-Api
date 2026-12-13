@@ -52,7 +52,8 @@ Nomor langkah pada label sudah disesuaikan dengan nomor langkah teks 10 use case
 
 - Teks 10 use case adalah parafrase teks di `docs/diagram-rs/`, ditulis ulang dengan bahasa yang lebih mudah dibaca.
 - Alur alternatif yang bisa terjadi di langkah mana pun diberi kode bintang, misalnya `*a`. Pengecualian: UC-02 dan UC-11 menulisnya dengan nama kondisi tanpa kode (misalnya "Sesi berakhir saat aplikasi dipakai"), mengikuti contoh *alternate courses* R&S Bab 3. Aplikasi yang dibuka dengan sesi tersimpan di UC-02 ditulis sebagai alternatif 1a.
-- Bagian yang tidak bernomor ditulis sebagai paragraf bernama di bawah alur alternatif, misalnya **Laporan Terakhir di Beranda** di UC-05.
+- Semua teks use case hanya berisi alur utama dan alur alternatif (R&S 2007). Bagian yang dulu ditulis sebagai paragraf bernama sudah dimasukkan ke alur pada 2026-12-13.
+- Penyuntingan UC-05 (2026-12-13): paragraf **Laporan Terakhir di Beranda** menjadi alternatif 1a; nomor langkah lain tetap. Kalimat "foto dapat digeser bila lebih dari satu" di langkah 5 dihapus karena satu laporan berisi satu foto (clarify spec 005, 2026-12-02).
 - Penyuntingan UC-03 (2026-12-13): paragraf **Lokasi di Beranda** dimasukkan ke alur sebagai langkah 1–2 dan alternatif 1a, 2a–2d, 3a, 3b, sehingga nomor langkah lain bergeser (1–9 menjadi 3–11). Perilakunya tidak berubah.
 
 ## Arti label khusus
@@ -61,7 +62,6 @@ Nomor langkah pada label sudah disesuaikan dengan nomor langkah teks 10 use case
 | --- | --- |
 | `*a`, `*b` | Alur alternatif yang bisa terjadi di langkah mana pun. |
 | `sesi berakhir` | Alur alternatif bernama "Sesi berakhir" di UC-02 dan UC-11. |
-| `Laporan Terakhir` | Paragraf "Laporan Terakhir di Beranda" di UC-05. |
 | `prasyarat izin` | Prasyarat izin notifikasi di UC-07. |
 
 ## Aturan yang dipakai

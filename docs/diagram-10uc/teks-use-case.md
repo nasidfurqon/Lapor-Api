@@ -1,6 +1,6 @@
 # Teks use case — 11 use case (2026-12-12)
 
-Teks ini sama dengan catatan di robustness, sequence, dan draw.io. UC-01 sampai UC-10 mengikuti teks diagram 10 use case sebelumnya (docs/diagram-rs, sesuai specs/0xx/spec.md) dengan bahasa yang diparafrase. UC-11 dipisah dari UC-02 pada 2026-12-12 (Code Review and Model Update). Nomor langkah UC-03 disunting pada 2026-12-13: bagian lokasi di Beranda menjadi langkah 1–2 dan alternatif 1a, 2a–2d, 3a, 3b. Pada tanggal yang sama, paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari teks UC-04 karena bukan langkah alur.
+Teks ini sama dengan catatan di robustness, sequence, dan draw.io. UC-01 sampai UC-10 mengikuti teks diagram 10 use case sebelumnya (docs/diagram-rs, sesuai specs/0xx/spec.md) dengan bahasa yang diparafrase. UC-11 dipisah dari UC-02 pada 2026-12-12 (Code Review and Model Update). Nomor langkah UC-03 disunting pada 2026-12-13: bagian lokasi di Beranda menjadi langkah 1–2 dan alternatif 1a, 2a–2d, 3a, 3b. Pada tanggal yang sama, paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari teks UC-04 karena bukan langkah alur. Paragraf Laporan Terakhir di Beranda di UC-05 menjadi alternatif 1a.
 
 ## UC-01
 
@@ -241,12 +241,17 @@ Prasyarat: Warga sudah masuk dan pernah mengirim laporan.
    laporan."
 4. Warga memilih satu laporan.
 5. Aplikasi menampilkan detail laporan: status dan nomor laporan,
-   foto (dapat digeser bila lebih dari satu), lokasi beserta peta,
-   keterangan, tanggal lapor, nama Petugas Polres yang menangani,
-   dan riwayat status beserta tanggalnya. Nama petugas belum tampil
-   selama status masih Diterima, Terverifikasi, atau Ditolak. Jika
-   peta gagal dimuat, tampil "Peta tidak dapat dimuat."
+   foto, lokasi beserta peta, keterangan, tanggal lapor, nama
+   Petugas Polres yang menangani, dan riwayat status beserta
+   tanggalnya. Nama petugas belum tampil selama status masih
+   Diterima, Terverifikasi, atau Ditolak. Jika peta gagal dimuat,
+   tampil "Peta tidak dapat dimuat."
 **Alur alternatif**
+1a. Warga membuka Beranda Warga: aplikasi menampilkan paling banyak
+    3 laporan terkirim terbaru, tanpa draf, di bagian Laporan
+    Terakhir. Bagian ini tidak tampil bila Warga belum punya laporan
+    terkirim atau daftar gagal dimuat. Warga memilih satu laporan di
+    bagian itu, lalu alur berlanjut ke langkah 5.
 2a. Warga belum punya laporan maupun draf: aplikasi menampilkan
     "Belum ada riwayat laporan." dengan tombol Buat Laporan.
 2b. Daftar gagal dimuat karena koneksi atau server bermasalah:
@@ -266,10 +271,6 @@ Prasyarat: Warga sudah masuk dan pernah mengirim laporan.
     permintaan agar Warga mengonfirmasi bahwa api sudah padam.
 *a. Sesi berakhir saat mengambil daftar atau detail: aplikasi
     kembali ke layar Masuk.
-**Laporan Terakhir di Beranda:** Beranda Warga menampilkan paling
-  banyak 3 laporan terkirim terbaru, tanpa draf. Mengetuk kartunya
-  membuka detail laporan. Bagian ini disembunyikan bila Warga belum
-  punya laporan terkirim atau daftar gagal dimuat.
 **Pascakondisi:** Warga mengetahui perkembangan laporannya tanpa
   melihat posisi petugas; peta hanya menandai lokasi laporan.
 ```

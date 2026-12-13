@@ -2,6 +2,7 @@
 ' UC-05 · Memantau status dan riwayat laporan
 ' STATUS: FIX (CDR-UC-05, 2026-12-01) — revisi cabang render() saat 2b (clarify sesi 5, U2) diterima CDR revisi 2026-12-01 (design-notes.md §8)
 ' SUMBER: specs/005-uc05-riwayat-status/spec.md, robustness.puml (FIX, PDR-UC-05)
+' PERLU TINJAU ULANG (2026-12-13): bagian Laporan Terakhir di Beranda menjadi alternatif 1a (penyuntingan teks, bukan perubahan perilaku); hanya label dan catatan yang berubah, objek dan hubungan tetap
 ' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
 title UC-05 · Memantau status dan riwayat laporan — Sequence Diagram
@@ -42,6 +43,8 @@ note left of A
      nama Petugas Polres yang menangani, dan riwayat status bertanggal.
      (satu layar Detail Laporan; peta; petugas sejak Petugas
      Ditugaskan; linimasa tanpa nama pengubah, tahap berikutnya redup)
+  1a. Beranda Warga: Laporan Terakhir (maks. 3, tanpa draf); pilih
+      satu laporan, lanjut ke langkah 5.
   2a. Belum ada laporan: keadaan kosong dengan ajakan melapor.
   2b. Daftar gagal dimuat: pesan + Coba Lagi; draf tetap tampil.
   4a. Detail gagal dimuat: pesan + Coba Lagi.
@@ -49,7 +52,6 @@ note left of A
   5b. Laporan ganda: nomor laporan utama; status mengikuti utama.
   5c. Status Pemadaman Selesai: lanjut ke UC-10.
   ~*a. 401: alur ~*a UC-02.
-  Tambahan clarify: Laporan Terakhir di Beranda (maks. 3).
   Pascakondisi: Warga mengetahui perkembangan laporannya
   tanpa melihat posisi petugas.
 end note
@@ -254,12 +256,12 @@ note over RD, RH
   chip saringan dan posisi gulir tetap (FR-002a)
 end note
 
-== Tambahan clarify (T-15): Laporan Terakhir di Beranda Warga ==
+== 1a. Warga membuka Beranda Warga: Laporan Terakhir (clarify T-15) ==
 A -> CH : buka Beranda
 note right of CH : termasuk kembali dari Detail Laporan (clarify sesi 4, DT-1)
 CH -> RHS : loadRecentReports()
 RHS -> API : getMyReports()
-alt gagal dimuat (jaringan / galat server) atau belum ada laporan terkirim
+alt 1a gagal dimuat (jaringan / galat server) atau belum ada laporan terkirim
   RHS -> CH : hideRecentReports()
   note right of CH : tanpa pesan galat; 401 → ~*a seperti di atas
 else ada laporan terkirim
@@ -270,6 +272,6 @@ else ada laporan terkirim
   CH -> API : loadPhoto(url)
   A -> CH : ketuk kartu
   CH -> RHS : openDetail(reportNumber)
-  note right of RHS : sama dengan langkah 4–5
+  note right of RHS : lanjut ke langkah 5 (termasuk 4a, 5a–5c)
 end
 @enduml

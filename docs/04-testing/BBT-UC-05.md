@@ -90,15 +90,15 @@
 | TC-05-69 | US7-7 (\*a; UC-02) | DT | sesi Warga kedaluwarsa | Warga membuka tab Laporan dan API menjawab 401 | — | layar Masuk terbuka dengan "Sesi Anda telah berakhir. Silakan masuk kembali.", bukan pesan 2b |  |  |  |
 | TC-05-70 | US7-8 (\*a; UC-02) | DT | sesi Warga kedaluwarsa | Warga memilih laporan dan API menjawab 401 | — | hasilnya sama dengan skenario 7 (TC-05-69), bukan pesan 4a |  |  |  |
 | TC-05-71 | US7-9 (2b; clarify sesi 5, U2) | EP | pesan 2b tampil dan Warga memiliki 1 draf | Warga memilih chip Ditolak | 1 draf | pesan 2b dan tombol Coba Lagi tetap tampil, tanpa kartu dan tanpa "Tidak ada laporan berstatus Ditolak."; lalu Warga memilih chip Draf atau Semua, → pesan 2b tampil beserta kartu draf |  |  |  |
-| TC-05-72 | US8-1 (kondisi batas 4 → 3) | BVA | Warga memiliki 4 laporan terkirim dengan waktu lapor berbeda | Beranda Warga dibuka | 4 laporan | bagian Laporan Terakhir menampilkan tepat 3 kartu, yaitu 3 laporan dengan waktu lapor terbaru, terbaru di atas; laporan tertua tidak tampil |  |  |  |
-| TC-05-73 | US8-2 (kondisi batas = 3) | BVA | Warga memiliki tepat 3 laporan terkirim | Beranda dibuka | 3 laporan | ketiganya tampil |  |  |  |
-| TC-05-74 | US8-3 (kondisi batas 1; draf tidak ikut) | BVA | Warga memiliki 1 laporan terkirim dan 1 draf | Beranda dibuka | 1 laporan; 1 draf | bagian Laporan Terakhir menampilkan tepat 1 kartu laporan terkirim; draf tidak tampil di bagian ini |  |  |  |
-| TC-05-75 | US8-4 (kondisi batas 0) | BVA | Warga belum memiliki laporan terkirim (dengan atau tanpa draf) | Beranda dibuka | — | bagian Laporan Terakhir tidak tampil |  |  |  |
-| TC-05-76 | US8-5 (gagal memuat) | EP | perangkat dalam mode pesawat atau API tiruan galat server | Beranda dibuka | — | bagian Laporan Terakhir tidak tampil, tanpa pesan galat, dan tombol LAPOR tetap dapat dipakai |  |  |  |
-| TC-05-77 | US8-6 (langkah 4–5) | EP | bagian Laporan Terakhir tampil | Warga mengetuk salah satu kartu | — | layar Detail Laporan laporan itu terbuka seperti US2 |  |  |  |
-| TC-05-78 | US8-7 (FR-002) | EP | kartu di Laporan Terakhir | dibandingkan dengan kartu laporan yang sama di Riwayat Laporan | — | isinya sama: foto mini, lencana status, nomor laporan, dan "Dikirim {tanggal lapor}" |  |  |  |
-| TC-05-79 | US8-8 (\*a) | EP | sesi Warga kedaluwarsa | Beranda dibuka dan API menjawab 401 | — | berlaku alur \*a UC-02 seperti US7-7 |  |  |  |
-| TC-05-80 | US8-9 (clarify sesi 4, DT-1) | ST | Warga membuka Detail Laporan dari kartu Laporan Terakhir dan status laporan itu berubah di API | Warga menekan Kembali ke Beranda | — | Laporan Terakhir dimuat ulang dari API (log API tiruan mencatat permintaan daftar baru) dan kartu menampilkan status terbaru |  |  |  |
+| TC-05-72 | US8-1 (1a; kondisi batas 4 → 3) | BVA | Warga memiliki 4 laporan terkirim dengan waktu lapor berbeda | Beranda Warga dibuka | 4 laporan | bagian Laporan Terakhir menampilkan tepat 3 kartu, yaitu 3 laporan dengan waktu lapor terbaru, terbaru di atas; laporan tertua tidak tampil |  |  |  |
+| TC-05-73 | US8-2 (1a; kondisi batas = 3) | BVA | Warga memiliki tepat 3 laporan terkirim | Beranda dibuka | 3 laporan | ketiganya tampil |  |  |  |
+| TC-05-74 | US8-3 (1a; kondisi batas 1; draf tidak ikut) | BVA | Warga memiliki 1 laporan terkirim dan 1 draf | Beranda dibuka | 1 laporan; 1 draf | bagian Laporan Terakhir menampilkan tepat 1 kartu laporan terkirim; draf tidak tampil di bagian ini |  |  |  |
+| TC-05-75 | US8-4 (1a; kondisi batas 0) | BVA | Warga belum memiliki laporan terkirim (dengan atau tanpa draf) | Beranda dibuka | — | bagian Laporan Terakhir tidak tampil |  |  |  |
+| TC-05-76 | US8-5 (1a; gagal memuat) | EP | perangkat dalam mode pesawat atau API tiruan galat server | Beranda dibuka | — | bagian Laporan Terakhir tidak tampil, tanpa pesan galat, dan tombol LAPOR tetap dapat dipakai |  |  |  |
+| TC-05-77 | US8-6 (1a; langkah 4–5) | EP | bagian Laporan Terakhir tampil | Warga mengetuk salah satu kartu | — | layar Detail Laporan laporan itu terbuka seperti US2 |  |  |  |
+| TC-05-78 | US8-7 (1a; FR-002) | EP | kartu di Laporan Terakhir | dibandingkan dengan kartu laporan yang sama di Riwayat Laporan | — | isinya sama: foto mini, lencana status, nomor laporan, dan "Dikirim {tanggal lapor}" |  |  |  |
+| TC-05-79 | US8-8 (1a; \*a) | EP | sesi Warga kedaluwarsa | Beranda dibuka dan API menjawab 401 | — | berlaku alur \*a UC-02 seperti US7-7 |  |  |  |
+| TC-05-80 | US8-9 (1a; clarify sesi 4, DT-1) | ST | Warga membuka Detail Laporan dari kartu Laporan Terakhir dan status laporan itu berubah di API | Warga menekan Kembali ke Beranda | — | Laporan Terakhir dimuat ulang dari API (log API tiruan mencatat permintaan daftar baru) dan kartu menampilkan status terbaru |  |  |  |
 
 Teknik: EP = *equivalence partitioning*, BVA = *boundary value analysis*, DT = *decision table*, ST = *state transition*.
 

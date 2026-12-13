@@ -1266,7 +1266,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Layar Riwayat Laporan** (boundary) → **Ambil detail laporan** (control)
     - **Ambil detail laporan** (control) → **API Lapor Api** (boundary)
     - **Buka detail laporan** (control) → **Ambil detail laporan** (control)
-5. Aplikasi menampilkan detail laporan: status dan nomor laporan, foto (dapat digeser bila lebih dari satu), lokasi beserta peta, keterangan, tanggal lapor, nama Petugas Polres yang menangani, dan riwayat status beserta tanggalnya. Nama petugas belum tampil selama status masih Diterima, Terverifikasi, atau Ditolak. Jika peta gagal dimuat, tampil "Peta tidak dapat dimuat."
+5. Aplikasi menampilkan detail laporan: status dan nomor laporan, foto, lokasi beserta peta, keterangan, tanggal lapor, nama Petugas Polres yang menangani, dan riwayat status beserta tanggalnya. Nama petugas belum tampil selama status masih Diterima, Terverifikasi, atau Ditolak. Jika peta gagal dimuat, tampil "Peta tidak dapat dimuat."
     - **Ambil detail laporan** (control) → **Laporan** (entity)
     - **Ambil detail laporan** (control) → **Foto** (entity)
     - **Ambil detail laporan** (control) → **Lokasi** (entity) — label "5 lokasi laporan + peta"
@@ -1284,6 +1284,18 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 
 **Alur alternatif** — mulai dari elemen tempat cabang keluar, ikuti panah berlabel sama sampai kembali ke layar.
 
+- **1a**: Warga membuka Beranda Warga: aplikasi menampilkan paling banyak 3 laporan terkirim terbaru, tanpa draf, di bagian Laporan Terakhir. Bagian ini tidak tampil bila Warga belum punya laporan terkirim atau daftar gagal dimuat. Warga memilih satu laporan di bagian itu, lalu alur berlanjut ke langkah 5.
+    - **Warga** (aktor) → **Layar Beranda Warga** (boundary)
+    - **Layar Beranda Warga** (boundary) → **1a Ambil laporan terakhir** (control)
+    - **1a Ambil laporan terakhir** (control) → **API Lapor Api** (boundary)
+    - **1a Ambil laporan terakhir** (control) → **Warga** (entity) — label "1a milik warga"
+    - **1a Ambil laporan terakhir** (control) → **1a Tampilkan laporan terakhir** (control) — label "1a maks. 3 terbaru"
+    - **1a Tampilkan laporan terakhir** (control) → **Laporan** (entity) — label "1a terkirim saja"
+    - **1a Tampilkan laporan terakhir** (control) → **Layar Beranda Warga** (boundary) — label "1a Laporan Terakhir"
+    - **Layar Beranda Warga** (boundary) → **Warga** (aktor)
+    - **1a Ambil laporan terakhir** (control) → **1a Sembunyikan laporan terakhir** (control)
+    - **1a Sembunyikan laporan terakhir** (control) → **Layar Beranda Warga** (boundary)
+    - **Layar Beranda Warga** (boundary) → **Buka detail laporan** (control) — label "1a ketuk kartu"
 - **2a**: Warga belum punya laporan maupun draf: aplikasi menampilkan "Belum ada riwayat laporan." dengan tombol Buat Laporan.
     - **Tampilkan riwayat laporan** (control) → **2a Tampilkan keadaan kosong** (control)
     - **2a Tampilkan keadaan kosong** (control) → **Layar Riwayat Laporan** (boundary)
@@ -1314,22 +1326,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 - ***a**: Sesi berakhir saat mengambil daftar atau detail: aplikasi kembali ke layar Masuk.
     - **Ambil daftar laporan** (control) → **Akhiri sesi dan buka layar Masuk** (control) — label "*a sesi berakhir"
     - **Ambil detail laporan** (control) → **Akhiri sesi dan buka layar Masuk** (control) — label "*a sesi berakhir"
-    - **Ambil laporan terakhir** (control) → **Akhiri sesi dan buka layar Masuk** (control) — label "*a sesi berakhir"
-
-**Bagian di luar langkah bernomor** — panah berawalan nama bagian menggambarkan paragraf bernama sama di teks use case.
-
-- **Laporan Terakhir** (paragraf "Laporan Terakhir di Beranda"): Beranda Warga menampilkan paling banyak 3 laporan terkirim terbaru, tanpa draf. Mengetuk kartunya membuka detail laporan. Bagian ini disembunyikan bila Warga belum punya laporan terkirim atau daftar gagal dimuat.
-    - **Warga** (aktor) → **Layar Beranda Warga** (boundary)
-    - **Layar Beranda Warga** (boundary) → **Ambil laporan terakhir** (control)
-    - **Ambil laporan terakhir** (control) → **API Lapor Api** (boundary)
-    - **Ambil laporan terakhir** (control) → **Warga** (entity) — label "Laporan Terakhir: milik warga"
-    - **Ambil laporan terakhir** (control) → **Tampilkan laporan terakhir** (control) — label "Laporan Terakhir: maks. 3 terbaru"
-    - **Tampilkan laporan terakhir** (control) → **Laporan** (entity) — label "Laporan Terakhir: terkirim saja"
-    - **Tampilkan laporan terakhir** (control) → **Layar Beranda Warga** (boundary) — label "Laporan Terakhir: Laporan Terakhir"
-    - **Layar Beranda Warga** (boundary) → **Warga** (aktor)
-    - **Ambil laporan terakhir** (control) → **Sembunyikan laporan terakhir** (control)
-    - **Sembunyikan laporan terakhir** (control) → **Layar Beranda Warga** (boundary)
-    - **Layar Beranda Warga** (boundary) → **Buka detail laporan** (control) — label "Laporan Terakhir: ketuk kartu"
+    - **1a Ambil laporan terakhir** (control) → **Akhiri sesi dan buka layar Masuk** (control) — label "*a sesi berakhir"
 
 **Panah berlabel keterangan** — label ini bukan nomor langkah. Label menjelaskan data yang dibaca, pilihan tombol, atau hasil yang ditampilkan.
 
@@ -1358,7 +1355,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
         - hubungan ini terbentuk saat objek `Report` dibuat:
         - `Report.fromSummary(data)` — [berhasil] → [setiap laporan]; setelah aktor: tekan tab "Laporan"
         - `Report.fromDetail(data)` — [berhasil]; setelah aktor: tekan "Coba Lagi"
-        - `Report.fromSummary(data)` — [Laporan Terakhir: ada laporan terkirim]; setelah aktor: buka Beranda
+        - `Report.fromSummary(data)` — [ada laporan terkirim]; setelah aktor: buka Beranda
 - **`Report` → `Incident`** — asosiasi berarah (garis lurus, panah terbuka)
     - **Kenapa:** `Report` (laporan kebakaran yang sedang dibuat atau sudah dikirim) dikelompokkan dalam `Incident` (data kejadian kebakaran beserta statusnya). Rujukan itu tercatat di atribut `incident: Incident | null`. Satu `Report` berhubungan dengan satu `Incident`.
     - **Kenapa memakai relasi ini:** Asosiasi berarah dipakai karena `Report` menyimpan rujukan ke `Incident` sebagai atribut dan memakainya selama `Report` hidup. Panah menunjuk ke `Incident` karena hanya `Report` yang mengenal `Incident`; `Incident` tidak menyimpan rujukan balik. Bukan ketergantungan, karena hubungannya tetap, bukan hanya saat method berjalan.
@@ -1379,7 +1376,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Dipakai kapan:**
         - `Report.fromSummary(data)` — [berhasil] → [setiap laporan]; setelah aktor: tekan tab "Laporan"
         - `Report.fromDetail(data)` — [berhasil]; setelah aktor: tekan "Coba Lagi"
-        - `Report.fromSummary(data)` — [Laporan Terakhir: ada laporan terkirim]; setelah aktor: buka Beranda
+        - `Report.fromSummary(data)` — [ada laporan terkirim]; setelah aktor: buka Beranda
 - **`HistoryItem` → `Report`** — asosiasi berarah (garis lurus, panah terbuka)
     - **Kenapa:** `HistoryItem` (satu kartu di Riwayat Laporan, berisi laporan atau draf) perlu memakai `Report` (laporan kebakaran yang sedang dibuat atau sudah dikirim) berulang kali, jadi rujukannya disimpan sebagai atribut. Rujukan itu tercatat di atribut `report: Report | null`.
     - **Kenapa memakai relasi ini:** Asosiasi berarah dipakai karena `HistoryItem` menyimpan rujukan ke `Report` sebagai atribut dan memakainya selama `HistoryItem` hidup. Panah menunjuk ke `Report` karena hanya `HistoryItem` yang mengenal `Report`; `Report` tidak menyimpan rujukan balik. Bukan ketergantungan, karena hubungannya tetap, bukan hanya saat method berjalan.
@@ -1387,7 +1384,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
         - hubungan ini terbentuk saat objek `Report` dibuat:
         - `Report.fromSummary(data)` — [berhasil] → [setiap laporan]; setelah aktor: tekan tab "Laporan"
         - `Report.fromDetail(data)` — [berhasil]; setelah aktor: tekan "Coba Lagi"
-        - `Report.fromSummary(data)` — [Laporan Terakhir: ada laporan terkirim]; setelah aktor: buka Beranda
+        - `Report.fromSummary(data)` — [ada laporan terkirim]; setelah aktor: buka Beranda
 - **`HistoryItem` → `ReportDraft`** — asosiasi berarah (garis lurus, panah terbuka)
     - **Kenapa:** `HistoryItem` (satu kartu di Riwayat Laporan, berisi laporan atau draf) perlu memakai `ReportDraft` (laporan yang disimpan sebagai draf di perangkat) berulang kali, jadi rujukannya disimpan sebagai atribut. Rujukan itu tercatat di atribut `draft: ReportDraft | null`.
     - **Kenapa memakai relasi ini:** Asosiasi berarah dipakai karena `HistoryItem` menyimpan rujukan ke `ReportDraft` sebagai atribut dan memakainya selama `HistoryItem` hidup. Panah menunjuk ke `ReportDraft` karena hanya `HistoryItem` yang mengenal `ReportDraft`; `ReportDraft` tidak menyimpan rujukan balik. Bukan ketergantungan, karena hubungannya tetap, bukan hanya saat method berjalan.
@@ -1398,7 +1395,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Dipakai kapan:**
         - `openHistory()` — alur utama; setelah aktor: tekan tab "Laporan"
         - `loadRecentReports()` — alur utama; setelah aktor: buka Beranda
-        - `openDetail(reportNumber)` — [Laporan Terakhir: ada laporan terkirim]; setelah aktor: Laporan Terakhir: ketuk kartu
+        - `openDetail(reportNumber)` — [ada laporan terkirim]; setelah aktor: Laporan Terakhir: ketuk kartu
 - **`ReportHistoryPage` → `ReportHistoryService`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `ReportHistoryPage` (layar Riwayat Laporan) memakai `ReportHistoryService` (pengatur alur riwayat, detail, dan penutupan laporan) untuk memanggil `applyFilter()`, `openDetail()`, `refresh()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `ReportHistoryPage` hanya memanggil method `ReportHistoryService` saat method berjalan. `ReportHistoryPage` tidak menyimpan `ReportHistoryService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ReportHistoryService` berubah, `ReportHistoryPage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ReportHistoryPage` membutuhkan `ReportHistoryService` untuk menjalankan tugasnya.
@@ -1514,7 +1511,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Dipakai kapan:**
         - `Report.fromSummary(data)` — [berhasil] → [setiap laporan]; setelah aktor: tekan tab "Laporan"
         - `Report.fromDetail(data)` — [berhasil]; setelah aktor: tekan "Coba Lagi"
-        - `Report.fromSummary(data)` — [Laporan Terakhir: ada laporan terkirim]; setelah aktor: buka Beranda
+        - `Report.fromSummary(data)` — [ada laporan terkirim]; setelah aktor: buka Beranda
 - **`ReportDetailData` → `StatusHistoryData`** — agregasi (belah ketupat putih)
     - **Kenapa:** `ReportDetailData` (bentuk data detail laporan dari server) mengumpulkan `StatusHistoryData` (bentuk data riwayat status dari server). `StatusHistoryData` tetap bisa ada tanpa `ReportDetailData`. Satu `ReportDetailData` berisi satu sampai enam `StatusHistoryData`.
     - **Kenapa memakai relasi ini:** Agregasi dipakai karena `ReportDetailData` berisi kumpulan `StatusHistoryData` (satu sampai enam), tetapi `StatusHistoryData` adalah objek mandiri. `StatusHistoryData` dibuat lebih dulu atau di tempat lain, lalu dimasukkan ke `ReportDetailData`. Bukan komposisi, karena `StatusHistoryData` tidak ikut hilang bila `ReportDetailData` hilang.
@@ -1554,12 +1551,12 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Kenapa:** `ReportHistoryPages` (kumpulan layar riwayat dan detail laporan) menyimpan rujukan ke `CitizenHomePage` (layar Beranda Warga) di atribut `citizenHomePage: RecentReportsView`. `ReportHistoryService` memakai rujukan ini untuk membuka atau memperbarui `CitizenHomePage`.
     - **Kenapa memakai relasi ini:** Asosiasi berarah dipakai karena `ReportHistoryPages` menyimpan rujukan ke `CitizenHomePage` sebagai atribut dan memakainya selama `ReportHistoryPages` hidup. Panah menunjuk ke `CitizenHomePage` karena hanya `ReportHistoryPages` yang mengenal `CitizenHomePage`; `CitizenHomePage` tidak menyimpan rujukan balik. Bukan ketergantungan, karena hubungannya tetap, bukan hanya saat method berjalan.
     - **Dipakai kapan:**
-        - `hideRecentReports()` — [Laporan Terakhir: gagal dimuat (jaringan / galat server) / belum ada laporan terkirim]; setelah aktor: buka Beranda
-        - `showRecentReports(reports)` — [Laporan Terakhir: ada laporan terkirim]; setelah aktor: buka Beranda
+        - `hideRecentReports()` — [1a gagal dimuat (jaringan / galat server) / belum ada laporan terkirim]; setelah aktor: buka Beranda
+        - `showRecentReports(reports)` — [ada laporan terkirim]; setelah aktor: buka Beranda
 - **`CitizenHomePage` → `ApiClient`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `CitizenHomePage` (layar Beranda Warga) memakai `ApiClient` (penghubung aplikasi dengan server API Lapor Api) untuk memanggil `loadPhoto()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `CitizenHomePage` hanya memanggil method `ApiClient` saat method berjalan. `CitizenHomePage` tidak menyimpan `ApiClient` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ApiClient` berubah, `CitizenHomePage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `CitizenHomePage` membutuhkan `ApiClient` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `loadPhoto(url)` — [Laporan Terakhir: ada laporan terkirim]; setelah aktor: buka Beranda.
+    - **Dipakai kapan:** `loadPhoto(url)` — [ada laporan terkirim]; setelah aktor: buka Beranda.
 
 ---
 

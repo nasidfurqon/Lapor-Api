@@ -216,3 +216,15 @@ Hasil `/speckit-analyze` U2 dijawab peneliti: selama 2b, memilih chip tetap mena
 Perubahan yang sama diterapkan pada salinan versi R&S di `docs/diagram-rs/`.
 
 **Keputusan peneliti (2026-12-05): diterima** (dipilih peneliti lewat dialog keputusan).
+
+## PERLU TINJAU ULANG · Laporan Terakhir di Beranda menjadi alternatif 1a (2026-12-13) · DIPUTUSKAN 2026-12-13
+
+> Penyuntingan teks, bukan sesi clarify: perilaku, FR-012c, dan US8 tidak berubah.
+
+Bagian "Tambahan hasil clarify: Laporan Terakhir di Beranda Warga" (T-15) berada di luar langkah teks use case. R&S (2007) menulis teks use case sebagai alur utama dan alur alternatif saja.
+
+Bagian itu kini menjadi alternatif **1a**: Warga membuka Beranda Warga, memilih satu laporan di Laporan Terakhir, lalu alur berlanjut ke langkah 5. Nomor langkah lain tidak bergeser.
+
+Di `robustness.puml` label panah bagian itu diberi awalan `1a` dan catatan teks use case diperbarui. Di `sequence-UC-05.puml` judul bagian, label `alt`, dan catatan diperbarui. Objek, pesan, dan hubungan tidak berubah.
+
+**Keputusan peneliti (2026-12-13):** dipilih lewat dialog ("Alternatif 1a").

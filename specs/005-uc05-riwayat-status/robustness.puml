@@ -2,6 +2,7 @@
 ' UC-05 · Memantau status dan riwayat laporan
 ' STATUS: FIX (PDR-UC-05, 2026-12-01)
 ' SUMBER: specs/005-uc05-riwayat-status/spec.md
+' PERLU TINJAU ULANG (2026-12-13): bagian Laporan Terakhir di Beranda menjadi alternatif 1a (penyuntingan teks, bukan perubahan perilaku); hanya label dan catatan yang berubah, objek dan hubungan tetap
 !include ../../docs/model/gaya.puml
 left to right direction
 title UC-05 · Memantau status dan riwayat laporan — Robustness Diagram
@@ -38,6 +39,10 @@ note as UCT
      linimasa Riwayat Status [label + tanggal saja, tanpa nama
      pengubah; tahap berikutnya redup])
   <b>Alur alternatif</b>
+  1a. Warga membuka Beranda Warga: maks. 3 laporan terkirim terbaru
+      di bagian Laporan Terakhir (tanpa draf; tidak tampil bila 0
+      laporan atau gagal dimuat); Warga memilih satu, lanjut ke
+      langkah 5.
   2a. Belum ada laporan: aplikasi menampilkan keadaan kosong
       dengan ajakan melapor.
       (tanpa laporan dan tanpa draf: "Belum ada riwayat laporan."
@@ -57,9 +62,6 @@ note as UCT
   5c. Status Pemadaman Selesai: lanjut ke UC-10.
       (layar Detail Laporan yang sama; bagian konfirmasi milik UC-10)
   ~*a. 401 saat meminta daftar/detail: alur ~*a UC-02 (rujukan).
-  <b>Tambahan clarify:</b> Beranda Warga menampilkan Laporan Terakhir:
-  maks. 3 laporan terkirim terbaru (tanpa draf); ketuk → Detail
-  Laporan; disembunyikan bila 0 laporan atau gagal dimuat.
   <b>Pascakondisi:</b> Warga mengetahui perkembangan laporannya
   tanpa melihat posisi petugas. (BR-14: hanya nama petugas;
   peta hanya menandai lokasi laporan)
@@ -185,13 +187,13 @@ C5b --> BDL : "5b"
 ' 5c. Pemadaman Selesai: layar yang sama, lanjut ke UC-10
 C5 --> C5c : "5c"
 
-' Tambahan clarify (T-15): Laporan Terakhir di Beranda Warga (maks. 3, tanpa draf)
-A --> BB : "Beranda"
-BB --> C2 : "Beranda dibuka"
-C2 --> CLT : "maks. 3 terbaru"
-CLT --> EL : "terkirim saja"
-CLT --> BB : "Laporan Terakhir"
-BB --> C4 : "ketuk kartu"
+' 1a. Beranda Warga: Laporan Terakhir (maks. 3, tanpa draf; clarify T-15)
+A --> BB : "1a"
+BB --> C2 : "1a Beranda dibuka"
+C2 --> CLT : "1a maks. 3 terbaru"
+CLT --> EL : "1a terkirim saja"
+CLT --> BB : "1a Laporan Terakhir"
+BB --> C4 : "1a ketuk kartu"
 
 ' *a. 401: alur sesi berakhir UC-02
 C2 --> CXa : "*a"

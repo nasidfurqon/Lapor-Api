@@ -1,6 +1,7 @@
 @startuml sequence-UC-05
 ' UC-05 · Memantau status dan riwayat laporan
 ' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-09, UC-11, UC-10); nomor langkah mengikuti spec lama.
+' PENYUNTINGAN 2026-12-13: paragraf Laporan Terakhir di Beranda menjadi alternatif 1a; label diganti dari "Laporan Terakhir" ke "1a". Objek dan hubungan tetap.
 !include ../model/gaya.puml
 title UC-05 · Memantau status dan riwayat laporan — Sequence Diagram
 
@@ -41,12 +42,17 @@ note left of A
      laporan."
   4. Warga memilih satu laporan.
   5. Aplikasi menampilkan detail laporan: status dan nomor laporan,
-     foto (dapat digeser bila lebih dari satu), lokasi beserta peta,
-     keterangan, tanggal lapor, nama Petugas Polres yang menangani,
-     dan riwayat status beserta tanggalnya. Nama petugas belum tampil
-     selama status masih Diterima, Terverifikasi, atau Ditolak. Jika
-     peta gagal dimuat, tampil "Peta tidak dapat dimuat."
+     foto, lokasi beserta peta, keterangan, tanggal lapor, nama
+     Petugas Polres yang menangani, dan riwayat status beserta
+     tanggalnya. Nama petugas belum tampil selama status masih
+     Diterima, Terverifikasi, atau Ditolak. Jika peta gagal dimuat,
+     tampil "Peta tidak dapat dimuat."
   <b>Alur alternatif</b>
+  1a. Warga membuka Beranda Warga: aplikasi menampilkan paling banyak
+      3 laporan terkirim terbaru, tanpa draf, di bagian Laporan
+      Terakhir. Bagian ini tidak tampil bila Warga belum punya laporan
+      terkirim atau daftar gagal dimuat. Warga memilih satu laporan di
+      bagian itu, lalu alur berlanjut ke langkah 5.
   2a. Warga belum punya laporan maupun draf: aplikasi menampilkan
       "Belum ada riwayat laporan." dengan tombol Buat Laporan.
   2b. Daftar gagal dimuat karena koneksi atau server bermasalah:
@@ -66,10 +72,6 @@ note left of A
       permintaan agar Warga mengonfirmasi bahwa api sudah padam.
   *a. Sesi berakhir saat mengambil daftar atau detail: aplikasi
       kembali ke layar Masuk.
-  <b>Laporan Terakhir di Beranda:</b> Beranda Warga menampilkan paling
-    banyak 3 laporan terkirim terbaru, tanpa draf. Mengetuk kartunya
-    membuka detail laporan. Bagian ini disembunyikan bila Warga belum
-    punya laporan terkirim atau daftar gagal dimuat.
   <b>Pascakondisi:</b> Warga mengetahui perkembangan laporannya tanpa
     melihat posisi petugas; peta hanya menandai lokasi laporan.
 end note
@@ -191,9 +193,9 @@ A -> RD : tekan Kembali
 A -> CH : buka Beranda
 CH -> RHS : loadRecentReports()
 RHS -> API : getMyReports()
-alt Laporan Terakhir: gagal dimuat (jaringan / galat server) / belum ada laporan terkirim
+alt 1a gagal dimuat (jaringan / galat server) / belum ada laporan terkirim
   RHS -> CH : hideRecentReports()
-else Laporan Terakhir: ada laporan terkirim
+else ada laporan terkirim
   RHS -> SR : Report.fromSummary(data)
   RHS -> CH : showRecentReports(reports)
   CH -> API : loadPhoto(url)

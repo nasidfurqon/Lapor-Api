@@ -16,7 +16,7 @@
 | **Nama** | Memantau status dan riwayat laporan |
 | **Tujuan** | Warga mengetahui perkembangan penanganan laporannya (status, riwayat status bertanggal, dan petugas yang menangani) tanpa melihat posisi petugas (FR-14, FR-15, BR-14). |
 | **Aktor** | Warga |
-| **Pemicu** | Warga membuka tab Riwayat. |
+| **Pemicu** | Warga membuka tab Riwayat (atau membuka Beranda Warga, alternatif 1a). |
 | **Prasyarat** | Warga sudah masuk dan pernah mengirim laporan. |
 | **Layar storyboard** | S8 Riwayat Laporan, S9 Detail Laporan. S9b Detail Ditolak dan S9c Detail Laporan Ganda adalah **keadaan** layar S9, bukan layar terpisah (clarify 2026-12-01). Layar UC lain yang dirujuk: S7 Daftar Draf (UC-04 FR-012); S15 Detail Pemadaman Selesai (UC-10) adalah keadaan layar S9 yang sama (alternatif 5c) |
 | **Rujukan** | FR-11, FR-14, FR-15 · BR-09, BR-13, BR-14 · NFR-02, NFR-08 |
@@ -53,6 +53,9 @@
 
 ### Alur alternatif (*rainy day*)
 
+- **1a.** Warga membuka Beranda Warga: aplikasi meminta daftar laporan milik Warga dari API dan menampilkan paling banyak tiga laporan terkirim terbaru di bagian Laporan Terakhir. Bagian ini tidak tampil bila Warga belum punya laporan terkirim atau daftar gagal dimuat. Warga memilih satu laporan di bagian itu, lalu alur berlanjut ke langkah 5.
+  *Rincian (clarify 2026-12-01 sesi 2, T-15; sesi 4, DT-1):* kartu sama dengan kartu di Riwayat Laporan, terbaru di atas, dan draf tidak ikut. Mengetuk kartu membuka Detail Laporan; 4a, 5a, 5b, dan 5c tetap berlaku. Kembali dari Detail Laporan ke Beranda termasuk "Beranda dibuka", sehingga bagian ini dimuat ulang. Gagal memuat (jaringan tidak tersedia, batas waktu habis, galat server) tidak menampilkan pesan galat di Beranda; 401 tetap mengikuti \*a UC-02.
+
 - **2a.** Belum ada laporan: aplikasi menampilkan keadaan kosong dengan ajakan melapor.
   *Rincian (clarify 2026-12-01):* "belum ada laporan" berarti tidak ada laporan terkirim **dan** tidak ada draf milik Warga yang sedang masuk. Keadaan kosong (pada chip Semua) berisi "Belum ada riwayat laporan." dan tombol **Buat Laporan** yang membuka alur UC-03, sama seperti tombol LAPOR di Beranda Warga. Bila ada draf saja, daftar menampilkan kartu draf tanpa keadaan kosong.
 - **2b.** Daftar laporan gagal dimuat karena jaringan tidak tersedia (tidak terhubung, gagal terhubung ke API, atau batas waktu habis) atau galat server/respons tak terduga: Riwayat Laporan menampilkan "Riwayat laporan tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dengan tombol **Coba Lagi** yang meminta ulang daftar (langkah 2). Kartu draf tetap tampil; tidak ada salinan daftar lama yang ditampilkan. Selama 2b, memilih chip apa pun tetap menampilkan pesan 2b: chip Semua/Draf beserta kartu draf, chip status tanpa kartu (clarify sesi 5, U2). *(clarify 2026-12-01)*
@@ -67,13 +70,7 @@
 
 > Kalimat alur utama, alternatif 2a, 5a, 5b, 5c, dan pascakondisi sama persis dengan `UC-05.md` v0.7. Alternatif diurutkan menurut nomor langkah. Alternatif 2b dan 4a serta semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-12-01 (lihat Clarifications); \*a adalah rujukan UC-02. Hal lain yang tidak dijelaskan teks **tidak ditebak**; semuanya dicatat sebagai *temuan* di `robustness-notes.md` §3.
 
-### Tambahan hasil clarify: Laporan Terakhir di Beranda Warga
-
-*(clarify 2026-12-01 sesi 2, T-15; bukan langkah teks UC-05, ditambahkan atas keputusan peneliti sesuai Figma dan `docs/design.md` §8)*
-
-- Saat Beranda Warga dibuka, aplikasi meminta daftar laporan milik Warga dari API (sama dengan langkah 2) dan menampilkan bagian **Laporan Terakhir** berisi paling banyak **3** kartu laporan terkirim dengan waktu lapor terbaru, terbaru di atas. Kartunya sama dengan kartu di Riwayat Laporan; draf tidak ikut.
-- Mengetuk kartu membuka Detail Laporan (langkah 4–5, termasuk 4a, 5a, 5b, 5c). Kembali dari Detail Laporan ke Beranda termasuk "Beranda dibuka", sehingga Laporan Terakhir dimuat ulang (clarify sesi 4, DT-1).
-- Bagian Laporan Terakhir disembunyikan bila Warga belum punya laporan terkirim, atau bila daftar gagal dimuat (jaringan tidak tersedia, batas waktu habis, galat server). Tidak ada pesan galat di Beranda. 401 tetap mengikuti \*a UC-02.
+> **Penyuntingan 2026-12-13 (bukan perubahan perilaku):** bagian "Tambahan hasil clarify: Laporan Terakhir di Beranda Warga" (clarify 2026-12-01 sesi 2, T-15) dipindah menjadi alternatif **1a**, karena Beranda adalah jalan masuk lain menuju detail laporan. Isi, FR-012c, dan US8 tidak berubah; nomor langkah lain tidak bergeser.
 
 ### Pascakondisi
 
@@ -293,9 +290,9 @@ Bila daftar atau detail gagal dimuat (jaringan tidak tersedia, batas waktu habis
 
 ### User Story 8 - Laporan Terakhir di Beranda Warga (Priority: P3)
 
-Beranda Warga menampilkan paling banyak tiga laporan terkirim terbaru, sehingga Warga dapat memantau laporan tanpa membuka tab Laporan. *(clarify 2026-12-01 sesi 2, T-15)*
+Beranda Warga menampilkan paling banyak tiga laporan terkirim terbaru, sehingga Warga dapat memantau laporan tanpa membuka tab Laporan. *(alternatif 1a; clarify 2026-12-01 sesi 2, T-15)*
 
-**Why this priority**: Tambahan hasil clarify, bukan langkah teks UC-05; mempercepat akses, tetapi Riwayat Laporan tetap jalur utamanya.
+**Why this priority**: Alternatif 1a (semula tambahan hasil clarify di luar langkah); mempercepat akses, tetapi Riwayat Laporan tetap jalur utamanya.
 
 **Independent Test**: Dengan API tiruan, siapkan Warga dengan 0, 1, 3, dan 4 laporan terkirim (serta 1 draf), lalu buka Beranda Warga.
 
@@ -331,7 +328,7 @@ Beranda Warga menampilkan paling banyak tiga laporan terkirim terbaru, sehingga 
 - **Linimasa:** status awal (1 tahap bertanggal + 5 redup), status tengah, dan status akhir Ditutup/Ditolak tanpa tahap redup (US2-2, US2-3, US2-10, US4-3).
 - **Gagal memuat** daftar (2b) atau detail (4a) karena jaringan tidak tersedia, batas waktu habis, atau galat server: pesan + Coba Lagi; draf tetap tampil karena tersimpan di perangkat; laporan terkirim dari muatan sebelumnya tidak ditampilkan (US7-1 sampai US7-6; clarify 2026-12-01). 401 tidak memakai pesan ini, tetapi alur \*a UC-02 (US7-7, US7-8).
 - **Aplikasi tidak menentukan status, laporan ganda, atau penolakan**; semuanya dari API (NFR-02).
-- **Laporan Terakhir di Beranda:** 0 laporan → bagian disembunyikan; 1–3 → semua tampil; > 3 → hanya 3 terbaru; gagal memuat → disembunyikan tanpa pesan; draf tidak pernah ikut (US8; clarify sesi 2).
+- **Laporan Terakhir di Beranda:** 0 laporan → bagian disembunyikan; 1–3 → semua tampil; > 3 → hanya 3 terbaru; gagal memuat → disembunyikan tanpa pesan; draf tidak pernah ikut (1a, US8; clarify sesi 2).
 
 ## Requirements *(mandatory)*
 
@@ -353,7 +350,7 @@ Beranda Warga menampilkan paling banyak tiga laporan terkirim terbaru, sehingga 
 - **FR-012**: Jika laporan yang dipilih berstatus Pemadaman Selesai, aplikasi MUST membuka layar Detail Laporan yang sama (FR-007) dan alur UC-10 berlaku di layar itu; bagian konfirmasi diatur UC-10. *(5c; UC-10 langkah 1; clarify 2026-12-01)*
 - **FR-012a**: Jika daftar gagal dimuat karena jaringan tidak tersedia (tidak terhubung, gagal terhubung ke API, atau batas waktu habis), galat server, atau respons tak terduga, Riwayat Laporan MUST menampilkan "Riwayat laporan tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dan tombol Coba Lagi yang meminta ulang daftar; kartu draf MUST tetap tampil; aplikasi MUST NOT menampilkan salinan daftar laporan dari muatan sebelumnya. Selama keadaan 2b, memilih chip MUST tetap menampilkan pesan 2b (chip Semua/Draf beserta kartu draf; chip status tanpa kartu) dan MUST NOT menampilkan "Tidak ada laporan berstatus …". *(2b; clarify 2026-12-01, T-05; sesi 5, U2)*
 - **FR-012b**: Jika detail gagal dimuat karena sebab yang sama, aplikasi MUST menampilkan "Detail laporan tidak dapat dimuat. Periksa jaringan lalu tekan Coba Lagi." dan tombol Coba Lagi yang meminta ulang detail. *(4a; clarify 2026-12-01, T-05)*
-- **FR-012c**: Saat Beranda Warga dibuka, aplikasi MUST meminta daftar laporan milik Warga dari API dan menampilkan bagian Laporan Terakhir berisi paling banyak 3 kartu laporan terkirim dengan waktu lapor terbaru (terbaru di atas), memakai kartu yang sama dengan FR-002; draf MUST NOT ditampilkan di bagian ini. Mengetuk kartu MUST membuka Detail Laporan (FR-007). Kembali dari Detail Laporan ke Beranda MUST memuat ulang bagian ini (clarify sesi 4, DT-1). Bagian ini MUST disembunyikan, tanpa pesan galat, bila Warga belum punya laporan terkirim atau daftar gagal dimuat. *(clarify 2026-12-01 sesi 2, T-15)*
+- **FR-012c**: Saat Beranda Warga dibuka, aplikasi MUST meminta daftar laporan milik Warga dari API dan menampilkan bagian Laporan Terakhir berisi paling banyak 3 kartu laporan terkirim dengan waktu lapor terbaru (terbaru di atas), memakai kartu yang sama dengan FR-002; draf MUST NOT ditampilkan di bagian ini. Mengetuk kartu MUST membuka Detail Laporan (FR-007). Kembali dari Detail Laporan ke Beranda MUST memuat ulang bagian ini (clarify sesi 4, DT-1). Bagian ini MUST disembunyikan, tanpa pesan galat, bila Warga belum punya laporan terkirim atau daftar gagal dimuat. *(1a; clarify 2026-12-01 sesi 2, T-15)*
 - **FR-013**: Jika API menjawab 401 saat meminta daftar atau detail, termasuk untuk Laporan Terakhir, aplikasi MUST menjalankan alur \*a UC-02. *(\*a; rujukan UC-02)*
 - **FR-014**: Aplikasi MUST NOT menentukan sendiri status, laporan ganda, maupun penolakan; ketiganya MUST diambil dari jawaban API. Warga MUST NOT dapat mengubah status dari layar UC-05. *(NFR-02; aktor Warga di CLAUDE.md §2)*
 - **FR-015**: Nomor HP dan token MUST NOT ditulis ke log. Teks antarmuka MUST berbahasa Indonesia. *(CLAUDE.md §6.9; NFR-08; batasan, bukan perilaku baru)*
