@@ -1,7 +1,7 @@
 import { IncidentStatus } from '#shared/api';
 
 /**
- * Teks UC-09 — persis spec.md (Rujukan langkah 1–2/4–5, Rincian 2a–2c, FR-005/FR-005a; clarify T-01 – T-06).
+ * Teks UC-09 — persis spec.md (Rujukan langkah 1–2/4–5, Rincian 2a/5a dan pengaman 403, FR-005/FR-005a; clarify T-01 – T-06).
  * Kunci = nilai IncidentStatus yang akan dikirim (`Incident.nextOfficerStatus()`).
  */
 export type OfficerNextStatus = IncidentStatus.in_progress | IncidentStatus.resolved;

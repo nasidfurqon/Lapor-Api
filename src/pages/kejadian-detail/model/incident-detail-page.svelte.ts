@@ -121,18 +121,18 @@ export const incidentDetailPage = {
 		incidentDetailView.submitting = false;
 		incidentDetailView.notice = 'updated';
 	},
-	/** IDS -> ID : showStatusChanged() — UC-09 2a/5a, P3e; Kotak Info Peringatan (T-04) */
+	/** IDS -> ID : showStatusChanged() — UC-09 rincian kiriman ulang 2a/5a (409), P3e; Kotak Info Peringatan (T-04) */
 	showStatusChanged(): void {
 		incidentDetailView.submitting = false;
 		incidentDetailView.notice = 'changed';
 	},
-	/** IDS -> ID : showNotAuthorized() — UC-09 2b/5b; tombol disembunyikan selama layar terbuka (T-05) */
+	/** IDS -> ID : showNotAuthorized() — UC-09 pengaman 403; tombol disembunyikan selama layar terbuka (T-05) */
 	showNotAuthorized(): void {
 		incidentDetailView.submitting = false;
 		incidentDetailView.statusAction = null;
 		incidentDetailView.notice = 'notAuthorized';
 	},
-	/** IDS -> ID : showSendFailed() — UC-09 2c/5c; status dan tombol tetap (T-06) */
+	/** IDS -> ID : showSendFailed() — UC-09 2a/5a; status dan tombol tetap (T-06) */
 	showSendFailed(): void {
 		incidentDetailView.submitting = false;
 		incidentDetailView.notice = 'sendFailed';

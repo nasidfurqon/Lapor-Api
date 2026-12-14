@@ -3,6 +3,7 @@
 ' STATUS: FIX (PDR-UC-09, 2026-12-02) — revisi pemeriksaan diagram peneliti 2026-12-03: P3, P4, P3e digabung ke satu boundary P2 (keadaan layar, clarify T-01, T-02, T-04); label kode HTTP diganti alasan
 ' Disinkronkan dengan clarify 2026-12-02: T-01, T-02, T-03, T-04, T-05, T-06, T-07
 ' SUMBER: specs/009-uc09-ubah-status/spec.md
+' PERLU TINJAU ULANG (2026-12-14, lanjutan): 409 menjadi rincian kiriman ulang 2a/5a, 403 menjadi pengaman, 2c/5c → 2a/5a, 2d/5d → 2b/5b; hanya label, awalan control, dan catatan yang berubah, objek dan hubungan tetap
 ' PERLU TINJAU ULANG (2026-12-14): teks use case dirapikan (clarify 2026-12-14): prasyarat, alternatif 1a/4a (Batal), 1b (mulai dari langkah 4), 2d/5d (semula *a), dan pascakondisi; hanya label, nama control beralternatif, dan catatan yang berubah, objek dan hubungan tetap
 ' PERLU TINJAU ULANG (2026-12-13): prasyarat/pascakondisi di catatan teks dikoreksi (clarify 2026-12-13); objek, pesan, dan hubungan tetap
 !include ../../docs/model/gaya.puml
@@ -14,7 +15,7 @@ note as UCT
   Aktor: Petugas Polres
   Prasyarat: Petugas Polres sudah masuk (UC-02), ditugaskan pada
   kejadian berstatus Petugas Ditugaskan (assigned), dan membuka
-  detail kejadiannya.
+  Layar Detail Kejadian Petugas Polres.
   (detail P2 dari UC-08 4a; P3/P4/P3e = P2 pada status/keadaan
   itu [T-02])
   <b>Alur utama</b>
@@ -47,24 +48,21 @@ note as UCT
   1b. Kejadian sudah berstatus Pemadaman Berlangsung saat detail
       dibuka: tombol yang tampil Pemadaman selesai, lalu alur
       berlanjut ke langkah 4.
-  2a/5a. Status sudah diubah pengguna lain (409): aplikasi
-         menampilkan pesan dan memuat status terbaru.
-         (P3e: Kotak Info Peringatan "Status kejadian sudah
-         berubah. ..."; seluruh detail dimuat ulang, tombol
-         ikut status terbaru; gagal = pesan 4d UC-08 [T-04])
-  2b/5b. Akun tidak berwenang (403): aplikasi menampilkan
-         pesan dan menyembunyikan tombol.
-         (Kotak Info Galat "Anda tidak berwenang ..."; hanya
-         selama layar terbuka; tanpa muat ulang [T-05])
-  2c/5c. Jaringan tidak tersedia: aplikasi menampilkan pesan;
+  2a/5a. Jaringan tidak tersedia: aplikasi menampilkan pesan;
          status tidak berubah sampai berhasil terkirim.
          (termasuk batas waktu, 5xx; Kotak Info Galat "Status
-         belum terkirim. ..."; kirim ulang manual [T-06])
-  2d/5d. Sesi berakhir saat mengirim (401): alur sesi berakhir
+         belum terkirim. ..."; kirim ulang manual [T-06];
+         kiriman ulang dijawab 409 bila kiriman sebelumnya sudah
+         tersimpan: P3e, seluruh detail dimuat ulang, gagal =
+         pesan 4d UC-08 [T-04])
+  2b/5b. Sesi berakhir saat mengirim (401): alur sesi berakhir
          UC-02; status tidak berubah. (rujukan UC-02)
-  <b>Pascakondisi:</b> Status kejadian menjadi Pemadaman Selesai
-  (resolved), dan detail kejadian menampilkannya tanpa tombol
-  lanjutan. Bila dibatalkan atau gagal terkirim, status kejadian
+  Pengaman (bukan alur alternatif): 403 → Kotak Info Galat
+  "Anda tidak berwenang ..."; tombol disembunyikan [T-05]
+  <b>Pascakondisi:</b> Status kejadian menjadi Pemadaman Berlangsung
+  (bila Petugas Polres baru tiba di lokasi) atau Pemadaman Selesai
+  (tanpa tombol lanjutan), dan detail kejadian menampilkan status
+  terbaru. Bila dibatalkan atau gagal terkirim, status kejadian
   tidak berubah. (maju satu tahap: BR-05)
   <i>Tidak ada temuan terbuka (robustness-notes.md §3)</i>
 end note
@@ -86,9 +84,9 @@ control "Tampilkan Pemadaman Selesai menunggu konfirmasi" as C7
 control "2a/5a Tampilkan status sudah berubah" as C2a
 control "2a/5a Muat ulang detail kejadian" as C2a2
 control "2a/5a Tampilkan gagal memuat detail" as C2a3
-control "2b/5b Tampilkan tidak berwenang dan sembunyikan tombol" as C2b
-control "2c/5c Tampilkan status belum terkirim" as C2c
-control "2d/5d Lanjut ke sesi berakhir UC-02" as CXa
+control "Pengaman 403 Tampilkan tidak berwenang dan sembunyikan tombol" as C2b
+control "2a/5a Tampilkan status belum terkirim" as C2c
+control "2b/5b Lanjut ke sesi berakhir UC-02" as CXa
 
 entity "Sesi" as ESe
 entity "Penugasan" as EPn
@@ -142,8 +140,8 @@ C7 --> ER : "6 linimasa"
 C7 --> BDKP : "7 keadaan P4 + Kotak Info Sukses + menunggu konfirmasi"
 
 ' 2a/5a: status sudah diubah pihak lain → keadaan P3e, muat ulang seluruh detail; gagal = 4d UC-08 (T-04)
-C2 --> C2a : "2a status sudah berubah"
-C5 --> C2a : "5a status sudah berubah"
+C2 --> C2a : "2a kiriman ulang: 409"
+C5 --> C2a : "5a kiriman ulang: 409"
 C2a --> BDKP : "2a/5a keadaan P3e + Kotak Info Peringatan"
 C2a --> C2a2 : "2a/5a"
 C2a2 --> BAPI : "2a/5a"
@@ -156,17 +154,17 @@ C2a3 --> BDKP : "2a/5a pesan 4d + Coba Lagi"
 BDKP --> C2a2 : "Coba Lagi"
 
 ' 2b/5b: bukan Petugas Polres yang ditugaskan; tombol disembunyikan, tanpa muat ulang (T-05)
-C2 --> C2b : "2b tidak berwenang"
-C5 --> C2b : "5b tidak berwenang"
-C2b --> BDKP : "2b/5b"
+C2 --> C2b : "pengaman 403"
+C5 --> C2b : "pengaman 403"
+C2b --> BDKP : "pengaman 403"
 
 ' 2c/5c: tidak terhubung, batas waktu, galat server; status dan tombol tetap; kirim ulang manual (T-06)
-C2 --> C2c : "2c belum terkirim"
-C5 --> C2c : "5c belum terkirim"
-C2c --> BDKP : "2c/5c"
+C2 --> C2c : "2a belum terkirim"
+C5 --> C2c : "5a belum terkirim"
+C2c --> BDKP : "2a/5a"
 
 ' 2d/5d: sesi berakhir saat mengirim (rujukan UC-02); juga 401 saat memuat ulang di 2a/5a
-C2 --> CXa : "2d"
-C5 --> CXa : "5d"
+C2 --> CXa : "2b"
+C5 --> CXa : "5b"
 C2a2 --> CXa : "2a/5a 401"
 @enduml

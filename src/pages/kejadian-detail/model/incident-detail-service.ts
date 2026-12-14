@@ -87,16 +87,16 @@ export class IncidentDetailService implements IncidentNavigation {
 			this.page.showStatusUpdated();
 		} catch (error) {
 			if (error instanceof ApiError && error.status === 409) {
-				// 2a/5a: IDS -> IDS : reloadDetail() (T-04)
+				// 409 saat kiriman ulang (rincian 2a/5a): IDS -> IDS : reloadDetail() (T-04)
 				await this.reloadDetail();
 			} else if (error instanceof ApiError && error.status === 403) {
-				// 2b/5b: IDS -> ID : showNotAuthorized() — tanpa muat ulang (T-05, D-11)
+				// pengaman 403: IDS -> ID : showNotAuthorized() — tanpa muat ulang (T-05, D-11)
 				this.page.showNotAuthorized();
 			} else if (error instanceof ApiError && error.status === 401) {
-				// 2d/5d: handler UC-02 sudah membuka layar Masuk; tanpa pesan UC-09 (D-9)
+				// 2b/5b: handler UC-02 sudah membuka layar Masuk; tanpa pesan UC-09 (D-9)
 				return;
 			} else {
-				// 2c/5c: jaringan, batas waktu, 5xx, 422, respons tak terduga (T-06, D-9)
+				// 2a/5a: jaringan, batas waktu, 5xx, 422, respons tak terduga (T-06, D-9)
 				this.page.showSendFailed();
 			}
 		} finally {
@@ -118,7 +118,7 @@ export class IncidentDetailService implements IncidentNavigation {
 		}
 	}
 
-	/** IDS -> IDS : reloadDetail() — UC-09 2a/5a; tanpa showLoading() agar detail lama tetap tampil (D-10) */
+	/** IDS -> IDS : reloadDetail() — UC-09 rincian kiriman ulang 2a/5a (409); tanpa showLoading() agar detail lama tetap tampil (D-10) */
 	private async reloadDetail(): Promise<void> {
 		const incident = this.incident;
 		if (incident === null) return;
@@ -127,7 +127,7 @@ export class IncidentDetailService implements IncidentNavigation {
 			// IDS -> API : getIncidentDetail(incident.id)
 			data = await this.api.getIncidentDetail(incident.id);
 		} catch (error) {
-			// 401 saat memuat ulang (2a/5a): handler UC-02 sudah membuka layar Masuk
+			// 401 saat memuat ulang setelah 409: handler UC-02 sudah membuka layar Masuk
 			if (error instanceof ApiError && error.status === 401) return;
 			// IDS -> ID : showLoadFailed() — 4d UC-08 + Coba Lagi
 			this.page.showLoadFailed();

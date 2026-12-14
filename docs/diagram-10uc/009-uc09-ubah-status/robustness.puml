@@ -3,6 +3,7 @@
 ' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-18); nomor langkah mengikuti spec lama specs/009-…/spec.md.
 ' PENYUNTINGAN 2026-12-13: prasyarat/pascakondisi teks use case dikoreksi (clarify spec 2026-12-13). Objek dan hubungan tetap.
 ' PENYUNTINGAN 2026-12-14: teks UC-09 dirapikan (clarify spec 2026-12-14): alternatif 1a/4a (Batal), 1b, 2d/5d (semula *a); label dan awalan control ikut diganti. Objek dan hubungan tetap.
+' PENYUNTINGAN 2026-12-14 (lanjutan): 409 menjadi bagian 2a/5a (kiriman ulang), 403 menjadi pengaman, 2c/5c → 2a/5a, 2d/5d → 2b/5b. Objek dan hubungan tetap.
 !include ../model/gaya.puml
 left to right direction
 title UC-09 · Memperbarui status penanganan — Robustness Diagram
@@ -11,8 +12,8 @@ note as UCT
   <b>UC-09 Memperbarui status penanganan</b>
   Aktor: Petugas Polres
   Prasyarat: Petugas Polres sudah masuk (UC-02), ditugaskan pada
-    kejadian berstatus Petugas Ditugaskan, dan membuka detail
-    kejadiannya.
+    kejadian berstatus Petugas Ditugaskan, dan membuka Layar Detail
+    Kejadian Petugas Polres.
   <b>Alur utama</b>
   1. Setelah tiba di lokasi, Petugas Polres menekan "Tiba di lokasi ·
      mulai pemadaman". Aplikasi menampilkan dialog "Tandai tiba di
@@ -37,23 +38,20 @@ note as UCT
   1b. Kejadian sudah berstatus Pemadaman Berlangsung saat detail
       dibuka: tombol yang tampil adalah "Pemadaman selesai", lalu alur
       berlanjut ke langkah 4.
-  2a/5a. Status sudah diubah pengguna lain: aplikasi menampilkan
-         "Status kejadian sudah berubah. Status terbaru ditampilkan."
-         dan memuat ulang seluruh detail; tombol mengikuti status
-         terbaru. Jika detail gagal dimuat, tampil pesan gagal memuat
-         dengan tombol Coba Lagi.
-  2b/5b. Petugas tidak berwenang: aplikasi menampilkan "Anda tidak
-         berwenang mengubah status kejadian ini." dan menyembunyikan
-         tombol selama layar terbuka.
-  2c/5c. Koneksi atau server bermasalah: aplikasi menampilkan "Status
+  2a/5a. Koneksi atau server bermasalah: aplikasi menampilkan "Status
          belum terkirim. Periksa jaringan lalu coba lagi." Status
          tidak berubah sampai berhasil terkirim, dan Petugas dapat
-         mencoba lagi.
-  2d/5d. Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk,
+         mencoba lagi. Jika kiriman sebelumnya ternyata sudah
+         tersimpan, kiriman ulang ditolak server; aplikasi menampilkan
+         "Status kejadian sudah berubah. Status terbaru ditampilkan."
+         dan memuat ulang seluruh detail.
+  2b/5b. Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk,
          dan status kejadian tidak berubah.
-  <b>Pascakondisi:</b> status kejadian menjadi Pemadaman Selesai, dan
-    detail kejadian menampilkannya tanpa tombol lanjutan. Bila
-    dibatalkan atau gagal terkirim, status kejadian tidak berubah.
+  <b>Pascakondisi:</b> status kejadian menjadi Pemadaman Berlangsung
+    (bila Petugas Polres baru tiba di lokasi) atau Pemadaman Selesai
+    (tanpa tombol lanjutan), dan detail kejadian menampilkan status
+    terbaru. Bila dibatalkan atau gagal terkirim, status kejadian
+    tidak berubah.
 end note
 
 actor "Petugas Polres" as A1
@@ -71,9 +69,9 @@ control "Tampilkan Pemadaman Selesai menunggu konfirmasi" as C8
 control "2a/5a Tampilkan status sudah berubah" as C9
 control "2a/5a Muat ulang detail kejadian" as C10
 control "2a/5a Tampilkan gagal memuat detail" as C11
-control "2b/5b Tampilkan tidak berwenang dan sembunyikan tombol" as C12
-control "2c/5c Tampilkan status belum terkirim" as C13
-control "2d/5d Akhiri sesi dan buka layar Masuk" as C14
+control "Pengaman 403 Tampilkan tidak berwenang dan sembunyikan tombol" as C12
+control "2a/5a Tampilkan status belum terkirim" as C13
+control "2b/5b Akhiri sesi dan buka layar Masuk" as C14
 entity "Sesi" as E1
 entity "Penugasan" as E2
 entity "Kejadian" as E3
@@ -113,8 +111,8 @@ C7 --> C8 : "6"
 C8 --> E4 : "6 Pemadaman Selesai"
 C8 --> E5 : "6 linimasa"
 C8 --> B1 : "7 status Pemadaman Selesai + Kotak Info Sukses + menunggu konfirmasi"
-C5 --> C9 : "2a status sudah berubah"
-C7 --> C9 : "5a status sudah berubah"
+C5 --> C9 : "2a kiriman ulang: 409"
+C7 --> C9 : "5a kiriman ulang: 409"
 C9 --> B1 : "2a/5a status terbaru + Kotak Info Peringatan"
 C9 --> C10 : "2a/5a"
 C10 --> B3 : "2a/5a"
@@ -125,13 +123,13 @@ C10 --> C1 : "2a/5a tombol sesuai status terbaru"
 C10 --> C11 : "2a/5a gagal"
 C11 --> B1 : "2a/5a pesan 4d + Coba Lagi"
 B1 --> C10 : "Coba Lagi"
-C5 --> C12 : "2b tidak berwenang"
-C7 --> C12 : "5b tidak berwenang"
-C12 --> B1 : "2b/5b"
-C5 --> C13 : "2c belum terkirim"
-C7 --> C13 : "5c belum terkirim"
-C13 --> B1 : "2c/5c"
-C5 --> C14 : "2d sesi berakhir"
-C7 --> C14 : "5d sesi berakhir"
-C10 --> C14 : "2a/5a 401"
+C5 --> C12 : "pengaman 403"
+C7 --> C12 : "pengaman 403"
+C12 --> B1 : "pengaman 403"
+C5 --> C13 : "2a belum terkirim"
+C7 --> C13 : "5a belum terkirim"
+C13 --> B1 : "2a/5a"
+C5 --> C14 : "2b sesi berakhir"
+C7 --> C14 : "5b sesi berakhir"
+C10 --> C14 : "401 saat memuat ulang"
 @enduml

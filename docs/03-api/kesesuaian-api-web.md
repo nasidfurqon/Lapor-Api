@@ -202,9 +202,9 @@ Data yang diabaikan karena tidak ada di spec mobile: `reporter`, `duplicates`, `
 
   | Web | Mobile |
   |---|---|
-  | `403 FORBIDDEN` / `403 NOT_ASSIGNED` | 2b/5b |
-  | `409 INVALID_TRANSITION` | 2a/5a |
-  | `422` / lainnya | 2c/5c |
+  | `403 FORBIDDEN` / `403 NOT_ASSIGNED` | pengaman 403 |
+  | `409 INVALID_TRANSITION` | rincian kiriman ulang 2a/5a |
+  | `422` / lainnya | 2a/5a |
 
 ### B.11 `POST /api/reports/:id/close` (UC-10)
 

@@ -21,12 +21,12 @@ Validasi transisi (BR-05) dan kewenangan (BR-06) dilakukan API (NFR-02); aplikas
 | Kode | Isi | Di aplikasi (`IncidentDetailService.confirmStatusChange()`) |
 |---|---|---|
 | `200` | `IncidentDetail` sesudah perubahan (status baru, `riwayat` dengan entri baru bertanggal) | `IncidentDetailData` → `Incident.fromDetail()` → `presentDetail()` → `showStatusUpdated()` (langkah 3, 6–7) |
-| `409` | — (status saat ini bukan tahap sebelumnya: sudah diubah pihak lain, atau status akhir) | `reloadDetail()` → `GET /incidents/{id}` → `showStatusChanged()`; gagal → `showLoadFailed()` (2a/5a) |
-| `403` | — (bukan Petugas Polres yang ditugaskan, atau penugasan dicabut) | `showNotAuthorized()` (2b/5b) |
+| `409` | — (status saat ini bukan tahap sebelumnya: mis. kiriman sebelumnya sudah tersimpan tetapi jawabannya hilang, atau status akhir) | `reloadDetail()` → `GET /incidents/{id}` → `showStatusChanged()`; gagal → `showLoadFailed()` (rincian kiriman ulang 2a/5a) |
+| `403` | — (bukan Petugas Polres yang ditugaskan, atau penugasan dicabut) | `showNotAuthorized()` (pengaman 403) |
 | `401` | — | *handler* \*a UC-02, lalu `ApiError(401)`; tanpa pesan UC-09 |
-| lainnya (`404`, `422`, `5xx`, …) | — | `ApiError(status)` → `showSendFailed()` (2c/5c; R-06) |
+| lainnya (`404`, `422`, `5xx`, …) | — | `ApiError(status)` → `showSendFailed()` (2a/5a; R-06) |
 | `200` tidak memenuhi kontrak `IncidentDetail` | — | `ApiError(200)` → `showSendFailed()` |
-| tidak terhubung / lewat 15 s | — | `NetworkError` → `showSendFailed()` (2c/5c) |
+| tidak terhubung / lewat 15 s | — | `NetworkError` → `showSendFailed()` (2a/5a) |
 
 Efek samping di API (tidak terlihat aplikasi): pemberitahuan pelapor (langkah 3, UC-07) dan permintaan konfirmasi pelapor + hitung mundur 3 hari (langkah 6, UC-10, BR-16).
 

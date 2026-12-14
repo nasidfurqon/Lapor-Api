@@ -3,6 +3,7 @@
 ' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-18); nomor langkah mengikuti spec lama.
 ' PENYUNTINGAN 2026-12-13: prasyarat/pascakondisi teks use case dikoreksi (clarify spec 2026-12-13). Objek dan hubungan tetap.
 ' PENYUNTINGAN 2026-12-14: teks UC-09 dirapikan (clarify spec 2026-12-14): alternatif 1a/4a (Batal), 1b, 2d/5d (semula *a); label dan awalan control ikut diganti. Objek dan hubungan tetap.
+' PENYUNTINGAN 2026-12-14 (lanjutan): 409 menjadi bagian 2a/5a (kiriman ulang), 403 menjadi pengaman, 2c/5c → 2a/5a, 2d/5d → 2b/5b. Objek dan hubungan tetap.
 !include ../model/gaya.puml
 title UC-09 · Memperbarui status penanganan — Sequence Diagram
 
@@ -18,8 +19,8 @@ note left of A
   <b>UC-09 Memperbarui status penanganan</b>
   Aktor: Petugas Polres
   Prasyarat: Petugas Polres sudah masuk (UC-02), ditugaskan pada
-    kejadian berstatus Petugas Ditugaskan, dan membuka detail
-    kejadiannya.
+    kejadian berstatus Petugas Ditugaskan, dan membuka Layar Detail
+    Kejadian Petugas Polres.
   <b>Alur utama</b>
   1. Setelah tiba di lokasi, Petugas Polres menekan "Tiba di lokasi ·
      mulai pemadaman". Aplikasi menampilkan dialog "Tandai tiba di
@@ -44,23 +45,20 @@ note left of A
   1b. Kejadian sudah berstatus Pemadaman Berlangsung saat detail
       dibuka: tombol yang tampil adalah "Pemadaman selesai", lalu alur
       berlanjut ke langkah 4.
-  2a/5a. Status sudah diubah pengguna lain: aplikasi menampilkan
-         "Status kejadian sudah berubah. Status terbaru ditampilkan."
-         dan memuat ulang seluruh detail; tombol mengikuti status
-         terbaru. Jika detail gagal dimuat, tampil pesan gagal memuat
-         dengan tombol Coba Lagi.
-  2b/5b. Petugas tidak berwenang: aplikasi menampilkan "Anda tidak
-         berwenang mengubah status kejadian ini." dan menyembunyikan
-         tombol selama layar terbuka.
-  2c/5c. Koneksi atau server bermasalah: aplikasi menampilkan "Status
+  2a/5a. Koneksi atau server bermasalah: aplikasi menampilkan "Status
          belum terkirim. Periksa jaringan lalu coba lagi." Status
          tidak berubah sampai berhasil terkirim, dan Petugas dapat
-         mencoba lagi.
-  2d/5d. Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk,
+         mencoba lagi. Jika kiriman sebelumnya ternyata sudah
+         tersimpan, kiriman ulang ditolak server; aplikasi menampilkan
+         "Status kejadian sudah berubah. Status terbaru ditampilkan."
+         dan memuat ulang seluruh detail.
+  2b/5b. Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk,
          dan status kejadian tidak berubah.
-  <b>Pascakondisi:</b> status kejadian menjadi Pemadaman Selesai, dan
-    detail kejadian menampilkannya tanpa tombol lanjutan. Bila
-    dibatalkan atau gagal terkirim, status kejadian tidak berubah.
+  <b>Pascakondisi:</b> status kejadian menjadi Pemadaman Berlangsung
+    (bila Petugas Polres baru tiba di lokasi) atau Pemadaman Selesai
+    (tanpa tombol lanjutan), dan detail kejadian menampilkan status
+    terbaru. Bila dibatalkan atau gagal terkirim, status kejadian
+    tidak berubah.
 end note
 
 [-> IDS : openDetail(incidentId)
@@ -90,7 +88,7 @@ else tekan "Ya, mulai pemadaman"
     IDS -> I : Incident.fromDetail(data)
     IDS -> IDS : presentDetail(incident)
     IDS -> ID : showStatusUpdated()
-  else 2a status sudah diubah pengguna lain (409)
+  else 2a kiriman ulang ditolak: status di server sudah maju (409)
     IDS -> IDS : reloadDetail()
     IDS -> API : getIncidentDetail(incident.id)
     alt berhasil
@@ -100,11 +98,11 @@ else tekan "Ya, mulai pemadaman"
     else gagal memuat (NetworkError | ApiError)
       IDS -> ID : showLoadFailed()
     end
-  else 2b akun tidak berwenang (403)
+  else pengaman: akun tidak berwenang (403)
     IDS -> ID : showNotAuthorized()
-  else 2c tidak terhubung / batas waktu / 5xx / respons tak terduga
+  else 2a tidak terhubung / batas waktu / 5xx / respons tak terduga
     IDS -> ID : showSendFailed()
-  else 2d sesi berakhir (401)
+  else 2b sesi berakhir (401)
     API -> AS : handleSessionExpired()
   end
 end
@@ -125,13 +123,13 @@ else tekan "Ya, selesai"
     IDS -> I : Incident.fromDetail(data)
     IDS -> IDS : presentDetail(incident)
     IDS -> ID : showStatusUpdated()
-  else 5a status sudah diubah pengguna lain (409)
+  else 5a kiriman ulang ditolak: status di server sudah maju (409)
     IDS -> IDS : reloadDetail()
-  else 5b akun tidak berwenang (403)
+  else pengaman: akun tidak berwenang (403)
     IDS -> ID : showNotAuthorized()
-  else 5c tidak terhubung / batas waktu / 5xx / respons tak terduga
+  else 5a tidak terhubung / batas waktu / 5xx / respons tak terduga
     IDS -> ID : showSendFailed()
-  else 5d sesi berakhir (401)
+  else 5b sesi berakhir (401)
     API -> AS : handleSessionExpired()
   end
 end

@@ -106,10 +106,22 @@ Hasil review peneliti terhadap teks UC-09:
 - Prasyarat hanya memuat kondisi awal langkah 1. Kasus detail dibuka saat status sudah Pemadaman Berlangsung menjadi alternatif **1b**.
 - Batal pada dialog konfirmasi menjadi alternatif **1a/4a**.
 - Sesi berakhir (401) dinomori **2d/5d**, semula `*a`, karena 401 hanya terjadi saat mengirim di langkah 2 dan 5.
-- Pascakondisi: Pemadaman Selesai tampil tanpa tombol lanjutan; bila dibatalkan atau gagal, status tidak berubah. Aturan maju satu tahap tetap di BR-05.
+- Pascakondisi: status menjadi Pemadaman Berlangsung (bila baru tiba di lokasi) atau Pemadaman Selesai tanpa tombol lanjutan; bila dibatalkan atau gagal, status tidak berubah. Aturan maju satu tahap tetap di BR-05.
 
 Di diagram, yang berubah hanya catatan teks use case, label panah, label `alt`/`else`, dan awalan nama control `Tutup dialog tanpa mengirim` (1a/4a) dan `Lanjut ke sesi berakhir UC-02` (2d/5d). Objek, pesan, dan hubungan tetap.
 
 Usulan memecah UC-09 menjadi dua *use case* tidak diambil (satu tujuan pengguna).
 
 **Keputusan peneliti (2026-12-14):** disetujui ("okee terapkan").
+
+## PERLU TINJAU ULANG · 409 dan 403 bukan alur alternatif (clarify 2026-12-14, lanjutan) · DIPUTUSKAN 2026-12-14
+
+Peneliti memutuskan bahwa 2a/5a "status sudah diubah pengguna lain" dan 2b/5b "akun tidak berwenang" tidak terjadi lewat alur normal: satu kejadian hanya punya satu Petugas Polres dan penugasannya tidak dipindah (P-09, asumsi).
+
+- 409 hanya muncul saat kiriman ulang setelah jawaban sebelumnya hilang, jadi dicatat sebagai rincian 2a/5a (jaringan tidak tersedia, semula 2c/5c).
+- 403 dicatat sebagai pengaman, bukan alur alternatif. Kodenya tetap ada karena API dapat mengirim 403.
+- Penomoran: 2c/5c → 2a/5a, 2d/5d → 2b/5b.
+
+Di diagram, yang berubah hanya catatan teks, label panah, label `else`, dan awalan nama control (`2c/5c …` → `2a/5a …`, `2b/5b …` → `Pengaman 403 …`, `2d/5d …` → `2b/5b …`). Objek, pesan, dan hubungan tetap.
+
+**Keputusan peneliti (2026-12-14):** "Nomori ulang" dan "US4 ke 2c, US5 pengaman", dipilih lewat dialog.

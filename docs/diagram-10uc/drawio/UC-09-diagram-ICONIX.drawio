@@ -1,14 +1,14 @@
 <mxfile host="Electron" pages="3">
   <diagram id="d0" name="Robustness UC-09">
-    <mxGraphModel dx="1561" dy="841" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+    <mxGraphModel dx="1301" dy="701" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="c3" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontSize=14;" value="&lt;b&gt;UC-09 · Memperbarui status penanganan&amp;nbsp;&lt;/b&gt;" vertex="1">
           <mxGeometry height="24" width="280" x="1650" y="10" as="geometry" />
         </mxCell>
-        <mxCell id="c4" parent="1" style="shape=note;size=12;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;spacingLeft=6;spacingTop=2;fillColor=#FFFFFF;strokeColor=#000000;" value="&lt;b&gt;UC-09 Memperbarui status penanganan&lt;/b&gt;&lt;br&gt;Aktor: Petugas Polres&lt;br&gt;Prasyarat: Petugas Polres sudah masuk (UC-02), ditugaskan pada&lt;br&gt;  kejadian berstatus Petugas Ditugaskan, dan membuka detail&lt;br&gt;  kejadiannya.&lt;br&gt;&lt;b&gt;Alur utama&lt;/b&gt;&lt;br&gt;1. Setelah tiba di lokasi, Petugas Polres menekan &quot;Tiba di lokasi ·&lt;br&gt;   mulai pemadaman&quot;. Aplikasi menampilkan dialog &quot;Tandai tiba di&lt;br&gt;   lokasi?&quot;, lalu Petugas menekan &quot;Ya, mulai pemadaman&quot;.&lt;br&gt;2. Aplikasi mengirim status Pemadaman Berlangsung ke server. Selama&lt;br&gt;   mengirim, tombol tidak dapat ditekan.&lt;br&gt;3. Server menyimpan status Pemadaman Berlangsung dan memberi tahu&lt;br&gt;   pelapor. Aplikasi memuat ulang detail, menampilkan &quot;Status&lt;br&gt;   diperbarui menjadi Pemadaman Berlangsung.&quot;, dan tombol berganti&lt;br&gt;   menjadi &quot;Pemadaman selesai&quot;.&lt;br&gt;4. Setelah pemadaman bersama selesai, Petugas Polres menekan&lt;br&gt;   &quot;Pemadaman selesai&quot;. Aplikasi menampilkan dialog &quot;Nyatakan&lt;br&gt;   pemadaman selesai?&quot;, lalu Petugas menekan &quot;Ya, selesai&quot;.&lt;br&gt;5. Aplikasi mengirim status Pemadaman Selesai ke server.&lt;br&gt;6. Server menyimpan status Pemadaman Selesai dan meminta konfirmasi&lt;br&gt;   dari pelapor.&lt;br&gt;7. Aplikasi menampilkan status terbaru dengan &quot;Menunggu konfirmasi&lt;br&gt;   pelapor.&quot; tanpa tombol lanjutan.&lt;br&gt;&lt;b&gt;Alur alternatif&lt;/b&gt;&lt;br&gt;1a/4a. Petugas menekan Batal pada dialog konfirmasi: dialog tertutup&lt;br&gt;       tanpa mengirim apa pun, dan status kejadian tidak berubah.&lt;br&gt;1b. Kejadian sudah berstatus Pemadaman Berlangsung saat detail&lt;br&gt;    dibuka: tombol yang tampil adalah &quot;Pemadaman selesai&quot;, lalu alur&lt;br&gt;    berlanjut ke langkah 4.&lt;br&gt;2a/5a. Status sudah diubah pengguna lain: aplikasi menampilkan&lt;br&gt;       &quot;Status kejadian sudah berubah. Status terbaru ditampilkan.&quot;&lt;br&gt;       dan memuat ulang seluruh detail; tombol mengikuti status&lt;br&gt;       terbaru. Jika detail gagal dimuat, tampil pesan gagal memuat&lt;br&gt;       dengan tombol Coba Lagi.&lt;br&gt;2b/5b. Petugas tidak berwenang: aplikasi menampilkan &quot;Anda tidak&lt;br&gt;       berwenang mengubah status kejadian ini.&quot; dan menyembunyikan&lt;br&gt;       tombol selama layar terbuka.&lt;br&gt;2c/5c. Koneksi atau server bermasalah: aplikasi menampilkan &quot;Status&lt;br&gt;       belum terkirim. Periksa jaringan lalu coba lagi.&quot; Status&lt;br&gt;       tidak berubah sampai berhasil terkirim, dan Petugas dapat&lt;br&gt;       mencoba lagi.&lt;br&gt;2d/5d. Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk,&lt;br&gt;       dan status kejadian tidak berubah.&lt;br&gt;&lt;b&gt;Pascakondisi:&lt;/b&gt; status kejadian menjadi Pemadaman Selesai, dan&lt;br&gt;  detail kejadian menampilkannya tanpa tombol lanjutan. Bila&lt;br&gt;  dibatalkan atau gagal terkirim, status kejadian tidak berubah." vertex="1">
-          <mxGeometry height="629" width="418.1" x="40" y="60" as="geometry" />
+        <mxCell id="c4" parent="1" style="shape=note;size=12;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;spacingLeft=6;spacingTop=2;fillColor=#FFFFFF;strokeColor=#000000;" value="&lt;b&gt;UC-09 Memperbarui status penanganan&lt;/b&gt;&lt;br&gt;Aktor: Petugas Polres&lt;br&gt;Prasyarat: Petugas Polres sudah masuk (UC-02), ditugaskan pada&lt;br&gt;  kejadian berstatus Petugas Ditugaskan, dan membuka Layar Detail&lt;br&gt;  Kejadian Petugas Polres.&lt;br&gt;&lt;b&gt;Alur utama&lt;/b&gt;&lt;br&gt;1. Setelah tiba di lokasi, Petugas Polres menekan &quot;Tiba di lokasi ·&lt;br&gt;   mulai pemadaman&quot;. Aplikasi menampilkan dialog &quot;Tandai tiba di&lt;br&gt;   lokasi?&quot;, lalu Petugas menekan &quot;Ya, mulai pemadaman&quot;.&lt;br&gt;2. Aplikasi mengirim status Pemadaman Berlangsung ke server. Selama&lt;br&gt;   mengirim, tombol tidak dapat ditekan.&lt;br&gt;3. Server menyimpan status Pemadaman Berlangsung dan memberi tahu&lt;br&gt;   pelapor. Aplikasi memuat ulang detail, menampilkan &quot;Status&lt;br&gt;   diperbarui menjadi Pemadaman Berlangsung.&quot;, dan tombol berganti&lt;br&gt;   menjadi &quot;Pemadaman selesai&quot;.&lt;br&gt;4. Setelah pemadaman bersama selesai, Petugas Polres menekan&lt;br&gt;   &quot;Pemadaman selesai&quot;. Aplikasi menampilkan dialog &quot;Nyatakan&lt;br&gt;   pemadaman selesai?&quot;, lalu Petugas menekan &quot;Ya, selesai&quot;.&lt;br&gt;5. Aplikasi mengirim status Pemadaman Selesai ke server.&lt;br&gt;6. Server menyimpan status Pemadaman Selesai dan meminta konfirmasi&lt;br&gt;   dari pelapor.&lt;br&gt;7. Aplikasi menampilkan status terbaru dengan &quot;Menunggu konfirmasi&lt;br&gt;   pelapor.&quot; tanpa tombol lanjutan.&lt;br&gt;&lt;b&gt;Alur alternatif&lt;/b&gt;&lt;br&gt;1a/4a. Petugas menekan Batal pada dialog konfirmasi: dialog tertutup&lt;br&gt;       tanpa mengirim apa pun, dan status kejadian tidak berubah.&lt;br&gt;1b. Kejadian sudah berstatus Pemadaman Berlangsung saat detail&lt;br&gt;    dibuka: tombol yang tampil adalah &quot;Pemadaman selesai&quot;, lalu alur&lt;br&gt;    berlanjut ke langkah 4.&lt;br&gt;2a/5a. Koneksi atau server bermasalah: aplikasi menampilkan &quot;Status&lt;br&gt;       belum terkirim. Periksa jaringan lalu coba lagi.&quot; Status&lt;br&gt;       tidak berubah sampai berhasil terkirim, dan Petugas dapat&lt;br&gt;       mencoba lagi. Jika kiriman sebelumnya ternyata sudah&lt;br&gt;       tersimpan, kiriman ulang ditolak server; aplikasi menampilkan&lt;br&gt;       &quot;Status kejadian sudah berubah. Status terbaru ditampilkan.&quot;&lt;br&gt;       dan memuat ulang seluruh detail.&lt;br&gt;2b/5b. Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk,&lt;br&gt;       dan status kejadian tidak berubah.&lt;br&gt;&lt;b&gt;Pascakondisi:&lt;/b&gt; status kejadian menjadi Pemadaman Berlangsung&lt;br&gt;  (bila Petugas Polres baru tiba di lokasi) atau Pemadaman Selesai&lt;br&gt;  (tanpa tombol lanjutan), dan detail kejadian menampilkan status&lt;br&gt;  terbaru. Bila dibatalkan atau gagal terkirim, status kejadian&lt;br&gt;  tidak berubah." vertex="1">
+          <mxGeometry height="700" width="418.1" x="40" y="60" as="geometry" />
         </mxCell>
         <mxCell id="c5" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;outlineConnect=0;fontFamily=Arial;fontSize=12;" value="Petugas Polres" vertex="1">
           <mxGeometry height="55" width="30" x="597.5" y="1129" as="geometry" />
@@ -55,13 +55,13 @@
         <mxCell id="c19" parent="1" style="shape=umlControl;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="2a/5a Tampilkan gagal&lt;br&gt;memuat detail" vertex="1">
           <mxGeometry height="45" width="40" x="2725.5" y="905" as="geometry" />
         </mxCell>
-        <mxCell id="c20" parent="1" style="shape=umlControl;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="2b/5b Tampilkan tidak&lt;br&gt;berwenang dan&lt;br&gt;sembunyikan tombol" vertex="1">
+        <mxCell id="c20" parent="1" style="shape=umlControl;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="Pengaman 403 Tampilkan&lt;br&gt;tidak berwenang dan&lt;br&gt;sembunyikan tombol" vertex="1">
           <mxGeometry height="45" width="40" x="1073.9" y="853" as="geometry" />
         </mxCell>
-        <mxCell id="c21" parent="1" style="shape=umlControl;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="2c/5c Tampilkan status&lt;br&gt;belum terkirim" vertex="1">
+        <mxCell id="c21" parent="1" style="shape=umlControl;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="2a/5a Tampilkan status&lt;br&gt;belum terkirim" vertex="1">
           <mxGeometry height="45" width="40" x="1073.9" y="599" as="geometry" />
         </mxCell>
-        <mxCell id="c22" parent="1" style="shape=umlControl;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="2d/5d Akhiri sesi dan buka&lt;br&gt;layar Masuk" vertex="1">
+        <mxCell id="c22" parent="1" style="shape=umlControl;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="2b/5b Akhiri sesi dan buka&lt;br&gt;layar Masuk" vertex="1">
           <mxGeometry height="45" width="40" x="2725.5" y="120" as="geometry" />
         </mxCell>
         <mxCell id="c23" parent="1" style="shape=umlEntity;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="Sesi" vertex="1">
@@ -518,7 +518,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c61" edge="1" parent="1" source="c13" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.4444;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.6667;entryDx=0;entryDy=0;entryPerimeter=0;" target="c17" value="2a status sudah berubah">
+        <mxCell id="c61" edge="1" parent="1" source="c13" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.4444;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.6667;entryDx=0;entryDy=0;entryPerimeter=0;" target="c17" value="2a kiriman ulang: 409">
           <mxGeometry relative="1" x="0.453" as="geometry">
             <mxPoint y="9.5" as="offset" />
             <Array as="points">
@@ -527,7 +527,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c62" edge="1" parent="1" source="c15" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5556;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.3333;entryDx=0;entryDy=0;entryPerimeter=0;" target="c17" value="5a status sudah berubah">
+        <mxCell id="c62" edge="1" parent="1" source="c15" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5556;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.3333;entryDx=0;entryDy=0;entryPerimeter=0;" target="c17" value="5a kiriman ulang: 409">
           <mxGeometry relative="1" x="0.123" as="geometry">
             <mxPoint y="9.5" as="offset" />
             <Array as="points">
@@ -648,7 +648,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c73" edge="1" parent="1" source="c13" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.7333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.6667;entryDx=0;entryDy=0;entryPerimeter=0;" target="c20" value="2b tidak berwenang">
+        <mxCell id="c73" edge="1" parent="1" source="c13" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.7333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.6667;entryDx=0;entryDy=0;entryPerimeter=0;" target="c20" value="pengaman 403">
           <mxGeometry relative="1" x="0.354" as="geometry">
             <mxPoint y="9.5" as="offset" />
             <Array as="points">
@@ -657,7 +657,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c74" edge="1" parent="1" source="c15" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.8222;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.3333;entryDx=0;entryDy=0;entryPerimeter=0;" target="c20" value="5b tidak berwenang">
+        <mxCell id="c74" edge="1" parent="1" source="c15" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.8222;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.3333;entryDx=0;entryDy=0;entryPerimeter=0;" target="c20" value="pengaman 403">
           <mxGeometry relative="1" x="0.523" as="geometry">
             <mxPoint y="9.5" as="offset" />
             <Array as="points">
@@ -668,7 +668,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c75" edge="1" parent="1" source="c20" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5111;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.55;entryDx=0;entryDy=0;entryPerimeter=0;" target="c6" value="2b/5b">
+        <mxCell id="c75" edge="1" parent="1" source="c20" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5111;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.55;entryDx=0;entryDy=0;entryPerimeter=0;" target="c6" value="pengaman 403">
           <mxGeometry relative="1" x="-0.126" as="geometry">
             <mxPoint y="9.5" as="offset" />
             <Array as="points">
@@ -677,7 +677,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c76" edge="1" parent="1" source="c13" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5556;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.6667;entryDx=0;entryDy=0;entryPerimeter=0;" target="c21" value="2c belum terkirim">
+        <mxCell id="c76" edge="1" parent="1" source="c13" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5556;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.6667;entryDx=0;entryDy=0;entryPerimeter=0;" target="c21" value="2a belum terkirim">
           <mxGeometry relative="1" x="0.354" as="geometry">
             <mxPoint y="9.5" as="offset" />
             <Array as="points">
@@ -686,7 +686,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c77" edge="1" parent="1" source="c15" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.6444;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.3333;entryDx=0;entryDy=0;entryPerimeter=0;" target="c21" value="5c belum terkirim">
+        <mxCell id="c77" edge="1" parent="1" source="c15" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.6444;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.3333;entryDx=0;entryDy=0;entryPerimeter=0;" target="c21" value="5a belum terkirim">
           <mxGeometry relative="1" x="0.321" as="geometry">
             <mxPoint y="9.5" as="offset" />
             <Array as="points">
@@ -697,7 +697,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c78" edge="1" parent="1" source="c21" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5111;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.325;entryDx=0;entryDy=0;entryPerimeter=0;" target="c6" value="2c/5c">
+        <mxCell id="c78" edge="1" parent="1" source="c21" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5111;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.325;entryDx=0;entryDy=0;entryPerimeter=0;" target="c6" value="2a/5a">
           <mxGeometry relative="1" x="0.054" as="geometry">
             <mxPoint y="9.5" as="offset" />
             <Array as="points">
@@ -708,7 +708,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c79" edge="1" parent="1" source="c13" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.1778;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.7556;entryDx=0;entryDy=0;entryPerimeter=0;" target="c22" value="2d sesi berakhir">
+        <mxCell id="c79" edge="1" parent="1" source="c13" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.1778;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.7556;entryDx=0;entryDy=0;entryPerimeter=0;" target="c22" value="2b sesi berakhir">
           <mxGeometry relative="1" x="0.247" as="geometry">
             <mxPoint y="9.5" as="offset" />
             <Array as="points">
@@ -725,7 +725,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c80" edge="1" parent="1" source="c15" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.1778;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.2444;entryDx=0;entryDy=0;entryPerimeter=0;" target="c22" value="5d sesi berakhir">
+        <mxCell id="c80" edge="1" parent="1" source="c15" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.1778;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.2444;entryDx=0;entryDy=0;entryPerimeter=0;" target="c22" value="5b sesi berakhir">
           <mxGeometry relative="1" x="0.193" as="geometry">
             <mxPoint y="9.5" as="offset" />
             <Array as="points">
@@ -742,7 +742,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c81" edge="1" parent="1" source="c18" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.1333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5111;entryDx=0;entryDy=0;entryPerimeter=0;" target="c22" value="2a/5a 401">
+        <mxCell id="c81" edge="1" parent="1" source="c18" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=8;fontFamily=Arial;fontSize=12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.1333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5111;entryDx=0;entryDy=0;entryPerimeter=0;" target="c22" value="401 saat memuat ulang">
           <mxGeometry relative="1" x="0.335" as="geometry">
             <mxPoint y="9.5" as="offset" />
             <Array as="points">
@@ -757,580 +757,580 @@
     </mxGraphModel>
   </diagram>
   <diagram id="d1" name="Sequence UC-09">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+    <mxGraphModel grid="1" page="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="c3" value="&lt;b&gt;UC-09 · Memperbarui status penanganan — Sequence Diagram&lt;/b&gt;" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontSize=14;" vertex="1" parent="1">
-          <mxGeometry x="20.0" y="8.0" width="440.0" height="24.0" as="geometry" />
+        <mxCell id="c3" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontSize=14;" value="&lt;b&gt;UC-09 · Memperbarui status penanganan — Sequence Diagram&lt;/b&gt;" vertex="1">
+          <mxGeometry height="24" width="440" x="20" y="8" as="geometry" />
         </mxCell>
-        <mxCell id="c4" value="&lt;b&gt;alt&lt;/b&gt;" style="shape=umlFrame;html=1;width=36;height=20;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;fillColor=none;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="228.5" y="917.0" width="533.2" height="100.0" as="geometry" />
+        <mxCell id="c4" parent="1" style="shape=umlFrame;html=1;width=36;height=20;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;fillColor=none;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;alt&lt;/b&gt;" vertex="1">
+          <mxGeometry height="100" width="533.2" x="228.5" y="917" as="geometry" />
         </mxCell>
-        <mxCell id="c5" value="[Petugas Polres (UserRole = policeOfficer)]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="270.5" y="919.0" width="239.5" height="18.0" as="geometry" />
+        <mxCell id="c5" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[Petugas Polres (UserRole = policeOfficer)]" vertex="1">
+          <mxGeometry height="18" width="239.5" x="270.5" y="919" as="geometry" />
         </mxCell>
-        <mxCell id="c6" value="" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" edge="1" parent="1">
+        <mxCell id="c6" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="228.5" y="991.0" as="sourcePoint" />
-            <mxPoint x="761.7" y="991.0" as="targetPoint" />
+            <mxPoint x="228.5" y="991" as="sourcePoint" />
+            <mxPoint x="761.7" y="991" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c7" value="[Petugas Instansi]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="234.5" y="993.0" width="105.3" height="18.0" as="geometry" />
+        <mxCell id="c7" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[Petugas Instansi]" vertex="1">
+          <mxGeometry height="18" width="105.3" x="234.5" y="993" as="geometry" />
         </mxCell>
-        <mxCell id="c8" value="&lt;b&gt;alt&lt;/b&gt;" style="shape=umlFrame;html=1;width=36;height=20;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;fillColor=none;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="228.5" y="1611.0" width="533.2" height="161.0" as="geometry" />
+        <mxCell id="c8" parent="1" style="shape=umlFrame;html=1;width=36;height=20;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;fillColor=none;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;alt&lt;/b&gt;" vertex="1">
+          <mxGeometry height="161" width="533.2" x="228.5" y="1611" as="geometry" />
         </mxCell>
-        <mxCell id="c9" value="[berhasil]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="270.5" y="1613.0" width="58.7" height="18.0" as="geometry" />
+        <mxCell id="c9" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[berhasil]" vertex="1">
+          <mxGeometry height="18" width="58.7" x="270.5" y="1613" as="geometry" />
         </mxCell>
-        <mxCell id="c10" value="" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" edge="1" parent="1">
+        <mxCell id="c10" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="228.5" y="1722.0" as="sourcePoint" />
-            <mxPoint x="761.7" y="1722.0" as="targetPoint" />
+            <mxPoint x="228.5" y="1722" as="sourcePoint" />
+            <mxPoint x="761.7" y="1722" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c11" value="[gagal memuat (NetworkError | ApiError)]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="234.5" y="1724.0" width="227.8" height="18.0" as="geometry" />
+        <mxCell id="c11" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[gagal memuat (NetworkError | ApiError)]" vertex="1">
+          <mxGeometry height="18" width="227.8" x="234.5" y="1724" as="geometry" />
         </mxCell>
-        <mxCell id="c12" value="&lt;b&gt;alt&lt;/b&gt;" style="shape=umlFrame;html=1;width=36;height=20;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;fillColor=none;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="218.5" y="1413.0" width="616.2" height="515.0" as="geometry" />
+        <mxCell id="c12" parent="1" style="shape=umlFrame;html=1;width=36;height=20;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;fillColor=none;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;alt&lt;/b&gt;" vertex="1">
+          <mxGeometry height="515" width="616.2" x="218.5" y="1413" as="geometry" />
         </mxCell>
-        <mxCell id="c13" value="[berhasil (200)]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="260.5" y="1415.0" width="90.0" height="18.0" as="geometry" />
+        <mxCell id="c13" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[berhasil (200)]" vertex="1">
+          <mxGeometry height="18" width="90" x="260.5" y="1415" as="geometry" />
         </mxCell>
-        <mxCell id="c14" value="" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" edge="1" parent="1">
+        <mxCell id="c14" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="218.5" y="1524.0" as="sourcePoint" />
-            <mxPoint x="834.7" y="1524.0" as="targetPoint" />
+            <mxPoint x="218.5" y="1524" as="sourcePoint" />
+            <mxPoint x="834.7" y="1524" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c15" value="[2a status sudah diubah pengguna lain (409)]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="224.5" y="1526.0" width="250.8" height="18.0" as="geometry" />
+        <mxCell id="c15" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[2a kiriman ulang ditolak: status di server sudah maju (409)]" vertex="1">
+          <mxGeometry height="18" width="250.8" x="224.5" y="1526" as="geometry" />
         </mxCell>
-        <mxCell id="c16" value="" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" edge="1" parent="1">
+        <mxCell id="c16" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="218.5" y="1782.0" as="sourcePoint" />
-            <mxPoint x="834.7" y="1782.0" as="targetPoint" />
+            <mxPoint x="218.5" y="1782" as="sourcePoint" />
+            <mxPoint x="834.7" y="1782" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c17" value="[2b akun tidak berwenang (403)]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="224.5" y="1784.0" width="182.1" height="18.0" as="geometry" />
+        <mxCell id="c17" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[pengaman: akun tidak berwenang (403)]" vertex="1">
+          <mxGeometry height="18" width="182.1" x="224.5" y="1784" as="geometry" />
         </mxCell>
-        <mxCell id="c18" value="" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" edge="1" parent="1">
+        <mxCell id="c18" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="218.5" y="1830.0" as="sourcePoint" />
-            <mxPoint x="834.7" y="1830.0" as="targetPoint" />
+            <mxPoint x="218.5" y="1830" as="sourcePoint" />
+            <mxPoint x="834.7" y="1830" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c19" value="[2c tidak terhubung / batas waktu / 5xx / respons tak terduga]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="224.5" y="1832.0" width="334.0" height="18.0" as="geometry" />
+        <mxCell id="c19" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[2a tidak terhubung / batas waktu / 5xx / respons tak terduga]" vertex="1">
+          <mxGeometry height="18" width="334" x="224.5" y="1832" as="geometry" />
         </mxCell>
-        <mxCell id="c20" value="" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" edge="1" parent="1">
+        <mxCell id="c20" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="218.5" y="1878.0" as="sourcePoint" />
-            <mxPoint x="834.7" y="1878.0" as="targetPoint" />
+            <mxPoint x="218.5" y="1878" as="sourcePoint" />
+            <mxPoint x="834.7" y="1878" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c21" value="[2d sesi berakhir (401)]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="224.5" y="1880.0" width="130.7" height="18.0" as="geometry" />
+        <mxCell id="c21" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[2b sesi berakhir (401)]" vertex="1">
+          <mxGeometry height="18" width="130.7" x="224.5" y="1880" as="geometry" />
         </mxCell>
-        <mxCell id="c22" value="&lt;b&gt;alt&lt;/b&gt;" style="shape=umlFrame;html=1;width=36;height=20;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;fillColor=none;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="98.7" y="1139.0" width="746.0" height="801.0" as="geometry" />
+        <mxCell id="c22" parent="1" style="shape=umlFrame;html=1;width=36;height=20;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;fillColor=none;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;alt&lt;/b&gt;" vertex="1">
+          <mxGeometry height="801" width="746" x="98.7" y="1139" as="geometry" />
         </mxCell>
-        <mxCell id="c23" value="[1a tekan &quot;Batal&quot;]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="140.7" y="1141.0" width="85.2" height="18.0" as="geometry" />
+        <mxCell id="c23" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[1a tekan &quot;Batal&quot;]" vertex="1">
+          <mxGeometry height="18" width="85.2" x="140.7" y="1141" as="geometry" />
         </mxCell>
-        <mxCell id="c24" value="" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" edge="1" parent="1">
+        <mxCell id="c24" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="98.7" y="1226.0" as="sourcePoint" />
-            <mxPoint x="844.7" y="1226.0" as="targetPoint" />
+            <mxPoint x="98.7" y="1226" as="sourcePoint" />
+            <mxPoint x="844.7" y="1226" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c25" value="[tekan &quot;Ya, mulai pemadaman&quot;]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="104.7" y="1228.0" width="177.0" height="18.0" as="geometry" />
+        <mxCell id="c25" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[tekan &quot;Ya, mulai pemadaman&quot;]" vertex="1">
+          <mxGeometry height="18" width="177" x="104.7" y="1228" as="geometry" />
         </mxCell>
-        <mxCell id="c26" value="&lt;b&gt;alt&lt;/b&gt;" style="shape=umlFrame;html=1;width=36;height=20;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;fillColor=none;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="228.5" y="2322.0" width="606.2" height="318.0" as="geometry" />
+        <mxCell id="c26" parent="1" style="shape=umlFrame;html=1;width=36;height=20;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;fillColor=none;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;alt&lt;/b&gt;" vertex="1">
+          <mxGeometry height="318" width="606.2" x="228.5" y="2322" as="geometry" />
         </mxCell>
-        <mxCell id="c27" value="[berhasil (200)]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="270.5" y="2324.0" width="90.0" height="18.0" as="geometry" />
+        <mxCell id="c27" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[berhasil (200)]" vertex="1">
+          <mxGeometry height="18" width="90" x="270.5" y="2324" as="geometry" />
         </mxCell>
-        <mxCell id="c28" value="" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" edge="1" parent="1">
+        <mxCell id="c28" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="228.5" y="2433.0" as="sourcePoint" />
-            <mxPoint x="834.7" y="2433.0" as="targetPoint" />
+            <mxPoint x="228.5" y="2433" as="sourcePoint" />
+            <mxPoint x="834.7" y="2433" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c29" value="[5a status sudah diubah pengguna lain (409)]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="234.5" y="2435.0" width="250.8" height="18.0" as="geometry" />
+        <mxCell id="c29" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[5a kiriman ulang ditolak: status di server sudah maju (409)]" vertex="1">
+          <mxGeometry height="18" width="250.8" x="234.5" y="2435" as="geometry" />
         </mxCell>
-        <mxCell id="c30" value="" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" edge="1" parent="1">
+        <mxCell id="c30" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="228.5" y="2494.0" as="sourcePoint" />
-            <mxPoint x="834.7" y="2494.0" as="targetPoint" />
+            <mxPoint x="228.5" y="2494" as="sourcePoint" />
+            <mxPoint x="834.7" y="2494" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c31" value="[5b akun tidak berwenang (403)]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="234.5" y="2496.0" width="182.1" height="18.0" as="geometry" />
+        <mxCell id="c31" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[pengaman: akun tidak berwenang (403)]" vertex="1">
+          <mxGeometry height="18" width="182.1" x="234.5" y="2496" as="geometry" />
         </mxCell>
-        <mxCell id="c32" value="" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" edge="1" parent="1">
+        <mxCell id="c32" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="228.5" y="2542.0" as="sourcePoint" />
-            <mxPoint x="834.7" y="2542.0" as="targetPoint" />
+            <mxPoint x="228.5" y="2542" as="sourcePoint" />
+            <mxPoint x="834.7" y="2542" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c33" value="[5c tidak terhubung / batas waktu / 5xx / respons tak terduga]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="234.5" y="2544.0" width="334.0" height="18.0" as="geometry" />
+        <mxCell id="c33" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[5a tidak terhubung / batas waktu / 5xx / respons tak terduga]" vertex="1">
+          <mxGeometry height="18" width="334" x="234.5" y="2544" as="geometry" />
         </mxCell>
-        <mxCell id="c34" value="" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" edge="1" parent="1">
+        <mxCell id="c34" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="228.5" y="2590.0" as="sourcePoint" />
-            <mxPoint x="834.7" y="2590.0" as="targetPoint" />
+            <mxPoint x="228.5" y="2590" as="sourcePoint" />
+            <mxPoint x="834.7" y="2590" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c35" value="[5d sesi berakhir (401)]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="234.5" y="2592.0" width="130.7" height="18.0" as="geometry" />
+        <mxCell id="c35" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[5b sesi berakhir (401)]" vertex="1">
+          <mxGeometry height="18" width="130.7" x="234.5" y="2592" as="geometry" />
         </mxCell>
-        <mxCell id="c36" value="&lt;b&gt;alt&lt;/b&gt;" style="shape=umlFrame;html=1;width=36;height=20;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;fillColor=none;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="98.7" y="2062.0" width="746.0" height="590.0" as="geometry" />
+        <mxCell id="c36" parent="1" style="shape=umlFrame;html=1;width=36;height=20;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;fillColor=none;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;alt&lt;/b&gt;" vertex="1">
+          <mxGeometry height="590" width="746" x="98.7" y="2062" as="geometry" />
         </mxCell>
-        <mxCell id="c37" value="[4a tekan &quot;Batal&quot;]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="140.7" y="2064.0" width="85.2" height="18.0" as="geometry" />
+        <mxCell id="c37" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[4a tekan &quot;Batal&quot;]" vertex="1">
+          <mxGeometry height="18" width="85.2" x="140.7" y="2064" as="geometry" />
         </mxCell>
-        <mxCell id="c38" value="" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" edge="1" parent="1">
+        <mxCell id="c38" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="98.7" y="2149.0" as="sourcePoint" />
-            <mxPoint x="844.7" y="2149.0" as="targetPoint" />
+            <mxPoint x="98.7" y="2149" as="sourcePoint" />
+            <mxPoint x="844.7" y="2149" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c39" value="[tekan &quot;Ya, selesai&quot;]" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="104.7" y="2151.0" width="115.7" height="18.0" as="geometry" />
+        <mxCell id="c39" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="[tekan &quot;Ya, selesai&quot;]" vertex="1">
+          <mxGeometry height="18" width="115.7" x="104.7" y="2151" as="geometry" />
         </mxCell>
-        <mxCell id="c40" value="Petugas Polres" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="93.7" y="60.0" width="30.0" height="50.0" as="geometry" />
+        <mxCell id="c40" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="Petugas Polres" vertex="1">
+          <mxGeometry height="50" width="30" x="93.7" y="60" as="geometry" />
         </mxCell>
-        <mxCell id="c41" value="" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" edge="1" parent="1">
+        <mxCell id="c41" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="108.7" y="131.0" as="sourcePoint" />
-            <mxPoint x="108.7" y="2678.0" as="targetPoint" />
+            <mxPoint x="108.7" y="131" as="sourcePoint" />
+            <mxPoint x="108.7" y="2678" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c42" value="IncidentDetailPage" style="shape=umlBoundary;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="213.5" y="70.0" width="50.0" height="40.0" as="geometry" />
+        <mxCell id="c42" parent="1" style="shape=umlBoundary;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="IncidentDetailPage" vertex="1">
+          <mxGeometry height="40" width="50" x="213.5" y="70" as="geometry" />
         </mxCell>
-        <mxCell id="c43" value="" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" edge="1" parent="1">
+        <mxCell id="c43" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="238.5" y="131.0" as="sourcePoint" />
-            <mxPoint x="238.5" y="2678.0" as="targetPoint" />
+            <mxPoint x="238.5" y="131" as="sourcePoint" />
+            <mxPoint x="238.5" y="2678" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c44" value="StatusChange&lt;br&gt;Dialog" style="shape=umlBoundary;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="329.9" y="55.0" width="50.0" height="40.0" as="geometry" />
+        <mxCell id="c44" parent="1" style="shape=umlBoundary;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="StatusChange&lt;br&gt;Dialog" vertex="1">
+          <mxGeometry height="40" width="50" x="329.9" y="55" as="geometry" />
         </mxCell>
-        <mxCell id="c45" value="" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" edge="1" parent="1">
+        <mxCell id="c45" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="354.9" y="131.0" as="sourcePoint" />
-            <mxPoint x="354.9" y="2678.0" as="targetPoint" />
+            <mxPoint x="354.9" y="131" as="sourcePoint" />
+            <mxPoint x="354.9" y="2678" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c46" value="Incident&lt;br&gt;DetailService" style="shape=umlControl;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="474.3" y="50.0" width="40.0" height="45.0" as="geometry" />
+        <mxCell id="c46" parent="1" style="shape=umlControl;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="Incident&lt;br&gt;DetailService" vertex="1">
+          <mxGeometry height="45" width="40" x="474.3" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="c47" value="" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" edge="1" parent="1">
+        <mxCell id="c47" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="131.0" as="sourcePoint" />
-            <mxPoint x="494.3" y="2678.0" as="targetPoint" />
+            <mxPoint x="494.3" y="131" as="sourcePoint" />
+            <mxPoint x="494.3" y="2678" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c48" value="AuthService" style="shape=umlControl;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="650.4" y="65.0" width="40.0" height="45.0" as="geometry" />
+        <mxCell id="c48" parent="1" style="shape=umlControl;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="AuthService" vertex="1">
+          <mxGeometry height="45" width="40" x="650.4" y="65" as="geometry" />
         </mxCell>
-        <mxCell id="c49" value="" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" edge="1" parent="1">
+        <mxCell id="c49" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="670.4" y="131.0" as="sourcePoint" />
-            <mxPoint x="670.4" y="2678.0" as="targetPoint" />
+            <mxPoint x="670.4" y="131" as="sourcePoint" />
+            <mxPoint x="670.4" y="2678" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c50" value="Incident" style="shape=umlEntity;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="731.7" y="70.0" width="40.0" height="40.0" as="geometry" />
+        <mxCell id="c50" parent="1" style="shape=umlEntity;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="Incident" vertex="1">
+          <mxGeometry height="40" width="40" x="731.7" y="70" as="geometry" />
         </mxCell>
-        <mxCell id="c51" value="" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" edge="1" parent="1">
+        <mxCell id="c51" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="751.7" y="131.0" as="sourcePoint" />
-            <mxPoint x="751.7" y="2678.0" as="targetPoint" />
+            <mxPoint x="751.7" y="131" as="sourcePoint" />
+            <mxPoint x="751.7" y="2678" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c52" value="ApiClient" style="shape=umlBoundary;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="799.7" y="70.0" width="50.0" height="40.0" as="geometry" />
+        <mxCell id="c52" parent="1" style="shape=umlBoundary;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="ApiClient" vertex="1">
+          <mxGeometry height="40" width="50" x="799.7" y="70" as="geometry" />
         </mxCell>
-        <mxCell id="c53" value="" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" edge="1" parent="1">
+        <mxCell id="c53" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="824.7" y="131.0" as="sourcePoint" />
-            <mxPoint x="824.7" y="2678.0" as="targetPoint" />
+            <mxPoint x="824.7" y="131" as="sourcePoint" />
+            <mxPoint x="824.7" y="2678" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c54" value="openDetail(incidentId)" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c54" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="openDetail(incidentId)">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="30.0" y="795.0" as="sourcePoint" />
-            <mxPoint x="494.3" y="795.0" as="targetPoint" />
+            <mxPoint x="30" y="795" as="sourcePoint" />
+            <mxPoint x="494.3" y="795" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c55" value="getIncidentDetail(incidentId)" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c55" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="getIncidentDetail(incidentId)">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="819.0" as="sourcePoint" />
-            <mxPoint x="824.7" y="819.0" as="targetPoint" />
+            <mxPoint x="494.3" y="819" as="sourcePoint" />
+            <mxPoint x="824.7" y="819" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c56" value="" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" edge="1" parent="1">
+        <mxCell id="c56" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="842.0" as="sourcePoint" />
-            <mxPoint x="494.3" y="856.0" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="534.3" y="842.0" />
-              <mxPoint x="534.3" y="856.0" />
+              <mxPoint x="534.3" y="842" />
+              <mxPoint x="534.3" y="856" />
             </Array>
+            <mxPoint x="494.3" y="842" as="sourcePoint" />
+            <mxPoint x="494.3" y="856" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c57" value="presentDetail(incident)" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="538.3" y="826.0" width="130.1" height="18.0" as="geometry" />
+        <mxCell id="c57" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="presentDetail(incident)" vertex="1">
+          <mxGeometry height="18" width="130.1" x="538.3" y="826" as="geometry" />
         </mxCell>
-        <mxCell id="c58" value="showDetail(incident)" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c58" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="showDetail(incident)">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="880.0" as="sourcePoint" />
-            <mxPoint x="238.5" y="880.0" as="targetPoint" />
+            <mxPoint x="494.3" y="880" as="sourcePoint" />
+            <mxPoint x="238.5" y="880" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c59" value="currentRole()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c59" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="currentRole()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="904.0" as="sourcePoint" />
-            <mxPoint x="670.4" y="904.0" as="targetPoint" />
+            <mxPoint x="494.3" y="904" as="sourcePoint" />
+            <mxPoint x="670.4" y="904" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c60" value="nextOfficerStatus()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c60" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="nextOfficerStatus()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="956.0" as="sourcePoint" />
-            <mxPoint x="751.7" y="956.0" as="targetPoint" />
+            <mxPoint x="494.3" y="956" as="sourcePoint" />
+            <mxPoint x="751.7" y="956" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c61" value="showStatusAction(nextStatus)" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c61" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="showStatusAction(nextStatus)">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="980.0" as="sourcePoint" />
-            <mxPoint x="238.5" y="980.0" as="targetPoint" />
+            <mxPoint x="494.3" y="980" as="sourcePoint" />
+            <mxPoint x="238.5" y="980" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c62" value="tekan &quot;Tiba di lokasi ·&lt;br&gt;mulai pemadaman&quot;" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c62" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="tekan &quot;Tiba di lokasi ·&lt;br&gt;mulai pemadaman&quot;">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="108.7" y="1054.0" as="sourcePoint" />
-            <mxPoint x="238.5" y="1054.0" as="targetPoint" />
+            <mxPoint x="108.7" y="1054" as="sourcePoint" />
+            <mxPoint x="238.5" y="1054" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c63" value="requestStatusChange()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c63" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="requestStatusChange()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="238.5" y="1078.0" as="sourcePoint" />
-            <mxPoint x="494.3" y="1078.0" as="targetPoint" />
+            <mxPoint x="238.5" y="1078" as="sourcePoint" />
+            <mxPoint x="494.3" y="1078" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c64" value="nextOfficerStatus()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c64" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="nextOfficerStatus()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="1102.0" as="sourcePoint" />
-            <mxPoint x="751.7" y="1102.0" as="targetPoint" />
+            <mxPoint x="494.3" y="1102" as="sourcePoint" />
+            <mxPoint x="751.7" y="1102" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c65" value="open(in_progress)" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c65" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="open(in_progress)">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="1126.0" as="sourcePoint" />
-            <mxPoint x="354.9" y="1126.0" as="targetPoint" />
+            <mxPoint x="494.3" y="1126" as="sourcePoint" />
+            <mxPoint x="354.9" y="1126" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c66" value="tekan &quot;Batal&quot;" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c66" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="tekan &quot;Batal&quot;">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="108.7" y="1178.0" as="sourcePoint" />
-            <mxPoint x="354.9" y="1178.0" as="targetPoint" />
+            <mxPoint x="108.7" y="1178" as="sourcePoint" />
+            <mxPoint x="354.9" y="1178" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c67" value="" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" edge="1" parent="1">
+        <mxCell id="c67" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="354.9" y="1201.0" as="sourcePoint" />
-            <mxPoint x="354.9" y="1215.0" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="394.9" y="1201.0" />
-              <mxPoint x="394.9" y="1215.0" />
+              <mxPoint x="394.9" y="1201" />
+              <mxPoint x="394.9" y="1215" />
             </Array>
+            <mxPoint x="354.9" y="1201" as="sourcePoint" />
+            <mxPoint x="354.9" y="1215" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c68" value="close()" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="398.9" y="1185.0" width="46.0" height="18.0" as="geometry" />
+        <mxCell id="c68" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="close()" vertex="1">
+          <mxGeometry height="18" width="46" x="398.9" y="1185" as="geometry" />
         </mxCell>
-        <mxCell id="c69" value="tekan &quot;Ya, mulai&lt;br&gt;pemadaman&quot;" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c69" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="tekan &quot;Ya, mulai&lt;br&gt;pemadaman&quot;">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="108.7" y="1277.0" as="sourcePoint" />
-            <mxPoint x="354.9" y="1277.0" as="targetPoint" />
+            <mxPoint x="108.7" y="1277" as="sourcePoint" />
+            <mxPoint x="354.9" y="1277" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c70" value="" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" edge="1" parent="1">
+        <mxCell id="c70" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="354.9" y="1300.0" as="sourcePoint" />
-            <mxPoint x="354.9" y="1314.0" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="394.9" y="1300.0" />
-              <mxPoint x="394.9" y="1314.0" />
+              <mxPoint x="394.9" y="1300" />
+              <mxPoint x="394.9" y="1314" />
             </Array>
+            <mxPoint x="354.9" y="1300" as="sourcePoint" />
+            <mxPoint x="354.9" y="1314" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c71" value="close()" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="398.9" y="1284.0" width="46.0" height="18.0" as="geometry" />
+        <mxCell id="c71" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="close()" vertex="1">
+          <mxGeometry height="18" width="46" x="398.9" y="1284" as="geometry" />
         </mxCell>
-        <mxCell id="c72" value="confirmStatusChange()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c72" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="confirmStatusChange()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="354.9" y="1338.0" as="sourcePoint" />
-            <mxPoint x="494.3" y="1338.0" as="targetPoint" />
+            <mxPoint x="354.9" y="1338" as="sourcePoint" />
+            <mxPoint x="494.3" y="1338" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c73" value="showSubmitting()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c73" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="showSubmitting()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="1362.0" as="sourcePoint" />
-            <mxPoint x="238.5" y="1362.0" as="targetPoint" />
+            <mxPoint x="494.3" y="1362" as="sourcePoint" />
+            <mxPoint x="238.5" y="1362" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c74" value="patchIncidentStatus(incident.id,&lt;br&gt;in_progress)" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c74" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="patchIncidentStatus(incident.id,&lt;br&gt;in_progress)">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="1400.0" as="sourcePoint" />
-            <mxPoint x="824.7" y="1400.0" as="targetPoint" />
+            <mxPoint x="494.3" y="1400" as="sourcePoint" />
+            <mxPoint x="824.7" y="1400" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c75" value="Incident.fromDetail(data)" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c75" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="Incident.fromDetail(data)">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="1452.0" as="sourcePoint" />
-            <mxPoint x="751.7" y="1452.0" as="targetPoint" />
+            <mxPoint x="494.3" y="1452" as="sourcePoint" />
+            <mxPoint x="751.7" y="1452" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c76" value="" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" edge="1" parent="1">
+        <mxCell id="c76" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="1475.0" as="sourcePoint" />
-            <mxPoint x="494.3" y="1489.0" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="534.3" y="1475.0" />
-              <mxPoint x="534.3" y="1489.0" />
+              <mxPoint x="534.3" y="1475" />
+              <mxPoint x="534.3" y="1489" />
             </Array>
+            <mxPoint x="494.3" y="1475" as="sourcePoint" />
+            <mxPoint x="494.3" y="1489" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c77" value="presentDetail(incident)" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="538.3" y="1459.0" width="130.1" height="18.0" as="geometry" />
+        <mxCell id="c77" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="presentDetail(incident)" vertex="1">
+          <mxGeometry height="18" width="130.1" x="538.3" y="1459" as="geometry" />
         </mxCell>
-        <mxCell id="c78" value="showStatusUpdated()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c78" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="showStatusUpdated()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="1513.0" as="sourcePoint" />
-            <mxPoint x="238.5" y="1513.0" as="targetPoint" />
+            <mxPoint x="494.3" y="1513" as="sourcePoint" />
+            <mxPoint x="238.5" y="1513" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c79" value="" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" edge="1" parent="1">
+        <mxCell id="c79" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="1560.0" as="sourcePoint" />
-            <mxPoint x="494.3" y="1574.0" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="534.3" y="1560.0" />
-              <mxPoint x="534.3" y="1574.0" />
+              <mxPoint x="534.3" y="1560" />
+              <mxPoint x="534.3" y="1574" />
             </Array>
+            <mxPoint x="494.3" y="1560" as="sourcePoint" />
+            <mxPoint x="494.3" y="1574" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c80" value="reloadDetail()" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="538.3" y="1544.0" width="82.0" height="18.0" as="geometry" />
+        <mxCell id="c80" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="reloadDetail()" vertex="1">
+          <mxGeometry height="18" width="82" x="538.3" y="1544" as="geometry" />
         </mxCell>
-        <mxCell id="c81" value="getIncidentDetail(incident.id)" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c81" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="getIncidentDetail(incident.id)">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="1598.0" as="sourcePoint" />
-            <mxPoint x="824.7" y="1598.0" as="targetPoint" />
+            <mxPoint x="494.3" y="1598" as="sourcePoint" />
+            <mxPoint x="824.7" y="1598" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c82" value="Incident.fromDetail(data)" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c82" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="Incident.fromDetail(data)">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="1650.0" as="sourcePoint" />
-            <mxPoint x="751.7" y="1650.0" as="targetPoint" />
+            <mxPoint x="494.3" y="1650" as="sourcePoint" />
+            <mxPoint x="751.7" y="1650" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c83" value="" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" edge="1" parent="1">
+        <mxCell id="c83" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="1673.0" as="sourcePoint" />
-            <mxPoint x="494.3" y="1687.0" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="534.3" y="1673.0" />
-              <mxPoint x="534.3" y="1687.0" />
+              <mxPoint x="534.3" y="1673" />
+              <mxPoint x="534.3" y="1687" />
             </Array>
+            <mxPoint x="494.3" y="1673" as="sourcePoint" />
+            <mxPoint x="494.3" y="1687" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c84" value="presentDetail(incident)" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="538.3" y="1657.0" width="130.1" height="18.0" as="geometry" />
+        <mxCell id="c84" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="presentDetail(incident)" vertex="1">
+          <mxGeometry height="18" width="130.1" x="538.3" y="1657" as="geometry" />
         </mxCell>
-        <mxCell id="c85" value="showStatusChanged()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c85" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="showStatusChanged()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="1711.0" as="sourcePoint" />
-            <mxPoint x="238.5" y="1711.0" as="targetPoint" />
+            <mxPoint x="494.3" y="1711" as="sourcePoint" />
+            <mxPoint x="238.5" y="1711" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c86" value="showLoadFailed()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c86" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="showLoadFailed()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="1759.0" as="sourcePoint" />
-            <mxPoint x="238.5" y="1759.0" as="targetPoint" />
+            <mxPoint x="494.3" y="1759" as="sourcePoint" />
+            <mxPoint x="238.5" y="1759" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c87" value="showNotAuthorized()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c87" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="showNotAuthorized()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="1819.0" as="sourcePoint" />
-            <mxPoint x="238.5" y="1819.0" as="targetPoint" />
+            <mxPoint x="494.3" y="1819" as="sourcePoint" />
+            <mxPoint x="238.5" y="1819" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c88" value="showSendFailed()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c88" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="showSendFailed()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="1867.0" as="sourcePoint" />
-            <mxPoint x="238.5" y="1867.0" as="targetPoint" />
+            <mxPoint x="494.3" y="1867" as="sourcePoint" />
+            <mxPoint x="238.5" y="1867" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c89" value="handleSessionExpired()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c89" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="handleSessionExpired()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="824.7" y="1915.0" as="sourcePoint" />
-            <mxPoint x="670.4" y="1915.0" as="targetPoint" />
+            <mxPoint x="824.7" y="1915" as="sourcePoint" />
+            <mxPoint x="670.4" y="1915" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c90" value="tekan &quot;Pemadaman&lt;br&gt;selesai&quot;" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c90" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="tekan &quot;Pemadaman&lt;br&gt;selesai&quot;">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="108.7" y="1977.0" as="sourcePoint" />
-            <mxPoint x="238.5" y="1977.0" as="targetPoint" />
+            <mxPoint x="108.7" y="1977" as="sourcePoint" />
+            <mxPoint x="238.5" y="1977" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c91" value="requestStatusChange()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c91" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="requestStatusChange()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="238.5" y="2001.0" as="sourcePoint" />
-            <mxPoint x="494.3" y="2001.0" as="targetPoint" />
+            <mxPoint x="238.5" y="2001" as="sourcePoint" />
+            <mxPoint x="494.3" y="2001" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c92" value="nextOfficerStatus()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c92" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="nextOfficerStatus()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="2025.0" as="sourcePoint" />
-            <mxPoint x="751.7" y="2025.0" as="targetPoint" />
+            <mxPoint x="494.3" y="2025" as="sourcePoint" />
+            <mxPoint x="751.7" y="2025" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c93" value="open(resolved)" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c93" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="open(resolved)">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="2049.0" as="sourcePoint" />
-            <mxPoint x="354.9" y="2049.0" as="targetPoint" />
+            <mxPoint x="494.3" y="2049" as="sourcePoint" />
+            <mxPoint x="354.9" y="2049" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c94" value="tekan &quot;Batal&quot;" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c94" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="tekan &quot;Batal&quot;">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="108.7" y="2101.0" as="sourcePoint" />
-            <mxPoint x="354.9" y="2101.0" as="targetPoint" />
+            <mxPoint x="108.7" y="2101" as="sourcePoint" />
+            <mxPoint x="354.9" y="2101" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c95" value="" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" edge="1" parent="1">
+        <mxCell id="c95" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="354.9" y="2124.0" as="sourcePoint" />
-            <mxPoint x="354.9" y="2138.0" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="394.9" y="2124.0" />
-              <mxPoint x="394.9" y="2138.0" />
+              <mxPoint x="394.9" y="2124" />
+              <mxPoint x="394.9" y="2138" />
             </Array>
+            <mxPoint x="354.9" y="2124" as="sourcePoint" />
+            <mxPoint x="354.9" y="2138" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c96" value="close()" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="398.9" y="2108.0" width="46.0" height="18.0" as="geometry" />
+        <mxCell id="c96" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="close()" vertex="1">
+          <mxGeometry height="18" width="46" x="398.9" y="2108" as="geometry" />
         </mxCell>
-        <mxCell id="c97" value="tekan &quot;Ya, selesai&quot;" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c97" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="tekan &quot;Ya, selesai&quot;">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="108.7" y="2186.0" as="sourcePoint" />
-            <mxPoint x="354.9" y="2186.0" as="targetPoint" />
+            <mxPoint x="108.7" y="2186" as="sourcePoint" />
+            <mxPoint x="354.9" y="2186" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c98" value="" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" edge="1" parent="1">
+        <mxCell id="c98" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="354.9" y="2209.0" as="sourcePoint" />
-            <mxPoint x="354.9" y="2223.0" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="394.9" y="2209.0" />
-              <mxPoint x="394.9" y="2223.0" />
+              <mxPoint x="394.9" y="2209" />
+              <mxPoint x="394.9" y="2223" />
             </Array>
+            <mxPoint x="354.9" y="2209" as="sourcePoint" />
+            <mxPoint x="354.9" y="2223" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c99" value="close()" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="398.9" y="2193.0" width="46.0" height="18.0" as="geometry" />
+        <mxCell id="c99" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="close()" vertex="1">
+          <mxGeometry height="18" width="46" x="398.9" y="2193" as="geometry" />
         </mxCell>
-        <mxCell id="c100" value="confirmStatusChange()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c100" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="confirmStatusChange()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="354.9" y="2247.0" as="sourcePoint" />
-            <mxPoint x="494.3" y="2247.0" as="targetPoint" />
+            <mxPoint x="354.9" y="2247" as="sourcePoint" />
+            <mxPoint x="494.3" y="2247" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c101" value="showSubmitting()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c101" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="showSubmitting()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="2271.0" as="sourcePoint" />
-            <mxPoint x="238.5" y="2271.0" as="targetPoint" />
+            <mxPoint x="494.3" y="2271" as="sourcePoint" />
+            <mxPoint x="238.5" y="2271" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c102" value="patchIncidentStatus(incident.id,&lt;br&gt;resolved)" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c102" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="patchIncidentStatus(incident.id,&lt;br&gt;resolved)">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="2309.0" as="sourcePoint" />
-            <mxPoint x="824.7" y="2309.0" as="targetPoint" />
+            <mxPoint x="494.3" y="2309" as="sourcePoint" />
+            <mxPoint x="824.7" y="2309" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c103" value="Incident.fromDetail(data)" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c103" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="Incident.fromDetail(data)">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="2361.0" as="sourcePoint" />
-            <mxPoint x="751.7" y="2361.0" as="targetPoint" />
+            <mxPoint x="494.3" y="2361" as="sourcePoint" />
+            <mxPoint x="751.7" y="2361" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c104" value="" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" edge="1" parent="1">
+        <mxCell id="c104" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="2384.0" as="sourcePoint" />
-            <mxPoint x="494.3" y="2398.0" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="534.3" y="2384.0" />
-              <mxPoint x="534.3" y="2398.0" />
+              <mxPoint x="534.3" y="2384" />
+              <mxPoint x="534.3" y="2398" />
             </Array>
+            <mxPoint x="494.3" y="2384" as="sourcePoint" />
+            <mxPoint x="494.3" y="2398" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c105" value="presentDetail(incident)" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="538.3" y="2368.0" width="130.1" height="18.0" as="geometry" />
+        <mxCell id="c105" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="presentDetail(incident)" vertex="1">
+          <mxGeometry height="18" width="130.1" x="538.3" y="2368" as="geometry" />
         </mxCell>
-        <mxCell id="c106" value="showStatusUpdated()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c106" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="showStatusUpdated()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="2422.0" as="sourcePoint" />
-            <mxPoint x="238.5" y="2422.0" as="targetPoint" />
+            <mxPoint x="494.3" y="2422" as="sourcePoint" />
+            <mxPoint x="238.5" y="2422" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c107" value="" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" edge="1" parent="1">
+        <mxCell id="c107" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;rounded=0;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="2469.0" as="sourcePoint" />
-            <mxPoint x="494.3" y="2483.0" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="534.3" y="2469.0" />
-              <mxPoint x="534.3" y="2483.0" />
+              <mxPoint x="534.3" y="2469" />
+              <mxPoint x="534.3" y="2483" />
             </Array>
+            <mxPoint x="494.3" y="2469" as="sourcePoint" />
+            <mxPoint x="494.3" y="2483" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c108" value="reloadDetail()" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="538.3" y="2453.0" width="82.0" height="18.0" as="geometry" />
+        <mxCell id="c108" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;" value="reloadDetail()" vertex="1">
+          <mxGeometry height="18" width="82" x="538.3" y="2453" as="geometry" />
         </mxCell>
-        <mxCell id="c109" value="showNotAuthorized()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c109" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="showNotAuthorized()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="2531.0" as="sourcePoint" />
-            <mxPoint x="238.5" y="2531.0" as="targetPoint" />
+            <mxPoint x="494.3" y="2531" as="sourcePoint" />
+            <mxPoint x="238.5" y="2531" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c110" value="showSendFailed()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c110" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="showSendFailed()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="494.3" y="2579.0" as="sourcePoint" />
-            <mxPoint x="238.5" y="2579.0" as="targetPoint" />
+            <mxPoint x="494.3" y="2579" as="sourcePoint" />
+            <mxPoint x="238.5" y="2579" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c111" value="handleSessionExpired()" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" edge="1" parent="1">
+        <mxCell id="c111" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="handleSessionExpired()">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="824.7" y="2627.0" as="sourcePoint" />
-            <mxPoint x="670.4" y="2627.0" as="targetPoint" />
+            <mxPoint x="824.7" y="2627" as="sourcePoint" />
+            <mxPoint x="670.4" y="2627" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c112" value="&lt;b&gt;UC-09 Memperbarui status penanganan&lt;/b&gt;&lt;br&gt;Aktor: Petugas Polres&lt;br&gt;Prasyarat: Petugas Polres sudah masuk (UC-02), ditugaskan pada&lt;br&gt;  kejadian berstatus Petugas Ditugaskan, dan membuka detail&lt;br&gt;  kejadiannya.&lt;br&gt;&lt;b&gt;Alur utama&lt;/b&gt;&lt;br&gt;1. Setelah tiba di lokasi, Petugas Polres menekan &quot;Tiba di lokasi ·&lt;br&gt;   mulai pemadaman&quot;. Aplikasi menampilkan dialog &quot;Tandai tiba di&lt;br&gt;   lokasi?&quot;, lalu Petugas menekan &quot;Ya, mulai pemadaman&quot;.&lt;br&gt;2. Aplikasi mengirim status Pemadaman Berlangsung ke server. Selama&lt;br&gt;   mengirim, tombol tidak dapat ditekan.&lt;br&gt;3. Server menyimpan status Pemadaman Berlangsung dan memberi tahu&lt;br&gt;   pelapor. Aplikasi memuat ulang detail, menampilkan &quot;Status&lt;br&gt;   diperbarui menjadi Pemadaman Berlangsung.&quot;, dan tombol berganti&lt;br&gt;   menjadi &quot;Pemadaman selesai&quot;.&lt;br&gt;4. Setelah pemadaman bersama selesai, Petugas Polres menekan&lt;br&gt;   &quot;Pemadaman selesai&quot;. Aplikasi menampilkan dialog &quot;Nyatakan&lt;br&gt;   pemadaman selesai?&quot;, lalu Petugas menekan &quot;Ya, selesai&quot;.&lt;br&gt;5. Aplikasi mengirim status Pemadaman Selesai ke server.&lt;br&gt;6. Server menyimpan status Pemadaman Selesai dan meminta konfirmasi&lt;br&gt;   dari pelapor.&lt;br&gt;7. Aplikasi menampilkan status terbaru dengan &quot;Menunggu konfirmasi&lt;br&gt;   pelapor.&quot; tanpa tombol lanjutan.&lt;br&gt;&lt;b&gt;Alur alternatif&lt;/b&gt;&lt;br&gt;1a/4a. Petugas menekan Batal pada dialog konfirmasi: dialog tertutup&lt;br&gt;       tanpa mengirim apa pun, dan status kejadian tidak berubah.&lt;br&gt;1b. Kejadian sudah berstatus Pemadaman Berlangsung saat detail&lt;br&gt;    dibuka: tombol yang tampil adalah &quot;Pemadaman selesai&quot;, lalu alur&lt;br&gt;    berlanjut ke langkah 4.&lt;br&gt;2a/5a. Status sudah diubah pengguna lain: aplikasi menampilkan&lt;br&gt;       &quot;Status kejadian sudah berubah. Status terbaru ditampilkan.&quot;&lt;br&gt;       dan memuat ulang seluruh detail; tombol mengikuti status&lt;br&gt;       terbaru. Jika detail gagal dimuat, tampil pesan gagal memuat&lt;br&gt;       dengan tombol Coba Lagi.&lt;br&gt;2b/5b. Petugas tidak berwenang: aplikasi menampilkan &quot;Anda tidak&lt;br&gt;       berwenang mengubah status kejadian ini.&quot; dan menyembunyikan&lt;br&gt;       tombol selama layar terbuka.&lt;br&gt;2c/5c. Koneksi atau server bermasalah: aplikasi menampilkan &quot;Status&lt;br&gt;       belum terkirim. Periksa jaringan lalu coba lagi.&quot; Status&lt;br&gt;       tidak berubah sampai berhasil terkirim, dan Petugas dapat&lt;br&gt;       mencoba lagi.&lt;br&gt;2d/5d. Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk,&lt;br&gt;       dan status kejadian tidak berubah.&lt;br&gt;&lt;b&gt;Pascakondisi:&lt;/b&gt; status kejadian menjadi Pemadaman Selesai, dan&lt;br&gt;  detail kejadian menampilkannya tanpa tombol lanjutan. Bila&lt;br&gt;  dibatalkan atau gagal terkirim, status kejadian tidak berubah." style="shape=note;size=12;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;spacingLeft=6;spacingTop=2;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="60.0" y="145.0" width="796.7" height="627.0" as="geometry" />
+        <mxCell id="c112" parent="1" style="shape=note;size=12;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;spacingLeft=6;spacingTop=2;fillColor=#FFFFFF;strokeColor=#000000;" value="&lt;b&gt;UC-09 Memperbarui status penanganan&lt;/b&gt;&lt;br&gt;Aktor: Petugas Polres&lt;br&gt;Prasyarat: Petugas Polres sudah masuk (UC-02), ditugaskan pada&lt;br&gt;  kejadian berstatus Petugas Ditugaskan, dan membuka Layar Detail&lt;br&gt;  Kejadian Petugas Polres.&lt;br&gt;&lt;b&gt;Alur utama&lt;/b&gt;&lt;br&gt;1. Setelah tiba di lokasi, Petugas Polres menekan &quot;Tiba di lokasi ·&lt;br&gt;   mulai pemadaman&quot;. Aplikasi menampilkan dialog &quot;Tandai tiba di&lt;br&gt;   lokasi?&quot;, lalu Petugas menekan &quot;Ya, mulai pemadaman&quot;.&lt;br&gt;2. Aplikasi mengirim status Pemadaman Berlangsung ke server. Selama&lt;br&gt;   mengirim, tombol tidak dapat ditekan.&lt;br&gt;3. Server menyimpan status Pemadaman Berlangsung dan memberi tahu&lt;br&gt;   pelapor. Aplikasi memuat ulang detail, menampilkan &quot;Status&lt;br&gt;   diperbarui menjadi Pemadaman Berlangsung.&quot;, dan tombol berganti&lt;br&gt;   menjadi &quot;Pemadaman selesai&quot;.&lt;br&gt;4. Setelah pemadaman bersama selesai, Petugas Polres menekan&lt;br&gt;   &quot;Pemadaman selesai&quot;. Aplikasi menampilkan dialog &quot;Nyatakan&lt;br&gt;   pemadaman selesai?&quot;, lalu Petugas menekan &quot;Ya, selesai&quot;.&lt;br&gt;5. Aplikasi mengirim status Pemadaman Selesai ke server.&lt;br&gt;6. Server menyimpan status Pemadaman Selesai dan meminta konfirmasi&lt;br&gt;   dari pelapor.&lt;br&gt;7. Aplikasi menampilkan status terbaru dengan &quot;Menunggu konfirmasi&lt;br&gt;   pelapor.&quot; tanpa tombol lanjutan.&lt;br&gt;&lt;b&gt;Alur alternatif&lt;/b&gt;&lt;br&gt;1a/4a. Petugas menekan Batal pada dialog konfirmasi: dialog tertutup&lt;br&gt;       tanpa mengirim apa pun, dan status kejadian tidak berubah.&lt;br&gt;1b. Kejadian sudah berstatus Pemadaman Berlangsung saat detail&lt;br&gt;    dibuka: tombol yang tampil adalah &quot;Pemadaman selesai&quot;, lalu alur&lt;br&gt;    berlanjut ke langkah 4.&lt;br&gt;2a/5a. Koneksi atau server bermasalah: aplikasi menampilkan &quot;Status&lt;br&gt;       belum terkirim. Periksa jaringan lalu coba lagi.&quot; Status&lt;br&gt;       tidak berubah sampai berhasil terkirim, dan Petugas dapat&lt;br&gt;       mencoba lagi. Jika kiriman sebelumnya ternyata sudah&lt;br&gt;       tersimpan, kiriman ulang ditolak server; aplikasi menampilkan&lt;br&gt;       &quot;Status kejadian sudah berubah. Status terbaru ditampilkan.&quot;&lt;br&gt;       dan memuat ulang seluruh detail.&lt;br&gt;2b/5b. Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk,&lt;br&gt;       dan status kejadian tidak berubah.&lt;br&gt;&lt;b&gt;Pascakondisi:&lt;/b&gt; status kejadian menjadi Pemadaman Berlangsung&lt;br&gt;  (bila Petugas Polres baru tiba di lokasi) atau Pemadaman Selesai&lt;br&gt;  (tanpa tombol lanjutan), dan detail kejadian menampilkan status&lt;br&gt;  terbaru. Bila dibatalkan atau gagal terkirim, status kejadian&lt;br&gt;  tidak berubah." vertex="1">
+          <mxGeometry height="627" width="796.7" x="60" y="145" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

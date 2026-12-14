@@ -1,6 +1,6 @@
 # Teks use case — 11 use case (2026-12-12)
 
-Teks ini sama dengan catatan di robustness, sequence, dan draw.io. UC-01 sampai UC-10 mengikuti teks diagram 10 use case sebelumnya (docs/diagram-rs, sesuai specs/0xx/spec.md) dengan bahasa yang diparafrase. UC-11 dipisah dari UC-02 pada 2026-12-12 (Code Review and Model Update). Nomor langkah UC-03 disunting pada 2026-12-13: bagian lokasi di Beranda menjadi langkah 1–2 dan alternatif 1a, 2a–2d, 3a, 3b. Pada tanggal yang sama, paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari teks UC-04 karena bukan langkah alur. Paragraf Laporan Terakhir di Beranda di UC-05 menjadi alternatif 1a. Prasyarat atau pascakondisi UC-05, UC-07, UC-08, UC-09, dan UC-10 juga dikoreksi agar tidak bertentangan dengan alurnya dan dapat diamati. Teks UC-09 dirapikan pada 2026-12-14: Batal menjadi alternatif 1a/4a, mulai dari langkah 4 menjadi 1b, dan sesi berakhir dinomori 2d/5d.
+Teks ini sama dengan catatan di robustness, sequence, dan draw.io. UC-01 sampai UC-10 mengikuti teks diagram 10 use case sebelumnya (docs/diagram-rs, sesuai specs/0xx/spec.md) dengan bahasa yang diparafrase. UC-11 dipisah dari UC-02 pada 2026-12-12 (Code Review and Model Update). Nomor langkah UC-03 disunting pada 2026-12-13: bagian lokasi di Beranda menjadi langkah 1–2 dan alternatif 1a, 2a–2d, 3a, 3b. Pada tanggal yang sama, paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari teks UC-04 karena bukan langkah alur. Paragraf Laporan Terakhir di Beranda di UC-05 menjadi alternatif 1a. Prasyarat atau pascakondisi UC-05, UC-07, UC-08, UC-09, dan UC-10 juga dikoreksi agar tidak bertentangan dengan alurnya dan dapat diamati. Teks UC-09 dirapikan pada 2026-12-14: Batal menjadi alternatif 1a/4a, mulai dari langkah 4 menjadi 1b, dan sesi berakhir dinomori 2b/5b; 409 menjadi bagian 2a/5a (kiriman ulang) dan 403 tidak dimasukkan karena tidak tercapai lewat alur normal.
 
 ## UC-01
 
@@ -408,8 +408,8 @@ Prasyarat: Petugas sudah masuk.
 **UC-09 Memperbarui status penanganan**
 Aktor: Petugas Polres
 Prasyarat: Petugas Polres sudah masuk (UC-02), ditugaskan pada
-  kejadian berstatus Petugas Ditugaskan, dan membuka detail
-  kejadiannya.
+  kejadian berstatus Petugas Ditugaskan, dan membuka Layar Detail
+  Kejadian Petugas Polres.
 **Alur utama**
 1. Setelah tiba di lokasi, Petugas Polres menekan "Tiba di lokasi ·
    mulai pemadaman". Aplikasi menampilkan dialog "Tandai tiba di
@@ -434,23 +434,20 @@ Prasyarat: Petugas Polres sudah masuk (UC-02), ditugaskan pada
 1b. Kejadian sudah berstatus Pemadaman Berlangsung saat detail
     dibuka: tombol yang tampil adalah "Pemadaman selesai", lalu alur
     berlanjut ke langkah 4.
-2a/5a. Status sudah diubah pengguna lain: aplikasi menampilkan
-       "Status kejadian sudah berubah. Status terbaru ditampilkan."
-       dan memuat ulang seluruh detail; tombol mengikuti status
-       terbaru. Jika detail gagal dimuat, tampil pesan gagal memuat
-       dengan tombol Coba Lagi.
-2b/5b. Petugas tidak berwenang: aplikasi menampilkan "Anda tidak
-       berwenang mengubah status kejadian ini." dan menyembunyikan
-       tombol selama layar terbuka.
-2c/5c. Koneksi atau server bermasalah: aplikasi menampilkan "Status
+2a/5a. Koneksi atau server bermasalah: aplikasi menampilkan "Status
        belum terkirim. Periksa jaringan lalu coba lagi." Status
        tidak berubah sampai berhasil terkirim, dan Petugas dapat
-       mencoba lagi.
-2d/5d. Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk,
+       mencoba lagi. Jika kiriman sebelumnya ternyata sudah
+       tersimpan, kiriman ulang ditolak server; aplikasi menampilkan
+       "Status kejadian sudah berubah. Status terbaru ditampilkan."
+       dan memuat ulang seluruh detail.
+2b/5b. Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk,
        dan status kejadian tidak berubah.
-**Pascakondisi:** status kejadian menjadi Pemadaman Selesai, dan
-  detail kejadian menampilkannya tanpa tombol lanjutan. Bila
-  dibatalkan atau gagal terkirim, status kejadian tidak berubah.
+**Pascakondisi:** status kejadian menjadi Pemadaman Berlangsung
+  (bila Petugas Polres baru tiba di lokasi) atau Pemadaman Selesai
+  (tanpa tombol lanjutan), dan detail kejadian menampilkan status
+  terbaru. Bila dibatalkan atau gagal terkirim, status kejadian
+  tidak berubah.
 ```
 
 ## UC-10

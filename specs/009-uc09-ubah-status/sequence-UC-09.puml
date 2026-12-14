@@ -2,6 +2,7 @@
 ' UC-09 · Memperbarui status penanganan
 ' STATUS: FIX (CDR-UC-09, 2026-12-02)
 ' SUMBER: specs/009-uc09-ubah-status/spec.md, robustness.puml (FIX, PDR-UC-09)
+' PERLU TINJAU ULANG (2026-12-14, lanjutan): 409 menjadi rincian kiriman ulang 2a/5a, 403 menjadi pengaman, 2c/5c → 2a/5a, 2d/5d → 2b/5b; hanya label, awalan control, dan catatan yang berubah, objek dan hubungan tetap
 ' PERLU TINJAU ULANG (2026-12-14): teks use case dirapikan (clarify 2026-12-14): prasyarat, alternatif 1a/4a (Batal), 1b (mulai dari langkah 4), 2d/5d (semula *a), dan pascakondisi; hanya label, nama control beralternatif, dan catatan yang berubah, objek dan hubungan tetap
 ' PERLU TINJAU ULANG (2026-12-13): prasyarat/pascakondisi di catatan teks dikoreksi (clarify 2026-12-13); objek, pesan, dan hubungan tetap
 !include ../../docs/model/gaya.puml
@@ -23,7 +24,7 @@ note left of A
   <b>UC-09 Memperbarui status penanganan</b>
   Prasyarat: Petugas Polres sudah masuk (UC-02), ditugaskan pada
   kejadian berstatus Petugas Ditugaskan (assigned), dan membuka
-  detail kejadiannya. (P3/P4/P3e = P2 pada status/keadaan itu [T-02])
+  Layar Detail Kejadian Petugas Polres. (P3/P4/P3e = P2 pada status/keadaan itu [T-02])
   1. Setelah tiba di lokasi, Petugas Polres menekan Tiba di lokasi ·
      mulai pemadaman. (dialog Ya, mulai pemadaman / Batal [T-03])
   2. Aplikasi mengirim perubahan status in_progress ke API.
@@ -42,19 +43,18 @@ note left of A
      mengirim; status tidak berubah. [T-03]
   1b. Kejadian sudah Pemadaman Berlangsung saat detail dibuka:
      tombol Pemadaman selesai; lanjut ke langkah 4.
-  2a/5a. Status sudah diubah pengguna lain (409): aplikasi
-     menampilkan pesan dan memuat status terbaru. (P3e: Kotak Info
-     Peringatan; seluruh detail dimuat ulang; gagal = 4d UC-08 [T-04])
-  2b/5b. Akun tidak berwenang (403): aplikasi menampilkan pesan dan
-     menyembunyikan tombol. (selama layar terbuka; tanpa muat ulang [T-05])
-  2c/5c. Jaringan tidak tersedia: aplikasi menampilkan pesan; status
+  2a/5a. Jaringan tidak tersedia: aplikasi menampilkan pesan; status
      tidak berubah sampai berhasil terkirim. (termasuk batas waktu,
-     5xx, respons tak terduga; kirim ulang manual [T-06])
-  2d/5d. Sesi berakhir saat mengirim (401): alur sesi berakhir
+     5xx, respons tak terduga; kirim ulang manual [T-06]; kiriman
+     ulang dijawab 409 → P3e, detail dimuat ulang [T-04])
+  2b/5b. Sesi berakhir saat mengirim (401): alur sesi berakhir
      UC-02; status tidak berubah.
-  Pascakondisi: Status kejadian menjadi Pemadaman Selesai
-  (resolved), dan detail kejadian menampilkannya tanpa tombol
-  lanjutan. Bila dibatalkan atau gagal terkirim, status kejadian
+  Pengaman (bukan alur alternatif): 403 → pesan tidak berwenang,
+     tombol disembunyikan selama layar terbuka [T-05]
+  Pascakondisi: Status kejadian menjadi Pemadaman Berlangsung
+  (bila Petugas Polres baru tiba di lokasi) atau Pemadaman Selesai
+  (tanpa tombol lanjutan), dan detail kejadian menampilkan status
+  terbaru. Bila dibatalkan atau gagal terkirim, status kejadian
   tidak berubah.
 end note
 
@@ -130,7 +130,7 @@ else tekan "Ya, mulai pemadaman"
       Kotak Info Sukses "Status diperbarui menjadi Pemadaman Berlangsung.";
       lencana + linimasa baru; tombol "Pemadaman selesai" (P3; FR-005)
     end note
-  else 2a status sudah diubah pengguna lain (409)
+  else 2a kiriman ulang ditolak: status di server sudah maju (409)
     API --> IDS : ApiError(409)
     IDS -> IDS : reloadDetail()
     IDS -> API : getIncidentDetail(incident.id)
@@ -152,7 +152,7 @@ else tekan "Ya, mulai pemadaman"
         Coba Lagi: ID -> IDS : openDetail(incidentId) (UC-08)
       end note
     end
-  else 2b akun tidak berwenang (403)
+  else pengaman: akun tidak berwenang (403)
     API --> IDS : ApiError(403)
     IDS -> ID : showNotAuthorized()
     note right of ID
@@ -160,7 +160,7 @@ else tekan "Ya, mulai pemadaman"
       ini."; tombol disembunyikan selama layar terbuka; status dan
       linimasa tetap; tanpa muat ulang (FR-007)
     end note
-  else 2c tidak terhubung / batas waktu / 5xx / respons tak terduga
+  else 2a tidak terhubung / batas waktu / 5xx / respons tak terduga
     API --> IDS : NetworkError | ApiError
     IDS -> ID : showSendFailed()
     note right of ID
@@ -168,7 +168,7 @@ else tekan "Ya, mulai pemadaman"
       coba lagi."; status, linimasa, dan tombol tetap dan aktif;
       kirim ulang manual = langkah 1 lagi (FR-008)
     end note
-  else 2d sesi kedaluwarsa (401)
+  else 2b sesi kedaluwarsa (401)
     API -> AS : handleSessionExpired()
     API --> IDS : ApiError(401)
   end
@@ -211,17 +211,17 @@ else tekan "Ya, selesai"
       Kotak Info Sukses "Status diperbarui menjadi Pemadaman Selesai."
       + Kotak Info "Menunggu konfirmasi pelapor."; tanpa tombol (P4; FR-005, FR-005a)
     end note
-  else 5a status sudah diubah pengguna lain (409)
+  else 5a kiriman ulang ditolak: status di server sudah maju (409)
     API --> IDS : ApiError(409)
     IDS -> IDS : reloadDetail()
     note right of IDS : sama dengan 2a: getIncidentDetail → presentDetail → showStatusChanged(); gagal → showLoadFailed()
-  else 5b akun tidak berwenang (403)
+  else pengaman: akun tidak berwenang (403)
     API --> IDS : ApiError(403)
     IDS -> ID : showNotAuthorized()
-  else 5c tidak terhubung / batas waktu / 5xx / respons tak terduga
+  else 5a tidak terhubung / batas waktu / 5xx / respons tak terduga
     API --> IDS : NetworkError | ApiError
     IDS -> ID : showSendFailed()
-  else 5d sesi kedaluwarsa (401)
+  else 5b sesi kedaluwarsa (401)
     API -> AS : handleSessionExpired()
     API --> IDS : ApiError(401)
   end
