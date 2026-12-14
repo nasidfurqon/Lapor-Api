@@ -55,6 +55,7 @@ Nomor langkah pada label sudah disesuaikan dengan nomor langkah teks 10 use case
 - Semua teks use case hanya berisi alur utama dan alur alternatif (R&S 2007). Bagian yang dulu ditulis sebagai paragraf bernama sudah dimasukkan ke alur pada 2026-12-13.
 - Penyuntingan UC-05 (2026-12-13): paragraf **Laporan Terakhir di Beranda** menjadi alternatif 1a; nomor langkah lain tetap. Kalimat "foto dapat digeser bila lebih dari satu" di langkah 5 dihapus karena satu laporan berisi satu foto (clarify spec 005, 2026-12-02).
 - Perapian UC-09 (2026-12-14): Batal menjadi alternatif 1a/4a, mulai dari langkah 4 menjadi 1b, sesi berakhir dinomori 2b/5b (semula `*a`), 409 menjadi bagian 2a/5a (kiriman ulang), 403 tidak dimasukkan ke teks karena tidak tercapai lewat alur normal, dan pascakondisi diperjelas.
+- UC-10 (2026-12-14): alternatif `*b` (api menyala lagi, laporan baru) dikeluarkan karena merupakan awal UC-03 dan aturan BR-17, bukan langkah UC-10.
 - Koreksi prasyarat/pascakondisi (2026-12-13): UC-05, UC-07, UC-08, UC-09, dan UC-10, mengikuti clarify di spec masing-masing. Perilaku tidak berubah.
 - Penyuntingan UC-03 (2026-12-13): paragraf **Lokasi di Beranda** dimasukkan ke alur sebagai langkah 1–2 dan alternatif 1a, 2a–2d, 3a, 3b, sehingga nomor langkah lain bergeser (1–9 menjadi 3–11). Perilakunya tidak berubah.
 
@@ -62,7 +63,7 @@ Nomor langkah pada label sudah disesuaikan dengan nomor langkah teks 10 use case
 
 | Label | Arti |
 | --- | --- |
-| `*a`, `*b` | Alur alternatif yang bisa terjadi di langkah mana pun. |
+| `*a` | Alur alternatif yang bisa terjadi di langkah mana pun. |
 | `sesi berakhir` | Alur alternatif bernama "Sesi berakhir" di UC-02 dan UC-11. |
 | `prasyarat izin` | Prasyarat izin notifikasi di UC-07. |
 

@@ -2,6 +2,7 @@
 ' UC-10 · Menyatakan pemadaman selesai
 ' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-12); nomor langkah mengikuti spec lama specs/010-…/spec.md.
 ' PENYUNTINGAN 2026-12-13: prasyarat/pascakondisi teks use case dikoreksi (clarify spec 2026-12-13). Objek dan hubungan tetap.
+' PENYUNTINGAN 2026-12-14: alternatif *b (api menyala lagi -> laporan baru) dikeluarkan karena bukan langkah UC-10; Layar Beranda Warga, Mulai laporan baru, CitizenHomePage, ReportService, dan startReport() ikut dihapus.
 !include ../model/gaya.puml
 left to right direction
 title UC-10 · Menyatakan pemadaman selesai — Robustness Diagram
@@ -45,8 +46,6 @@ note as UCT
   *a. Tidak ada konfirmasi dalam 3 hari: server menutup laporan
       otomatis, dan detail menampilkan status Ditutup dengan "Laporan
       ditutup otomatis karena tidak ada konfirmasi dalam 3 hari."
-  *b. Api menyala lagi setelah laporan ditutup: Warga membuat laporan
-      baru lewat tombol LAPOR.
   Sesi berakhir: aplikasi kembali ke layar Masuk.
   <b>Pascakondisi:</b> kejadian berstatus Ditutup, yaitu status akhir.
 end note
@@ -54,7 +53,6 @@ end note
 actor "Warga" as A1
 boundary "Layar Detail Laporan" as B1
 boundary "Dialog Konfirmasi Selesai" as B2
-boundary "Layar Beranda Warga" as B3
 boundary "API Lapor Api" as B4
 control "Ambil detail laporan" as C1
 control "Periksa tombol sesuai status dan laporan utama" as C2
@@ -70,7 +68,6 @@ control "6a Tampilkan laporan sudah ditutup" as C11
 control "6a/7 Tampilkan gagal memuat detail" as C12
 control "6b Tampilkan laporan belum ditutup" as C13
 control "6c Tampilkan tidak berwenang dan sembunyikan tombol" as C14
-control "Mulai laporan baru" as C15
 control "Akhiri sesi dan buka layar Masuk" as C16
 entity "Sesi" as E1
 entity "Laporan" as E2
@@ -130,8 +127,6 @@ C6 --> C13 : "6b"
 C13 --> B1 : "6b Kotak Info Galat"
 C6 --> C14 : "6c tidak berwenang"
 C14 --> B1 : "6c Kotak Info Galat"
-A1 --> B3 : "*b api menyala lagi: LAPOR"
-B3 --> C15 : "*b api menyala lagi"
 C1 --> C16 : "sesi berakhir"
 C6 --> C16 : "sesi berakhir"
 @enduml

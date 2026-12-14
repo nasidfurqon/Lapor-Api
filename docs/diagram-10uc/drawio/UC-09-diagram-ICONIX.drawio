@@ -1,6 +1,6 @@
 <mxfile host="Electron" pages="3">
   <diagram id="d0" name="Robustness UC-09">
-    <mxGraphModel dx="1301" dy="701" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+    <mxGraphModel grid="1" page="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -8,7 +8,7 @@
           <mxGeometry height="24" width="280" x="1650" y="10" as="geometry" />
         </mxCell>
         <mxCell id="c4" parent="1" style="shape=note;size=12;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;spacingLeft=6;spacingTop=2;fillColor=#FFFFFF;strokeColor=#000000;" value="&lt;b&gt;UC-09 Memperbarui status penanganan&lt;/b&gt;&lt;br&gt;Aktor: Petugas Polres&lt;br&gt;Prasyarat: Petugas Polres sudah masuk (UC-02), ditugaskan pada&lt;br&gt;  kejadian berstatus Petugas Ditugaskan, dan membuka Layar Detail&lt;br&gt;  Kejadian Petugas Polres.&lt;br&gt;&lt;b&gt;Alur utama&lt;/b&gt;&lt;br&gt;1. Setelah tiba di lokasi, Petugas Polres menekan &quot;Tiba di lokasi ·&lt;br&gt;   mulai pemadaman&quot;. Aplikasi menampilkan dialog &quot;Tandai tiba di&lt;br&gt;   lokasi?&quot;, lalu Petugas menekan &quot;Ya, mulai pemadaman&quot;.&lt;br&gt;2. Aplikasi mengirim status Pemadaman Berlangsung ke server. Selama&lt;br&gt;   mengirim, tombol tidak dapat ditekan.&lt;br&gt;3. Server menyimpan status Pemadaman Berlangsung dan memberi tahu&lt;br&gt;   pelapor. Aplikasi memuat ulang detail, menampilkan &quot;Status&lt;br&gt;   diperbarui menjadi Pemadaman Berlangsung.&quot;, dan tombol berganti&lt;br&gt;   menjadi &quot;Pemadaman selesai&quot;.&lt;br&gt;4. Setelah pemadaman bersama selesai, Petugas Polres menekan&lt;br&gt;   &quot;Pemadaman selesai&quot;. Aplikasi menampilkan dialog &quot;Nyatakan&lt;br&gt;   pemadaman selesai?&quot;, lalu Petugas menekan &quot;Ya, selesai&quot;.&lt;br&gt;5. Aplikasi mengirim status Pemadaman Selesai ke server.&lt;br&gt;6. Server menyimpan status Pemadaman Selesai dan meminta konfirmasi&lt;br&gt;   dari pelapor.&lt;br&gt;7. Aplikasi menampilkan status terbaru dengan &quot;Menunggu konfirmasi&lt;br&gt;   pelapor.&quot; tanpa tombol lanjutan.&lt;br&gt;&lt;b&gt;Alur alternatif&lt;/b&gt;&lt;br&gt;1a/4a. Petugas menekan Batal pada dialog konfirmasi: dialog tertutup&lt;br&gt;       tanpa mengirim apa pun, dan status kejadian tidak berubah.&lt;br&gt;1b. Kejadian sudah berstatus Pemadaman Berlangsung saat detail&lt;br&gt;    dibuka: tombol yang tampil adalah &quot;Pemadaman selesai&quot;, lalu alur&lt;br&gt;    berlanjut ke langkah 4.&lt;br&gt;2a/5a. Koneksi atau server bermasalah: aplikasi menampilkan &quot;Status&lt;br&gt;       belum terkirim. Periksa jaringan lalu coba lagi.&quot; Status&lt;br&gt;       tidak berubah sampai berhasil terkirim, dan Petugas dapat&lt;br&gt;       mencoba lagi. Jika kiriman sebelumnya ternyata sudah&lt;br&gt;       tersimpan, kiriman ulang ditolak server; aplikasi menampilkan&lt;br&gt;       &quot;Status kejadian sudah berubah. Status terbaru ditampilkan.&quot;&lt;br&gt;       dan memuat ulang seluruh detail.&lt;br&gt;2b/5b. Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk,&lt;br&gt;       dan status kejadian tidak berubah.&lt;br&gt;&lt;b&gt;Pascakondisi:&lt;/b&gt; status kejadian menjadi Pemadaman Berlangsung&lt;br&gt;  (bila Petugas Polres baru tiba di lokasi) atau Pemadaman Selesai&lt;br&gt;  (tanpa tombol lanjutan), dan detail kejadian menampilkan status&lt;br&gt;  terbaru. Bila dibatalkan atau gagal terkirim, status kejadian&lt;br&gt;  tidak berubah." vertex="1">
-          <mxGeometry height="700" width="418.1" x="40" y="60" as="geometry" />
+          <mxGeometry height="640" width="418.1" x="100" y="81" as="geometry" />
         </mxCell>
         <mxCell id="c5" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;outlineConnect=0;fontFamily=Arial;fontSize=12;" value="Petugas Polres" vertex="1">
           <mxGeometry height="55" width="30" x="597.5" y="1129" as="geometry" />
@@ -761,8 +761,8 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="c3" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontSize=14;" value="&lt;b&gt;UC-09 · Memperbarui status penanganan — Sequence Diagram&lt;/b&gt;" vertex="1">
-          <mxGeometry height="24" width="440" x="20" y="8" as="geometry" />
+        <mxCell id="c3" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontSize=14;" value="&lt;b&gt;UC-09 · Memperbarui status penanganan&amp;nbsp;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="24" width="440" x="300" y="600" as="geometry" />
         </mxCell>
         <mxCell id="c4" parent="1" style="shape=umlFrame;html=1;width=36;height=20;align=left;verticalAlign=top;spacingLeft=6;spacingTop=-2;fillColor=none;fontFamily=Arial;fontSize=12;" value="&lt;b&gt;alt&lt;/b&gt;" vertex="1">
           <mxGeometry height="100" width="533.2" x="228.5" y="917" as="geometry" />
@@ -909,66 +909,66 @@
           <mxGeometry height="18" width="115.7" x="104.7" y="2151" as="geometry" />
         </mxCell>
         <mxCell id="c40" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="Petugas Polres" vertex="1">
-          <mxGeometry height="50" width="30" x="93.7" y="60" as="geometry" />
+          <mxGeometry height="50" width="30" x="90" y="652" as="geometry" />
         </mxCell>
-        <mxCell id="c41" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
+        <mxCell id="c41" edge="1" parent="1" source="c40" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;exitX=0.531;exitY=0.691;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="108.7" y="131" as="sourcePoint" />
             <mxPoint x="108.7" y="2678" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="c42" parent="1" style="shape=umlBoundary;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="IncidentDetailPage" vertex="1">
-          <mxGeometry height="40" width="50" x="213.5" y="70" as="geometry" />
+          <mxGeometry height="40" width="50" x="218.5" y="662" as="geometry" />
         </mxCell>
-        <mxCell id="c43" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
+        <mxCell id="c43" edge="1" parent="1" source="c42" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;exitX=0.461;exitY=1.023;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="238.5" y="131" as="sourcePoint" />
             <mxPoint x="238.5" y="2678" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="c44" parent="1" style="shape=umlBoundary;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="StatusChange&lt;br&gt;Dialog" vertex="1">
-          <mxGeometry height="40" width="50" x="329.9" y="55" as="geometry" />
+          <mxGeometry height="40" width="50" x="329.2" y="652" as="geometry" />
         </mxCell>
-        <mxCell id="c45" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
+        <mxCell id="c45" edge="1" parent="1" source="c44" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="354.9" y="131" as="sourcePoint" />
             <mxPoint x="354.9" y="2678" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="c46" parent="1" style="shape=umlControl;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="Incident&lt;br&gt;DetailService" vertex="1">
-          <mxGeometry height="45" width="40" x="474.3" y="50" as="geometry" />
+          <mxGeometry height="45" width="40" x="475.3" y="647" as="geometry" />
         </mxCell>
-        <mxCell id="c47" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
+        <mxCell id="c47" edge="1" parent="1" source="c46" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="494.3" y="131" as="sourcePoint" />
             <mxPoint x="494.3" y="2678" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="c48" parent="1" style="shape=umlControl;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="AuthService" vertex="1">
-          <mxGeometry height="45" width="40" x="650.4" y="65" as="geometry" />
+          <mxGeometry height="45" width="40" x="645.4" y="657" as="geometry" />
         </mxCell>
-        <mxCell id="c49" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
+        <mxCell id="c49" edge="1" parent="1" source="c48" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="670.4" y="131" as="sourcePoint" />
             <mxPoint x="670.4" y="2678" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="c50" parent="1" style="shape=umlEntity;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="Incident" vertex="1">
-          <mxGeometry height="40" width="40" x="731.7" y="70" as="geometry" />
+          <mxGeometry height="40" width="40" x="730" y="672" as="geometry" />
         </mxCell>
-        <mxCell id="c51" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
+        <mxCell id="c51" edge="1" parent="1" source="c50" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="751.7" y="131" as="sourcePoint" />
+            <mxPoint x="750" y="140" as="sourcePoint" />
             <mxPoint x="751.7" y="2678" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="c52" parent="1" style="shape=umlBoundary;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="ApiClient" vertex="1">
-          <mxGeometry height="40" width="50" x="799.7" y="70" as="geometry" />
+          <mxGeometry height="40" width="50" x="794.7" y="662" as="geometry" />
         </mxCell>
-        <mxCell id="c53" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;" value="">
+        <mxCell id="c53" edge="1" parent="1" source="c52" style="endArrow=none;dashed=1;html=1;dashPattern=5 4;exitX=0.641;exitY=1.083;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="824.7" y="131" as="sourcePoint" />
-            <mxPoint x="824.7" y="2678" as="targetPoint" />
+            <mxPoint x="824.7" y="95" as="sourcePoint" />
+            <mxPoint x="824.7" y="2642" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="c54" edge="1" parent="1" style="html=1;fontFamily=Arial;fontSize=12;verticalAlign=bottom;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=8;" value="openDetail(incidentId)">
@@ -1330,185 +1330,185 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="c112" parent="1" style="shape=note;size=12;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;spacingLeft=6;spacingTop=2;fillColor=#FFFFFF;strokeColor=#000000;" value="&lt;b&gt;UC-09 Memperbarui status penanganan&lt;/b&gt;&lt;br&gt;Aktor: Petugas Polres&lt;br&gt;Prasyarat: Petugas Polres sudah masuk (UC-02), ditugaskan pada&lt;br&gt;  kejadian berstatus Petugas Ditugaskan, dan membuka Layar Detail&lt;br&gt;  Kejadian Petugas Polres.&lt;br&gt;&lt;b&gt;Alur utama&lt;/b&gt;&lt;br&gt;1. Setelah tiba di lokasi, Petugas Polres menekan &quot;Tiba di lokasi ·&lt;br&gt;   mulai pemadaman&quot;. Aplikasi menampilkan dialog &quot;Tandai tiba di&lt;br&gt;   lokasi?&quot;, lalu Petugas menekan &quot;Ya, mulai pemadaman&quot;.&lt;br&gt;2. Aplikasi mengirim status Pemadaman Berlangsung ke server. Selama&lt;br&gt;   mengirim, tombol tidak dapat ditekan.&lt;br&gt;3. Server menyimpan status Pemadaman Berlangsung dan memberi tahu&lt;br&gt;   pelapor. Aplikasi memuat ulang detail, menampilkan &quot;Status&lt;br&gt;   diperbarui menjadi Pemadaman Berlangsung.&quot;, dan tombol berganti&lt;br&gt;   menjadi &quot;Pemadaman selesai&quot;.&lt;br&gt;4. Setelah pemadaman bersama selesai, Petugas Polres menekan&lt;br&gt;   &quot;Pemadaman selesai&quot;. Aplikasi menampilkan dialog &quot;Nyatakan&lt;br&gt;   pemadaman selesai?&quot;, lalu Petugas menekan &quot;Ya, selesai&quot;.&lt;br&gt;5. Aplikasi mengirim status Pemadaman Selesai ke server.&lt;br&gt;6. Server menyimpan status Pemadaman Selesai dan meminta konfirmasi&lt;br&gt;   dari pelapor.&lt;br&gt;7. Aplikasi menampilkan status terbaru dengan &quot;Menunggu konfirmasi&lt;br&gt;   pelapor.&quot; tanpa tombol lanjutan.&lt;br&gt;&lt;b&gt;Alur alternatif&lt;/b&gt;&lt;br&gt;1a/4a. Petugas menekan Batal pada dialog konfirmasi: dialog tertutup&lt;br&gt;       tanpa mengirim apa pun, dan status kejadian tidak berubah.&lt;br&gt;1b. Kejadian sudah berstatus Pemadaman Berlangsung saat detail&lt;br&gt;    dibuka: tombol yang tampil adalah &quot;Pemadaman selesai&quot;, lalu alur&lt;br&gt;    berlanjut ke langkah 4.&lt;br&gt;2a/5a. Koneksi atau server bermasalah: aplikasi menampilkan &quot;Status&lt;br&gt;       belum terkirim. Periksa jaringan lalu coba lagi.&quot; Status&lt;br&gt;       tidak berubah sampai berhasil terkirim, dan Petugas dapat&lt;br&gt;       mencoba lagi. Jika kiriman sebelumnya ternyata sudah&lt;br&gt;       tersimpan, kiriman ulang ditolak server; aplikasi menampilkan&lt;br&gt;       &quot;Status kejadian sudah berubah. Status terbaru ditampilkan.&quot;&lt;br&gt;       dan memuat ulang seluruh detail.&lt;br&gt;2b/5b. Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk,&lt;br&gt;       dan status kejadian tidak berubah.&lt;br&gt;&lt;b&gt;Pascakondisi:&lt;/b&gt; status kejadian menjadi Pemadaman Berlangsung&lt;br&gt;  (bila Petugas Polres baru tiba di lokasi) atau Pemadaman Selesai&lt;br&gt;  (tanpa tombol lanjutan), dan detail kejadian menampilkan status&lt;br&gt;  terbaru. Bila dibatalkan atau gagal terkirim, status kejadian&lt;br&gt;  tidak berubah." vertex="1">
-          <mxGeometry height="627" width="796.7" x="60" y="145" as="geometry" />
+          <mxGeometry height="627" width="410" x="-320" y="820" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="d2" name="Class UC-09">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+    <mxGraphModel dx="2138" dy="1152" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="c3" value="&lt;b&gt;UC-09 · Memperbarui status penanganan — Class Diagram&lt;/b&gt;" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontSize=14;" vertex="1" parent="1">
-          <mxGeometry x="40.0" y="10.0" width="411.2" height="24.0" as="geometry" />
+        <mxCell id="c3" parent="1" style="text;html=1;fontFamily=Arial;fontSize=12;align=left;verticalAlign=top;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontSize=14;" value="&lt;b&gt;UC-09 · Memperbarui status penanganan&amp;nbsp;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="24" width="280" x="565.55" y="10" as="geometry" />
         </mxCell>
-        <mxCell id="c4" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«boundary»&lt;br&gt;&lt;b&gt;StatusChangeDialog&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ open(nextStatus: IncidentStatus): void&lt;br&gt;+ close(): void&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="722.0" y="152.0" width="233.0" height="101.0" as="geometry" />
+        <mxCell id="c4" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«boundary»&lt;br&gt;&lt;b&gt;StatusChangeDialog&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ open(nextStatus: IncidentStatus): void&lt;br&gt;+ close(): void&lt;/p&gt;" vertex="1">
+          <mxGeometry height="101" width="233" x="722" y="152" as="geometry" />
         </mxCell>
-        <mxCell id="c5" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«boundary»&lt;br&gt;&lt;b&gt;IncidentDetailPage&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ showDetail(incident: Incident): void&lt;br&gt;+ showLoadFailed(): void&lt;br&gt;+ showStatusAction(nextStatus: IncidentStatus | null): void&lt;br&gt;+ showSubmitting(): void&lt;br&gt;+ showStatusUpdated(): void&lt;br&gt;+ showStatusChanged(): void&lt;br&gt;+ showNotAuthorized(): void&lt;br&gt;+ showSendFailed(): void&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="258.0" y="62.0" width="330.2" height="191.0" as="geometry" />
+        <mxCell id="c5" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«boundary»&lt;br&gt;&lt;b&gt;IncidentDetailPage&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ showDetail(incident: Incident): void&lt;br&gt;+ showLoadFailed(): void&lt;br&gt;+ showStatusAction(nextStatus: IncidentStatus | null): void&lt;br&gt;+ showSubmitting(): void&lt;br&gt;+ showStatusUpdated(): void&lt;br&gt;+ showStatusChanged(): void&lt;br&gt;+ showNotAuthorized(): void&lt;br&gt;+ showSendFailed(): void&lt;/p&gt;" vertex="1">
+          <mxGeometry height="191" width="330.2" x="258" y="62" as="geometry" />
         </mxCell>
-        <mxCell id="c6" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«boundary»&lt;br&gt;&lt;b&gt;ApiClient&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ getIncidentDetail(incidentId: string): Promise&amp;lt;IncidentDetailData&amp;gt;&lt;br&gt;+ patchIncidentStatus(incidentId: string, status: IncidentStatus): Promise&amp;lt;IncidentDetailData&amp;gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="448.0" y="701.0" width="515.1" height="101.0" as="geometry" />
+        <mxCell id="c6" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«boundary»&lt;br&gt;&lt;b&gt;ApiClient&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ getIncidentDetail(incidentId: string): Promise&amp;lt;IncidentDetailData&amp;gt;&lt;br&gt;+ patchIncidentStatus(incidentId: string, status: IncidentStatus): Promise&amp;lt;IncidentDetailData&amp;gt;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="101" width="515.1" x="448" y="701" as="geometry" />
         </mxCell>
-        <mxCell id="c7" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«control»&lt;br&gt;&lt;b&gt;IncidentDetailService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;- incident: Incident | null&lt;br&gt;- submitting: boolean&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ openDetail(incidentId: string): Promise&amp;lt;void&amp;gt;&lt;br&gt;+ «create» IncidentDetailService(page: IncidentDetailPage, api: ApiClient, session: SessionAccess, mapApp: MapApp, browser: WebBrowser, dialog: StatusChangeDialog)&lt;br&gt;+ requestStatusChange(): void&lt;br&gt;+ confirmStatusChange(): Promise&amp;lt;void&amp;gt;&lt;br&gt;- presentDetail(incident: Incident): void&lt;br&gt;- reloadDetail(): Promise&amp;lt;void&amp;gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="234.0" y="377.0" width="943.8" height="176.0" as="geometry" />
+        <mxCell id="c7" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«control»&lt;br&gt;&lt;b&gt;IncidentDetailService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;- incident: Incident | null&lt;br&gt;- submitting: boolean&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ openDetail(incidentId: string): Promise&amp;lt;void&amp;gt;&lt;br&gt;+ «create» IncidentDetailService(page: IncidentDetailPage, api: ApiClient, session: SessionAccess, mapApp: MapApp, browser: WebBrowser, dialog: StatusChangeDialog)&lt;br&gt;+ requestStatusChange(): void&lt;br&gt;+ confirmStatusChange(): Promise&amp;lt;void&amp;gt;&lt;br&gt;- presentDetail(incident: Incident): void&lt;br&gt;- reloadDetail(): Promise&amp;lt;void&amp;gt;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="176" width="943.8" x="234" y="377" as="geometry" />
         </mxCell>
-        <mxCell id="c8" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«control»&lt;br&gt;&lt;b&gt;AuthService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ handleSessionExpired(): Promise&amp;lt;void&amp;gt;&lt;br&gt;+ currentRole(): UserRole | null&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="858.0" y="1019.0" width="244.5" height="101.0" as="geometry" />
+        <mxCell id="c8" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«control»&lt;br&gt;&lt;b&gt;AuthService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ handleSessionExpired(): Promise&amp;lt;void&amp;gt;&lt;br&gt;+ currentRole(): UserRole | null&lt;/p&gt;" vertex="1">
+          <mxGeometry height="101" width="244.5" x="858" y="1019" as="geometry" />
         </mxCell>
-        <mxCell id="c9" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«entity»&lt;br&gt;&lt;b&gt;Incident&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ {readOnly} id: string&lt;br&gt;+ {readOnly} status: IncidentStatus&lt;br&gt;+ {readOnly} statusHistory: StatusHistory[]&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&lt;u&gt;+ fromDetail(data: IncidentDetailData): Incident&lt;/u&gt;&lt;br&gt;+ nextOfficerStatus(): IncidentStatus | null&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="89.0" y="677.0" width="309.1" height="131.0" as="geometry" />
+        <mxCell id="c9" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«entity»&lt;br&gt;&lt;b&gt;Incident&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ {readOnly} id: string&lt;br&gt;+ {readOnly} status: IncidentStatus&lt;br&gt;+ {readOnly} statusHistory: StatusHistory[]&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&lt;u&gt;+ fromDetail(data: IncidentDetailData): Incident&lt;/u&gt;&lt;br&gt;+ nextOfficerStatus(): IncidentStatus | null&lt;/p&gt;" vertex="1">
+          <mxGeometry height="131" width="309.1" x="89" y="677" as="geometry" />
         </mxCell>
-        <mxCell id="c10" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«entity»&lt;br&gt;&lt;b&gt;StatusHistory&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ {readOnly} status: IncidentStatus&lt;br&gt;+ {readOnly} changedAt: Date&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="191.0" y="863.0" width="205.1" height="101.0" as="geometry" />
+        <mxCell id="c10" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«entity»&lt;br&gt;&lt;b&gt;StatusHistory&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ {readOnly} status: IncidentStatus&lt;br&gt;+ {readOnly} changedAt: Date&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="101" width="205.1" x="191" y="863" as="geometry" />
         </mxCell>
-        <mxCell id="c11" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;SessionAccess&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ currentRole(): UserRole | null&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="1004.0" y="699.5" width="185.5" height="86.0" as="geometry" />
+        <mxCell id="c11" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;SessionAccess&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ currentRole(): UserRole | null&lt;/p&gt;" vertex="1">
+          <mxGeometry height="86" width="185.5" x="1004" y="699.5" as="geometry" />
         </mxCell>
-        <mxCell id="c12" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;IncidentDetailData&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="346.0" y="1019.0" width="124.7" height="86.0" as="geometry" />
+        <mxCell id="c12" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;IncidentDetailData&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="86" width="124.7" x="346" y="1019" as="geometry" />
         </mxCell>
-        <mxCell id="c13" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ApiError&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ {readOnly} status: number&lt;br&gt;+ {readOnly} code: string&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="511.0" y="1019.0" width="169.7" height="86.0" as="geometry" />
+        <mxCell id="c13" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ApiError&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;+ {readOnly} status: number&lt;br&gt;+ {readOnly} code: string&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="86" width="169.7" x="511" y="1019" as="geometry" />
         </mxCell>
-        <mxCell id="c14" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;NetworkError&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="721.0" y="1019.0" width="96.7" height="71.0" as="geometry" />
+        <mxCell id="c14" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=nowrap;fontFamily=Arial;fontSize=12;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;NetworkError&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="71" width="96.7" x="721" y="1019" as="geometry" />
         </mxCell>
-        <mxCell id="c15" value="" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;startArrow=diamondThin;startFill=1;endArrow=none;endFill=0;exitX=0.6664;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5023;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c9" target="c10">
+        <mxCell id="c15" edge="1" parent="1" source="c9" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;startArrow=diamondThin;startFill=1;endArrow=none;endFill=0;exitX=0.6664;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5023;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c10" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="295.0" y="826.0" />
-              <mxPoint x="294.0" y="826.0" />
+              <mxPoint x="295" y="826" />
+              <mxPoint x="294" y="826" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c16" value="1" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontFamily=Arial;fontSize=12;fontSize=11;" vertex="1" connectable="0" parent="c15">
-          <mxGeometry x="-0.85" relative="1" as="geometry">
-            <mxPoint x="4" y="-2" as="offset" />
+        <mxCell id="c16" connectable="0" parent="c15" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontFamily=Arial;fontSize=12;fontSize=11;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.85" as="geometry">
+            <mxPoint x="4" y="18" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c17" value="1..6" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontFamily=Arial;fontSize=12;fontSize=11;" vertex="1" connectable="0" parent="c15">
-          <mxGeometry x="0.85" relative="1" as="geometry">
-            <mxPoint x="4" y="-2" as="offset" />
+        <mxCell id="c17" connectable="0" parent="c15" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;fontFamily=Arial;fontSize=12;fontSize=11;" value="1..6" vertex="1">
+          <mxGeometry relative="1" x="0.85" as="geometry">
+            <mxPoint y="4" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c18" value="«use»&lt;br&gt;dibuat dari" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.3332;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3369;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c9" target="c12">
-          <mxGeometry relative="1" x="-0.399" as="geometry">
+        <mxCell id="c18" edge="1" parent="1" source="c9" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.3332;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3369;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c12" value="«use»&lt;br&gt;dibuat dari">
+          <mxGeometry relative="1" x="-0.4949" as="geometry">
+            <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="192.0" y="826.0" />
-              <mxPoint x="150.0" y="826.0" />
-              <mxPoint x="150.0" y="982.0" />
-              <mxPoint x="388.0" y="982.0" />
+              <mxPoint x="192" y="826" />
+              <mxPoint x="150" y="826" />
+              <mxPoint x="150" y="982" />
+              <mxPoint x="388" y="982" />
             </Array>
-            <mxPoint x="-50.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c19" value="«use»" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.4997;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2002;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c5" target="c7">
-          <mxGeometry relative="1" x="0.000" as="geometry">
-            <mxPoint x="-20.0" y="0.0" as="offset" />
+        <mxCell id="c19" edge="1" parent="1" source="c5" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.4997;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2002;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c7" value="«use»">
+          <mxGeometry relative="1" x="-0.0806" as="geometry">
+            <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c20" value="«use»&lt;br&gt;membaca status" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.2514;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3332;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c5" target="c9">
-          <mxGeometry relative="1" x="0.260" as="geometry">
+        <mxCell id="c20" edge="1" parent="1" source="c5" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.2514;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3332;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c9" value="«use»&lt;br&gt;membaca status">
+          <mxGeometry relative="1" x="-0.2461" y="8" as="geometry">
+            <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="341.0" y="271.0" />
-              <mxPoint x="192.0" y="271.0" />
+              <mxPoint x="341" y="271" />
+              <mxPoint x="192" y="271" />
             </Array>
-            <mxPoint x="-64.3" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c21" value="«use»" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.6651;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7999;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c4" target="c7">
-          <mxGeometry relative="1" x="-0.475" as="geometry">
+        <mxCell id="c21" edge="1" parent="1" source="c4" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.6651;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7999;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c7" value="«use»">
+          <mxGeometry relative="1" x="-0.5169" y="3" as="geometry">
+            <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="877.0" y="340.0" />
-              <mxPoint x="989.0" y="340.0" />
+              <mxPoint x="877" y="340" />
+              <mxPoint x="989" y="340" />
             </Array>
-            <mxPoint x="21.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c22" value="«use»" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.4005;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7511;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c7" target="c5">
-          <mxGeometry relative="1" x="0.461" as="geometry">
+        <mxCell id="c22" edge="1" parent="1" source="c7" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.4005;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7511;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="c5" value="«use»">
+          <mxGeometry relative="1" x="0.5043" as="geometry">
+            <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="612.0" y="340.0" />
-              <mxPoint x="506.0" y="340.0" />
+              <mxPoint x="612" y="340" />
+              <mxPoint x="506" y="340" />
             </Array>
-            <mxPoint x="21.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c23" value="«use»" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.5997;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3347;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c7" target="c4">
-          <mxGeometry relative="1" x="0.000" as="geometry">
-            <mxPoint x="-20.0" y="0.0" as="offset" />
+        <mxCell id="c23" edge="1" parent="1" source="c7" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.5997;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3347;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="c4" value="«use»">
+          <mxGeometry relative="1" x="0.0806" as="geometry">
+            <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c24" value="«use»" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.5001;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5008;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c7" target="c6">
-          <mxGeometry relative="1" x="-0.162" as="geometry">
-            <mxPoint x="-20.0" y="0.0" as="offset" />
+        <mxCell id="c24" edge="1" parent="1" source="c7" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.5001;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5008;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c6" value="«use»">
+          <mxGeometry relative="1" x="-0.0946" y="-6" as="geometry">
+            <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c25" value="«use»" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.7501;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5013;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c7" target="c11">
-          <mxGeometry relative="1" x="-0.589" as="geometry">
+        <mxCell id="c25" edge="1" parent="1" source="c7" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.7501;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5013;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c11" value="«use»">
+          <mxGeometry relative="1" x="-0.6219" y="-2" as="geometry">
+            <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="942.0" y="640.0" />
-              <mxPoint x="1097.0" y="640.0" />
+              <mxPoint x="942" y="640" />
+              <mxPoint x="1097" y="640" />
             </Array>
-            <mxPoint x="-20.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c26" value="«create»" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.25;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6664;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c7" target="c9">
-          <mxGeometry relative="1" x="0.585" as="geometry">
+        <mxCell id="c26" edge="1" parent="1" source="c7" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.25;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6664;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c9" value="«create»">
+          <mxGeometry relative="1" x="0.4849" y="5" as="geometry">
+            <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="470.0" y="571.0" />
-              <mxPoint x="295.0" y="571.0" />
+              <mxPoint x="470" y="571" />
+              <mxPoint x="295" y="571" />
             </Array>
-            <mxPoint x="-26.5" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c27" value="" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=block;endFill=0;exitX=0.6668;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5013;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c8" target="c11">
+        <mxCell id="c27" edge="1" parent="1" source="c8" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=block;endFill=0;exitX=0.6668;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5013;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="c11" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1021.0" y="826.0" />
-              <mxPoint x="1097.0" y="826.0" />
+              <mxPoint x="1021" y="826" />
+              <mxPoint x="1097" y="826" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c28" value="«use»&lt;br&gt;menghasilkan" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.1999;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6657;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c6" target="c12">
-          <mxGeometry relative="1" x="-0.342" as="geometry">
+        <mxCell id="c28" edge="1" parent="1" source="c6" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.1999;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6657;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c12" value="«use»&lt;br&gt;menghasilkan">
+          <mxGeometry relative="1" x="-0.5988" y="-1" as="geometry">
+            <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="551.0" y="982.0" />
-              <mxPoint x="429.0" y="982.0" />
+              <mxPoint x="551" y="982" />
+              <mxPoint x="429" y="982" />
             </Array>
-            <mxPoint x="-57.8" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c29" value="«use»&lt;br&gt;melempar" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.3999;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5008;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c6" target="c13">
-          <mxGeometry relative="1" x="-0.181" as="geometry">
+        <mxCell id="c29" edge="1" parent="1" source="c6" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.3999;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5008;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c13" value="«use»&lt;br&gt;melempar">
+          <mxGeometry relative="1" x="-0.3449" y="-6" as="geometry">
+            <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="654.0" y="826.0" />
-              <mxPoint x="660.0" y="826.0" />
-              <mxPoint x="660.0" y="982.0" />
-              <mxPoint x="596.0" y="982.0" />
+              <mxPoint x="654" y="826" />
+              <mxPoint x="660" y="826" />
+              <mxPoint x="660" y="982" />
+              <mxPoint x="596" y="982" />
             </Array>
-            <mxPoint x="-48.3" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c30" value="«use»&lt;br&gt;melempar" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.5998;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4964;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c6" target="c14">
-          <mxGeometry relative="1" x="0.079" as="geometry">
+        <mxCell id="c30" edge="1" parent="1" source="c6" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.5998;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4964;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c14" value="«use»&lt;br&gt;melempar">
+          <mxGeometry relative="1" x="0.048" y="1" as="geometry">
+            <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="757.0" y="826.0" />
-              <mxPoint x="769.0" y="826.0" />
+              <mxPoint x="757" y="826" />
+              <mxPoint x="769" y="826" />
             </Array>
-            <mxPoint x="-48.3" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c31" value="«use»" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.7998;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3313;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c6" target="c8">
-          <mxGeometry relative="1" x="-0.247" as="geometry">
+        <mxCell id="c31" edge="1" parent="1" source="c6" style="edgeStyle=none;html=1;rounded=0;fontFamily=Arial;fontSize=12;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=10;startSize=10;dashed=1;startArrow=none;startFill=0;endArrow=open;endFill=0;exitX=0.7998;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3313;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="c8" value="«use»">
+          <mxGeometry relative="1" x="-0.3378" as="geometry">
+            <mxPoint as="offset" />
             <Array as="points">
-              <mxPoint x="860.0" y="982.0" />
-              <mxPoint x="939.0" y="982.0" />
+              <mxPoint x="860" y="982" />
+              <mxPoint x="939" y="982" />
             </Array>
-            <mxPoint x="-20.0" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
       </root>

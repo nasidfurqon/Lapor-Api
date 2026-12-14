@@ -4,6 +4,7 @@
 ' Disinkronkan dengan clarify 2026-12-02: T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-08;
 '   usulan atribut cara penutupan ditolak (penutupan otomatis = Ditutup tanpa Konfirmasi Selesai)
 ' SUMBER: specs/010-uc10-nyatakan-selesai/spec.md
+' PERLU TINJAU ULANG (2026-12-14): alternatif *b (api menyala lagi -> laporan baru UC-03) dikeluarkan karena bukan langkah UC-10; objeknya ikut dihapus (clarify 2026-12-14)
 ' PERLU TINJAU ULANG (2026-12-13): prasyarat/pascakondisi di catatan teks dikoreksi (clarify 2026-12-13); objek, pesan, dan hubungan tetap
 !include ../../docs/model/gaya.puml
 left to right direction
@@ -55,9 +56,6 @@ note as UCT
   6c. (clarify) Tidak berwenang (403): Kotak Info Galat
       "Anda tidak berwenang ..."; tombol disembunyikan
       selama layar terbuka; tanpa muat ulang [T-07]
-  ~*b. Api menyala lagi setelah ditutup: warga membuat
-      laporan baru (UC-03).
-      (tanpa ajakan di layar Ditutup; lewat LAPOR [T-08])
   (rujukan UC-02) API menjawab 401: sesi berakhir.
   <b>Pascakondisi:</b> Kejadian berstatus Ditutup
   (status akhir).
@@ -68,7 +66,6 @@ actor "Warga" as AW
 
 boundary "Layar Detail Laporan" as BDL
 boundary "Dialog Konfirmasi Selesai" as BS15d
-boundary "Layar Beranda Warga" as BBW
 boundary "API Lapor Api" as BAPI
 
 control "Ambil detail laporan" as C1
@@ -85,7 +82,6 @@ control "6a Tampilkan laporan sudah ditutup" as C6a
 control "6a/7 Tampilkan gagal memuat detail" as C6af
 control "6b Tampilkan laporan belum ditutup" as C6b
 control "6c Tampilkan tidak berwenang dan sembunyikan tombol" as C6c
-control "~*b Lanjut ke kirim laporan UC-03" as CXb
 control "Lanjut ke sesi berakhir UC-02" as CS
 
 entity "Sesi" as ESe
@@ -168,9 +164,6 @@ C6b --> BDL : "6b Kotak Info Galat"
 C6 --> C6c : "6c tidak berwenang"
 C6c --> BDL : "6c Kotak Info Galat"
 
-' *b: api menyala lagi -> laporan baru UC-03 lewat LAPOR (BR-17; T-08)
-AW --> BBW : "<U+002A>b LAPOR"
-BBW --> CXb : "<U+002A>b"
 
 ' Rujukan UC-02: sesi berakhir
 C1 --> CS : "sesi berakhir"

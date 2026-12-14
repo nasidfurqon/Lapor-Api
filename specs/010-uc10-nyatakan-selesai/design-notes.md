@@ -188,3 +188,16 @@ Prasyarat belum menyebut Warga sudah masuk, berbeda dengan UC Warga lainnya.
 Hanya catatan teks use case di robustness dan sequence yang berubah. Objek, pesan, dan hubungan tetap.
 
 **Keputusan peneliti (2026-12-13):** disetujui ("langsung sesuaikan semua").
+
+## PERLU TINJAU ULANG · alternatif *b dikeluarkan (clarify 2026-12-14) · DIPUTUSKAN 2026-12-14
+
+Alternatif \*b ("Api menyala lagi setelah ditutup: warga membuat laporan baru (UC-03)") bukan langkah UC-10. Isinya awal UC-03 dan aturan BR-17. Kode bintang juga bukan pola R&S, dan teks alur tidak boleh merujuk UC lain.
+
+- Teks use case: \*b dihapus. Aturannya tetap di BR-17 dan FR-010, dicatat sebagai catatan di bawah alur alternatif spec.
+- `robustness.puml`: boundary `Layar Beranda Warga`, control `~*b Lanjut ke kirim laporan UC-03`, dan dua panahnya dihapus.
+- `sequence-UC-10.puml`: bagian \*b (`A -> CH : tekan "LAPOR"`, `CH -> RS : startReport()`) dan peserta `CitizenHomePage` serta `ReportService` dihapus.
+- `class-UC-10.puml`: kelas `CitizenHomePage`, `ReportService`, dan hubungan `startReport` dihapus.
+
+Baris tabel lama yang menyebut \*b, `CitizenHomePage`, atau `ReportService` adalah catatan riwayat. Kode tidak berubah; tombol LAPOR milik UC-03.
+
+**Keputusan peneliti (2026-12-14):** "iya keluarkan saja".

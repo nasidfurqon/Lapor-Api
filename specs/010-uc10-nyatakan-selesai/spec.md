@@ -20,7 +20,7 @@
 | **Prasyarat** | Warga sudah masuk (UC-02), dan kejadian miliknya berstatus Pemadaman Selesai (resolved). |
 | **Layar storyboard** | S15 Detail Pemadaman Selesai, S15d Konfirmasi Selesai, S15c Laporan Ditutup, S15t Ditutup Otomatis |
 | **Rujukan** | FR-23 · BR-16, BR-17 (juga BR-05, BR-07, BR-09 sebagai rujukan) · NFR-02, NFR-08 |
-| **Use case terkait** | UC-05 (alternatif 5c: laporan Pemadaman Selesai dibuka di layar Detail Laporan yang sama dan berlanjut ke UC-10), UC-07 (notifikasi permintaan konfirmasi membuka Detail Laporan), UC-09 (Petugas Polres mengubah status menjadi Pemadaman Selesai), UC-03 (alternatif \*b: laporan baru), UC-02 (alur sesi berakhir) |
+| **Use case terkait** | UC-05 (alternatif 5c: laporan Pemadaman Selesai dibuka di layar Detail Laporan yang sama dan berlanjut ke UC-10), UC-07 (notifikasi permintaan konfirmasi membuka Detail Laporan), UC-09 (Petugas Polres mengubah status menjadi Pemadaman Selesai), UC-03 (laporan baru bila api menyala lagi, BR-17), UC-02 (alur sesi berakhir) |
 
 ### Alur utama (*sunny day*)
 
@@ -57,12 +57,11 @@
 - **6b.** *(clarify 2026-12-02, T-02)* Penutupan gagal terkirim karena perangkat tidak terhubung, gagal terhubung ke API, batas waktu habis, atau galat server/respons tak terduga (cakupan sama dengan UC-05 2b dan UC-09 2c). Dialog tertutup dan tampil Kotak Info Galat "Laporan belum ditutup. Periksa jaringan lalu coba lagi." Lencana status, Kotak Info permintaan konfirmasi, dan tombol Nyatakan pemadaman selesai tetap seperti semula. Pengiriman ulang dilakukan **manual**: Warga menekan Nyatakan pemadaman selesai lagi, lalu dialog konfirmasi muncul kembali. Tidak ada antrean atau pengiriman otomatis di latar.
 - **6c.** *(clarify 2026-12-02, T-07)* API menolak karena akun tidak berwenang menutup laporan (403). Dialog tertutup dan tampil Kotak Info Galat "Anda tidak berwenang menutup laporan ini." Tombol Nyatakan pemadaman selesai dan Kotak Info permintaan konfirmasi disembunyikan **selama layar detail itu terbuka**. Lencana status dan linimasa tidak berubah, detail tidak dimuat ulang, dan aplikasi tidak menyimpan penanda di perangkat. Saat detail dibuka ulang, tampilan mengikuti data API seperti biasa (pola UC-09 T-05).
 - *Selama mengirim (langkah 6; clarify 2026-12-02, T-03):* dialog tetap terbuka dan tombol **Ya, api sudah padam** nonaktif dengan indikator memuat sampai jawaban API diterima, sehingga ketukan ganda tidak mengirim permintaan kedua.
-- **\*b.** Api menyala lagi setelah ditutup: warga membuat laporan baru (UC-03).
-  *Rujukan:* BR-17 (laporan yang sudah Resolved atau Closed tidak dibuka ulang). Aplikasi tidak menyediakan tindakan membuka ulang laporan yang Ditutup.
-  *Rincian (clarify 2026-12-02, T-08):* layar Detail Laporan berstatus Ditutup (S15c/S15t) **tidak** memuat ajakan atau tombol membuat laporan baru. Warga memulai UC-03 seperti biasa lewat tombol LAPOR di Beranda Warga.
 - *(rujukan UC-02, bukan perilaku baru)* API menjawab 401 karena sesi kedaluwarsa saat memuat detail atau mengirim penutupan: berlaku alur \*a UC-02 ("Sesi Anda telah berakhir. Silakan masuk kembali.", token dihapus, kembali ke layar Masuk); status tidak berubah.
 
-> Kalimat alur utama, alternatif 5a, \*a, 6a, \*b, dan pascakondisi sama persis dengan `UC-10.md` v0.7. Alternatif 6b, 6c, dan semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-12-02. Alur sesi berakhir adalah rujukan UC-02. Semua temuan `robustness-notes.md` §3 (T-01–T-08) sudah terjawab lewat clarify 2026-12-02 (5 jawaban); temuan design DT-1 (`design-notes.md` §5) terjawab lewat clarify 2026-12-02 berikutnya; tidak ada perilaku lain yang ditebak. Prasyarat/pascakondisi dikoreksi lewat clarify 2026-12-13.
+> Kalimat alur utama, alternatif 5a, \*a, 6a, \*b, dan pascakondisi sama persis dengan `UC-10.md` v0.7. Alternatif 6b, 6c, dan semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-12-02. Alternatif \*b dikeluarkan lewat clarify 2026-12-14 karena bukan langkah UC-10 (lihat catatan di bawah). Alur sesi berakhir adalah rujukan UC-02. Semua temuan `robustness-notes.md` §3 (T-01–T-08) sudah terjawab lewat clarify 2026-12-02 (5 jawaban); temuan design DT-1 (`design-notes.md` §5) terjawab lewat clarify 2026-12-02 berikutnya; tidak ada perilaku lain yang ditebak. Prasyarat/pascakondisi dikoreksi lewat clarify 2026-12-13.
+
+> **Bukan alur UC-10 (clarify 2026-12-14; semula alternatif \*b):** bila api menyala lagi setelah laporan Ditutup, Warga membuat laporan baru lewat tombol LAPOR di Beranda Warga (UC-03); laporan yang Ditutup tidak dibuka ulang (BR-17). Layar Detail Laporan berstatus Ditutup (S15c/S15t) **tidak** memuat ajakan atau tombol membuat laporan baru (FR-010; clarify 2026-12-02, T-08).
 
 ### Pascakondisi
 
@@ -98,6 +97,10 @@ Kejadian berstatus Ditutup (status akhir).
 
 - Alasan: Prasyarat belum menyebut Warga sudah masuk, berbeda dengan UC Warga lainnya. Kalimat lama berasal dari `UC-10.md` v0.7. Perilaku aplikasi, kode, dan skenario penerimaan tidak berubah.
 - Q: Apakah kalimat prasyarat perlu dikoreksi? → A: Ya. Prasyarat menjadi "Warga sudah masuk (UC-02), dan kejadian miliknya berstatus Pemadaman Selesai (resolved)."
+
+### Session 2026-12-14 (alternatif \*b dikeluarkan)
+
+- Q: Apakah \*b "Api menyala lagi setelah ditutup: warga membuat laporan baru (UC-03)" termasuk alur UC-10? → A: Tidak. Isinya awal UC-03 dan aturan BR-17, bukan langkah menyatakan pemadaman selesai; kode bintang juga bukan pola R&S, dan teks alur tidak boleh merujuk UC lain. \*b dikeluarkan dari teks; aturannya tetap di BR-17 dan FR-010. `CitizenHomePage`, `ReportService`, dan pesan `startReport()` dikeluarkan dari sequence dan class UC-10. Perilaku aplikasi tidak berubah.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -198,14 +201,14 @@ Bila API menolak penutupan karena kejadian sudah ditutup, aplikasi menampilkan s
 
 Laporan yang sudah Ditutup tidak dibuka ulang; bila api menyala lagi, Warga membuat laporan baru lewat UC-03.
 
-**Why this priority**: alternatif \*b dan BR-17; tidak ada perilaku baru selain memastikan laporan Ditutup tidak dibuka ulang.
+**Why this priority**: BR-17 dan FR-010; tidak ada perilaku baru selain memastikan laporan Ditutup tidak dibuka ulang.
 
 **Independent Test**: Buka detail laporan berstatus Ditutup; lalu buat laporan baru lewat tombol LAPOR di Beranda Warga.
 
 **Acceptance Scenarios**:
 
-1. **Given** `LA-0102` berstatus Ditutup, **When** W memeriksa layar Detail Laporan, **Then** tidak ada tindakan untuk membuka ulang laporan atau mengubah statusnya, dan tidak ada ajakan atau tombol membuat laporan baru. *(\*b; BR-17; clarify T-08)*
-2. **Given** `LA-0102` berstatus Ditutup, **When** W membuat laporan baru lewat alur UC-03, **Then** laporan baru terkirim dengan nomor laporan baru, dan status `LA-0102` tetap "Ditutup". *(\*b; BR-17; hasil kaitan laporan ganda bergantung pada P-15)*
+1. **Given** `LA-0102` berstatus Ditutup, **When** W memeriksa layar Detail Laporan, **Then** tidak ada tindakan untuk membuka ulang laporan atau mengubah statusnya, dan tidak ada ajakan atau tombol membuat laporan baru. *(BR-17; clarify T-08)*
+2. **Given** `LA-0102` berstatus Ditutup, **When** W membuat laporan baru lewat alur UC-03, **Then** laporan baru terkirim dengan nomor laporan baru, dan status `LA-0102` tetap "Ditutup". *(BR-17; hasil kaitan laporan ganda bergantung pada P-15)*
 
 ---
 
@@ -286,7 +289,7 @@ Bila API menolak penutupan karena akun tidak berwenang, aplikasi menampilkan pes
 - **FR-007**: Bila kejadian berstatus Ditutup dan data detail API menyatakan kejadian **tidak** memiliki Konfirmasi Selesai (FR-014), layar Detail Laporan MUST menampilkan lencana "Ditutup" dan Kotak Info "Laporan ditutup otomatis karena tidak ada konfirmasi dalam 3 hari." setiap kali detail dibuka. Kotak Info ini MUST NOT tampil bila data API memuat Konfirmasi Selesai. *(\*a; BR-16; clarify T-05 dan jawaban ke-6)*
 - **FR-008**: Bila API menjawab 409 saat penutupan dikirim, aplikasi MUST menutup dialog, menampilkan Kotak Info Peringatan "Laporan ini sudah ditutup. Status terbaru ditampilkan.", dan memuat ulang seluruh detail dari API. Lencana, linimasa, dan Kotak Info MUST mengikuti status terbaru sesuai FR-001/FR-002/FR-007, tanpa Kotak Info Sukses. Bila pemuatan ulang gagal, aplikasi MUST menampilkan pesan 4a UC-05 dengan tombol Coba Lagi. *(6a; clarify T-06)*
 - **FR-009**: Aplikasi MUST NOT mengubah atau menutup status kejadian sendiri; status yang tampil MUST berasal dari API, termasuk setelah batas 3 hari terlewat. *(NFR-02; BR-16)*
-- **FR-010**: Laporan berstatus Ditutup MUST NOT menampilkan tindakan untuk membuka ulang atau mengubah status, dan MUST NOT menampilkan ajakan atau tombol membuat laporan baru. *(\*b; BR-17; kriteria penerimaan UC-10; clarify T-08)*
+- **FR-010**: Laporan berstatus Ditutup MUST NOT menampilkan tindakan untuk membuka ulang atau mengubah status, dan MUST NOT menampilkan ajakan atau tombol membuat laporan baru. *(BR-17; kriteria penerimaan UC-10; clarify T-08)*
 - **FR-011**: Label status MUST memakai teks Indonesia `docs/design.md` §2.3 ("Pemadaman Selesai", "Ditutup"), bukan nilai kode. *(NFR-08)*
 - **FR-012**: Bila API menjawab 401, aplikasi MUST menjalankan alur \*a UC-02. *(rujukan UC-02)*
 - **FR-013**: Bila API menjawab 403 saat penutupan dikirim, aplikasi MUST menutup dialog, menampilkan Kotak Info Galat "Anda tidak berwenang menutup laporan ini.", dan menyembunyikan tombol serta Kotak Info permintaan selama layar detail itu terbuka. Aplikasi MUST NOT memuat ulang detail, MUST NOT mengubah lencana atau linimasa, dan MUST NOT menyimpan penanda di perangkat. *(6c; clarify T-07)*

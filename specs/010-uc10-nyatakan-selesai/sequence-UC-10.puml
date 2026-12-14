@@ -2,21 +2,19 @@
 ' UC-10 · Menyatakan pemadaman selesai
 ' STATUS: FIX (CDR-UC-10, 2026-12-02)
 ' SUMBER: specs/010-uc10-nyatakan-selesai/spec.md, robustness.puml (FIX, PDR-UC-10)
+' PERLU TINJAU ULANG (2026-12-14): alternatif *b (api menyala lagi -> laporan baru UC-03) dikeluarkan karena bukan langkah UC-10; objeknya ikut dihapus (clarify 2026-12-14)
 ' PERLU TINJAU ULANG (2026-12-13): prasyarat/pascakondisi di catatan teks dikoreksi (clarify 2026-12-13); objek, pesan, dan hubungan tetap
 ' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
 !include ../../docs/model/gaya.puml
 title UC-10 · Menyatakan pemadaman selesai — Sequence Diagram
 
 actor "Warga" as A
-boundary "CitizenHomePage" as CH
-' Layar Beranda Warga (S3) — tombol LAPOR untuk ~*b (UC-03)
 boundary "ReportDetailPage" as RD
 ' Layar Detail Laporan UC-05 (S9) = Layar Detail Pemadaman Selesai (S15),
 ' Layar Laporan Ditutup (S15c), Layar Ditutup Otomatis (S15t) — satu halaman (D-2)
 boundary "CloseConfirmationDialog" as CD
 ' Dialog Konfirmasi Selesai (S15d)
 control "ReportHistoryService" as RHS
-control "ReportService" as RS
 control "AuthService" as AS
 entity "Report" as SR
 entity "Incident" as I
@@ -58,8 +56,6 @@ note left of A
      tombol tetap; kirim ulang manual [T-02]
   6c. (clarify) 403: Kotak Info Galat; tombol dan Kotak Info
      permintaan disembunyikan selama layar terbuka [T-07]
-  ~*b. Api menyala lagi setelah ditutup: warga membuat laporan
-     baru (UC-03). (tanpa ajakan di layar Ditutup [T-08])
   (rujukan UC-02) 401: sesi berakhir.
   Pascakondisi: Kejadian berstatus Ditutup (status akhir).
 end note
@@ -242,8 +238,4 @@ else 5. tekan "Ya, api sudah padam"
   end
 end
 
-== ~*b. Api menyala lagi setelah ditutup: warga membuat laporan baru (UC-03) ==
-A -> CH : tekan "LAPOR"
-CH -> RS : startReport()
-note right of RS : ref UC-03; laporan Ditutup tidak berubah (BR-17)
 @enduml

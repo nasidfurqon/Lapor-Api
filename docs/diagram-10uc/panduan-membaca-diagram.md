@@ -2460,9 +2460,6 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Tampilkan Ditutup otomatis** (control) → **Status Penanganan** (entity) — label "*a tanpa konfirmasi 3 hari: Ditutup"
     - **Tampilkan Ditutup otomatis** (control) → **Riwayat Status** (entity) — label "*a tanpa konfirmasi 3 hari: linimasa"
     - **Tampilkan Ditutup otomatis** (control) → **Layar Detail Laporan** (boundary) — label "*a tanpa konfirmasi 3 hari: Ditutup otomatis + Kotak Info"
-- ***b**: Api menyala lagi setelah laporan ditutup: Warga membuat laporan baru lewat tombol LAPOR.
-    - **Warga** (aktor) → **Layar Beranda Warga** (boundary) — label "*b api menyala lagi: LAPOR"
-    - **Layar Beranda Warga** (boundary) → **Mulai laporan baru** (control) — label "*b api menyala lagi"
 - **sesi berakhir**: aplikasi kembali ke layar Masuk.
     - **Ambil detail laporan** (control) → **Akhiri sesi dan buka layar Masuk** (control)
     - **Kirim penutupan laporan** (control) → **Akhiri sesi dan buka layar Masuk** (control)
@@ -2488,8 +2485,8 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 
 | Lapisan | Kelas |
 | --- | --- |
-| Boundary (layar dan penghubung keluar) | `CloseConfirmationDialog`, `ReportDetailPage`, `ApiClient`, `CitizenHomePage` |
-| Control (pengatur alur) | `ReportHistoryService`, `ReportService`, `AuthService` |
+| Boundary (layar dan penghubung keluar) | `CloseConfirmationDialog`, `ReportDetailPage`, `ApiClient` |
+| Control (pengatur alur) | `ReportHistoryService`, `AuthService` |
 | Entity (objek data domain) | `Report`, `Incident`, `CloseConfirmation`, `StatusHistory` |
 | Interface (kontrak/tipe) | `ReportDetailData`, `ReportHistoryPages` |
 | Kelas pembantu | `ApiError`, `NetworkError` |
@@ -2523,10 +2520,6 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Kenapa:** `CloseConfirmationDialog` (dialog "Nyatakan pemadaman selesai?") memakai `ReportHistoryService` (pengatur alur riwayat, detail, dan penutupan laporan) untuk memanggil `confirmClose()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `CloseConfirmationDialog` hanya memanggil method `ReportHistoryService` saat method berjalan. `CloseConfirmationDialog` tidak menyimpan `ReportHistoryService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ReportHistoryService` berubah, `CloseConfirmationDialog` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `CloseConfirmationDialog` membutuhkan `ReportHistoryService` untuk menjalankan tugasnya.
     - **Dipakai kapan:** `confirmClose()` — [5. tekan "Ya, api sudah padam"]; setelah aktor: tekan "Ya, api sudah padam".
-- **`CitizenHomePage` → `ReportService`** — ketergantungan (garis putus-putus)
-    - **Kenapa:** `CitizenHomePage` (layar Beranda Warga) memakai `ReportService` (pengatur alur membuat dan mengirim laporan) untuk memanggil `startReport()`.
-    - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `CitizenHomePage` hanya memanggil method `ReportService` saat method berjalan. `CitizenHomePage` tidak menyimpan `ReportService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `ReportService` berubah, `CitizenHomePage` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `CitizenHomePage` membutuhkan `ReportService` untuk menjalankan tugasnya.
-    - **Dipakai kapan:** `startReport()` — alur utama; setelah aktor: tekan "LAPOR".
 - **`ReportHistoryService` → `ReportHistoryPages`** — ketergantungan (garis putus-putus)
     - **Kenapa:** `ReportHistoryPages` (kumpulan layar riwayat dan detail laporan) diberikan kepada `ReportHistoryService` (pengatur alur riwayat, detail, dan penutupan laporan) saat `ReportHistoryService` dibuat. Lewat `ReportHistoryPages`, `ReportHistoryService` dapat membuka atau memperbarui layar `ReportDetailPage` tanpa harus mengenal kelas layarnya secara langsung.
     - **Kenapa memakai relasi ini:** Di kode, `ReportHistoryPages` disimpan di field privat `pages` milik `ReportHistoryService` yang diisi lewat konstruktor. Field penghubung ke layanan lain seperti ini tidak ditampilkan di class diagram, sehingga hubungannya digambar sebagai ketergantungan: yang ditekankan adalah `ReportHistoryService` memakai layanan `ReportHistoryPages`, bukan menyimpan datanya. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ReportHistoryService` membutuhkan `ReportHistoryPages` untuk menjalankan tugasnya.

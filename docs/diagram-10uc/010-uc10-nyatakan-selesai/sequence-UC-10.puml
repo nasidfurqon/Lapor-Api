@@ -2,15 +2,14 @@
 ' UC-10 · Menyatakan pemadaman selesai
 ' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-12); nomor langkah mengikuti spec lama.
 ' PENYUNTINGAN 2026-12-13: prasyarat/pascakondisi teks use case dikoreksi (clarify spec 2026-12-13). Objek dan hubungan tetap.
+' PENYUNTINGAN 2026-12-14: alternatif *b (api menyala lagi -> laporan baru) dikeluarkan karena bukan langkah UC-10; Layar Beranda Warga, Mulai laporan baru, CitizenHomePage, ReportService, dan startReport() ikut dihapus.
 !include ../model/gaya.puml
 title UC-10 · Menyatakan pemadaman selesai — Sequence Diagram
 
 actor "Warga" as A
-boundary "CitizenHomePage" as CH
 boundary "ReportDetailPage" as RD
 boundary "CloseConfirmationDialog" as CD
 control "ReportHistoryService" as RHS
-control "ReportService" as RS
 control "AuthService" as AS
 entity "Report" as SR
 entity "Incident" as I
@@ -57,8 +56,6 @@ note left of A
   *a. Tidak ada konfirmasi dalam 3 hari: server menutup laporan
       otomatis, dan detail menampilkan status Ditutup dengan "Laporan
       ditutup otomatis karena tidak ada konfirmasi dalam 3 hari."
-  *b. Api menyala lagi setelah laporan ditutup: Warga membuat laporan
-      baru lewat tombol LAPOR.
   Sesi berakhir: aplikasi kembali ke layar Masuk.
   <b>Pascakondisi:</b> kejadian berstatus Ditutup, yaitu status akhir.
 end note
@@ -138,6 +135,4 @@ else 5. tekan "Ya, api sudah padam"
     RHS -> CD : close()
   end
 end
-A -> CH : tekan "LAPOR"
-CH -> RS : startReport()
 @enduml

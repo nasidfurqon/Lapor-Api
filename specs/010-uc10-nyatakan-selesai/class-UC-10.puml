@@ -2,6 +2,7 @@
 ' UC-10 · Menyatakan pemadaman selesai
 ' STATUS: FIX (CDR-UC-10, 2026-12-02)
 ' SUMBER: specs/010-uc10-nyatakan-selesai/sequence-UC-10.puml, robustness.puml (FIX, PDR-UC-10),
+' PERLU TINJAU ULANG (2026-12-14): alternatif *b (api menyala lagi -> laporan baru UC-03) dikeluarkan karena bukan langkah UC-10; objeknya ikut dihapus (clarify 2026-12-14)
 '         docs/01-requirements/domain-model.puml (tanpa perubahan)
 ' PERLU TINJAU ULANG (2026-12-04): stereotip <<utility>> dihapus; kelas pembantu ditulis tanpa stereotip [R&S hlm. 29, 211; aturan-diagram §4.3 butir 1].
 ' PENYELARASAN KODE (2026-12-05): nama tipe, tanda tangan, ReportMapView, setUserIdProvider, loadPhoto, dan ApiError.code disamakan dengan kode (design-notes.md).
@@ -38,9 +39,6 @@ class ApiClient <<boundary>> {
   + loadPhoto(url: string): Promise<string>
 }
 
-' ---------- Boundary (dipakai ulang) ----------
-class CitizenHomePage <<boundary>>
-
 ' ---------- Control (diperluas) ----------
 class ReportHistoryService <<control>> {
   + openDetail(reportNumber: string): Promise<void>
@@ -56,10 +54,6 @@ class ReportHistoryService <<control>> {
 }
 
 ' ---------- Control (dipakai ulang) ----------
-class ReportService <<control>> {
-  + startReport(): Promise<void>
-}
-
 class AuthService <<control>> {
   + handleSessionExpired(): Promise<void>
 }
@@ -136,7 +130,6 @@ Report ..> ReportDetailData : dibuat dari >
 
 ReportDetailPage ..> ReportHistoryService : requestClose >
 CloseConfirmationDialog ..> ReportHistoryService : confirmClose >
-CitizenHomePage ..> ReportService : startReport >
 ReportHistoryService ..> ReportHistoryPages : memakai >
 ReportHistoryService ..> CloseConfirmationDialog : membuka >
 ReportHistoryService ..> ApiClient : memakai >

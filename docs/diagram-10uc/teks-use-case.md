@@ -1,6 +1,6 @@
 # Teks use case — 11 use case (2026-12-12)
 
-Teks ini sama dengan catatan di robustness, sequence, dan draw.io. UC-01 sampai UC-10 mengikuti teks diagram 10 use case sebelumnya (docs/diagram-rs, sesuai specs/0xx/spec.md) dengan bahasa yang diparafrase. UC-11 dipisah dari UC-02 pada 2026-12-12 (Code Review and Model Update). Nomor langkah UC-03 disunting pada 2026-12-13: bagian lokasi di Beranda menjadi langkah 1–2 dan alternatif 1a, 2a–2d, 3a, 3b. Pada tanggal yang sama, paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari teks UC-04 karena bukan langkah alur. Paragraf Laporan Terakhir di Beranda di UC-05 menjadi alternatif 1a. Prasyarat atau pascakondisi UC-05, UC-07, UC-08, UC-09, dan UC-10 juga dikoreksi agar tidak bertentangan dengan alurnya dan dapat diamati. Teks UC-09 dirapikan pada 2026-12-14: Batal menjadi alternatif 1a/4a, mulai dari langkah 4 menjadi 1b, dan sesi berakhir dinomori 2b/5b; 409 menjadi bagian 2a/5a (kiriman ulang) dan 403 tidak dimasukkan karena tidak tercapai lewat alur normal.
+Teks ini sama dengan catatan di robustness, sequence, dan draw.io. UC-01 sampai UC-10 mengikuti teks diagram 10 use case sebelumnya (docs/diagram-rs, sesuai specs/0xx/spec.md) dengan bahasa yang diparafrase. UC-11 dipisah dari UC-02 pada 2026-12-12 (Code Review and Model Update). Nomor langkah UC-03 disunting pada 2026-12-13: bagian lokasi di Beranda menjadi langkah 1–2 dan alternatif 1a, 2a–2d, 3a, 3b. Pada tanggal yang sama, paragraf Keluar akun dan Kriteria penerimaan dikeluarkan dari teks UC-04 karena bukan langkah alur. Paragraf Laporan Terakhir di Beranda di UC-05 menjadi alternatif 1a. Prasyarat atau pascakondisi UC-05, UC-07, UC-08, UC-09, dan UC-10 juga dikoreksi agar tidak bertentangan dengan alurnya dan dapat diamati. Teks UC-09 dirapikan pada 2026-12-14: Batal menjadi alternatif 1a/4a, mulai dari langkah 4 menjadi 1b, dan sesi berakhir dinomori 2b/5b; 409 menjadi bagian 2a/5a (kiriman ulang) dan 403 tidak dimasukkan karena tidak tercapai lewat alur normal. Alternatif *b UC-10 (api menyala lagi) dikeluarkan pada 2026-12-14 karena bukan langkah UC-10 (BR-17).
 
 ## UC-01
 
@@ -491,8 +491,6 @@ Prasyarat: Warga sudah masuk (UC-02), dan kejadian miliknya
 *a. Tidak ada konfirmasi dalam 3 hari: server menutup laporan
     otomatis, dan detail menampilkan status Ditutup dengan "Laporan
     ditutup otomatis karena tidak ada konfirmasi dalam 3 hari."
-*b. Api menyala lagi setelah laporan ditutup: Warga membuat laporan
-    baru lewat tombol LAPOR.
 Sesi berakhir: aplikasi kembali ke layar Masuk.
 **Pascakondisi:** kejadian berstatus Ditutup, yaitu status akhir.
 ```

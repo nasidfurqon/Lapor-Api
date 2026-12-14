@@ -1,6 +1,7 @@
 @startuml class-UC-10
 ' UC-10 · Menyatakan pemadaman selesai
 ' GABUNGAN 10 USE CASE (2026-12-12): kelas, anggota, dan relasi digabung dari class diagram revisi-pemecahan-uc (UC-12); catatan asal-usul kelas tidak dibawa.
+' PENYUNTINGAN 2026-12-14: alternatif *b (api menyala lagi -> laporan baru) dikeluarkan karena bukan langkah UC-10; Layar Beranda Warga, Mulai laporan baru, CitizenHomePage, ReportService, dan startReport() ikut dihapus.
 !include ../model/gaya.puml
 title UC-10 · Menyatakan pemadaman selesai — Class Diagram
 
@@ -25,7 +26,6 @@ class ApiClient <<boundary>> {
   + postIncidentClose(incidentId: string): Promise<void>
   + loadPhoto(url: string): Promise<string>
 }
-class CitizenHomePage <<boundary>>
 class ReportHistoryService <<control>> {
   + openDetail(reportNumber: string): Promise<void>
   - currentReport: Report | null
@@ -36,9 +36,6 @@ class ReportHistoryService <<control>> {
   - presentDetail(report: Report): void
   - presentClosure(report: Report): void
   - reloadDetail(): Promise<boolean>
-}
-class ReportService <<control>> {
-  + startReport(): Promise<void>
 }
 class AuthService <<control>> {
   + handleSessionExpired(): Promise<void>
@@ -89,7 +86,6 @@ Incident "1" *-- "0..1" CloseConfirmation : ditutup dengan >
 Report ..> ReportDetailData : <<use>>\ndibuat dari
 ReportDetailPage ..> ReportHistoryService : <<use>>
 CloseConfirmationDialog ..> ReportHistoryService : <<use>>
-CitizenHomePage ..> ReportService : <<use>>
 ReportHistoryService ..> ReportHistoryPages : <<use>>
 ReportHistoryService ..> CloseConfirmationDialog : <<use>>
 ReportHistoryService ..> ApiClient : <<use>>
