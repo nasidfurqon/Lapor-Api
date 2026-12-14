@@ -93,7 +93,7 @@ export class IncidentDetailService implements IncidentNavigation {
 				// 2b/5b: IDS -> ID : showNotAuthorized() — tanpa muat ulang (T-05, D-11)
 				this.page.showNotAuthorized();
 			} else if (error instanceof ApiError && error.status === 401) {
-				// *a: handler UC-02 sudah membuka layar Masuk; tanpa pesan UC-09 (D-9)
+				// 2d/5d: handler UC-02 sudah membuka layar Masuk; tanpa pesan UC-09 (D-9)
 				return;
 			} else {
 				// 2c/5c: jaringan, batas waktu, 5xx, 422, respons tak terduga (T-06, D-9)
@@ -127,7 +127,7 @@ export class IncidentDetailService implements IncidentNavigation {
 			// IDS -> API : getIncidentDetail(incident.id)
 			data = await this.api.getIncidentDetail(incident.id);
 		} catch (error) {
-			// *a: handler UC-02 sudah membuka layar Masuk
+			// 401 saat memuat ulang (2a/5a): handler UC-02 sudah membuka layar Masuk
 			if (error instanceof ApiError && error.status === 401) return;
 			// IDS -> ID : showLoadFailed() — 4d UC-08 + Coba Lagi
 			this.page.showLoadFailed();

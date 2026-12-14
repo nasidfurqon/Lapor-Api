@@ -98,3 +98,18 @@ Pascakondisi "maju satu tahap" bertentangan dengan alur utama yang memajukan sta
 Hanya catatan teks use case di robustness dan sequence yang berubah. Objek, pesan, dan hubungan tetap.
 
 **Keputusan peneliti (2026-12-13):** disetujui ("langsung sesuaikan semua").
+
+## PERLU TINJAU ULANG · perapian teks use case UC-09 (clarify 2026-12-14) · DIPUTUSKAN 2026-12-14
+
+Hasil review peneliti terhadap teks UC-09:
+
+- Prasyarat hanya memuat kondisi awal langkah 1. Kasus detail dibuka saat status sudah Pemadaman Berlangsung menjadi alternatif **1b**.
+- Batal pada dialog konfirmasi menjadi alternatif **1a/4a**.
+- Sesi berakhir (401) dinomori **2d/5d**, semula `*a`, karena 401 hanya terjadi saat mengirim di langkah 2 dan 5.
+- Pascakondisi: Pemadaman Selesai tampil tanpa tombol lanjutan; bila dibatalkan atau gagal, status tidak berubah. Aturan maju satu tahap tetap di BR-05.
+
+Di diagram, yang berubah hanya catatan teks use case, label panah, label `alt`/`else`, dan awalan nama control `Tutup dialog tanpa mengirim` (1a/4a) dan `Lanjut ke sesi berakhir UC-02` (2d/5d). Objek, pesan, dan hubungan tetap.
+
+Usulan memecah UC-09 menjadi dua *use case* tidak diambil (satu tujuan pengguna).
+
+**Keputusan peneliti (2026-12-14):** disetujui ("okee terapkan").

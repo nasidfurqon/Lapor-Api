@@ -2,6 +2,7 @@
 ' UC-09 · Memperbarui status penanganan
 ' GABUNGAN 10 USE CASE (2026-12-12): digabung dari diagram revisi-pemecahan-uc (UC-18); nomor langkah mengikuti spec lama.
 ' PENYUNTINGAN 2026-12-13: prasyarat/pascakondisi teks use case dikoreksi (clarify spec 2026-12-13). Objek dan hubungan tetap.
+' PENYUNTINGAN 2026-12-14: teks UC-09 dirapikan (clarify spec 2026-12-14): alternatif 1a/4a (Batal), 1b, 2d/5d (semula *a); label dan awalan control ikut diganti. Objek dan hubungan tetap.
 !include ../model/gaya.puml
 title UC-09 · Memperbarui status penanganan — Sequence Diagram
 
@@ -16,10 +17,9 @@ boundary "ApiClient" as API
 note left of A
   <b>UC-09 Memperbarui status penanganan</b>
   Aktor: Petugas Polres
-  Prasyarat: Petugas Polres ditugaskan pada kejadian berstatus Petugas
-    Ditugaskan, atau Pemadaman Berlangsung sehingga alur dimulai dari
-    langkah 4, dan membuka detail kejadiannya. Tombol hanya tampil
-    bagi Petugas Polres yang ditugaskan dan sesuai urutan status.
+  Prasyarat: Petugas Polres sudah masuk (UC-02), ditugaskan pada
+    kejadian berstatus Petugas Ditugaskan, dan membuka detail
+    kejadiannya.
   <b>Alur utama</b>
   1. Setelah tiba di lokasi, Petugas Polres menekan "Tiba di lokasi ·
      mulai pemadaman". Aplikasi menampilkan dialog "Tandai tiba di
@@ -37,9 +37,13 @@ note left of A
   6. Server menyimpan status Pemadaman Selesai dan meminta konfirmasi
      dari pelapor.
   7. Aplikasi menampilkan status terbaru dengan "Menunggu konfirmasi
-     pelapor." tanpa tombol lanjutan. (pada dialog di langkah 1 dan 4,
-     Batal menutup dialog tanpa mengirim apa pun)
+     pelapor." tanpa tombol lanjutan.
   <b>Alur alternatif</b>
+  1a/4a. Petugas menekan Batal pada dialog konfirmasi: dialog tertutup
+         tanpa mengirim apa pun, dan status kejadian tidak berubah.
+  1b. Kejadian sudah berstatus Pemadaman Berlangsung saat detail
+      dibuka: tombol yang tampil adalah "Pemadaman selesai", lalu alur
+      berlanjut ke langkah 4.
   2a/5a. Status sudah diubah pengguna lain: aplikasi menampilkan
          "Status kejadian sudah berubah. Status terbaru ditampilkan."
          dan memuat ulang seluruh detail; tombol mengikuti status
@@ -52,9 +56,11 @@ note left of A
          belum terkirim. Periksa jaringan lalu coba lagi." Status
          tidak berubah sampai berhasil terkirim, dan Petugas dapat
          mencoba lagi.
-  *a. Sesi berakhir: aplikasi kembali ke layar Masuk.
-  <b>Pascakondisi:</b> status kejadian menjadi Pemadaman Selesai; setiap
-    perubahan hanya maju satu tahap sesuai urutan.
+  2d/5d. Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk,
+         dan status kejadian tidak berubah.
+  <b>Pascakondisi:</b> status kejadian menjadi Pemadaman Selesai, dan
+    detail kejadian menampilkannya tanpa tombol lanjutan. Bila
+    dibatalkan atau gagal terkirim, status kejadian tidak berubah.
 end note
 
 [-> IDS : openDetail(incidentId)
@@ -71,7 +77,7 @@ A -> ID : tekan "Tiba di lokasi · mulai pemadaman"
 ID -> IDS : requestStatusChange()
 IDS -> I : nextOfficerStatus()
 IDS -> SCD : open(in_progress)
-alt tekan "Batal"
+alt 1a tekan "Batal"
   A -> SCD : tekan "Batal"
   SCD -> SCD : close()
 else tekan "Ya, mulai pemadaman"
@@ -98,7 +104,7 @@ else tekan "Ya, mulai pemadaman"
     IDS -> ID : showNotAuthorized()
   else 2c tidak terhubung / batas waktu / 5xx / respons tak terduga
     IDS -> ID : showSendFailed()
-  else *a sesi berakhir (401)
+  else 2d sesi berakhir (401)
     API -> AS : handleSessionExpired()
   end
 end
@@ -106,7 +112,7 @@ A -> ID : tekan "Pemadaman selesai"
 ID -> IDS : requestStatusChange()
 IDS -> I : nextOfficerStatus()
 IDS -> SCD : open(resolved)
-alt tekan "Batal"
+alt 4a tekan "Batal"
   A -> SCD : tekan "Batal"
   SCD -> SCD : close()
 else tekan "Ya, selesai"
@@ -125,7 +131,7 @@ else tekan "Ya, selesai"
     IDS -> ID : showNotAuthorized()
   else 5c tidak terhubung / batas waktu / 5xx / respons tak terduga
     IDS -> ID : showSendFailed()
-  else *a sesi berakhir (401)
+  else 5d sesi berakhir (401)
     API -> AS : handleSessionExpired()
   end
 end

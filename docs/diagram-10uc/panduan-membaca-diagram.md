@@ -2200,7 +2200,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 ## UC-09 Memperbarui status penanganan
 
 - Aktor: Petugas Polres
-- Prasyarat: Petugas Polres ditugaskan pada kejadian berstatus Petugas Ditugaskan, atau Pemadaman Berlangsung sehingga alur dimulai dari langkah 4, dan membuka detail kejadiannya. Tombol hanya tampil bagi Petugas Polres yang ditugaskan dan sesuai urutan status.
+- Prasyarat: Petugas Polres sudah masuk (UC-02), ditugaskan pada kejadian berstatus Petugas Ditugaskan, dan membuka detail kejadiannya.
 
 ### Robustness diagram
 
@@ -2239,11 +2239,14 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Kirim status resolved** (control) → **Tampilkan Pemadaman Selesai menunggu konfirmasi** (control)
     - **Tampilkan Pemadaman Selesai menunggu konfirmasi** (control) → **Status Penanganan** (entity) — label "6 Pemadaman Selesai"
     - **Tampilkan Pemadaman Selesai menunggu konfirmasi** (control) → **Riwayat Status** (entity) — label "6 linimasa"
-7. Aplikasi menampilkan status terbaru dengan "Menunggu konfirmasi pelapor." tanpa tombol lanjutan. (pada dialog di langkah 1 dan 4, Batal menutup dialog tanpa mengirim apa pun)
+7. Aplikasi menampilkan status terbaru dengan "Menunggu konfirmasi pelapor." tanpa tombol lanjutan.
     - **Tampilkan Pemadaman Selesai menunggu konfirmasi** (control) → **Layar Detail Kejadian Petugas Polres** (boundary) — label "7 status Pemadaman Selesai + Kotak Info Sukses + menunggu konfirmasi"
 
 **Alur alternatif** — mulai dari elemen tempat cabang keluar, ikuti panah berlabel sama sampai kembali ke layar.
 
+- **1a/4a**: Petugas menekan Batal pada dialog konfirmasi: dialog tertutup tanpa mengirim apa pun, dan status kejadian tidak berubah.
+    - **Dialog Konfirmasi Perubahan Status** (boundary) → **1a/4a Tutup dialog tanpa mengirim** (control) — label "1a/4a Batal"
+    - **1a/4a Tutup dialog tanpa mengirim** (control) → **Layar Detail Kejadian Petugas Polres** (boundary)
 - **2a**: Status sudah diubah pengguna lain: aplikasi menampilkan "Status kejadian sudah berubah. Status terbaru ditampilkan." dan memuat ulang seluruh detail; tombol mengikuti status terbaru. Jika detail gagal dimuat, tampil pesan gagal memuat dengan tombol Coba Lagi.
     - **Kirim status in_progress** (control) → **2a/5a Tampilkan status sudah berubah** (control) — label "2a status sudah berubah"
 - **2a/5a**: Status sudah diubah pengguna lain: aplikasi menampilkan "Status kejadian sudah berubah. Status terbaru ditampilkan." dan memuat ulang seluruh detail; tombol mengikuti status terbaru. Jika detail gagal dimuat, tampil pesan gagal memuat dengan tombol Coba Lagi.
@@ -2256,6 +2259,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **2a/5a Muat ulang detail kejadian** (control) → **Periksa tombol sesuai penugasan dan status** (control) — label "2a/5a tombol sesuai status terbaru"
     - **2a/5a Muat ulang detail kejadian** (control) → **2a/5a Tampilkan gagal memuat detail** (control) — label "2a/5a gagal"
     - **2a/5a Tampilkan gagal memuat detail** (control) → **Layar Detail Kejadian Petugas Polres** (boundary) — label "2a/5a pesan 4d + Coba Lagi"
+    - **2a/5a Muat ulang detail kejadian** (control) → **2d/5d Akhiri sesi dan buka layar Masuk** (control) — label "2a/5a 401"
 - **2b**: Petugas tidak berwenang: aplikasi menampilkan "Anda tidak berwenang mengubah status kejadian ini." dan menyembunyikan tombol selama layar terbuka.
     - **Kirim status in_progress** (control) → **2b/5b Tampilkan tidak berwenang dan sembunyikan tombol** (control) — label "2b tidak berwenang"
 - **2b/5b**: Petugas tidak berwenang: aplikasi menampilkan "Anda tidak berwenang mengubah status kejadian ini." dan menyembunyikan tombol selama layar terbuka.
@@ -2264,25 +2268,22 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Kirim status in_progress** (control) → **2c/5c Tampilkan status belum terkirim** (control) — label "2c belum terkirim"
 - **2c/5c**: Koneksi atau server bermasalah: aplikasi menampilkan "Status belum terkirim. Periksa jaringan lalu coba lagi." Status tidak berubah sampai berhasil terkirim, dan Petugas dapat mencoba lagi.
     - **2c/5c Tampilkan status belum terkirim** (control) → **Layar Detail Kejadian Petugas Polres** (boundary)
+- **2d**: Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk, dan status kejadian tidak berubah.
+    - **Kirim status in_progress** (control) → **2d/5d Akhiri sesi dan buka layar Masuk** (control) — label "2d sesi berakhir"
 - **5a**: Status sudah diubah pengguna lain: aplikasi menampilkan "Status kejadian sudah berubah. Status terbaru ditampilkan." dan memuat ulang seluruh detail; tombol mengikuti status terbaru. Jika detail gagal dimuat, tampil pesan gagal memuat dengan tombol Coba Lagi.
     - **Kirim status resolved** (control) → **2a/5a Tampilkan status sudah berubah** (control) — label "5a status sudah berubah"
 - **5b**: Petugas tidak berwenang: aplikasi menampilkan "Anda tidak berwenang mengubah status kejadian ini." dan menyembunyikan tombol selama layar terbuka.
     - **Kirim status resolved** (control) → **2b/5b Tampilkan tidak berwenang dan sembunyikan tombol** (control) — label "5b tidak berwenang"
 - **5c**: Koneksi atau server bermasalah: aplikasi menampilkan "Status belum terkirim. Periksa jaringan lalu coba lagi." Status tidak berubah sampai berhasil terkirim, dan Petugas dapat mencoba lagi.
     - **Kirim status resolved** (control) → **2c/5c Tampilkan status belum terkirim** (control) — label "5c belum terkirim"
-- ***a**: Sesi berakhir: aplikasi kembali ke layar Masuk.
-    - **Kirim status in_progress** (control) → **Akhiri sesi dan buka layar Masuk** (control) — label "*a sesi berakhir"
-    - **Kirim status resolved** (control) → **Akhiri sesi dan buka layar Masuk** (control) — label "*a sesi berakhir"
-    - **2a/5a Muat ulang detail kejadian** (control) → **Akhiri sesi dan buka layar Masuk** (control) — label "*a sesi berakhir"
+- **5d**: Sesi berakhir saat mengirim: aplikasi kembali ke layar Masuk, dan status kejadian tidak berubah.
+    - **Kirim status resolved** (control) → **2d/5d Akhiri sesi dan buka layar Masuk** (control) — label "5d sesi berakhir"
 
 **Panah berlabel keterangan** — label ini bukan nomor langkah. Label menjelaskan data yang dibaca, pilihan tombol, atau hasil yang ditampilkan.
 
-- **Batal**
-    - **Dialog Konfirmasi Perubahan Status** (boundary) → **Tutup dialog tanpa mengirim** (control)
-    - **Tutup dialog tanpa mengirim** (control) → **Layar Detail Kejadian Petugas Polres** (boundary)
 - **Coba Lagi**
     - **Layar Detail Kejadian Petugas Polres** (boundary) → **2a/5a Muat ulang detail kejadian** (control)
-- **Ya / Batal**
+- **Ya / 1a/4a Batal**
     - **Petugas Polres** (aktor) → **Dialog Konfirmasi Perubahan Status** (boundary)
 - **ditugaskan**
     - **Periksa tombol sesuai penugasan dan status** (control) → **Penugasan** (entity)
@@ -2291,7 +2292,7 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
 - **prasyarat**
     - **Layar Detail Kejadian Petugas Polres** (boundary) → **Periksa tombol sesuai penugasan dan status** (control)
     - **Layar Detail Kejadian Petugas Polres** (boundary) → **Petugas Polres** (aktor)
-- **tombol Tiba (assigned) / Pemadaman selesai (in_progress) / tanpa tombol**
+- **tombol Tiba (assigned) / 1b Pemadaman selesai (in_progress) / tanpa tombol**
     - **Periksa tombol sesuai penugasan dan status** (control) → **Layar Detail Kejadian Petugas Polres** (boundary)
 - **urutan status**
     - **Periksa tombol sesuai penugasan dan status** (control) → **Status Penanganan** (entity)
@@ -2389,8 +2390,8 @@ Relasi antardata (misalnya `Citizen` — `Report`) tidak punya pesan khusus, kar
     - **Kenapa:** `ApiClient` (penghubung aplikasi dengan server API Lapor Api) memakai `AuthService` (pengatur masuk, sesi, dan keluar akun) untuk memanggil `handleSessionExpired()`.
     - **Kenapa memakai relasi ini:** Ketergantungan dipakai karena `ApiClient` hanya memanggil method `AuthService` saat method berjalan. `ApiClient` tidak menyimpan `AuthService` sebagai atribut, jadi tidak ada hubungan tetap di antara keduanya. Jika `AuthService` berubah, `ApiClient` mungkin ikut berubah; itulah arti garis putus-putus. Garis diberi kata kunci baku UML «use» (*usage dependency*), artinya `ApiClient` membutuhkan `AuthService` untuk menjalankan tugasnya.
     - **Dipakai kapan:**
-        - `handleSessionExpired()` — [tekan "Ya, mulai pemadaman"] → [*a sesi berakhir]; setelah aktor: tekan "Ya, mulai pemadaman"
-        - `handleSessionExpired()` — [tekan "Ya, selesai"] → [*a sesi berakhir]; setelah aktor: tekan "Ya, selesai"
+        - `handleSessionExpired()` — [tekan "Ya, mulai pemadaman"] → [2d sesi berakhir]; setelah aktor: tekan "Ya, mulai pemadaman"
+        - `handleSessionExpired()` — [tekan "Ya, selesai"] → [5d sesi berakhir]; setelah aktor: tekan "Ya, selesai"
 
 ---
 

@@ -3,6 +3,7 @@
 ' STATUS: FIX (PDR-UC-09, 2026-12-02) — revisi pemeriksaan diagram peneliti 2026-12-03: P3, P4, P3e digabung ke satu boundary P2 (keadaan layar, clarify T-01, T-02, T-04); label kode HTTP diganti alasan
 ' Disinkronkan dengan clarify 2026-12-02: T-01, T-02, T-03, T-04, T-05, T-06, T-07
 ' SUMBER: specs/009-uc09-ubah-status/spec.md
+' PERLU TINJAU ULANG (2026-12-14): teks use case dirapikan (clarify 2026-12-14): prasyarat, alternatif 1a/4a (Batal), 1b (mulai dari langkah 4), 2d/5d (semula *a), dan pascakondisi; hanya label, nama control beralternatif, dan catatan yang berubah, objek dan hubungan tetap
 ' PERLU TINJAU ULANG (2026-12-13): prasyarat/pascakondisi di catatan teks dikoreksi (clarify 2026-12-13); objek, pesan, dan hubungan tetap
 !include ../../docs/model/gaya.puml
 left to right direction
@@ -11,17 +12,16 @@ title UC-09 · Memperbarui status penanganan — Robustness Diagram
 note as UCT
   <b>UC-09 Memperbarui status penanganan</b>
   Aktor: Petugas Polres
-  Prasyarat: Petugas Polres ditugaskan pada kejadian berstatus
-  Petugas Ditugaskan (assigned), atau Pemadaman Berlangsung
-  (in_progress) sehingga alur dimulai dari langkah 4.
-  (tombol hanya bagi Petugas Polres yang ditugaskan dan
-  sesuai urutan status [FR-22]; detail P2 dari UC-08 4a;
-  P3/P4/P3e = P2 pada status/keadaan itu [T-02])
+  Prasyarat: Petugas Polres sudah masuk (UC-02), ditugaskan pada
+  kejadian berstatus Petugas Ditugaskan (assigned), dan membuka
+  detail kejadiannya.
+  (detail P2 dari UC-08 4a; P3/P4/P3e = P2 pada status/keadaan
+  itu [T-02])
   <b>Alur utama</b>
   1. Setelah tiba di lokasi, Petugas Polres menekan
      Tiba di lokasi · mulai pemadaman.
      (dialog "Tandai tiba di lokasi? ..." Ya, mulai
-     pemadaman / Batal; Batal tidak mengirim [T-03])
+     pemadaman / Batal [T-03])
   2. Aplikasi mengirim perubahan status in_progress ke API.
      (tombol nonaktif + indikator memuat [T-07])
   3. API menyimpan status Pemadaman Berlangsung dan
@@ -41,6 +41,12 @@ note as UCT
      (P4: Kotak Info Sukses + "Menunggu konfirmasi
      pelapor." [T-01, T-02])
   <b>Alur alternatif</b>
+  1a/4a. Petugas Polres menekan Batal pada dialog konfirmasi:
+         dialog tertutup tanpa mengirim apa pun, dan status
+         kejadian tidak berubah. [T-03]
+  1b. Kejadian sudah berstatus Pemadaman Berlangsung saat detail
+      dibuka: tombol yang tampil Pemadaman selesai, lalu alur
+      berlanjut ke langkah 4.
   2a/5a. Status sudah diubah pengguna lain (409): aplikasi
          menampilkan pesan dan memuat status terbaru.
          (P3e: Kotak Info Peringatan "Status kejadian sudah
@@ -54,9 +60,12 @@ note as UCT
          status tidak berubah sampai berhasil terkirim.
          (termasuk batas waktu, 5xx; Kotak Info Galat "Status
          belum terkirim. ..."; kirim ulang manual [T-06])
-  ~*a. (rujukan UC-02) API menjawab 401: sesi berakhir.
+  2d/5d. Sesi berakhir saat mengirim (401): alur sesi berakhir
+         UC-02; status tidak berubah. (rujukan UC-02)
   <b>Pascakondisi:</b> Status kejadian menjadi Pemadaman Selesai
-  (resolved); setiap perubahan hanya maju satu tahap sesuai urutan.
+  (resolved), dan detail kejadian menampilkannya tanpa tombol
+  lanjutan. Bila dibatalkan atau gagal terkirim, status kejadian
+  tidak berubah. (maju satu tahap: BR-05)
   <i>Tidak ada temuan terbuka (robustness-notes.md §3)</i>
 end note
 
@@ -68,7 +77,7 @@ boundary "API Lapor Api" as BAPI
 
 control "Periksa tombol sesuai penugasan dan status" as C0
 control "Tampilkan dialog konfirmasi" as C1
-control "Tutup dialog tanpa mengirim" as C1b
+control "1a/4a Tutup dialog tanpa mengirim" as C1b
 control "Nonaktifkan tombol selama mengirim" as C1s
 control "Kirim status in_progress" as C2
 control "Tampilkan Pemadaman Berlangsung dan berhasil" as C3
@@ -79,7 +88,7 @@ control "2a/5a Muat ulang detail kejadian" as C2a2
 control "2a/5a Tampilkan gagal memuat detail" as C2a3
 control "2b/5b Tampilkan tidak berwenang dan sembunyikan tombol" as C2b
 control "2c/5c Tampilkan status belum terkirim" as C2c
-control "~*a Lanjut ke sesi berakhir UC-02" as CXa
+control "2d/5d Lanjut ke sesi berakhir UC-02" as CXa
 
 entity "Sesi" as ESe
 entity "Penugasan" as EPn
@@ -94,7 +103,7 @@ BDKP --> C0 : "prasyarat"
 C0 --> ESe : "peran"
 C0 --> EPn : "ditugaskan"
 C0 --> ES : "urutan status"
-C0 --> BDKP : "tombol Tiba (assigned) / Pemadaman selesai (in_progress) / tanpa tombol"
+C0 --> BDKP : "tombol Tiba (assigned) / 1b Pemadaman selesai (in_progress) / tanpa tombol"
 BDKP --> APP : "prasyarat"
 
 ' Langkah 1 dan 4: dialog konfirmasi (T-03)
@@ -102,9 +111,9 @@ APP --> BDKP : "1 Tiba di lokasi · 4 Pemadaman selesai"
 BDKP --> C1 : "1, 4"
 C1 --> BDLG : "1, 4"
 BDLG --> APP : "1, 4"
-APP --> BDLG : "Ya / Batal"
-BDLG --> C1b : "Batal"
-C1b --> BDKP : "Batal"
+APP --> BDLG : "Ya / 1a/4a Batal"
+BDLG --> C1b : "1a/4a Batal"
+C1b --> BDKP : "1a/4a"
 BDLG --> C2 : "1 Ya, mulai pemadaman"
 BDLG --> C5 : "4 Ya, selesai"
 
@@ -156,8 +165,8 @@ C2 --> C2c : "2c belum terkirim"
 C5 --> C2c : "5c belum terkirim"
 C2c --> BDKP : "2c/5c"
 
-' *a: sesi berakhir (rujukan UC-02)
-C2 --> CXa : "*a"
-C5 --> CXa : "*a"
-C2a2 --> CXa : "*a"
+' 2d/5d: sesi berakhir saat mengirim (rujukan UC-02); juga 401 saat memuat ulang di 2a/5a
+C2 --> CXa : "2d"
+C5 --> CXa : "5d"
+C2a2 --> CXa : "2a/5a 401"
 @enduml

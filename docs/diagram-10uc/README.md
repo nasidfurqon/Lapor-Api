@@ -51,9 +51,10 @@ Nomor langkah pada label sudah disesuaikan dengan nomor langkah teks 10 use case
 ## Teks use case
 
 - Teks 10 use case adalah parafrase teks di `docs/diagram-rs/`, ditulis ulang dengan bahasa yang lebih mudah dibaca.
-- Alur alternatif yang bisa terjadi di langkah mana pun diberi kode bintang, misalnya `*a`. Pengecualian: UC-02 dan UC-11 menulisnya dengan nama kondisi tanpa kode (misalnya "Sesi berakhir saat aplikasi dipakai"), mengikuti contoh *alternate courses* R&S Bab 3. Aplikasi yang dibuka dengan sesi tersimpan di UC-02 ditulis sebagai alternatif 1a.
+- Alur alternatif yang bisa terjadi di langkah mana pun diberi kode bintang, misalnya `*a`. Pengecualian: UC-02 dan UC-11 menulisnya dengan nama kondisi tanpa kode (misalnya "Sesi berakhir saat aplikasi dipakai"), mengikuti contoh *alternate courses* R&S Bab 3. UC-09 menomori sesi berakhir pada langkah tempat ia terjadi (2d/5d), karena hanya terjadi saat mengirim. Aplikasi yang dibuka dengan sesi tersimpan di UC-02 ditulis sebagai alternatif 1a.
 - Semua teks use case hanya berisi alur utama dan alur alternatif (R&S 2007). Bagian yang dulu ditulis sebagai paragraf bernama sudah dimasukkan ke alur pada 2026-12-13.
 - Penyuntingan UC-05 (2026-12-13): paragraf **Laporan Terakhir di Beranda** menjadi alternatif 1a; nomor langkah lain tetap. Kalimat "foto dapat digeser bila lebih dari satu" di langkah 5 dihapus karena satu laporan berisi satu foto (clarify spec 005, 2026-12-02).
+- Perapian UC-09 (2026-12-14): Batal menjadi alternatif 1a/4a, mulai dari langkah 4 menjadi 1b, sesi berakhir dinomori 2d/5d (semula `*a`), dan pascakondisi diperjelas.
 - Koreksi prasyarat/pascakondisi (2026-12-13): UC-05, UC-07, UC-08, UC-09, dan UC-10, mengikuti clarify di spec masing-masing. Perilaku tidak berubah.
 - Penyuntingan UC-03 (2026-12-13): paragraf **Lokasi di Beranda** dimasukkan ke alur sebagai langkah 1–2 dan alternatif 1a, 2a–2d, 3a, 3b, sehingga nomor langkah lain bergeser (1–9 menjadi 3–11). Perilakunya tidak berubah.
 

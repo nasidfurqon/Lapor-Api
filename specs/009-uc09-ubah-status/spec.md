@@ -16,11 +16,11 @@
 | **Nama** | Memperbarui status penanganan |
 | **Tujuan** | Petugas Polres yang ditugaskan mencatat kemajuan penanganan kejadian: tiba di lokasi dan mulai memadamkan (Pemadaman Berlangsung), lalu pemadaman selesai (Pemadaman Selesai), sehingga status kejadian maju satu tahap sesuai urutan (FR-21, BR-05). |
 | **Aktor** | Petugas Polres |
-| **Pemicu** | Petugas Polres menekan **Tiba di lokasi · mulai pemadaman** (langkah 1) atau **Pemadaman selesai** (langkah 4) pada detail kejadian. |
-| **Prasyarat** | Petugas Polres ditugaskan pada kejadian berstatus Petugas Ditugaskan (assigned), atau Pemadaman Berlangsung (in_progress) sehingga alur dimulai dari langkah 4. |
+| **Pemicu** | Petugas Polres menekan **Tiba di lokasi · mulai pemadaman** pada detail kejadian (langkah 1), atau **Pemadaman selesai** bila kejadian sudah berstatus Pemadaman Berlangsung (alternatif 1b). |
+| **Prasyarat** | Petugas Polres sudah masuk (UC-02), ditugaskan pada kejadian berstatus Petugas Ditugaskan (assigned), dan membuka detail kejadiannya. |
 | **Layar storyboard** | P2 Detail Kejadian (Petugas Polres), P3 Pemadaman Berlangsung, P4 Pemadaman Selesai, P3e Status Sudah Berubah |
 | **Rujukan** | FR-21, FR-22 · BR-05, BR-06 (juga BR-07, BR-16, BR-17 sebagai rujukan) · NFR-02, NFR-08 |
-| **Use case terkait** | UC-08 (alternatif 4a: detail kejadian Petugas Polres menampilkan tombol perubahan status dan berlanjut ke UC-09), UC-07 (notifikasi perubahan status kepada pelapor, dikirim API), UC-10 (konfirmasi pelapor setelah Pemadaman Selesai), UC-02 (alur \*a sesi berakhir) |
+| **Use case terkait** | UC-08 (alternatif 4a: detail kejadian Petugas Polres menampilkan tombol perubahan status dan berlanjut ke UC-09), UC-07 (notifikasi perubahan status kepada pelapor, dikirim API), UC-10 (konfirmasi pelapor setelah Pemadaman Selesai), UC-02 (alternatif 2d/5d: alur sesi berakhir) |
 
 ### Alur utama (*sunny day*)
 
@@ -35,13 +35,17 @@
 **Rujukan alur utama** *(dari dokumen yang sudah ada, bukan perilaku baru)*:
 
 - *Prasyarat dan langkah 1:* tombol berada pada detail kejadian Petugas Polres (P2), yang dibuka dari Daftar Tugas atau notifikasi (UC-08 alternatif 4a; UC-07). Tombol hanya tampil bagi Petugas Polres yang ditugaskan dan sesuai urutan status (FR-22; kriteria penerimaan UC-09): pada Petugas Ditugaskan tombolnya **Tiba di lokasi · mulai pemadaman**; pada Pemadaman Berlangsung tombolnya **Pemadaman selesai**; pada status lain tidak ada tombol perubahan status.
-- *Langkah 1–2 dan 4–5 (clarify 2026-12-02, T-03):* sebelum mengirim, aplikasi menampilkan dialog konfirmasi. Langkah 1: "Tandai tiba di lokasi? Status akan menjadi Pemadaman Berlangsung dan tidak dapat dikembalikan." dengan tombol **Ya, mulai pemadaman** dan **Batal**. Langkah 4: "Nyatakan pemadaman selesai? Pelapor akan diminta mengonfirmasi. Status tidak dapat dikembalikan." dengan tombol **Ya, selesai** dan **Batal**. Perubahan dikirim (langkah 2 atau 5) hanya setelah tombol Ya ditekan; **Batal** menutup dialog tanpa mengirim apa pun, dan layar detail tetap seperti sebelumnya.
+- *Langkah 1–2 dan 4–5 (clarify 2026-12-02, T-03):* sebelum mengirim, aplikasi menampilkan dialog konfirmasi. Langkah 1: "Tandai tiba di lokasi? Status akan menjadi Pemadaman Berlangsung dan tidak dapat dikembalikan." dengan tombol **Ya, mulai pemadaman** dan **Batal**. Langkah 4: "Nyatakan pemadaman selesai? Pelapor akan diminta mengonfirmasi. Status tidak dapat dikembalikan." dengan tombol **Ya, selesai** dan **Batal**. Perubahan dikirim (langkah 2 atau 5) hanya setelah tombol Ya ditekan; Tombol **Batal** diatur alternatif 1a/4a.
 - *Langkah 2 dan 5:* status hanya maju satu tahap (BR-05). Validasi transisi dan kewenangan berada di API (NFR-02); aplikasi menampilkan hasilnya.
 - *Langkah 3 dan 6:* penyimpanan status, pemberitahuan kepada pelapor, dan permintaan konfirmasi dilakukan API. Notifikasi kepada pelapor diatur UC-07 (alternatif 1a); konfirmasi pelapor dan penutupan otomatis 3 hari diatur UC-10 (BR-16).
 - *Langkah 7:* "tanpa tombol lanjutan" karena Pemadaman Selesai bukan tahap yang diubah Petugas Polres; tahap berikutnya (Ditutup) diubah Warga pelapor atau otomatis oleh sistem (BR-06, BR-16). Label status mengikuti `docs/design.md` §2.3.
 - *Langkah 3 dan 7 (clarify 2026-12-02, T-01/T-02):* P3 Pemadaman Berlangsung dan P4 Pemadaman Selesai adalah **layar detail kejadian Petugas Polres (P2) pada status itu**, bukan layar tersendiri; isi detail UC-08 (foto, keterangan, lokasi, prioritas, linimasa, Buka peta) tetap tampil. Setelah API menyimpan perubahan, aplikasi **tetap di layar detail** dan memuat ulang statusnya: lencana status dan linimasa Riwayat Status diperbarui, tombol berganti (Pemadaman Berlangsung → **Pemadaman selesai**; Pemadaman Selesai → tanpa tombol), dan tampil Kotak Info Sukses singkat "Status diperbarui menjadi {label status}." Pada P4 tampil Kotak Info "Menunggu konfirmasi pelapor." Membuka kejadian berstatus Pemadaman Berlangsung atau Pemadaman Selesai dari Daftar Tugas atau notifikasi membuka P2 dalam keadaan yang sama (P3/P4), tanpa Kotak Info Sukses.
 
 ### Alur alternatif (*rainy day*)
+
+- **1a/4a.** Petugas Polres menekan **Batal** pada dialog konfirmasi: dialog tertutup tanpa mengirim apa pun, dan status kejadian tidak berubah. *(clarify 2026-12-02, T-03; dipindah dari rincian langkah 1–2 dan 4–5 lewat clarify 2026-12-14)*
+  *Rincian:* layar detail tetap seperti sebelumnya; label status, linimasa, dan tombol tidak berubah.
+- **1b.** Kejadian sudah berstatus Pemadaman Berlangsung saat detail dibuka (langkah 1–3 sudah dijalankan sebelumnya): tombol yang tampil adalah **Pemadaman selesai**, lalu alur berlanjut ke langkah 4. *(clarify 2026-12-14; semula ditulis di prasyarat)*
 
 - **2a/5a.** Status sudah diubah pengguna lain (409): aplikasi menampilkan pesan dan memuat status terbaru.
   *Rujukan:* FR-22 ("Jika API menolak karena status sudah diubah pengguna lain, aplikasi menampilkan status terbaru"); layar P3e Status Sudah Berubah.
@@ -53,13 +57,15 @@
   *Rujukan:* kriteria penerimaan UC-09 "perubahan yang ditolak API tidak mengubah tampilan status".
   *Rincian (clarify 2026-12-02, T-06/T-07):* "jaringan tidak tersedia" mencakup tidak terhubung, gagal terhubung ke API, batas waktu habis, dan galat server/respons tak terduga (pola UC-05/UC-08). Aplikasi menampilkan Kotak Info Galat "Status belum terkirim. Periksa jaringan lalu coba lagi."; label status, linimasa, dan tombol tetap seperti sebelum ditekan. Pengiriman ulang **manual**: Petugas menekan tombol yang sama lagi, dialog konfirmasi (T-03) muncul kembali. Tidak ada antrean atau pengiriman otomatis di latar.
 - *Selama mengirim (langkah 2 dan 5; clarify 2026-12-02, T-07):* tombol perubahan status nonaktif dengan indikator memuat sampai jawaban API diterima, sehingga ketukan ganda tidak mengirim permintaan kedua.
-- **\*a.** *(rujukan UC-02, bukan perilaku baru)* API menjawab 401 karena sesi kedaluwarsa saat mengirim perubahan status: berlaku alur \*a UC-02 ("Sesi Anda telah berakhir. Silakan masuk kembali.", token dihapus, kembali ke layar Masuk); status tidak berubah.
+- **2d/5d.** Sesi berakhir saat mengirim perubahan status (API menjawab 401): berlaku alur sesi berakhir UC-02 ("Sesi Anda telah berakhir. Silakan masuk kembali.", token dihapus, kembali ke layar Masuk); status tidak berubah. *(rujukan UC-02; semula ditulis \*a, dinomori ulang lewat clarify 2026-12-14 karena 401 hanya terjadi saat mengirim di langkah 2 dan 5)*
 
-> Kalimat alur utama, alternatif 2a–2c/5a–5c, dan pascakondisi sama persis dengan `UC-09.md` v0.7. \*a adalah rujukan UC-02. Semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-12-02 (5 jawaban). Semua temuan `robustness-notes.md` §3 (T-01–T-07) sudah terjawab; tidak ada perilaku lain yang ditebak. Prasyarat/pascakondisi dikoreksi lewat clarify 2026-12-13.
+> Kalimat alur utama, alternatif 2a–2c/5a–5c, dan pascakondisi sama persis dengan `UC-09.md` v0.7. 2d/5d (semula \*a) adalah rujukan UC-02. Semua *Rincian* bertanda *clarify* ditambahkan lewat clarify 2026-12-02 (5 jawaban). Semua temuan `robustness-notes.md` §3 (T-01–T-07) sudah terjawab; tidak ada perilaku lain yang ditebak. Prasyarat/pascakondisi dikoreksi lewat clarify 2026-12-13. Alternatif 1a/4a, 1b, dan 2d/5d (semula \*a), serta prasyarat dan pascakondisi, dirapikan lewat clarify 2026-12-14.
 
 ### Pascakondisi
 
-Status kejadian menjadi Pemadaman Selesai (resolved); setiap perubahan hanya maju satu tahap sesuai urutan.
+Status kejadian menjadi Pemadaman Selesai (resolved), dan detail kejadian menampilkannya tanpa tombol lanjutan. Bila dibatalkan atau gagal terkirim, status kejadian tidak berubah.
+
+> Aturan bahwa status hanya maju satu tahap tercatat di BR-05.
 
 ### Aturan bisnis dan kebutuhan
 
@@ -89,6 +95,15 @@ Status kejadian menjadi Pemadaman Selesai (resolved); setiap perubahan hanya maj
 - Q: Apakah kalimat prasyarat perlu dikoreksi? → A: Ya. Prasyarat menjadi "Petugas Polres ditugaskan pada kejadian berstatus Petugas Ditugaskan (assigned), atau Pemadaman Berlangsung (in_progress) sehingga alur dimulai dari langkah 4."
 - Q: Apakah kalimat pascakondisi perlu dikoreksi? → A: Ya. Pascakondisi menjadi "Status kejadian menjadi Pemadaman Selesai (resolved); setiap perubahan hanya maju satu tahap sesuai urutan."
 
+### Session 2026-12-14 (perapian teks use case; temuan review peneliti)
+
+- Alasan: prasyarat memuat instruksi lompatan alur, Batal tertulis sebagai keterangan di dalam langkah, kode \*a bukan pola R&S (alternatif dinamai menurut kondisi), dan pascakondisi memuat aturan bisnis BR-05. Perilaku aplikasi, kode, dan skenario penerimaan tidak berubah.
+- Q: Bagaimana kasus Petugas membuka detail saat status sudah Pemadaman Berlangsung? → A: Menjadi alternatif 1b (lanjut ke langkah 4); prasyarat hanya memuat kondisi awal langkah 1.
+- Q: Di mana aksi Batal pada dialog konfirmasi ditulis? → A: Alternatif 1a/4a.
+- Q: Bagaimana menomori sesi berakhir (401)? → A: 2d/5d, karena 401 hanya terjadi saat mengirim di langkah 2 dan 5.
+- Q: Apa pascakondisinya? → A: "Status kejadian menjadi Pemadaman Selesai (resolved), dan detail kejadian menampilkannya tanpa tombol lanjutan. Bila dibatalkan atau gagal terkirim, status kejadian tidak berubah." Aturan maju satu tahap tetap di BR-05.
+- Usulan memecah UC-09 menjadi dua *use case* tidak diambil: satu tujuan pengguna (memperbarui status penanganan), sesuai daftar UC Requirements.
+
 ## User Scenarios & Testing *(mandatory)*
 
 > Data uji disiapkan lewat API tiruan atau aplikasi web admin. "K-1", "K-2" adalah kejadian contoh; "P" adalah Petugas Polres yang ditugaskan pada kejadian itu. Kondisi batas ditandai *(batas)*.
@@ -106,9 +121,9 @@ Petugas Polres yang ditugaskan tiba di lokasi, menekan Tiba di lokasi · mulai p
 1. **Given** P ditugaskan pada K-1 berstatus Petugas Ditugaskan, **When** P membuka detail K-1, **Then** tombol **Tiba di lokasi · mulai pemadaman** tampil, dan tombol Pemadaman selesai tidak tampil. *(prasyarat, langkah 1; FR-22)*
 2. **Given** skenario 1, **When** P menekan Tiba di lokasi · mulai pemadaman, **Then** tampil dialog "Tandai tiba di lokasi? Status akan menjadi Pemadaman Berlangsung dan tidak dapat dikembalikan." dengan tombol Ya, mulai pemadaman dan Batal, dan API tiruan belum mencatat permintaan apa pun. *(langkah 1; clarify T-03)*
 2a. **Given** dialog skenario 2 tampil, **When** P menekan Ya, mulai pemadaman, **Then** aplikasi mengirim perubahan status `in_progress` untuk K-1 ke API, dan API tiruan mencatat tepat satu permintaan untuk K-1 dengan nilai `in_progress`. *(langkah 2; FR-21; clarify T-03)*
-2b. **Given** dialog skenario 2 tampil, **When** P menekan Batal, **Then** dialog tertutup, API tiruan tidak mencatat permintaan, label status tetap "Petugas Ditugaskan", dan tombol Tiba di lokasi · mulai pemadaman tetap tampil. *(clarify T-03)* *(batas: dibatalkan)*
+2b. **Given** dialog skenario 2 tampil, **When** P menekan Batal, **Then** dialog tertutup, API tiruan tidak mencatat permintaan, label status tetap "Petugas Ditugaskan", dan tombol Tiba di lokasi · mulai pemadaman tetap tampil. *(1a; clarify T-03)* *(batas: dibatalkan)*
 3. **Given** skenario 2a dan API menyimpan status, **When** aplikasi menerima jawaban, **Then** layar detail K-1 tetap terbuka (P3), lencana status menjadi "Pemadaman Berlangsung" (bukan `in_progress`), linimasa menandai Pemadaman Berlangsung sebagai tahap aktif bertanggal, tampil Kotak Info Sukses "Status diperbarui menjadi Pemadaman Berlangsung.", dan tombol **Pemadaman selesai** menggantikan tombol Tiba di lokasi · mulai pemadaman. Foto, keterangan, lokasi, prioritas, dan Buka peta tetap tampil. *(langkah 3; NFR-08; clarify T-01/T-02)*
-4. **Given** K-1 sudah Pemadaman Berlangsung, **When** P membuka detail K-1 dari Daftar Tugas, **Then** layar detail tampil dalam keadaan P3 (lencana Pemadaman Berlangsung, tombol Pemadaman selesai) tanpa Kotak Info Sukses, dan tombol Tiba di lokasi · mulai pemadaman tidak tampil. *(BR-05 maju satu tahap; FR-22 sesuai urutan; clarify T-02)*
+4. **Given** K-1 sudah Pemadaman Berlangsung, **When** P membuka detail K-1 dari Daftar Tugas, **Then** layar detail tampil dalam keadaan P3 (lencana Pemadaman Berlangsung, tombol Pemadaman selesai) tanpa Kotak Info Sukses, dan tombol Tiba di lokasi · mulai pemadaman tidak tampil. *(1b; BR-05 maju satu tahap; FR-22 sesuai urutan; clarify T-02)*
 
 ---
 
@@ -122,9 +137,9 @@ Setelah pemadaman bersama selesai, Petugas Polres menekan Pemadaman selesai; sta
 
 **Acceptance Scenarios**:
 
-1. **Given** P ditugaskan pada K-1 berstatus Pemadaman Berlangsung, **When** P membuka detail K-1, **Then** tombol **Pemadaman selesai** tampil, dan tombol Tiba di lokasi · mulai pemadaman tidak tampil. *(langkah 4; FR-22)*
+1. **Given** P ditugaskan pada K-1 berstatus Pemadaman Berlangsung, **When** P membuka detail K-1, **Then** tombol **Pemadaman selesai** tampil, dan tombol Tiba di lokasi · mulai pemadaman tidak tampil. *(1b, langkah 4; FR-22)*
 2. **Given** skenario 1, **When** P menekan Pemadaman selesai, **Then** tampil dialog "Nyatakan pemadaman selesai? Pelapor akan diminta mengonfirmasi. Status tidak dapat dikembalikan." dengan tombol Ya, selesai dan Batal; setelah P menekan Ya, selesai, aplikasi mengirim perubahan status `resolved` untuk K-1 ke API, dan API tiruan mencatat tepat satu permintaan untuk K-1 dengan nilai `resolved`. *(langkah 4–5; FR-21; clarify T-03)*
-2a. **Given** dialog skenario 2 tampil, **When** P menekan Batal, **Then** dialog tertutup, API tiruan tidak mencatat permintaan, label status tetap "Pemadaman Berlangsung", dan tombol Pemadaman selesai tetap tampil. *(clarify T-03)* *(batas: dibatalkan)*
+2a. **Given** dialog skenario 2 tampil, **When** P menekan Batal, **Then** dialog tertutup, API tiruan tidak mencatat permintaan, label status tetap "Pemadaman Berlangsung", dan tombol Pemadaman selesai tetap tampil. *(4a; clarify T-03)* *(batas: dibatalkan)*
 3. **Given** skenario 2 dan API menyimpan status, **When** aplikasi menerima jawaban, **Then** layar detail K-1 tetap terbuka (P4), lencana status menjadi "Pemadaman Selesai", linimasa diperbarui, tampil Kotak Info Sukses "Status diperbarui menjadi Pemadaman Selesai." dan Kotak Info "Menunggu konfirmasi pelapor.", dan tidak ada tombol perubahan status apa pun. *(langkah 6–7; clarify T-01/T-02)*
 4. **Given** K-1 berstatus Pemadaman Selesai, **When** P membuka ulang detail K-1 dari Daftar Tugas, **Then** layar detail tampil dalam keadaan P4 dengan Kotak Info "Menunggu konfirmasi pelapor.", tanpa Kotak Info Sukses, dan tanpa tombol perubahan status. *(langkah 7; FR-22; clarify T-02)*
 5. **Given** P menjalankan US1 lalu US2 pada K-1, **When** riwayat status K-1 di API tiruan diperiksa, **Then** urutannya Petugas Ditugaskan → Pemadaman Berlangsung → Pemadaman Selesai tanpa tahap terlewat. *(pascakondisi; BR-05)*
@@ -204,7 +219,7 @@ Bila perubahan status tidak dapat dikirim karena jaringan, aplikasi menampilkan 
 
 ### User Story 7 - Sesi berakhir saat mengirim perubahan (Priority: P3)
 
-Bila sesi kedaluwarsa saat aplikasi mengirim perubahan status, berlaku alur \*a UC-02.
+Bila sesi kedaluwarsa saat aplikasi mengirim perubahan status, berlaku alternatif 2d/5d (alur sesi berakhir UC-02).
 
 **Why this priority**: rujukan UC-02, bukan perilaku baru.
 
@@ -212,7 +227,7 @@ Bila sesi kedaluwarsa saat aplikasi mengirim perubahan status, berlaku alur \*a 
 
 **Acceptance Scenarios**:
 
-1. **Given** token P sudah kedaluwarsa, **When** P menekan tombol perubahan status dan API menjawab 401, **Then** tampil "Sesi Anda telah berakhir. Silakan masuk kembali.", layar Masuk terbuka, dan status K-1 di API tidak berubah. *(\*a UC-02)*
+1. **Given** token P sudah kedaluwarsa, **When** P menekan tombol perubahan status dan API menjawab 401, **Then** tampil "Sesi Anda telah berakhir. Silakan masuk kembali.", layar Masuk terbuka, dan status K-1 di API tidak berubah. *(2d/5d; rujukan UC-02)*
 
 ---
 
@@ -236,7 +251,7 @@ Bila sesi kedaluwarsa saat aplikasi mengirim perubahan status, berlaku alur \*a 
 
 - **FR-001**: Detail kejadian Petugas Polres yang ditugaskan MUST menampilkan tombol **Tiba di lokasi · mulai pemadaman** hanya bila status kejadian Petugas Ditugaskan, dan tombol **Pemadaman selesai** hanya bila status kejadian Pemadaman Berlangsung. *(langkah 1, 4; FR-22; BR-05)*
 - **FR-002**: Aplikasi MUST NOT menampilkan tombol perubahan status pada status lain (Diterima, Terverifikasi, Pemadaman Selesai, Ditutup, Ditolak), dan MUST NOT menampilkannya kepada pengguna selain Petugas Polres yang ditugaskan. *(langkah 7; FR-22; BR-06, BR-07; FR-24)*
-- **FR-002a**: Saat tombol perubahan status ditekan, aplikasi MUST menampilkan dialog konfirmasi (teks dan tombol pada Rujukan langkah 1–2 dan 4–5) sebelum mengirim. Batal MUST menutup dialog tanpa mengirim dan tanpa mengubah tampilan. *(clarify T-03)*
+- **FR-002a**: Saat tombol perubahan status ditekan, aplikasi MUST menampilkan dialog konfirmasi (teks dan tombol pada Rujukan langkah 1–2 dan 4–5) sebelum mengirim. Batal MUST menutup dialog tanpa mengirim dan tanpa mengubah tampilan. *(1a/4a; clarify T-03)*
 - **FR-003**: Saat Ya, mulai pemadaman ditekan pada dialog langkah 1, aplikasi MUST mengirim perubahan status `in_progress` untuk kejadian itu ke API. *(langkah 2; FR-21)*
 - **FR-004**: Saat Ya, selesai ditekan pada dialog langkah 4, aplikasi MUST mengirim perubahan status `resolved` untuk kejadian itu ke API. *(langkah 5; FR-21)*
 - **FR-005**: Setelah API menyimpan perubahan status, aplikasi MUST tetap di layar detail kejadian, memuat ulang status sehingga lencana status dan linimasa Riwayat Status diperbarui, menampilkan Kotak Info Sukses "Status diperbarui menjadi {label status}.", dan mengganti tombol sesuai status baru: Pemadaman Berlangsung → Pemadaman selesai; Pemadaman Selesai → tanpa tombol lanjutan. *(langkah 3, 6–7; clarify T-01/T-02)*
@@ -247,7 +262,7 @@ Bila sesi kedaluwarsa saat aplikasi mengirim perubahan status, berlaku alur \*a 
 - **FR-008a**: Selama permintaan perubahan status dikirim, tombol perubahan status MUST nonaktif dengan indikator memuat sampai jawaban API diterima. *(langkah 2, 5; clarify T-07)*
 - **FR-009**: Perubahan yang ditolak API (403, 409) atau gagal terkirim MUST NOT mengubah label status yang ditampilkan menjadi status yang diminta. *(kriteria penerimaan UC-09)*
 - **FR-010**: Label status MUST memakai teks Indonesia `docs/design.md` §2.3 ("Pemadaman Berlangsung", "Pemadaman Selesai"), bukan nilai kode. *(NFR-08)*
-- **FR-011**: Bila API menjawab 401, aplikasi MUST menjalankan alur \*a UC-02. *(rujukan UC-02)*
+- **FR-011**: Bila API menjawab 401, aplikasi MUST menjalankan alur sesi berakhir UC-02. *(2d/5d; rujukan UC-02)*
 
 ### Key Entities *(include if feature involves data)*
 
